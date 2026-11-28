@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 5: การคำนวณระยะทางบนพิกัดฉากด้วยพีทาโกรัส</title>
+
+    <!-- Google Fonts: Prompt (Headings/UI), Sarabun (Readable Body), JetBrains Mono (Coordinates & Numbers) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- KaTeX for Crisp & Accurate Mathematical Typography -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        .answer-box {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #radarCanvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+        /* Hide number input spin buttons for cleaner UI */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Main Container: Fixed Maximum Width 1,152px (max-w-6xl) identical to Maps 1-4 -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- Header Card -->
+        <header class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 px-6 py-7 sm:px-8 sm:py-9 text-white">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs sm:text-sm font-heading font-medium mb-3">
+                    <span class="w-2 h-2 rounded-full bg-cyan-300 animate-pulse"></span>
+                    <span>แผนที่ 5 • เรขาคณิตวิเคราะห์เบื้องต้น</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-snug">
+                    แผนที่ 5: การคำนวณระยะทางบนพิกัดฉากด้วยพีทาโกรัส
+                </h1>
+                <p class="mt-2 text-blue-100 text-base sm:text-lg max-w-3xl">
+                    เชื่อมโยงคู่อันดับบนระนาบพิกัดฉาก $(X, Y)$ เข้ากับรูปสามเหลี่ยมมุมฉาก เพื่อคำนวณระยะห่างแนวตรงระหว่างจุดสองจุดอย่างแม่นยำ
+                </p>
+            </div>
+        </header>
+
+        <!-- Section 1: Two-Column Top Grid (Learning Objectives & Content Summary) -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+
+            <!-- Card 1: Learning Objectives -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-7 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center gap-3 mb-5 pb-3.5 border-b border-slate-100">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-800">จุดประสงค์การเรียนรู้</h2>
+                            <p class="text-xs sm:text-sm text-slate-500">เป้าหมายการเรียนรู้ประจำแผนที่ 5</p>
+                        </div>
+                    </div>
+
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3.5 bg-slate-50/80 p-4 rounded-xl border border-slate-200/70">
+                            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-heading font-bold shrink-0 mt-0.5">1</span>
+                            <span class="text-slate-700 text-base leading-relaxed">
+                                นักเรียนสามารถ<strong>สร้างรูปสามเหลี่ยมมุมฉากจำลอง</strong>จากจุดสองจุดบนระนาบพิกัดฉากได้
+                            </span>
+                        </li>
+                        <li class="flex items-start gap-3.5 bg-slate-50/80 p-4 rounded-xl border border-slate-200/70">
+                            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-heading font-bold shrink-0 mt-0.5">2</span>
+                            <span class="text-slate-700 text-base leading-relaxed">
+                                นักเรียนสามารถประยุกต์ใช้<strong>ทฤษฎีบทพีทาโกรัส</strong>เพื่อคำนวณหาระยะห่างระหว่างจุดสองจุดบนระนาบพิกัดฉากได้
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Conceptual Bridge Note -->
+                <div class="mt-6 pt-4 border-t border-slate-100">
+                    <div class="rounded-xl bg-cyan-50/80 border border-cyan-200/80 p-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-cyan-950 leading-relaxed">
+                        <span class="text-base leading-none mt-0.5">🧭</span>
+                        <span>
+                            <strong>ทำไมต้องใส่ค่าสัมบูรณ์ ($\vert \phantom{x} \vert$) หรือยกกำลังสอง?</strong> เพราะระยะทางต้องเป็นจำนวนจริงที่ไม่เป็นลบเสมอ แม้พิกัดจะอยู่ในจตุภาคที่ติดลบก็ตาม
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Content Summary + Mini Schematic Diagram -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-7 flex flex-col justify-between space-y-4">
+                <div>
+                    <div class="flex items-center gap-3 mb-5 pb-3.5 border-b border-slate-100">
+                        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-800">สรุปเนื้อหา</h2>
+                            <p class="text-xs sm:text-sm text-slate-500">สูตรการหาระยะห่างระหว่างจุดบนระนาบพิกัดฉาก</p>
+                        </div>
+                    </div>
+
+                    <p class="text-sm sm:text-base text-slate-700 leading-relaxed mb-3.5">
+                        การหาระยะห่างระหว่างจุด $A(x_1, y_1)$ และจุด $B(x_2, y_2)$ บนระนาบพิกัดฉาก ทำได้โดยลากเส้นขนานแกน $X$ และแกน $Y$ มาตัดกันที่จุด $C(x_2, y_1)$ เพื่อสร้างเป็น<strong>รูปสามเหลี่ยมมุมฉาก</strong>:
+                    </p>
+
+                    <!-- Mini Schematic SVG + Formulas Side by Side -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center">
+                        <!-- Mini Schematic Diagram -->
+                        <div class="sm:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-2.5 flex items-center justify-center">
+                            <svg viewBox="0 0 210 155" class="w-full h-auto max-w-[200px]">
+                                <!-- Subtle Grid -->
+                                <line x1="25" y1="15" x2="25" y2="138" stroke="#94a3b8" stroke-width="1.5"/>
+                                <line x1="15" y1="128" x2="195" y2="128" stroke="#94a3b8" stroke-width="1.5"/>
+                                <text x="192" y="122" font-family="Prompt, sans-serif" font-size="10" font-weight="700" fill="#64748b">X</text>
+                                <text x="14" y="22" font-family="Prompt, sans-serif" font-size="10" font-weight="700" fill="#64748b">Y</text>
+
+                                <!-- Triangle Area -->
+                                <polygon points="52,102 162,102 162,32" fill="rgba(37, 99, 235, 0.08)"/>
+
+                                <!-- Right Angle Mark at C(162, 102) -->
+                                <polyline points="151,102 151,91 162,91" fill="none" stroke="#ef4444" stroke-width="1.8"/>
+
+                                <!-- Horizontal Dashed Leg a -->
+                                <line x1="52" y1="102" x2="162" y2="102" stroke="#10b981" stroke-width="2.5" stroke-dasharray="4 3"/>
+                                <text x="107" y="116" text-anchor="middle" font-family="JetBrains Mono, sans-serif" font-size="10" font-weight="700" fill="#047857">a = |x₂ - x₁|</text>
+
+                                <!-- Vertical Dashed Leg b -->
+                                <line x1="162" y1="102" x2="162" y2="32" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4 3"/>
+                                <text x="167" y="70" text-anchor="start" font-family="JetBrains Mono, sans-serif" font-size="10" font-weight="700" fill="#b45309">b</text>
+
+                                <!-- Hypotenuse d -->
+                                <line x1="52" y1="102" x2="162" y2="32" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+                                <text x="98" y="60" text-anchor="end" font-family="JetBrains Mono, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">d</text>
+
+                                <!-- Points A, B, C -->
+                                <circle cx="52" cy="102" r="4" fill="#ef4444"/>
+                                <text x="48" y="94" text-anchor="end" font-family="Prompt, sans-serif" font-size="10" font-weight="700" fill="#1e293b">A(x₁,y₁)</text>
+
+                                <circle cx="162" cy="32" r="4" fill="#2563eb"/>
+                                <text x="162" y="23" text-anchor="middle" font-family="Prompt, sans-serif" font-size="10" font-weight="700" fill="#1e293b">B(x₂,y₂)</text>
+
+                                <circle cx="162" cy="102" r="3" fill="#64748b"/>
+                                <text x="167" y="112" text-anchor="start" font-family="Prompt, sans-serif" font-size="9.5" font-weight="600" fill="#64748b">C</text>
+                            </svg>
+                        </div>
+
+                        <!-- 3 Formula Rows -->
+                        <div class="sm:col-span-7 space-y-2">
+                            <div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
+                                <span class="text-xs sm:text-sm font-heading font-semibold text-emerald-900">ระยะตามแนวนอน (ฐาน $a$):</span>
+                                <span class="text-sm sm:text-base font-bold text-emerald-800">$\vert x_2 - x_1 \vert$</span>
+                            </div>
+                            <div class="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2">
+                                <span class="text-xs sm:text-sm font-heading font-semibold text-amber-900">ระยะตามแนวตั้ง (สูง $b$):</span>
+                                <span class="text-sm sm:text-base font-bold text-amber-800">$\vert y_2 - y_1 \vert$</span>
+                            </div>
+                            <div class="px-3.5 py-2.5 rounded-xl bg-blue-50 border-2 border-blue-200">
+                                <div class="text-xs font-heading font-bold text-blue-800 mb-0.5">ระยะห่างระหว่างจุด ($c$):</div>
+                                <div class="text-base sm:text-lg font-bold text-blue-950 text-center">
+                                    $$d = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$$
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Interactive Model - Coordinate Distance Finder -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <!-- Model Header -->
+            <div class="bg-slate-900 text-white px-6 py-5 sm:px-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="text-lg sm:text-xl font-bold">Coordinate Distance Finder</h2>
+                            <span class="text-xs bg-cyan-500/20 text-cyan-200 border border-cyan-400/30 px-2.5 py-0.5 rounded-full font-heading">เรดาร์หาระยะทางบนพิกัดฉาก</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300">ลากหมุดจุด $A$ และจุด $B$ บนกระดานกราฟ หรือป้อนพิกัด $(x, y)$ เพื่อดูการสร้างสามเหลี่ยมมุมฉากและคำนวณระยะทางแบบเรียลไทม์</p>
+                    </div>
+                </div>
+
+                <!-- Lesson Quick Presets -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-heading text-slate-400 mr-1">ตัวอย่างในบทเรียน:</span>
+                    <button onclick="setPoints(1, 2, 4, 6)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white border border-slate-700 text-xs font-mono font-medium transition cursor-pointer">
+                        A(1,2), B(4,6)
+                    </button>
+                    <button onclick="setPoints(-2, -3, 4, 5)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white border border-slate-700 text-xs font-mono font-medium transition cursor-pointer">
+                        A(-2,-3), B(4,5)
+                    </button>
+                    <button onclick="setPoints(2, 5, 8, 5)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white border border-slate-700 text-xs font-mono font-medium transition cursor-pointer">
+                        A(2,5), B(8,5)
+                    </button>
+                    <button onclick="setPoints(0, 0, 5, 12)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white border border-slate-700 text-xs font-mono font-medium transition cursor-pointer">
+                        (0,0), (5,12)
+                    </button>
+                    <button onclick="setPoints(-3, 4, 1, 1)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white border border-slate-700 text-xs font-mono font-medium transition cursor-pointer">
+                        M(-3,4), N(1,1)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Workspace -->
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+
+                <!-- Left/Top: Cartesian Radar Canvas -->
+                <div class="lg:col-span-7 bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-between">
+                    <!-- Top Toolbar -->
+                    <div class="px-4 py-2.5 bg-indigo-50/80 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="text-indigo-950 font-medium flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/>
+                            </svg>
+                            <span>ลากหมุด <strong>A</strong> (สีแดง) หรือ <strong>B</strong> (สีน้ำเงิน) บนกราฟได้โดยตรง</span>
+                        </span>
+
+                        <!-- Snap to Integer Grid Toggle -->
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-white px-2.5 py-1 rounded-lg border border-indigo-200 shadow-2xs">
+                            <input type="checkbox" id="snapToggle" checked onchange="toggleSnap()" class="w-3.5 h-3.5 accent-indigo-600 rounded cursor-pointer">
+                            <span class="font-heading font-semibold text-slate-700">ล็อกลงช่องจำนวนเต็ม (Snap)</span>
+                        </label>
+                    </div>
+
+                    <!-- Responsive High-DPI Radar Canvas -->
+                    <div id="radarContainer" class="w-full h-[380px] sm:h-[460px] relative overflow-hidden">
+                        <canvas id="radarCanvas" class="w-full h-full block"></canvas>
+                    </div>
+
+                    <!-- Legend Footer Bar -->
+                    <div class="px-5 py-3 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                        <div class="flex flex-wrap items-center gap-4">
+                            <span class="inline-flex items-center gap-1.5 font-medium">
+                                <span class="w-3 h-0.5 bg-emerald-500 border-b-2 border-dashed border-emerald-600"></span>
+                                <span>แนวนอน $\Delta x = \vert x_2 - x_1 \vert$</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 font-medium">
+                                <span class="w-3 h-0.5 bg-amber-500 border-b-2 border-dashed border-amber-600"></span>
+                                <span>แนวตั้ง $\Delta y = \vert y_2 - y_1 \vert$</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 font-medium">
+                                <span class="w-3.5 h-1 rounded-full bg-blue-600"></span>
+                                <span>ระยะตรง $d$</span>
+                            </span>
+                        </div>
+                        <span id="quadrantReadout" class="font-mono text-[11px] text-slate-400">พิกัด [-10, 10]</span>
+                    </div>
+                </div>
+
+                <!-- Right/Bottom: Coordinate Inputs & Live Step-by-Step Calculation -->
+                <div class="lg:col-span-5 p-5 sm:p-6 bg-white flex flex-col justify-between space-y-5">
+
+                    <!-- Direct Coordinate Input Controls -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-heading font-bold text-slate-800 uppercase tracking-wide">ป้อนพิกัดจุด $A$ และจุด $B$</h3>
+                            <span class="text-xs text-slate-400">ช่วง $-10$ ถึง $10$</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- Point A Inputs -->
+                            <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-heading font-bold text-rose-800 flex items-center gap-1.5">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>
+                                        <span>จุดเริ่มต้น $A(x_1, y_1)$</span>
+                                    </span>
+                                    <span id="quadA" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-white text-rose-700 border border-rose-200">Q1</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label for="inpX1" class="block text-[11px] font-mono text-rose-700 mb-0.5">$x_1$</label>
+                                        <input type="number" id="inpX1" value="1" min="-10" max="10" step="any" oninput="onInputCoordChange()" class="w-full font-mono text-sm font-bold text-slate-900 bg-white border border-rose-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-rose-500">
+                                    </div>
+                                    <div>
+                                        <label for="inpY1" class="block text-[11px] font-mono text-rose-700 mb-0.5">$y_1$</label>
+                                        <input type="number" id="inpY1" value="2" min="-10" max="10" step="any" oninput="onInputCoordChange()" class="w-full font-mono text-sm font-bold text-slate-900 bg-white border border-rose-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-rose-500">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Point B Inputs -->
+                            <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-heading font-bold text-blue-800 flex items-center gap-1.5">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                                        <span>จุดปลายทาง $B(x_2, y_2)$</span>
+                                    </span>
+                                    <span id="quadB" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-white text-blue-700 border border-blue-200">Q1</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label for="inpX2" class="block text-[11px] font-mono text-blue-700 mb-0.5">$x_2$</label>
+                                        <input type="number" id="inpX2" value="4" min="-10" max="10" step="any" oninput="onInputCoordChange()" class="w-full font-mono text-sm font-bold text-slate-900 bg-white border border-blue-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-blue-500">
+                                    </div>
+                                    <div>
+                                        <label for="inpY2" class="block text-[11px] font-mono text-blue-700 mb-0.5">$y_2$</label>
+                                        <input type="number" id="inpY2" value="6" min="-10" max="10" step="any" oninput="onInputCoordChange()" class="w-full font-mono text-sm font-bold text-slate-900 bg-white border border-blue-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-blue-500">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Real-Time Step-by-Step Calculation Box -->
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/90 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-heading font-bold text-slate-800">แสดงวิธีคำนวณระยะทางทีละบรรทัด</h3>
+                            <span id="cornerPointTag" class="text-xs font-mono text-slate-500">จุดมุมฉาก $C(4, 2)$</span>
+                        </div>
+
+                        <div id="calculationStepsBox" class="space-y-2.5 text-sm text-slate-800">
+                            <!-- Dynamically populated and rendered via KaTeX -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Assessment & Reflection (Two-Column Split on Desktop, Stacked on Mobile) -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+
+            <!-- Left Column: Post-Experiment Questions (5 Questions) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-7">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-800">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                            <p class="text-xs sm:text-sm text-slate-500">สังเกตผลจากเรดาร์หาระยะทางบนพิกัดฉาก</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleSectionAnswers('exp')" id="btnToggleAllExp" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-heading font-semibold text-xs transition cursor-pointer shrink-0">
+                        แสดงเฉลยทั้งหมด
+                    </button>
+                </div>
+
+                <div class="space-y-4" id="expQuestionsContainer">
+                    <!-- Exp Q1 -->
+                    <div class="rounded-xl border border-slate-200 p-4 hover:border-indigo-200 transition bg-slate-50/40">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                    เมื่อวางจุด $A(1, 2)$ และ $B(4, 6)$ เส้นประแนวนอนและแนวตั้งมีความยาวด้านละกี่หน่วย?
+                                </p>
+                            </div>
+                            <button onclick="toggleSingleAnswer('exp-1', this)" class="self-end sm:self-start shrink-0 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                                ดูเฉลย
+                            </button>
+                        </div>
+                        <div id="exp-1" class="answer-box hidden mt-3 pt-3 border-t border-indigo-100 bg-indigo-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base leading-relaxed">
+                            <span class="font-heading font-bold text-indigo-700">เฉลย:</span> เส้นประแนวนอนยาว <strong>$3$ หน่วย</strong> (จาก $\Delta x = \vert 4 - 1 \vert = 3$) และเส้นประแนวตั้งยาว <strong>$4$ หน่วย</strong> (จาก $\Delta y = \vert 6 - 2 \vert = 4$) ซึ่งทำให้ระยะห่างตรง $d = \sqrt{3^2 + 4^2} = 5$ หน่วย
+                        </div>
+                    </div>
+
+                    <!-- Exp Q2 -->
+                    <div class="rounded-xl border border-slate-200 p-4 hover:border-indigo-200 transition bg-slate-50/40">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                    เส้นตรงที่เชื่อมระหว่างจุด $A$ และจุด $B$ ทำหน้าที่เป็นด้านใดของรูปสามเหลี่ยมมุมฉากที่สร้างขึ้น?
+                                </p>
+                            </div>
+                            <button onclick="toggleSingleAnswer('exp-2', this)" class="self-end sm:self-start shrink-0 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                                ดูเฉลย
+                            </button>
+                        </div>
+                        <div id="exp-2" class="answer-box hidden mt-3 pt-3 border-t border-indigo-100 bg-indigo-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base leading-relaxed">
+                            <span class="font-heading font-bold text-indigo-700">เฉลย:</span> ทำหน้าที่เป็น <strong>ด้านตรงข้ามมุมฉาก (Hypotenuse)</strong> เพราะอยู่ตรงข้ามกับจุดตัดของเส้นประแนวนอนและแนวตั้งซึ่งทำมุม $90^\circ$ พอดี
+                        </div>
+                    </div>
+
+                    <!-- Exp Q3 -->
+                    <div class="rounded-xl border border-slate-200 p-4 hover:border-indigo-200 transition bg-slate-50/40">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                    หากย้ายจุด $A$ หรือจุด $B$ ไปอยู่ในจตุภาคที่ติดลบ (เช่น $(-2, -3)$) ระยะห่างระหว่างจุดสามารถติดลบได้หรือไม่?
+                                </p>
+                            </div>
+                            <button onclick="toggleSingleAnswer('exp-3', this)" class="self-end sm:self-start shrink-0 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                                ดูเฉลย
+                            </button>
+                        </div>
+                        <div id="exp-3" class="answer-box hidden mt-3 pt-3 border-t border-indigo-100 bg-indigo-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base leading-relaxed">
+                            <span class="font-heading font-bold text-indigo-700">เฉลย:</span> <strong>ไม่สามารถติดลบได้</strong> เพราะระยะห่างหรือความยาวด้านทางเรขาคณิตต้องเป็นจำนวนจริงที่ไม่เป็นลบเสมอ ($d \ge 0$) อีกทั้งในสูตรมีการใส่ค่าสัมบูรณ์ ($\vert x_2 - x_1 \vert$) และการยกกำลังสอง ($(x_2 - x_1)^2 \ge 0$) ทำให้ผลลัพธ์เป็นบวกเสมอแม้พิกัดจะติดลบก็ตาม
+                        </div>
+                    </div>
+
+                    <!-- Exp Q4 -->
+                    <div class="rounded-xl border border-slate-200 p-4 hover:border-indigo-200 transition bg-slate-50/40">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                                <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                    ถ้าจุด $A$ และจุด $B$ มีพิกัด $y$ เท่ากัน เช่น $(2, 5)$ และ $(8, 5)$ เรายังจำเป็นต้องใช้สูตรพีทาโกรัสหรือไม่ เพราะเหตุใด?
+                                </p>
+                            </div>
+                            <button onclick="toggleSingleAnswer('exp-4', this)" class="self-end sm:self-start shrink-0 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                                ดูเฉลย
+                            </button>
+                        </div>
+                        <div id="exp-4" class="answer-box hidden mt-3 pt-3 border-t border-indigo-100 bg-indigo-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base leading-relaxed">
+                            <span class="font-heading font-bold text-indigo-700">เฉลย:</span> <strong>ไม่จำเป็นต้องตั้งสมการพีทาโกรัสเต็มรูป</strong> เพราะจุดทั้งสองอยู่บนเส้นตรงแนวนอนเดียวกัน ($\Delta y = \vert 5 - 5 \vert = 0$) จึงไม่เกิดรูปสามเหลี่ยมมุมฉาก สามารถนำพิกัด $x$ มาลบกันแล้วหาค่าสัมบูรณ์ได้ทันที คือ $\vert 8 - 2 \vert = 6$ หน่วย (แต่หากแทนในสูตร $d = \sqrt{(8 - 2)^2 + (5 - 5)^2} = \sqrt{6^2 + 0^2} = 6$ ก็จะได้คำตอบเท่ากัน)
+                        </div>
+                    </div>
+
+                    <!-- Exp Q5 -->
+                    <div class="rounded-xl border border-slate-200 p-4 hover:border-indigo-200 transition bg-slate-50/40">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                                <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                    จากการทดลอง เราสามารถหาความยาวด้านประกอบมุมฉากทั้งสองได้อย่างไรจากค่าพิกัด $(x, y)$?
+                                </p>
+                            </div>
+                            <button onclick="toggleSingleAnswer('exp-5', this)" class="self-end sm:self-start shrink-0 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                                ดูเฉลย
+                            </button>
+                        </div>
+                        <div id="exp-5" class="answer-box hidden mt-3 pt-3 border-t border-indigo-100 bg-indigo-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base leading-relaxed">
+                            <span class="font-heading font-bold text-indigo-700">เฉลย:</span> หาได้จาก<strong>ผลต่างของพิกัดในแต่ละแนวแกน</strong> โดยใส่ค่าสัมบูรณ์:
+                            <br>• ด้านประกอบมุมฉากแนวนอน ($a$) = $\Delta x = \vert x_2 - x_1 \vert$
+                            <br>• ด้านประกอบมุมฉากแนวตั้ง ($b$) = $\Delta y = \vert y_2 - y_1 \vert$
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Summary Questions (5 Questions) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-7">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-800">คำถามสรุป (5 ข้อ)</h2>
+                            <p class="text-xs sm:text-sm text-slate-500">ฝึกคำนวณระยะห่างระหว่างจุดและประยุกต์ใช้ในสถานการณ์จริง</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleSectionAnswers('sum')" id="btnToggleAllSum" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-heading font-semibold text-xs transition cursor-pointer shrink-0">
+                        แสดงเฉลยทั้งหมด
+                    </button>
+                </div>
+
+                <div class="space-y-4" id="sumQuestionsContainer">
+                    <!-- Sum Q1 -->
+                    <div class="rounded-xl border border-slate-200 p-4 hover:border-emerald-200 transition bg-slate-50/40">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                    จงหาระยะห่างระหว่างจุด $(0, 0)$ กับจุด $(5, 12)$
+                                </p>
+                            </div>
+                            <button onclick="toggleSingleAnswer('sum-1', this)" class="self-end sm:self-start shrink-0 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 hover:text-emerald-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                                ดูเฉลย
+                            </button>
+                        </div>
+                        <div id="sum-1" class="answer-box hidden mt-3 pt-3 border-t border-emerald-100 bg-emerald-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base leading-relaxed space-y-1">
+                            <div><span class="font-heading font-bold text-emerald-700">เฉลย:</span> <strong>$13$ หน่วย</strong></div>
+                            <div><strong>วิธีทำ:</strong> $d = \sqrt{(5 - 0)^2 + (12 - 0)^2} = \sqrt{5^2 + 12^2} = \sqrt{25 + 144} = \sqrt{169} = 13$ หน่วย</div>
+                        </div>
+                    </div>
+
+                    <!-- Sum Q2 -->
+                    <div class="rounded-xl border border-slate-200 p-4 hover:border-emerald-200 transition bg-slate-50/40">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                    จงหาระยะห่างระหว่างจุด $P(2, 3)$ และจุด $Q(8, 11)$
+                                </p>
+                            </div>
+                            <button onclick="toggleSingleAnswer('sum-2', this)" class="self-end sm:self-start shrink-0 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 hover:text-emerald-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                                ดูเฉลย
+                            </button>
+                        </div>
+                        <div id="sum-2" class="answer-box hidden mt-3 pt-3 border-t border-emerald-100 bg-emerald-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base leading-relaxed space-y-1">
+                            <div><span class="font-heading font-bold text-emerald-700">เฉลย:</span> <strong>$10$ หน่วย</strong></div>
+                            <div><strong>วิธีทำ:</strong> หาความยาวด้านประกอบมุมฉาก: $\Delta x = \vert 8 - 2 \vert = 6$ และ $\Delta y = \vert 11 - 3 \vert = 8$ จะได้ $d = \sqrt{6^2 + 8^2} = \sqrt{36 + 64} = \sqrt{100} = 10$ หน่วย</div>
+                        </div>
+                    </div>
+
+                    <!-- Sum Q3 -->
+                    <div class="rounded-xl border border-slate-200 p-4 hover:border-emerald-200 transition bg-slate-50/40">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                    จงหาระยะห่างระหว่างจุด $M(-3, 4)$ และจุด $N(1, 1)$
+                                </p>
+                            </div>
+                            <button onclick="toggleSingleAnswer('sum-3', this)" class="self-end sm:self-start shrink-0 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 hover:text-emerald-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                                ดูเฉลย
+                            </button>
+                        </div>
+                        <div id="sum-3" class="answer-box hidden mt-3 pt-3 border-t border-emerald-100 bg-emerald-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base leading-relaxed space-y-1">
+                            <div><span class="font-heading font-bold text-emerald-700">เฉลย:</span> <strong>$5$ หน่วย</strong></div>
+                            <div><strong>วิธีทำ:</strong> หาความยาวด้านประกอบมุมฉาก: $\Delta x = \vert 1 - (-3) \vert = \vert 4 \vert = 4$ และ $\Delta y = \vert 1 - 4 \vert = \vert -3 \vert = 3$ จะได้ $d = \sqrt{4^2 + 3^2} = \sqrt{16 + 9} = \sqrt{25} = 5$ หน่วย</div>
+                        </div>
+                    </div>
+
+                    <!-- Sum Q4 -->
+                    <div class="rounded-xl border border-slate-200 p-4 hover:border-emerald-200 transition bg-slate-50/40">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                                <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                    ในเกมวางแผนการรบ ป้อมปราการอยู่ที่พิกัด $(1, 2)$ และฐานทัพศัตรูอยู่ที่พิกัด $(7, 10)$ ระยะยิงตรงจากป้อมถึงฐานศัตรูยาวกี่หน่วย?
+                                </p>
+                            </div>
+                            <button onclick="toggleSingleAnswer('sum-4', this)" class="self-end sm:self-start shrink-0 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 hover:text-emerald-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                                ดูเฉลย
+                            </button>
+                        </div>
+                        <div id="sum-4" class="answer-box hidden mt-3 pt-3 border-t border-emerald-100 bg-emerald-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base leading-relaxed space-y-1">
+                            <div><span class="font-heading font-bold text-emerald-700">เฉลย:</span> <strong>$10$ หน่วย</strong></div>
+                            <div><strong>วิธีทำ:</strong> ระยะห่างแนวราบ $\Delta x = \vert 7 - 1 \vert = 6$ หน่วย และระยะห่างแนวดิ่ง $\Delta y = \vert 10 - 2 \vert = 8$ หน่วย ดังนั้นระยะยิงตรง $d = \sqrt{6^2 + 8^2} = \sqrt{36 + 64} = \sqrt{100} = 10$ หน่วย</div>
+                        </div>
+                    </div>
+
+                    <!-- Sum Q5 -->
+                    <div class="rounded-xl border border-slate-200 p-4 hover:border-emerald-200 transition bg-slate-50/40">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                                <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                    การหาระยะทางบนพิกัดฉากด้วยวิธีพีทาโกรัส มีข้อดีกว่าการเดินนับช่องตารางตามแนวแกนอย่างไร?
+                                </p>
+                            </div>
+                            <button onclick="toggleSingleAnswer('sum-5', this)" class="self-end sm:self-start shrink-0 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 hover:text-emerald-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                                ดูเฉลย
+                            </button>
+                        </div>
+                        <div id="sum-5" class="answer-box hidden mt-3 pt-3 border-t border-emerald-100 bg-emerald-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base leading-relaxed">
+                            <span class="font-heading font-bold text-emerald-700">เฉลย:</span> การเดินนับช่องตารางตามแนวแกน $X$ และแกน $Y$ จะได้ระยะทางที่อ้อมยาวกว่า ($\Delta x + \Delta y$) และไม่สามารถนับช่องแนวทแยงด้วยสายตาได้ตรง ๆ แต่การใช้ทฤษฎีบทพีทาโกรัสช่วยให้สามารถคำนวณ<strong>ระยะทางเส้นตรงที่สั้นที่สุด (การกระจัดแนวตรง)</strong> ระหว่างสองจุดได้อย่างแม่นยำ แม้ระยะทางนั้นจะเป็นจำนวนอตรรกยะ (ติดรากที่สอง) หรือมีพิกัดที่ห่างกันมากก็ตาม
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-slate-400 text-xs sm:text-sm py-4">
+            สื่อการเรียนการสอนคณิตศาสตร์เชิงโต้ตอบ • แผนที่ 5: การคำนวณระยะทางบนพิกัดฉากด้วยพีทาโกรัส
+        </footer>
+    </main>
+
+    <!-- Interactive Coordinate Distance Finder & KaTeX Engine -->
+    <script>
+        /**
+         * Coordinate Distance Finder (เรดาร์หาระยะทางบนพิกัดฉาก)
+         * -------------------------------------------------------
+         * - High-DPI Cartesian coordinate plane spanning [-10, 10] on both X and Y axes.
+         * - Supports mouse & touch dragging for points A(x1, y1) and B(x2, y2) with optional integer grid snap.
+         * - Automatically draws perpendicular dashed legs to corner C(x2, y1) with a 90° right-angle mark,
+         *   radar pulse rings around points, simplified radical expressions, and real-time KaTeX derivations.
+         */
+
+        const canvas = document.getElementById('radarCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('radarContainer');
+
+        const GRID_MIN = -10;
+        const GRID_MAX = 10;
+
+        let state = {
+            x1: 1,
+            y1: 2,
+            x2: 4,
+            y2: 6,
+            snap: true,
+            dragging: null, // 'A' | 'B' | null
+            hovering: null  // 'A' | 'B' | null
+        };
+
+        // Helper: Re-render KaTeX safely on any DOM container
+        function renderMath(el = document.body) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(el, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // Format numbers cleanly without trailing zeroes
+        function fmtNum(n) {
+            return Number.isInteger(n) ? n.toString() : parseFloat(n.toFixed(2)).toString();
+        }
+
+        // Format signed number inside parentheses e.g. (-3) vs 3
+        function fmtParen(n) {
+            const s = fmtNum(n);
+            return n < 0 ? `(${s})` : s;
+        }
+
+        // Simplify sqrt(n) for positive integer n -> { latex, isExact }
+        function simplifyRadical(n) {
+            if (n === 0) return { latex: '0', isExact: true };
+            const rounded = Math.round(n);
+            if (Math.abs(n - rounded) < 1e-7 && rounded > 0) {
+                let coeff = 1;
+                let rad = rounded;
+                for (let f = Math.floor(Math.sqrt(rad)); f >= 2; f--) {
+                    if (rad % (f * f) === 0) {
+                        coeff *= f;
+                        rad = rad / (f * f);
+                        break;
+                    }
+                }
+                if (rad === 1) return { latex: `${coeff}`, isExact: true };
+                if (coeff === 1) return { latex: `\\sqrt{${rad}}`, isExact: false };
+                return { latex: `${coeff}\\sqrt{${rad}}`, isExact: false };
+            }
+            const root = Math.sqrt(n);
+            const rootRound = Math.round(root);
+            if (Math.abs(root - rootRound) < 1e-7) {
+                return { latex: `${rootRound}`, isExact: true };
+            }
+            return { latex: `\\sqrt{${fmtNum(n)}}`, isExact: false };
+        }
+
+        // Identify Quadrant Q1 - Q4 or Axis/Origin
+        function getQuadrantLabel(x, y) {
+            if (x === 0 && y === 0) return 'จุดกำเนิด (0,0)';
+            if (x === 0) return 'แกน Y';
+            if (y === 0) return 'แกน X';
+            if (x > 0 && y > 0) return 'จตุภาค 1 (Q1)';
+            if (x < 0 && y > 0) return 'จตุภาค 2 (Q2)';
+            if (x < 0 && y < 0) return 'จตุภาค 3 (Q3)';
+            return 'จตุภาค 4 (Q4)';
+        }
+
+        // Compute Cartesian <-> Pixel mapping metrics
+        function getGridMetrics() {
+            const rect = container.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            const pad = 32;
+            const span = GRID_MAX - GRID_MIN; // 20 units
+            const step = Math.min((w - pad * 2) / span, (h - pad * 2) / span);
+            const gridW = step * span;
+            const gridH = step * span;
+            const left = (w - gridW) / 2;
+            const top = (h - gridH) / 2;
+            const originX = left + (0 - GRID_MIN) * step;
+            const originY = top + (GRID_MAX - 0) * step;
+            return { w, h, left, top, gridW, gridH, step, originX, originY };
+        }
+
+        function mathToPixel(x, y, m) {
+            return {
+                px: m.originX + x * m.step,
+                py: m.originY - y * m.step
+            };
+        }
+
+        function pixelToMath(px, py, m) {
+            let x = (px - m.originX) / m.step;
+            let y = (m.originY - py) / m.step;
+            x = Math.max(GRID_MIN, Math.min(GRID_MAX, x));
+            y = Math.max(GRID_MIN, Math.min(GRID_MAX, y));
+            if (state.snap) {
+                x = Math.round(x);
+                y = Math.round(y);
+            } else {
+                x = Math.round(x * 2) / 2; // Snap to 0.5 increments when free-dragging for clean math
+                y = Math.round(y * 2) / 2;
+            }
+            return { x, y };
+        }
+
+        // Draw Pill Badge on Canvas
+        function drawPill(text, x, y, bg, fg = '#ffffff') {
+            ctx.save();
+            ctx.font = '600 12px "Prompt", "JetBrains Mono", sans-serif';
+            const padX = 8;
+            const w = ctx.measureText(text).width + padX * 2;
+            const h = 22;
+
+            ctx.fillStyle = bg;
+            ctx.shadowColor = 'rgba(15, 23, 42, 0.16)';
+            ctx.shadowBlur = 5;
+            ctx.shadowOffsetY = 2;
+
+            ctx.beginPath();
+            ctx.roundRect(x - w / 2, y - h / 2, w, h, 6);
+            ctx.fill();
+
+            ctx.shadowColor = 'transparent';
+            ctx.fillStyle = fg;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y + 0.5);
+            ctx.restore();
+        }
+
+        // Main Canvas Draw Function
+        function drawRadar() {
+            const m = getGridMetrics();
+            ctx.clearRect(0, 0, m.w, m.h);
+
+            // 1. Subtle Quadrant Watermarks (Q1, Q2, Q3, Q4)
+            ctx.save();
+            ctx.font = '700 14px "Prompt", sans-serif';
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const qOff = 5 * m.step;
+            ctx.fillText('จตุภาคที่ 1 (Q1)', m.originX + qOff, m.originY - qOff);
+            ctx.fillText('จตุภาคที่ 2 (Q2)', m.originX - qOff, m.originY - qOff);
+            ctx.fillText('จตุภาคที่ 3 (Q3)', m.originX - qOff, m.originY + qOff);
+            ctx.fillText('จตุภาคที่ 4 (Q4)', m.originX + qOff, m.originY + qOff);
+            ctx.restore();
+
+            // 2. Grid Lines (-10 to 10)
+            ctx.save();
+            for (let i = GRID_MIN; i <= GRID_MAX; i++) {
+                const posX = m.originX + i * m.step;
+                const posY = m.originY - i * m.step;
+
+                // Vertical grid line
+                ctx.beginPath();
+                ctx.moveTo(posX, m.top);
+                ctx.lineTo(posX, m.top + m.gridH);
+                ctx.strokeStyle = i === 0 ? '#334155' : (i % 5 === 0 ? '#cbd5e1' : '#e2e8f0');
+                ctx.lineWidth = i === 0 ? 2 : 1;
+                ctx.stroke();
+
+                // Horizontal grid line
+                ctx.beginPath();
+                ctx.moveTo(m.left, posY);
+                ctx.lineTo(m.left + m.gridW, posY);
+                ctx.strokeStyle = i === 0 ? '#334155' : (i % 5 === 0 ? '#cbd5e1' : '#e2e8f0');
+                ctx.lineWidth = i === 0 ? 2 : 1;
+                ctx.stroke();
+
+                // Axis Tick Numbers (every 2 units to avoid crowding on mobile)
+                if (i !== 0 && i % 2 === 0) {
+                    ctx.font = '500 11px "JetBrains Mono", sans-serif';
+                    ctx.fillStyle = '#64748b';
+                    // X-axis labels
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText(i.toString(), posX, m.originY + 5);
+                    // Y-axis labels
+                    ctx.textAlign = 'right';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(i.toString(), m.originX - 6, posY);
+                }
+            }
+
+            // Origin '0' and Axis Arrows/Labels X, Y
+            ctx.font = '700 12px "Prompt", sans-serif';
+            ctx.fillStyle = '#475569';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'top';
+            ctx.fillText('0', m.originX - 5, m.originY + 5);
+
+            ctx.fillStyle = '#1e293b';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('X', m.left + m.gridW + 8, m.originY);
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText('Y', m.originX, m.top - 6);
+            ctx.restore();
+
+            // 3. Points A(x1, y1), B(x2, y2), and Right-Angle Corner C(x2, y1)
+            const pA = mathToPixel(state.x1, state.y1, m);
+            const pB = mathToPixel(state.x2, state.y2, m);
+            const pC = mathToPixel(state.x2, state.y1, m);
+
+            const dx = Math.abs(state.x2 - state.x1);
+            const dy = Math.abs(state.y2 - state.y1);
+            const distSq = dx * dx + dy * dy;
+            const dist = Math.sqrt(distSq);
+
+            // 4. Shaded Right Triangle (when both dx > 0 and dy > 0)
+            if (dx > 0 && dy > 0) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(pA.px, pA.py);
+                ctx.lineTo(pC.px, pC.py);
+                ctx.lineTo(pB.px, pB.py);
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(37, 99, 235, 0.09)';
+                ctx.fill();
+
+                // Right-angle square symbol at C(x2, y1)
+                const dirX = state.x1 < state.x2 ? -1 : 1;
+                const dirY = state.y2 > state.y1 ? -1 : 1; // screen Y is inverted
+                const sq = Math.min(14, dx * m.step * 0.35, dy * m.step * 0.35);
+
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(pC.px + dirX * sq, pC.py);
+                ctx.lineTo(pC.px + dirX * sq, pC.py + dirY * sq);
+                ctx.lineTo(pC.px, pC.py + dirY * sq);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 5. Dashed Horizontal Leg (Δx) & Vertical Leg (Δy)
+            if (dx > 0) {
+                ctx.save();
+                ctx.setLineDash([6, 4]);
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(pA.px, pA.py);
+                ctx.lineTo(pC.px, pC.py);
+                ctx.stroke();
+                ctx.restore();
+
+                const labelYOffset = state.y2 >= state.y1 ? 18 : -18;
+                drawPill(`Δx = ${fmtNum(dx)}`, (pA.px + pC.px) / 2, pC.py + labelYOffset, '#059669');
+            }
+
+            if (dy > 0) {
+                ctx.save();
+                ctx.setLineDash([6, 4]);
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(pC.px, pC.py);
+                ctx.lineTo(pB.px, pB.py);
+                ctx.stroke();
+                ctx.restore();
+
+                const labelXOffset = state.x2 >= state.x1 ? 34 : -34;
+                drawPill(`Δy = ${fmtNum(dy)}`, pC.px + labelXOffset, (pC.py + pB.py) / 2, '#d97706');
+            }
+
+            // 6. Direct Hypotenuse Line d between A and B
+            ctx.save();
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(pA.px, pA.py);
+            ctx.lineTo(pB.px, pB.py);
+            ctx.stroke();
+            ctx.restore();
+
+            // Distance label pill on segment AB
+            if (dist > 0) {
+                const midX = (pA.px + pB.px) / 2;
+                const midY = (pA.py + pB.py) / 2;
+                // Offset perpendicular to AB away from C
+                const vx = pB.px - pA.px;
+                const vy = pB.py - pA.py;
+                const len = Math.hypot(vx, vy) || 1;
+                let nx = -vy / len;
+                let ny = vx / len;
+                if ((midX + nx * 10 - pC.px) ** 2 + (midY + ny * 10 - pC.py) ** 2 <
+                    (midX - nx * 10 - pC.px) ** 2 + (midY - ny * 10 - pC.py) ** 2) {
+                    nx = -nx;
+                    ny = -ny;
+                }
+                const radInfo = simplifyRadical(distSq);
+                const cleanText = radInfo.isExact
+                    ? `d = ${fmtNum(dist)}`
+                    : `d = ${radInfo.latex.replace('\\sqrt{', '√').replace('}', '')} (≈${dist.toFixed(2)})`;
+                drawPill(cleanText, midX + nx * 22, midY + ny * 22, '#1d4ed8');
+            }
+
+            // 7. Corner Point C marker (when triangle exists)
+            if (dx > 0 && dy > 0) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(pC.px, pC.py, 4, 0, Math.PI * 2);
+                ctx.fillStyle = '#64748b';
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 8. Draggable Radar Pins A and B
+            const pins = [
+                { id: 'A', pt: pA, x: state.x1, y: state.y1, color: '#e11d48', halo: 'rgba(225, 29, 72, 0.22)' },
+                { id: 'B', pt: pB, x: state.x2, y: state.y2, color: '#2563eb', halo: 'rgba(37, 99, 235, 0.22)' }
+            ];
+
+            pins.forEach(pin => {
+                const isActive = state.dragging === pin.id || state.hovering === pin.id;
+                const r = isActive ? 10 : 8;
+
+                ctx.save();
+                // Radar halo
+                ctx.beginPath();
+                ctx.arc(pin.pt.px, pin.pt.py, r + 6, 0, Math.PI * 2);
+                ctx.fillStyle = pin.halo;
+                ctx.fill();
+
+                // Pin body
+                ctx.beginPath();
+                ctx.arc(pin.pt.px, pin.pt.py, r, 0, Math.PI * 2);
+                ctx.fillStyle = pin.color;
+                ctx.fill();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+
+                // Coordinate tag above or below pin
+                const tagY = pin.pt.py < m.top + 32 ? pin.pt.py + 22 : pin.pt.py - 20;
+                drawPill(`${pin.id}(${fmtNum(pin.x)}, ${fmtNum(pin.y)})`, pin.pt.px, tagY, '#0f172a', '#f8fafc');
+                ctx.restore();
+            });
+        }
+
+        // Update Inputs, Quadrant Badges, and Real-time KaTeX Solution Steps
+        function updateDashboard() {
+            document.getElementById('inpX1').value = state.x1;
+            document.getElementById('inpY1').value = state.y1;
+            document.getElementById('inpX2').value = state.x2;
+            document.getElementById('inpY2').value = state.y2;
+
+            document.getElementById('quadA').textContent = getQuadrantLabel(state.x1, state.y1);
+            document.getElementById('quadB').textContent = getQuadrantLabel(state.x2, state.y2);
+
+            const dxRaw = state.x2 - state.x1;
+            const dyRaw = state.y2 - state.y1;
+            const a = Math.abs(dxRaw);
+            const b = Math.abs(dyRaw);
+            const dSq = a * a + b * b;
+            const d = Math.sqrt(dSq);
+            const radInfo = simplifyRadical(dSq);
+
+            const cornerTag = document.getElementById('cornerPointTag');
+            if (a > 0 && b > 0) {
+                cornerTag.innerHTML = `จุดมุมฉาก $C(${fmtNum(state.x2)}, ${fmtNum(state.y1)})$`;
+            } else if (a === 0 && b === 0) {
+                cornerTag.innerHTML = `จุด $A$ และ $B$ ทับกันพอดี`;
+            } else {
+                cornerTag.innerHTML = `จุดอยู่บนแนวเส้นตรงเดียวกัน`;
+            }
+
+            const stepsEl = document.getElementById('calculationStepsBox');
+
+            const exactResultLatex = radInfo.isExact
+                ? `d = ${radInfo.latex} \\text{ หน่วย}`
+                : `d = ${radInfo.latex} \\approx ${d.toFixed(2)} \\text{ หน่วย}`;
+
+            stepsEl.innerHTML = `
+                <!-- Step 1: Horizontal & Vertical Legs -->
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
+                        <div class="text-[11px] font-heading font-bold text-emerald-800">ฐานแนวนอน ($a = \\Delta x$)</div>
+                        <div class="text-xs sm:text-sm font-medium text-emerald-950 mt-0.5">
+                            $\\vert ${fmtNum(state.x2)} - ${fmtParen(state.x1)} \\vert = ${fmtNum(a)}$
+                        </div>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200">
+                        <div class="text-[11px] font-heading font-bold text-amber-800">สูงแนวตั้ง ($b = \\Delta y$)</div>
+                        <div class="text-xs sm:text-sm font-medium text-amber-950 mt-0.5">
+                            $\\vert ${fmtNum(state.y2)} - ${fmtParen(state.y1)} \\vert = ${fmtNum(b)}$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Distance Formula Substitution -->
+                <div class="p-3 rounded-lg bg-white border border-slate-200 space-y-1.5">
+                    <div class="text-xs font-heading font-bold text-slate-500">แทนค่าในสูตรระยะทางพีทาโกรัส:</div>
+                    <div class="text-xs sm:text-sm overflow-x-auto">
+                        $d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$
+                    </div>
+                    <div class="text-xs sm:text-sm overflow-x-auto">
+                        $d = \\sqrt{(${fmtNum(state.x2)} - ${fmtParen(state.x1)})^2 + (${fmtNum(state.y2)} - ${fmtParen(state.y1)})^2}$
+                    </div>
+                    <div class="text-xs sm:text-sm">
+                        $d = \\sqrt{${fmtNum(a)}^2 + ${fmtNum(b)}^2} = \\sqrt{${fmtNum(a * a)} + ${fmtNum(b * b)}} = \\sqrt{${fmtNum(dSq)}}$
+                    </div>
+                </div>
+
+                <!-- Step 3: Final Distance Output -->
+                <div class="p-3.5 rounded-xl bg-blue-600 text-white shadow-2xs flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-[11px] font-heading text-blue-100">ระยะห่างระหว่างจุด $A$ และ $B$</div>
+                        <div class="text-base sm:text-lg font-bold mt-0.5">$${exactResultLatex}$</div>
+                    </div>
+                    <span class="text-xs font-heading font-semibold px-2.5 py-1 rounded-lg bg-white/15 border border-white/20 shrink-0">
+                        ${radInfo.isExact ? 'จำนวนลงตัว' : 'ติดรากที่สอง'}
+                    </span>
+                </div>
+            `;
+
+            renderMath(document.getElementById('calculationStepsBox').parentElement);
+            drawRadar();
+        }
+
+        // Preset & Input Handlers
+        function setPoints(x1, y1, x2, y2) {
+            state.x1 = x1;
+            state.y1 = y1;
+            state.x2 = x2;
+            state.y2 = y2;
+            updateDashboard();
+        }
+
+        function onInputCoordChange() {
+            const x1 = parseFloat(document.getElementById('inpX1').value);
+            const y1 = parseFloat(document.getElementById('inpY1').value);
+            const x2 = parseFloat(document.getElementById('inpX2').value);
+            const y2 = parseFloat(document.getElementById('inpY2').value);
+
+            if (!isNaN(x1)) state.x1 = Math.max(GRID_MIN, Math.min(GRID_MAX, x1));
+            if (!isNaN(y1)) state.y1 = Math.max(GRID_MIN, Math.min(GRID_MAX, y1));
+            if (!isNaN(x2)) state.x2 = Math.max(GRID_MIN, Math.min(GRID_MAX, x2));
+            if (!isNaN(y2)) state.y2 = Math.max(GRID_MIN, Math.min(GRID_MAX, y2));
+
+            updateDashboard();
+        }
+
+        function toggleSnap() {
+            state.snap = document.getElementById('snapToggle').checked;
+            if (state.snap) {
+                state.x1 = Math.round(state.x1);
+                state.y1 = Math.round(state.y1);
+                state.x2 = Math.round(state.x2);
+                state.y2 = Math.round(state.y2);
+                updateDashboard();
+            }
+        }
+
+        // Pointer Dragging Interaction (Mouse & Touch)
+        function getPointerPixel(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                px: clientX - rect.left,
+                py: clientY - rect.top
+            };
+        }
+
+        function hitTestPin(px, py) {
+            const m = getGridMetrics();
+            const pA = mathToPixel(state.x1, state.y1, m);
+            const pB = mathToPixel(state.x2, state.y2, m);
+            const hitR = 24;
+            if (Math.hypot(px - pA.px, py - pA.py) <= hitR) return 'A';
+            if (Math.hypot(px - pB.px, py - pB.py) <= hitR) return 'B';
+            return null;
+        }
+
+        function handlePointerDown(e) {
+            const { px, py } = getPointerPixel(e);
+            const hit = hitTestPin(px, py);
+            if (hit) {
+                state.dragging = hit;
+                drawRadar();
+            }
+        }
+
+        function handlePointerMove(e) {
+            const { px, py } = getPointerPixel(e);
+            const m = getGridMetrics();
+
+            // Update live cursor coordinate readout
+            const hoverMath = pixelToMath(px, py, m);
+            document.getElementById('quadrantReadout').textContent = `ตำแหน่งเมาส์: (${hoverMath.x}, ${hoverMath.y})`;
+
+            if (!state.dragging) {
+                const hit = hitTestPin(px, py);
+                if (hit !== state.hovering) {
+                    state.hovering = hit;
+                    canvas.style.cursor = hit ? 'grab' : 'crosshair';
+                    drawRadar();
+                }
+                return;
+            }
+
+            if (e.cancelable) e.preventDefault();
+            canvas.style.cursor = 'grabbing';
+
+            const newCoords = pixelToMath(px, py, m);
+            if (state.dragging === 'A') {
+                state.x1 = newCoords.x;
+                state.y1 = newCoords.y;
+            } else if (state.dragging === 'B') {
+                state.x2 = newCoords.x;
+                state.y2 = newCoords.y;
+            }
+            updateDashboard();
+        }
+
+        function handlePointerUp() {
+            if (state.dragging) {
+                state.dragging = null;
+                canvas.style.cursor = state.hovering ? 'grab' : 'crosshair';
+                drawRadar();
+            }
+        }
+
+        canvas.addEventListener('mousedown', handlePointerDown);
+        window.addEventListener('mousemove', handlePointerMove);
+        window.addEventListener('mouseup', handlePointerUp);
+
+        canvas.addEventListener('touchstart', handlePointerDown, { passive: false });
+        window.addEventListener('touchmove', handlePointerMove, { passive: false });
+        window.addEventListener('touchend', handlePointerUp);
+
+        // High-DPI Resize Handler
+        function resizeRadarCanvas() {
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawRadar();
+        }
+
+        // Q&A Toggle Functions
+        function toggleSingleAnswer(id, btn) {
+            const box = document.getElementById(id);
+            const isHidden = box.classList.contains('hidden');
+            if (isHidden) {
+                box.classList.remove('hidden');
+                btn.textContent = 'ซ่อนเฉลย';
+                renderMath(box);
+            } else {
+                box.classList.add('hidden');
+                btn.textContent = 'ดูเฉลย';
+            }
+        }
+
+        function toggleSectionAnswers(prefix) {
+            const containerId = prefix === 'exp' ? 'expQuestionsContainer' : 'sumQuestionsContainer';
+            const toggleBtnId = prefix === 'exp' ? 'btnToggleAllExp' : 'btnToggleAllSum';
+            const sectionContainer = document.getElementById(containerId);
+            const boxes = sectionContainer.querySelectorAll('.answer-box');
+            const buttons = sectionContainer.querySelectorAll('button');
+            const mainBtn = document.getElementById(toggleBtnId);
+
+            let hasHidden = false;
+            boxes.forEach(b => {
+                if (b.classList.contains('hidden')) hasHidden = true;
+            });
+
+            boxes.forEach(b => {
+                if (hasHidden) b.classList.remove('hidden');
+                else b.classList.add('hidden');
+            });
+
+            buttons.forEach(btn => {
+                btn.textContent = hasHidden ? 'ซ่อนเฉลย' : 'ดูเฉลย';
+            });
+
+            mainBtn.textContent = hasHidden ? 'ซ่อนเฉลยทั้งหมด' : 'แสดงเฉลยทั้งหมด';
+            if (hasHidden) renderMath(sectionContainer);
+        }
+
+        // Initialize on Window Load
+        window.addEventListener('resize', resizeRadarCanvas);
+        window.onload = function () {
+            renderMath(document.body);
+            resizeRadarCanvas();
+            updateDashboard();
+        };
+    </script>
+</body>
+</html>

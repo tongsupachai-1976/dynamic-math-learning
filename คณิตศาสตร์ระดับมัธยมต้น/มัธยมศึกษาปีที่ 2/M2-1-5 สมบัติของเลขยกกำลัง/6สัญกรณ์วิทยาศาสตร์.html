@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 6: สัญกรณ์วิทยาศาสตร์และการคำนวณตัวเลขขนาดใหญ่/เล็กมาก</title>
+    
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- KaTeX สำหรับแสดงผลคณิตศาสตร์ที่แม่นยำ 100% -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {
+        delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false}
+        ],
+        throwOnError: false
+    });"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            scroll-behavior: smooth;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        .katex {
+            font-size: 1.12em;
+        }
+        .math-display-lg .katex {
+            font-size: 1.35em;
+        }
+
+        /* เอฟเฟกต์เรืองแสงเมื่ออยู่ในช่วง 1 <= A < 10 */
+        @keyframes validPulse {
+            0%, 100% { box-shadow: 0 0 18px rgba(16, 185, 129, 0.35); }
+            50% { box-shadow: 0 0 32px rgba(16, 185, 129, 0.75); }
+        }
+        .valid-glow {
+            animation: validPulse 2.2s infinite;
+        }
+
+        /* สไตล์ของจุดทศนิยมที่ลากได้ */
+        .decimal-handle {
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+            transition: transform 0.15s ease, background-color 0.2s ease;
+        }
+        .decimal-handle:active {
+            cursor: grabbing;
+            transform: scale(1.18);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 !py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-cyan-600 to-emerald-500 flex items-center justify-center text-white font-heading font-bold shadow-md text-sm">
+                    $10^n$
+                </div>
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-cyan-600 block">คณิตศาสตร์พื้นฐาน</span>
+                    <span class="font-heading font-bold text-slate-800 text-sm sm:text-base">แผนที่ 6: สัญกรณ์วิทยาศาสตร์</span>
+                </div>
+            </div>
+            <div class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-sm font-heading">
+                <a href="#objectives" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-white transition">จุดประสงค์</a>
+                <a href="#summary" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-white transition">สรุปเนื้อหา</a>
+                <a href="#simulator" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-medium shadow-sm">โมเดลเลื่อนจุด</a>
+                <a href="#lab-questions" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-white transition">คำถามทดลอง</a>
+                <a href="#quiz" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-white transition">คำถามสรุป</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Header -->
+    <header class="bg-gradient-to-br from-slate-950 via-indigo-950 to-cyan-950 text-white relative overflow-hidden">
+        <div class="absolute inset-0 opacity-25 pointer-events-none">
+            <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-cyan-500 blur-3xl"></div>
+            <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-emerald-500 blur-3xl"></div>
+        </div>
+
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
+            <div class="py-4 sm:py-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                <div class="space-y-3 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 text-xs sm:text-sm font-heading font-medium">
+                        <i data-lucide="telescope" class="w-4 h-4"></i>
+                        <span>จากระดับจุลทรรศน์สู่ระดับจักรวาล (Micro to Macro Scale)</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl lg:text-5xl font-heading font-bold leading-tight tracking-tight">
+                        แผนที่ 6: สัญกรณ์วิทยาศาสตร์
+                        <span class="block text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-300 to-emerald-300 text-xl sm:text-3xl mt-1">
+                            และการคำนวณตัวเลขขนาดใหญ่/เล็กมาก
+                        </span>
+                    </h1>
+                    <p class="text-slate-300 text-base sm:text-lg leading-relaxed pt-1">
+                        ย่อขนาดตัวเลขหลักร้อยล้านของระยะทางระหว่างดวงดาว และขยายตัวเลขทศนิยมจิ๋วของเชื้อไวรัส ให้เขียนและคำนวณได้ง่ายดายด้วยรูปมาตรฐาน $A \times 10^n$
+                    </p>
+                </div>
+
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 w-full lg:w-auto shrink-0 space-y-2">
+                    <div class="text-xs text-emerald-300 font-heading uppercase tracking-wider">รูปมาตรฐาน (Scientific Notation)</div>
+                    <div class="text-2xl sm:text-3xl font-bold text-white text-center py-1">
+                        $$A \times 10^n$$
+                    </div>
+                    <div class="text-xs sm:text-sm text-cyan-200 text-center">
+                        เมื่อ $1 \le A < 10$ และ $n$ เป็นจำนวนเต็ม
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="space-y-2">
+
+        <!-- Section 1: จุดประสงค์การเรียนรู้ -->
+        <section id="objectives" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="target" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-heading font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+                        <p class="text-sm text-slate-500">ทักษะสำคัญที่ผู้เรียนจะทำได้เมื่อศึกษาแผนที่การเรียนรู้นี้จบ</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                    <div class="p-5 rounded-2xl bg-gradient-to-b from-slate-50 to-white border border-slate-200/80 hover:border-indigo-300 transition">
+                        <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-heading font-bold flex items-center justify-center text-sm mb-3">1</div>
+                        <p class="text-slate-700 leading-relaxed text-base">
+                            เขียนจำนวนที่มีค่ามากๆ หรือน้อยมากๆ ให้อยู่ในรูปสัญกรณ์วิทยาศาสตร์ <strong class="text-indigo-700">$A \times 10^n$</strong> เมื่อ <strong class="text-indigo-700">$1 \le A < 10$</strong> และ $n$ เป็นจำนวนเต็มได้
+                        </p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-gradient-to-b from-slate-50 to-white border border-slate-200/80 hover:border-cyan-300 transition">
+                        <div class="w-8 h-8 rounded-xl bg-cyan-600 text-white font-heading font-bold flex items-center justify-center text-sm mb-3">2</div>
+                        <p class="text-slate-700 leading-relaxed text-base">
+                            แปลงจำนวนจากรูปสัญกรณ์วิทยาศาสตร์กลับเป็น<strong class="text-cyan-700">จำนวนเต็มหรือทศนิยมปกติ</strong>ได้
+                        </p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-gradient-to-b from-slate-50 to-white border border-slate-200/80 hover:border-emerald-300 transition">
+                        <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-heading font-bold flex items-center justify-center text-sm mb-3">3</div>
+                        <p class="text-slate-700 leading-relaxed text-base">
+                            คำนวณ<strong class="text-emerald-700">การคูณและการหาร</strong>จำนวนที่อยู่ในรูปสัญกรณ์วิทยาศาสตร์ได้
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: สรุปเนื้อหา -->
+        <section id="summary" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8 space-y-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="book-open" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-heading font-bold text-slate-900">สรุปเนื้อหา: หลักการเขียนสัญกรณ์วิทยาศาสตร์</h2>
+                        <p class="text-sm text-slate-500">กฎเหล็ก 2 ข้อในการเลื่อนจุดทศนิยมเพื่อให้ได้ค่า $A$ ในช่วง $1 \le A < 10$</p>
+                    </div>
+                </div>
+
+                <!-- Definition Banner -->
+                <div class="rounded-2xl bg-gradient-to-r from-indigo-50 via-cyan-50 to-emerald-50 border border-cyan-200/80 p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <span class="inline-block px-3 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-heading font-semibold">บทนิยาม</span>
+                        <h3 class="font-heading font-bold text-lg text-slate-900">สัญกรณ์วิทยาศาสตร์ (Scientific Notation)</h3>
+                        <p class="text-slate-700 text-base leading-relaxed">
+                            คือการเขียนจำนวนให้อยู่ในรูป $A \times 10^n$ โดยที่ $1 \le A < 10$ และ $n$ เป็นจำนวนเต็ม
+                        </p>
+                    </div>
+                    <div class="bg-white px-6 py-4 rounded-2xl border border-indigo-100 shadow-sm shrink-0 text-center math-display-lg text-indigo-950">
+                        $$A \times 10^n \quad (1 \le A < 10)$$
+                    </div>
+                </div>
+
+                <!-- Left vs Right Shift Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Shift Left -->
+                    <div class="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50/60 to-white p-6 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 font-heading text-xs font-semibold">
+                                <i data-lucide="arrow-left" class="w-4 h-4"></i> เลื่อนจุดไปทางซ้าย
+                            </span>
+                            <span class="text-xs font-heading text-slate-500">ใช้กับจำนวนที่มีค่ามาก (Macro)</span>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed text-base">
+                            การเลื่อนจุดทศนิยมไปทาง <strong class="text-indigo-700">ซ้าย $k$ ตำแหน่ง</strong> ทำให้เลขชี้กำลังของ $10$ <strong class="text-emerald-600">เพิ่มขึ้น $+k$</strong>
+                        </p>
+                        <div class="bg-white rounded-xl p-4 border border-indigo-100 text-center space-y-1">
+                            <div class="text-xs text-slate-400">ตัวอย่าง: เลื่อนซ้าย 5 ตำแหน่ง</div>
+                            <div class="text-lg font-bold text-indigo-900">$$450,000 = 4.5 \times 10^5$$</div>
+                        </div>
+                    </div>
+
+                    <!-- Shift Right -->
+                    <div class="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50/60 to-white p-6 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-100 text-cyan-800 font-heading text-xs font-semibold">
+                                เลื่อนจุดไปทางขวา <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </span>
+                            <span class="text-xs font-heading text-slate-500">ใช้กับจำนวนที่มีค่าน้อย (Micro)</span>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed text-base">
+                            การเลื่อนจุดทศนิยมไปทาง <strong class="text-cyan-700">ขวา $k$ ตำแหน่ง</strong> ทำให้เลขชี้กำลังของ $10$ <strong class="text-rose-600">ลดลง $-k$</strong>
+                        </p>
+                        <div class="bg-white rounded-xl p-4 border border-cyan-100 text-center space-y-1">
+                            <div class="text-xs text-slate-400">ตัวอย่าง: เลื่อนขวา 4 ตำแหน่ง</div>
+                            <div class="text-lg font-bold text-cyan-900">$$0.00032 = 3.2 \times 10^{-4}$$</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: โมเดลอินเทอร์แรกทีฟ "กล้องจุลทรรศน์และกล้องโทรทรรศน์เลื่อนจุด" -->
+        <section id="simulator" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-slate-950 text-white rounded-3xl shadow-xl border border-cyan-500/30 overflow-hidden">
+                <!-- Header & Mode Switcher -->
+                <div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-cyan-950 px-6 sm:px-8 py-6 border-b border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex items-start sm:items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 to-emerald-500 flex items-center justify-center text-slate-950 shrink-0 shadow-lg shadow-cyan-500/30">
+                            <i data-lucide="microscope" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-heading font-semibold text-cyan-400 uppercase tracking-wider">Interactive Micro-Macro Lab</div>
+                            <h2 class="text-xl sm:text-2xl font-heading font-bold text-white">
+                                กล้องจุลทรรศน์และกล้องโทรทรรศน์เลื่อนจุด <span class="text-cyan-300 font-normal text-base block sm:inline">(Micro-Macro Decimal Shifter)</span>
+                            </h2>
+                        </div>
+                    </div>
+
+                    <!-- Mode Tabs -->
+                    <div class="flex bg-slate-900/90 p-1.5 rounded-2xl border border-slate-700/80 self-start lg:self-auto">
+                        <button type="button" id="tabShifter" onclick="switchLabMode('shifter')"
+                            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-cyan-500 text-slate-950 shadow transition cursor-pointer">
+                            🔭 โหมดเลื่อนจุดทศนิยม
+                        </button>
+                        <button type="button" id="tabCalc" onclick="switchLabMode('calc')"
+                            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+                            ⚡ โหมดคูณ/หาร & สเกลเปรียบเทียบ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MODE A: MICRO-MACRO DECIMAL SHIFTER -->
+                <div id="modeShifterPanel" class="p-6 sm:p-8 space-y-6">
+                    <!-- Presets & Number Input -->
+                    <div class="space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label class="text-xs font-heading uppercase tracking-wider text-slate-400">เลือกตัวอย่างจากใบกิจกรรม หรือพิมพ์ตัวเลขยาวๆ ของคุณเอง:</label>
+                            <span class="text-xs text-emerald-400 font-heading">เป้าหมาย: ทำให้กรอบเปลี่ยนเป็นสีเขียว ($1 \le A < 10$)</span>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="loadNumberIntoShifter('78500000', 'เลขทดลองข้อ 1')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 border border-slate-700 text-xs sm:text-sm font-mono transition cursor-pointer">
+                                78,500,000
+                            </button>
+                            <button type="button" onclick="loadNumberIntoShifter('0.0000091', 'ขนาดไวรัส / ทดลองข้อ 2')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-cyan-600 border border-slate-700 text-xs sm:text-sm font-mono transition cursor-pointer">
+                                0.0000091 (ไวรัส)
+                            </button>
+                            <button type="button" onclick="loadNumberIntoShifter('149600000', 'ระยะทางโลก-ดวงอาทิตย์')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 border border-slate-700 text-xs sm:text-sm font-mono transition cursor-pointer">
+                                149,600,000 (โลก-ดวงอาทิตย์)
+                            </button>
+                            <button type="button" onclick="loadNumberIntoShifter('0.0000025', 'ความยาวแบคทีเรีย')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-cyan-600 border border-slate-700 text-xs sm:text-sm font-mono transition cursor-pointer">
+                                0.0000025 (แบคทีเรีย)
+                            </button>
+                            <button type="button" onclick="loadNumberIntoShifter('450000', 'ตัวอย่างในบทเรียน')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 border border-slate-700 text-xs sm:text-sm font-mono transition cursor-pointer">
+                                450,000
+                            </button>
+                            <button type="button" onclick="loadNumberIntoShifter('0.00032', 'ตัวอย่างในบทเรียน')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-cyan-600 border border-slate-700 text-xs sm:text-sm font-mono transition cursor-pointer">
+                                0.00032
+                            </button>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                            <div class="relative flex-1">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-heading">ป้อนตัวเลข:</span>
+                                <input type="text" id="rawNumberInput" value="78500000" placeholder="เช่น 78500000 หรือ 0.0000091"
+                                    class="w-full pl-24 pr-4 py-3 rounded-2xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/30 text-white font-mono text-base sm:text-lg outline-none transition">
+                            </div>
+                            <button type="button" onclick="applyCustomNumber()"
+                                class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-heading font-semibold text-sm sm:text-base transition cursor-pointer shrink-0">
+                                นำตัวเลขเข้ากล้อง
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Digit Track & Draggable Decimal Point -->
+                    <div id="shifterViewport" class="rounded-2xl bg-slate-900/95 border-2 border-slate-700 p-5 sm:p-8 transition-all duration-300 space-y-6">
+                        <!-- Top Lens Status -->
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <span id="lensIconBadge" class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-heading font-semibold">
+                                    🔭 โหมดกล้องโทรทรรศน์ (ค่ามาก)
+                                </span>
+                                <span id="contextLabel" class="text-xs text-slate-400">เลขทดลองข้อ 1</span>
+                            </div>
+                            <button type="button" onclick="resetDecimalPosition()" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 transition cursor-pointer">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> รีเซ็ตจุดทศนิยมกลับตำแหน่งเดิม
+                            </button>
+                        </div>
+
+                        <!-- Instruction hint -->
+                        <div class="text-center text-xs sm:text-sm text-cyan-300/90 font-heading">
+                            👆 <strong>คลิกลากปุ่มจุดสีฟ้า (•)</strong> ไปทางซ้ายหรือขวา หรือใช้ปุ่มลูกศรด้านล่างเพื่อเลื่อนจุดทีละตำแหน่ง
+                        </div>
+
+                        <!-- Digit Rail Container -->
+                        <div class="overflow-x-auto py-4 flex justify-center">
+                            <div id="digitTrack" class="inline-flex items-center select-none px-4 py-3 rounded-2xl bg-slate-950/90 border border-slate-800 shadow-inner">
+                                <!-- Digits and Draggable Decimal Slot injected by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Step Control Buttons -->
+                        <div class="flex items-center justify-center gap-4">
+                            <button type="button" onclick="shiftDecimal(-1)"
+                                class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-indigo-600 border border-slate-700 text-white font-heading text-sm font-medium flex items-center gap-2 transition active:scale-95 cursor-pointer">
+                                <i data-lucide="arrow-left" class="w-4 h-4"></i> เลื่อนซ้าย 1 ก้าว ($n+1$)
+                            </button>
+                            <button type="button" onclick="shiftDecimal(1)"
+                                class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-cyan-600 border border-slate-700 text-white font-heading text-sm font-medium flex items-center gap-2 transition active:scale-95 cursor-pointer">
+                                เลื่อนขวา 1 ก้าว ($n-1$) <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <!-- Live Telemetry Readout Cards -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                            <!-- Counter Card -->
+                            <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-4 flex flex-col justify-center items-center text-center">
+                                <span class="text-xs font-heading text-slate-400 uppercase tracking-wider mb-1">ตัวนับจำนวนก้าวที่เลื่อน</span>
+                                <div id="stepCounterDisplay" class="text-lg sm:text-xl font-heading font-bold text-cyan-300">
+                                    ยังไม่เลื่อนจุด (0 ตำแหน่ง)
+                                </div>
+                                <span id="stepRuleHint" class="text-xs text-slate-500 mt-1">เลขชี้กำลังยังไม่เปลี่ยนแปลง</span>
+                            </div>
+
+                            <!-- Live Scientific Notation Output -->
+                            <div id="sciResultCard" class="rounded-2xl bg-slate-950/80 border-2 border-amber-500/50 p-4 flex flex-col justify-center items-center text-center transition-all">
+                                <span class="text-xs font-heading text-slate-400 uppercase tracking-wider mb-1">รูปสัญกรณ์ปัจจุบัน ($A \times 10^n$)</span>
+                                <div id="liveSciOutput" class="text-2xl sm:text-3xl font-bold text-amber-300 py-1">
+                                    <!-- KaTeX rendered dynamically -->
+                                </div>
+                                <span id="validStatusText" class="text-xs font-heading font-semibold text-amber-400 mt-1">
+                                    ⚠️ ค่า $A$ ยังไม่อยู่ในช่วง $1 \le A < 10$
+                                </span>
+                            </div>
+
+                            <!-- Scale Indicator Card -->
+                            <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-4 flex flex-col justify-center">
+                                <div class="flex justify-between text-[11px] font-heading text-slate-400 mb-2">
+                                    <span>🔬 จุลทรรศน์ ($10^{-9}$)</span>
+                                    <span>มนุษย์ ($10^0$)</span>
+                                    <span>🔭 จักรวาล ($10^{12}$)</span>
+                                </div>
+                                <div class="relative w-full h-3 rounded-full bg-gradient-to-r from-cyan-500 via-emerald-500 to-indigo-500 p-0.5">
+                                    <div id="scaleMarker" class="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-white border-2 border-slate-950 shadow-md transition-all duration-300" style="left: 50%;"></div>
+                                </div>
+                                <div id="scaleCompareText" class="text-xs text-center text-slate-300 mt-2 font-heading">
+                                    ระดับสเกล: $10^0$ (ขนาดปกติ)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODE B: MULTIPLY / DIVIDE & SCALE COMPARISON -->
+                <div id="modeCalcPanel" class="hidden p-6 sm:p-8 space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Left: Multiply/Divide Normalizer Lab -->
+                        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-5">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-heading font-bold text-lg text-cyan-300 flex items-center gap-2">
+                                    <i data-lucide="calculator" class="w-5 h-5"></i>
+                                    <span>ห้องปฏิบัติการปรับฐานการคูณ/หาร</span>
+                                </h3>
+                                <span class="text-xs bg-indigo-500/20 text-indigo-300 px-2.5 py-1 rounded-full border border-indigo-500/30">ทดลองข้อ 4</span>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="text-xs text-slate-400 font-heading">เลือกโจทย์การคูณหรือการหาร:</label>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" onclick="loadCalcPreset(2, 5, 6, 4, 'mul')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 border border-slate-700 text-xs font-medium transition cursor-pointer">
+                                        $(2 \times 10^5) \times (6 \times 10^4)$
+                                    </button>
+                                    <button type="button" onclick="loadCalcPreset(4, 7, 5.2, -3, 'mul')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 border border-slate-700 text-xs font-medium transition cursor-pointer">
+                                        $(4 \times 10^7) \times (5.2 \times 10^{-3})$
+                                    </button>
+                                    <button type="button" onclick="loadCalcPreset(7.2, 8, 2.4, -2, 'div')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-cyan-600 border border-slate-700 text-xs font-medium transition cursor-pointer">
+                                        $\frac{7.2 \times 10^8}{2.4 \times 10^{-2}}$
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="calcWorkspace" class="rounded-2xl bg-slate-950 border border-slate-800 p-5 space-y-4">
+                                <!-- Dynamic calculation steps injected by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Right: Micro-Macro Scale Comparator (สำหรับทดลองข้อ 5) -->
+                        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-5">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-heading font-bold text-lg text-emerald-300 flex items-center gap-2">
+                                    <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+                                    <span>เครื่องเปรียบเทียบขนาดบนสเกล</span>
+                                </h3>
+                                <span class="text-xs bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-full border border-emerald-500/30">ทดลองข้อ 5</span>
+                            </div>
+
+                            <p class="text-sm text-slate-300 leading-relaxed">
+                                เปรียบเทียบค่าของ <strong class="text-cyan-300">$4.5 \times 10^{-6}$</strong> กับ <strong class="text-indigo-300">$8.2 \times 10^{-7}$</strong> บนเส้นจำนวนระดับจุลทรรศน์:
+                            </p>
+
+                            <div class="space-y-4 bg-slate-950 rounded-2xl p-5 border border-slate-800">
+                                <!-- Item 1 -->
+                                <div class="space-y-1.5">
+                                    <div class="flex justify-between text-sm">
+                                        <span class="font-bold text-cyan-300">$4.5 \times 10^{-6} = 0.0000045$</span>
+                                        <span class="text-xs text-emerald-400 font-heading font-semibold">ใหญ่กว่า 5.49 เท่า!</span>
+                                    </div>
+                                    <div class="w-full h-4 bg-slate-800 rounded-full overflow-hidden p-0.5">
+                                        <div class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 rounded-full" style="width: 85%;"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Item 2 -->
+                                <div class="space-y-1.5">
+                                    <div class="flex justify-between text-sm">
+                                        <span class="font-bold text-indigo-300">$8.2 \times 10^{-7} = 0.00000082$</span>
+                                        <span class="text-xs text-slate-400 font-heading">เล็กกว่า (ติดลบมากกว่า)</span>
+                                    </div>
+                                    <div class="w-full h-4 bg-slate-800 rounded-full overflow-hidden p-0.5">
+                                        <div class="h-full bg-indigo-500 rounded-full" style="width: 15.5%;"></div>
+                                    </div>
+                                </div>
+
+                                <div class="pt-2 border-t border-slate-800 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                    💡 <strong>เคล็ดลับการดูสเกล:</strong> ให้ดูเลขชี้กำลังของ $10$ ก่อนเสมอ! เนื่องจาก $-6 > -7$ ดังนั้น $10^{-6}$ มีค่ามากกว่า $10^{-7}$ ถึง $10$ เท่า ทำให้ $4.5 \times 10^{-6}$ มีค่ามากกว่า $8.2 \times 10^{-7}$
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: คำถามหลังการทดลอง (5 ข้อ) -->
+        <section id="lab-questions" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="flask-conical" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-heading font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                            <p class="text-sm text-slate-500">ทดลองลากจุดทศนิยมในโมเดลด้านบน แล้วคลิกดูแนวคำตอบเพื่อตรวจสอบความเข้าใจ</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="toggleAllLabAnswers()" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-heading text-sm font-medium transition cursor-pointer">
+                        เปิด/ปิด เฉลยทั้งหมด
+                    </button>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Q1 -->
+                    <div class="border border-slate-200 rounded-2xl overflow-hidden transition hover:border-indigo-300">
+                        <button type="button" onclick="toggleLabCard(1)" class="w-full p-5 text-left flex items-start justify-between gap-4 bg-slate-50/60 hover:bg-slate-50 transition cursor-pointer">
+                            <div class="flex items-start gap-3.5">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                <span class="font-medium text-slate-800 text-base leading-relaxed">
+                                    เมื่อพิมพ์เลข $78,500,000$ ต้องลากจุดทศนิยมไปทางซ้ายกี่ตำแหน่งเพื่อให้ตัวเลขเปลี่ยนเป็นสีเขียว และได้ค่า $n$ เป็นเท่าใด?
+                                </span>
+                            </div>
+                            <i data-lucide="chevron-down" id="lab-icon-1" class="w-5 h-5 text-slate-400 shrink-0 mt-1 transition-transform"></i>
+                        </button>
+                        <div id="lab-ans-1" class="hidden px-5 pb-5 pt-3 bg-white border-t border-slate-100 text-slate-700 space-y-2">
+                            <div class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-heading font-semibold">แนวคำตอบ</div>
+                            <p class="leading-relaxed">
+                                ต้องลากจุดทศนิยมจากท้ายสุดไปทาง <strong>ซ้าย $7$ ตำแหน่ง</strong> (มาอยู่ระหว่างเลข $7$ กับ $8$) เพื่อให้ได้ค่า $A = 7.85$ ซึ่งอยู่ในช่วง $1 \le A < 10$ ตัวเลขจึงเปลี่ยนเป็นสีเขียว และได้ค่า <strong>$n = 7$</strong> เขียนเป็น $7.85 \times 10^7$
+                            </p>
+                            <button type="button" onclick="sendToShifter('78500000', 'คำถามทดลองข้อ 1')" class="mt-1 inline-flex items-center gap-1.5 text-xs font-heading font-semibold text-cyan-600 hover:text-cyan-800 cursor-pointer">
+                                <i data-lucide="play-circle" class="w-4 h-4"></i> ทดลองลากจุดเลข $78,500,000$ ในโมเดล
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Q2 -->
+                    <div class="border border-slate-200 rounded-2xl overflow-hidden transition hover:border-indigo-300">
+                        <button type="button" onclick="toggleLabCard(2)" class="w-full p-5 text-left flex items-start justify-between gap-4 bg-slate-50/60 hover:bg-slate-50 transition cursor-pointer">
+                            <div class="flex items-start gap-3.5">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                <span class="font-medium text-slate-800 text-base leading-relaxed">
+                                    เมื่อพิมพ์เลข $0.0000091$ ต้องลากจุดทศนิยมไปทางขวาหรือซ้าย และค่าเลขชี้กำลัง $n$ เป็นจำนวนบวกหรือลบ?
+                                </span>
+                            </div>
+                            <i data-lucide="chevron-down" id="lab-icon-2" class="w-5 h-5 text-slate-400 shrink-0 mt-1 transition-transform"></i>
+                        </button>
+                        <div id="lab-ans-2" class="hidden px-5 pb-5 pt-3 bg-white border-t border-slate-100 text-slate-700 space-y-2">
+                            <div class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-heading font-semibold">แนวคำตอบ</div>
+                            <p class="leading-relaxed">
+                                ต้องลากจุดทศนิยมไปทาง <strong>ขวา $6$ ตำแหน่ง</strong> (มาอยู่ระหว่างเลข $9$ กับ $1$ ได้ $A = 9.1$) และค่าเลขชี้กำลัง $n$ เป็น <strong>จำนวนลบ</strong> คือ <strong>$n = -6$</strong> เขียนเป็น $9.1 \times 10^{-6}$
+                            </p>
+                            <button type="button" onclick="sendToShifter('0.0000091', 'คำถามทดลองข้อ 2')" class="mt-1 inline-flex items-center gap-1.5 text-xs font-heading font-semibold text-cyan-600 hover:text-cyan-800 cursor-pointer">
+                                <i data-lucide="play-circle" class="w-4 h-4"></i> ทดลองลากจุดเลข $0.0000091$ ในโมเดล
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Q3 -->
+                    <div class="border border-slate-200 rounded-2xl overflow-hidden transition hover:border-indigo-300">
+                        <button type="button" onclick="toggleLabCard(3)" class="w-full p-5 text-left flex items-start justify-between gap-4 bg-slate-50/60 hover:bg-slate-50 transition cursor-pointer">
+                            <div class="flex items-start gap-3.5">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                <span class="font-medium text-slate-800 text-base leading-relaxed">
+                                    หากหยุดลากจุดทศนิยมที่ $78.5 \times 10^6$ ทำไมระบบจึงยังไม่เปลี่ยนเป็นสีเขียว?
+                                </span>
+                            </div>
+                            <i data-lucide="chevron-down" id="lab-icon-3" class="w-5 h-5 text-slate-400 shrink-0 mt-1 transition-transform"></i>
+                        </button>
+                        <div id="lab-ans-3" class="hidden px-5 pb-5 pt-3 bg-white border-t border-slate-100 text-slate-700 space-y-2">
+                            <div class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-heading font-semibold">แนวคำตอบ</div>
+                            <p class="leading-relaxed">
+                                เพราะค่าส่วนหน้า $A = 78.5$ ยังมีค่า <strong>มากกว่าหรือเท่ากับ $10$</strong> ($78.5 \ge 10$) ซึ่งผิดเงื่อนไขของสัญกรณ์วิทยาศาสตร์ที่กำหนดว่า $1 \le A < 10$ จึงต้องเลื่อนจุดไปทางซ้ายเพิ่มอีก $1$ ตำแหน่งให้เป็น $7.85 \times 10^7$
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Q4 -->
+                    <div class="border border-slate-200 rounded-2xl overflow-hidden transition hover:border-indigo-300">
+                        <button type="button" onclick="toggleLabCard(4)" class="w-full p-5 text-left flex items-start justify-between gap-4 bg-slate-50/60 hover:bg-slate-50 transition cursor-pointer">
+                            <div class="flex items-start gap-3.5">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                                <span class="font-medium text-slate-800 text-base leading-relaxed">
+                                    ในโหมดคูณสัญกรณ์วิทยาศาสตร์ $(2 \times 10^5) \times (6 \times 10^4)$ เมื่อคูณส่วนหน้าได้ $12 \times 10^9$ ต้องเลื่อนจุดทศนิยมเพิ่มเติมอย่างไรเพื่อให้ถูกต้องตามหลัก?
+                                </span>
+                            </div>
+                            <i data-lucide="chevron-down" id="lab-icon-4" class="w-5 h-5 text-slate-400 shrink-0 mt-1 transition-transform"></i>
+                        </button>
+                        <div id="lab-ans-4" class="hidden px-5 pb-5 pt-3 bg-white border-t border-slate-100 text-slate-700 space-y-2">
+                            <div class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-heading font-semibold">แนวคำตอบ</div>
+                            <p class="leading-relaxed">
+                                เนื่องจาก $12 \ge 10$ ต้องเลื่อนจุดทศนิยมของ $12$ ไปทาง <strong>ซ้าย $1$ ตำแหน่ง</strong> ให้กลายเป็น $1.2$ และเพิ่มเลขชี้กำลังของ $10$ ขึ้นอีก $+1$ (จาก $9$ เป็น $9 + 1 = 10$) ได้คำตอบที่ถูกต้องคือ <strong>$1.2 \times 10^{10}$</strong>
+                            </p>
+                            <button type="button" onclick="openCalcMode()" class="mt-1 inline-flex items-center gap-1.5 text-xs font-heading font-semibold text-cyan-600 hover:text-cyan-800 cursor-pointer">
+                                <i data-lucide="play-circle" class="w-4 h-4"></i> เปิดโหมดคูณ/หารในโมเดลเพื่อทดลองปรับฐาน
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Q5 -->
+                    <div class="border border-slate-200 rounded-2xl overflow-hidden transition hover:border-indigo-300">
+                        <button type="button" onclick="toggleLabCard(5)" class="w-full p-5 text-left flex items-start justify-between gap-4 bg-slate-50/60 hover:bg-slate-50 transition cursor-pointer">
+                            <div class="flex items-start gap-3.5">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                                <span class="font-medium text-slate-800 text-base leading-relaxed">
+                                    ระหว่าง $4.5 \times 10^{-6}$ กับ $8.2 \times 10^{-7}$ จำนวนใดมีค่ามากกว่ากันเมื่อเปรียบเทียบในสเกลของโมเดล?
+                                </span>
+                            </div>
+                            <i data-lucide="chevron-down" id="lab-icon-5" class="w-5 h-5 text-slate-400 shrink-0 mt-1 transition-transform"></i>
+                        </button>
+                        <div id="lab-ans-5" class="hidden px-5 pb-5 pt-3 bg-white border-t border-slate-100 text-slate-700 space-y-2">
+                            <div class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-heading font-semibold">แนวคำตอบ</div>
+                            <p class="leading-relaxed">
+                                <strong>$4.5 \times 10^{-6}$ มีค่ามากกว่า</strong> เพราะเมื่อพิจารณาเลขชี้กำลังของ $10$ พบว่า $-6 > -7$ (เมื่อเขียนเป็นทศนิยม $0.0000045 > 0.00000082$)
+                            </p>
+                            <button type="button" onclick="openCalcMode()" class="mt-1 inline-flex items-center gap-1.5 text-xs font-heading font-semibold text-cyan-600 hover:text-cyan-800 cursor-pointer">
+                                <i data-lucide="play-circle" class="w-4 h-4"></i> ดูกราฟเปรียบเทียบในโหมดสเกล
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: คำถามสรุป (5 ข้อ) -->
+        <section id="quiz" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-heading font-bold text-slate-900">คำถามสรุปวัดความเข้าใจ (5 ข้อ)</h2>
+                            <p class="text-sm text-slate-500">เลือกคำตอบที่ถูกต้องพร้อมศึกษาเฉลยวิธีทำละเอียดทีละขั้นตอน</p>
+                        </div>
+                    </div>
+                    <div class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-heading text-sm font-semibold">
+                        คะแนนสะสม: <span id="scoreText" class="text-emerald-600">0</span> / 5
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-6" id="quizContainer">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-white mt-8">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+            <div class="font-heading font-medium text-slate-700">
+                แผนที่ 6: สัญกรณ์วิทยาศาสตร์และการคำนวณตัวเลขขนาดใหญ่/เล็กมาก
+            </div>
+            <div>
+                สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • ความกว้างมาตรฐาน 1,152px
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        function renderMath(el) {
+            if (window.renderMathInElement) {
+                renderMathInElement(el || document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        /* =========================================================================
+           MODE SWITCHER
+           ========================================================================= */
+        function switchLabMode(mode) {
+            const tabShifter = document.getElementById('tabShifter');
+            const tabCalc = document.getElementById('tabCalc');
+            const panelShifter = document.getElementById('modeShifterPanel');
+            const panelCalc = document.getElementById('modeCalcPanel');
+
+            if (mode === 'shifter') {
+                tabShifter.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-cyan-500 text-slate-950 shadow transition cursor-pointer';
+                tabCalc.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold text-slate-300 hover:text-white transition cursor-pointer';
+                panelShifter.classList.remove('hidden');
+                panelCalc.classList.add('hidden');
+            } else {
+                tabCalc.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-cyan-500 text-slate-950 shadow transition cursor-pointer';
+                tabShifter.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold text-slate-300 hover:text-white transition cursor-pointer';
+                panelCalc.classList.remove('hidden');
+                panelShifter.classList.add('hidden');
+                renderMath(panelCalc);
+            }
+        }
+
+        function openCalcMode() {
+            switchLabMode('calc');
+            document.getElementById('simulator').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        /* =========================================================================
+           MICRO-MACRO DECIMAL SHIFTER ENGINE (รองรับการคลิกลากจุดทศนิยมจริง)
+           ========================================================================= */
+        let state = {
+            digits: [],          // Array of single-char strings e.g. ['7','8','5','0','0','0','0','0']
+            initialDotPos: 8,    // Index between digits where dot starts (0 = before first digit, length = after last digit)
+            currentDotPos: 8,    // Current index of decimal point
+            label: 'เลขทดลองข้อ 1'
+        };
+
+        function parseInputNumber(rawStr) {
+            let clean = rawStr.replace(/,/g, '').trim();
+            if (!/^\d+(\.\d+)?$/.test(clean)) {
+                return null;
+            }
+            // Remove unnecessary leading zeros before integer part (keep single 0 if 0.xxxx)
+            let [intPart, fracPart] = clean.split('.');
+            intPart = intPart.replace(/^0+(?=\d)/, '');
+            fracPart = fracPart || '';
+
+            // Pad extra zeros on left/right so user has room to drag decimal point freely
+            const padLeft = '00';
+            const padRight = '00';
+            const fullDigitsStr = padLeft + intPart + fracPart + padRight;
+            const digits = fullDigitsStr.split('');
+            const dotPos = padLeft.length + intPart.length;
+
+            return { digits, dotPos };
+        }
+
+        function loadNumberIntoShifter(numStr, labelText = 'กำหนดเอง') {
+            document.getElementById('rawNumberInput').value = numStr;
+            const parsed = parseInputNumber(numStr);
+            if (!parsed) return;
+
+            state.digits = parsed.digits;
+            state.initialDotPos = parsed.dotPos;
+            state.currentDotPos = parsed.dotPos;
+            state.label = labelText;
+
+            document.getElementById('contextLabel').textContent = labelText;
+            updateShifterUI();
+        }
+
+        function sendToShifter(numStr, labelText) {
+            switchLabMode('shifter');
+            loadNumberIntoShifter(numStr, labelText);
+            document.getElementById('simulator').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function applyCustomNumber() {
+            const val = document.getElementById('rawNumberInput').value;
+            const parsed = parseInputNumber(val);
+            if (!parsed) {
+                const viewport = document.getElementById('shifterViewport');
+                viewport.classList.add('border-rose-500');
+                setTimeout(() => viewport.classList.remove('border-rose-500'), 800);
+                return;
+            }
+            loadNumberIntoShifter(val, 'ตัวเลขที่ผู้เรียนป้อน');
+        }
+
+        function resetDecimalPosition() {
+            state.currentDotPos = state.initialDotPos;
+            updateShifterUI();
+        }
+
+        function shiftDecimal(delta) {
+            // delta = -1 means shift left, +1 means shift right
+            const nextPos = state.currentDotPos + delta;
+            if (nextPos >= 1 && nextPos <= state.digits.length - 1) {
+                state.currentDotPos = nextPos;
+                updateShifterUI();
+            }
+        }
+
+        function computeMantissaAndExponent() {
+            // Left of currentDotPos is integer part, right is fractional part
+            const intStr = state.digits.slice(0, state.currentDotPos).join('');
+            const fracStr = state.digits.slice(state.currentDotPos).join('');
+            const numericVal = parseFloat(intStr + '.' + fracStr);
+
+            // Shift count k: positive if shifted LEFT (initial - current > 0), negative if shifted RIGHT
+            const exponentN = state.initialDotPos - state.currentDotPos;
+
+            // Format A cleanly (strip trailing fractional zeros & leading integer zeros)
+            let cleanInt = intStr.replace(/^0+/, '') || '0';
+            let cleanFrac = fracStr.replace(/0+$/, '');
+            let formattedA = cleanFrac.length > 0 ? `${cleanInt}.${cleanFrac}` : cleanInt;
+
+            const isValid = numericVal >= 1 && numericVal < 10;
+            return { numericVal, formattedA, exponentN, isValid };
+        }
+
+        function updateShifterUI() {
+            const track = document.getElementById('digitTrack');
+            const { numericVal, formattedA, exponentN, isValid } = computeMantissaAndExponent();
+
+            // Build slots + digits for dragging
+            let html = '';
+            for (let i = 0; i <= state.digits.length; i++) {
+                // Render drop slot / decimal point before digit i
+                if (i === state.currentDotPos) {
+                    html += `
+                        <div id="activeDecimalHandle"
+                             class="decimal-handle relative z-20 mx-0.5 px-2 py-2 rounded-xl ${isValid ? 'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/50' : 'bg-cyan-400 text-slate-950 shadow-lg shadow-cyan-400/50'} font-black text-2xl sm:text-3xl flex flex-col items-center justify-center"
+                             title="คลิกลากจุดทศนิยมไปซ้ายหรือขวา">
+                            <span>•</span>
+                            <span class="text-[9px] font-heading uppercase tracking-tighter leading-none">ลากจุด</span>
+                        </div>
+                    `;
+                } else if (i > 0 && i < state.digits.length) {
+                    html += `
+                        <div data-slot-index="${i}" onclick="jumpDecimalTo(${i})"
+                             class="drop-slot w-3 sm:w-4 h-12 flex items-center justify-center cursor-pointer group"
+                             title="คลิกเพื่อย้ายจุดมาตำแหน่งนี้">
+                            <div class="w-1.5 h-1.5 rounded-full bg-slate-700 group-hover:bg-cyan-400 transition"></div>
+                        </div>
+                    `;
+                }
+
+                // Render digit box
+                if (i < state.digits.length) {
+                    const isPaddingZero = (i < 2 || i >= state.digits.length - 2) && state.digits[i] === '0';
+                    html += `
+                        <div class="w-9 h-12 sm:w-11 sm:h-14 rounded-xl ${isPaddingZero ? 'bg-slate-900/50 text-slate-600 border-slate-800/60' : 'bg-slate-800 text-white border-slate-700'} border flex items-center justify-center font-mono text-xl sm:text-2xl font-bold transition">
+                            ${state.digits[i]}
+                        </div>
+                    `;
+                }
+            }
+            track.innerHTML = html;
+            setupDragEvents();
+
+            // Update Step Counter Display
+            const counterEl = document.getElementById('stepCounterDisplay');
+            const ruleHintEl = document.getElementById('stepRuleHint');
+            if (exponentN === 0) {
+                counterEl.innerHTML = `ยังไม่เลื่อนจุด (0 ตำแหน่ง)`;
+                counterEl.className = 'text-lg sm:text-xl font-heading font-bold text-slate-300';
+                ruleHintEl.textContent = 'ตำแหน่งเริ่มต้นของตัวเลข';
+            } else if (exponentN > 0) {
+                counterEl.innerHTML = `⬅️ เลื่อนซ้าย <span class="text-emerald-400">${exponentN}</span> ตำแหน่ง`;
+                counterEl.className = 'text-lg sm:text-xl font-heading font-bold text-indigo-300';
+                ruleHintEl.textContent = `เลขชี้กำลังของ 10 เพิ่มขึ้น +${exponentN}`;
+            } else {
+                const absSteps = Math.abs(exponentN);
+                counterEl.innerHTML = `➡️ เลื่อนขวา <span class="text-rose-400">${absSteps}</span> ตำแหน่ง`;
+                counterEl.className = 'text-lg sm:text-xl font-heading font-bold text-cyan-300';
+                ruleHintEl.textContent = `เลขชี้กำลังของ 10 ลดลง -${absSteps}`;
+            }
+
+            // Update Lens Badge
+            const lensBadge = document.getElementById('lensIconBadge');
+            if (exponentN < 0 || (exponentN === 0 && numericVal < 1)) {
+                lensBadge.className = 'px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-heading font-semibold';
+                lensBadge.textContent = '🔬 โหมดกล้องจุลทรรศน์ (ค่าน้อยมาก)';
+            } else {
+                lensBadge.className = 'px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-heading font-semibold';
+                lensBadge.textContent = '🔭 โหมดกล้องโทรทรรศน์ (ค่ามาก)';
+            }
+
+            // Update Scientific Notation Card & Green Highlight when 1 <= A < 10
+            const viewport = document.getElementById('shifterViewport');
+            const sciCard = document.getElementById('sciResultCard');
+            const liveSci = document.getElementById('liveSciOutput');
+            const validStatus = document.getElementById('validStatusText');
+
+            liveSci.innerHTML = `$$${formattedA} \\times 10^{${exponentN}}$$`;
+            renderMath(liveSci);
+
+            if (isValid) {
+                viewport.classList.remove('border-slate-700', 'border-amber-500/50');
+                viewport.classList.add('border-emerald-500', 'valid-glow');
+                sciCard.className = 'rounded-2xl bg-emerald-950/50 border-2 border-emerald-400 p-4 flex flex-col justify-center items-center text-center transition-all';
+                liveSci.className = 'text-2xl sm:text-3xl font-bold text-emerald-300 py-1';
+                validStatus.className = 'text-xs font-heading font-semibold text-emerald-300 mt-1';
+                validStatus.textContent = `✅ ถูกต้อง! ค่า A = ${formattedA} อยู่ในช่วง 1 ≤ A < 10 พอดี`;
+            } else {
+                viewport.classList.remove('border-emerald-500', 'valid-glow');
+                viewport.classList.add('border-slate-700');
+                sciCard.className = 'rounded-2xl bg-slate-950/80 border-2 border-amber-500/50 p-4 flex flex-col justify-center items-center text-center transition-all';
+                liveSci.className = 'text-2xl sm:text-3xl font-bold text-amber-300 py-1';
+                validStatus.className = 'text-xs font-heading font-semibold text-amber-400 mt-1';
+                if (numericVal >= 10) {
+                    validStatus.textContent = `⚠️ ค่า A = ${formattedA} ≥ 10 (ต้องเลื่อนจุดไปทางซ้ายอีก)`;
+                } else if (numericVal > 0 && numericVal < 1) {
+                    validStatus.textContent = `⚠️ ค่า A = ${formattedA} < 1 (ต้องเลื่อนจุดไปทางขวาอีก)`;
+                } else {
+                    validStatus.textContent = `⚠️ ค่า A ต้องอยู่ในช่วง 1 ≤ A < 10`;
+                }
+            }
+
+            // Update Scale Bar (-9 to +12 mapped to 0% - 100%)
+            const clampedExp = Math.max(-9, Math.min(12, exponentN));
+            const pct = ((clampedExp + 9) / 21) * 100;
+            document.getElementById('scaleMarker').style.left = `calc(${pct}% - 8px)`;
+            const scaleTextEl = document.getElementById('scaleCompareText');
+            scaleTextEl.innerHTML = `ระดับสเกลกำลังสิบ: $10^{${exponentN}}$`;
+            renderMath(scaleTextEl);
+        }
+
+        function jumpDecimalTo(slotIndex) {
+            state.currentDotPos = slotIndex;
+            updateShifterUI();
+        }
+
+        // Pointer drag handling for the decimal point
+        function setupDragEvents() {
+            const handle = document.getElementById('activeDecimalHandle');
+            if (!handle) return;
+
+            let isDragging = false;
+            let startX = 0;
+
+            const onPointerDown = (e) => {
+                isDragging = true;
+                startX = e.clientX || (e.touches && e.touches[0].clientX);
+                e.preventDefault();
+            };
+
+            const onPointerMove = (e) => {
+                if (!isDragging) return;
+                const currentX = e.clientX || (e.touches && e.touches[0].clientX);
+                const diffX = currentX - startX;
+                const threshold = 34; // pixels per digit step
+
+                if (diffX <= -threshold) {
+                    startX = currentX;
+                    shiftDecimal(-1);
+                } else if (diffX >= threshold) {
+                    startX = currentX;
+                    shiftDecimal(1);
+                }
+            };
+
+            const onPointerUp = () => {
+                isDragging = false;
+            };
+
+            handle.addEventListener('mousedown', onPointerDown);
+            handle.addEventListener('touchstart', onPointerDown, { passive: false });
+            window.addEventListener('mousemove', onPointerMove);
+            window.addEventListener('touchmove', onPointerMove, { passive: false });
+            window.addEventListener('mouseup', onPointerUp);
+            window.addEventListener('touchend', onPointerUp);
+        }
+
+        /* =========================================================================
+           MODE B: MULTIPLY / DIVIDE NORMALIZER LAB
+           ========================================================================= */
+        let calcState = { a1: 2, n1: 5, a2: 6, n2: 4, op: 'mul', normalized: false };
+
+        function loadCalcPreset(a1, n1, a2, n2, op) {
+            calcState = { a1, n1, a2, n2, op, normalized: false };
+            renderCalcWorkspace();
+        }
+
+        function renderCalcWorkspace() {
+            const { a1, n1, a2, n2, op, normalized } = calcState;
+            const ws = document.getElementById('calcWorkspace');
+
+            let rawA, rawN, exprLatex, step1Latex;
+            if (op === 'mul') {
+                rawA = Number((a1 * a2).toPrecision(10));
+                rawN = n1 + n2;
+                exprLatex = `(${a1} \\times 10^{${n1}}) \\times (${a2} \\times 10^{${n2}})`;
+                step1Latex = `= (${a1} \\times ${a2}) \\times 10^{${n1} + (${n2})} = ${rawA} \\times 10^{${rawN}}`;
+            } else {
+                rawA = Number((a1 / a2).toPrecision(10));
+                rawN = n1 - n2;
+                exprLatex = `\\frac{${a1} \\times 10^{${n1}}}{${a2} \\times 10^{${n2}}}`;
+                step1Latex = `= \\left(\\frac{${a1}}{${a2}}\\right) \\times 10^{${n1} - (${n2})} = ${rawA} \\times 10^{${rawN}}`;
+            }
+
+            const needsShift = rawA >= 10 || rawA < 1;
+            let finalA = rawA;
+            let finalN = rawN;
+            if (rawA >= 10) {
+                finalA = Number((rawA / 10).toPrecision(10));
+                finalN = rawN + 1;
+            } else if (rawA < 1) {
+                finalA = Number((rawA * 10).toPrecision(10));
+                finalN = rawN - 1;
+            }
+
+            ws.innerHTML = `
+                <div class="text-center text-white text-lg sm:text-xl py-1">$$${exprLatex}$$</div>
+                <div class="rounded-xl bg-slate-900 border border-slate-700 p-3.5 text-center text-cyan-200 text-base">
+                    <div class="text-xs text-slate-400 font-heading mb-1">ขั้นที่ 1: คำนวณส่วนหน้าและเลขยกกำลังแยกกัน</div>
+                    <div>$$${step1Latex}$$</div>
+                </div>
+                ${needsShift ? `
+                    <div class="rounded-xl ${normalized ? 'bg-emerald-950/60 border-emerald-400' : 'bg-amber-950/50 border-amber-500/60'} border p-4 text-center space-y-2 transition-all">
+                        ${!normalized ? `
+                            <div class="text-xs sm:text-sm text-amber-300 font-heading">
+                                ⚠️ สังเกตว่าส่วนหน้าคือ <strong>$${rawA}$</strong> ยังไม่อยู่ในช่วง $1 \\le A < 10$
+                            </div>
+                            <button type="button" onclick="normalizeCalcResult()"
+                                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-heading font-bold text-xs sm:text-sm shadow transition cursor-pointer">
+                                ⬅️ เลื่อนจุดซ้าย 1 ตำแหน่ง (ปรับเลขชี้กำลัง $+1$)
+                            </button>
+                        ` : `
+                            <div class="text-xs text-emerald-300 font-heading font-semibold">✅ ปรับรูปสัญกรณ์วิทยาศาสตร์สมบูรณ์ (สีเขียว)!</div>
+                            <div class="text-xl sm:text-2xl font-bold text-emerald-300">$$= ${finalA} \\times 10^{${finalN}}$$</div>
+                        `}
+                    </div>
+                ` : `
+                    <div class="rounded-xl bg-emerald-950/60 border border-emerald-400 p-4 text-center">
+                        <div class="text-xs text-emerald-300 font-heading font-semibold mb-1">✅ ส่วนหน้าอยู่ในช่วง $1 \\le A < 10$ เรียบร้อยแล้ว!</div>
+                        <div class="text-xl sm:text-2xl font-bold text-emerald-300">$$= ${rawA} \\times 10^{${rawN}}$$</div>
+                    </div>
+                `}
+            `;
+            renderMath(ws);
+        }
+
+        function normalizeCalcResult() {
+            calcState.normalized = true;
+            renderCalcWorkspace();
+        }
+
+        /* =========================================================================
+           LAB QUESTIONS TOGGLE
+           ========================================================================= */
+        let allLabOpen = false;
+        function toggleLabCard(id) {
+            const ans = document.getElementById(`lab-ans-${id}`);
+            const icon = document.getElementById(`lab-icon-${id}`);
+            if (ans.classList.contains('hidden')) {
+                ans.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+                renderMath(ans);
+            } else {
+                ans.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function toggleAllLabAnswers() {
+            allLabOpen = !allLabOpen;
+            for (let i = 1; i <= 5; i++) {
+                const ans = document.getElementById(`lab-ans-${i}`);
+                const icon = document.getElementById(`lab-icon-${i}`);
+                if (allLabOpen) {
+                    ans.classList.remove('hidden');
+                    icon.style.transform = 'rotate(180deg)';
+                    renderMath(ans);
+                } else {
+                    ans.classList.add('hidden');
+                    icon.style.transform = 'rotate(0deg)';
+                }
+            }
+        }
+
+        /* =========================================================================
+           SUMMARY QUIZ (5 ข้อ พร้อมเฉลยวิธีทำละเอียด)
+           ========================================================================= */
+        const quizData = [
+            {
+                id: 1,
+                question: 'ดวงอาทิตย์อยู่ห่างจากโลกประมาณ $149,600,000$ กิโลเมตร จงเขียนระยะทางนี้ในรูปสัญกรณ์วิทยาศาสตร์',
+                options: [
+                    '$14.96 \\times 10^7$ กิโลเมตร',
+                    '$1.496 \\times 10^8$ กิโลเมตร',
+                    '$1.496 \\times 10^9$ กิโลเมตร',
+                    '$1.496 \\times 10^{-8}$ กิโลเมตร'
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p><strong>ขั้นที่ 1:</strong> กำหนดตำแหน่งจุดทศนิยมใหม่ให้อยู่ระหว่างเลข $1$ กับ $4$ เพื่อได้ค่า $A = 1.496$ (ซึ่ง $1 \\le 1.496 < 10$)</p>
+                    <p><strong>ขั้นที่ 2:</strong> นับจำนวนตำแหน่งที่เลื่อนจุดทศนิยมจากหลังเลข $0$ ตัวสุดท้ายไปทาง <strong>ซ้าย</strong> พบว่าเลื่อนไปทั้งหมด <strong>$8$ ตำแหน่ง</strong></p>
+                    <p><strong>ขั้นที่ 3:</strong> เลื่อนซ้าย $8$ ตำแหน่ง ทำให้เลขชี้กำลังของ $10$ เป็น $+8$</p>
+                    <p class="font-semibold text-emerald-700 pt-1">ดังนั้น ระยะทางคือ $1.496 \\times 10^8$ กิโลเมตร</p>
+                `
+            },
+            {
+                id: 2,
+                question: 'แบคทีเรียชนิดหนึ่งมีความยาว $0.0000025$ เมตร จงเขียนความยาวนี้ในรูปสัญกรณ์วิทยาศาสตร์',
+                options: [
+                    '$2.5 \\times 10^{-5}$ เมตร',
+                    '$2.5 \\times 10^{-6}$ เมตร',
+                    '$25 \\times 10^{-7}$ เมตร',
+                    '$2.5 \\times 10^6$ เมตร'
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p><strong>ขั้นที่ 1:</strong> เลื่อนจุดทศนิยมไปทาง <strong>ขวา</strong> เพื่อให้อยู่ระหว่างเลข $2$ กับ $5$ ได้ค่า $A = 2.5$ (ซึ่ง $1 \\le 2.5 < 10$)</p>
+                    <p><strong>ขั้นที่ 2:</strong> นับจำนวนตำแหน่งที่เลื่อนจากจุดเดิมไปทางขวา พบว่าเลื่อนไปทั้งหมด <strong>$6$ ตำแหน่ง</strong></p>
+                    <p><strong>ขั้นที่ 3:</strong> เลื่อนขวา $6$ ตำแหน่ง ทำให้เลขชี้กำลังของ $10$ ลดลงเป็น $-6$</p>
+                    <p class="font-semibold text-emerald-700 pt-1">ดังนั้น ความยาวของแบคทีเรียคือ $2.5 \\times 10^{-6}$ เมตร</p>
+                `
+            },
+            {
+                id: 3,
+                question: 'จงเขียน $6.04 \\times 10^{-4}$ ให้อยู่ในรูปทศนิยม',
+                options: [
+                    '$0.00604$',
+                    '$0.000604$',
+                    '$0.0000604$',
+                    '$60,400$'
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p><strong>ขั้นที่ 1:</strong> พิจารณาเลขชี้กำลัง $n = -4$ หมายถึงจำนวนมีค่าน้อยกว่า $1$ ต้องเลื่อนจุดทศนิยมของ $6.04$ ไปทาง <strong>ซ้าย $4$ ตำแหน่ง</strong></p>
+                    <p><strong>ขั้นที่ 2:</strong> เติมเลข $0$ ด้านหน้าเลข $6$ ให้ครบตามจำนวนตำแหน่งที่เลื่อน: จาก $6.04 \\rightarrow 0.604 \\rightarrow 0.0604 \\rightarrow 0.00604 \\rightarrow 0.000604$</p>
+                    <p class="font-semibold text-emerald-700 pt-1">ดังนั้น $6.04 \\times 10^{-4} = 0.000604$</p>
+                `
+            },
+            {
+                id: 4,
+                question: 'จงหาผลลัพธ์ของ $(4 \\times 10^7) \\times (5.2 \\times 10^{-3})$ ในรูปสัญกรณ์วิทยาศาสตร์',
+                options: [
+                    '$20.8 \\times 10^4$',
+                    '$2.08 \\times 10^4$',
+                    '$2.08 \\times 10^5$',
+                    '$2.08 \\times 10^{-21}$'
+                ],
+                correctIndex: 2,
+                solution: `
+                    <p><strong>ขั้นที่ 1:</strong> จับคู่คูณตัวเลขส่วนหน้าและเลขยกกำลังฐาน $10$ แยกกัน:</p>
+                    <p class="pl-4 text-indigo-800">$(4 \\times 5.2) \\times (10^7 \\times 10^{-3}) = 20.8 \\times 10^{7 + (-3)} = 20.8 \\times 10^4$</p>
+                    <p><strong>ขั้นที่ 2:</strong> เนื่องจาก $20.8 \\ge 10$ จึงต้องเลื่อนจุดทศนิยมไปทาง <strong>ซ้าย $1$ ตำแหน่ง</strong> ได้ $2.08$ และเพิ่มเลขชี้กำลังของ $10$ ขึ้นอีก $+1$</p>
+                    <p class="pl-4 text-indigo-800">$= 2.08 \\times 10^{4 + 1} = 2.08 \\times 10^5$</p>
+                    <p class="font-semibold text-emerald-700 pt-1">ดังนั้น ผลลัพธ์คือ $2.08 \\times 10^5$</p>
+                `
+            },
+            {
+                id: 5,
+                question: 'จงหาผลลัพธ์ของ $\\frac{7.2 \\times 10^8}{2.4 \\times 10^{-2}}$ ในรูปสัญกรณ์วิทยาศาสตร์',
+                options: [
+                    '$3 \\times 10^6$',
+                    '$3 \\times 10^{10}$',
+                    '$3 \\times 10^{-4}$',
+                    '$0.3 \\times 10^{10}$'
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p><strong>ขั้นที่ 1:</strong> แยกหารตัวเลขส่วนหน้าและเลขยกกำลังฐาน $10$:</p>
+                    <p class="pl-4 text-indigo-800">$\\left(\\frac{7.2}{2.4}\\right) \\times \\left(\\frac{10^8}{10^{-2}}\\right) = 3 \\times 10^{8 - (-2)}$</p>
+                    <p><strong>ขั้นที่ 2:</strong> คำนวณเลขชี้กำลัง $8 - (-2) = 8 + 2 = 10$ และตรวจสอบค่าส่วนหน้า $A = 3$ พบว่า $1 \\le 3 < 10$ ถูกต้องตามหลักแล้ว</p>
+                    <p class="font-semibold text-emerald-700 pt-1">ดังนั้น ผลลัพธ์คือ $3 \\times 10^{10}$</p>
+                `
+            }
+        ];
+
+        const userAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = quizData.map((q) => {
+                const optionsHtml = q.options.map((opt, optIdx) => `
+                    <button type="button" id="q-${q.id}-opt-${optIdx}" onclick="selectQuizOption(${q.id}, ${optIdx})"
+                        class="quiz-opt-${q.id} text-left p-4 rounded-xl border-2 border-slate-200 hover:border-cyan-400 hover:bg-cyan-50/40 transition flex items-center gap-3 cursor-pointer">
+                        <span class="w-7 h-7 rounded-full border border-slate-300 flex items-center justify-center text-xs font-heading font-bold text-slate-600 shrink-0">
+                            ${['ก', 'ข', 'ค', 'ง'][optIdx]}
+                        </span>
+                        <span class="text-base font-medium text-slate-800">${opt}</span>
+                    </button>
+                `).join('');
+
+                return `
+                    <div class="rounded-2xl border border-slate-200 p-5 sm:p-6 bg-slate-50/40 space-y-4">
+                        <div class="flex items-start gap-3">
+                            <span class="px-3 py-1 rounded-xl bg-indigo-600 text-white font-heading font-bold text-sm shrink-0">ข้อที่ ${q.id}</span>
+                            <h3 class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed">${q.question}</h3>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            ${optionsHtml}
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                            <div id="q-${q.id}-feedback" class="text-sm font-heading font-semibold"></div>
+                            <button type="button" onclick="toggleQuizSolution(${q.id})"
+                                class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-heading text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer">
+                                <i data-lucide="file-text" class="w-4 h-4 text-indigo-600"></i>
+                                <span>ดูเฉลยวิธีทำละเอียด</span>
+                            </button>
+                        </div>
+
+                        <div id="q-${q.id}-solution" class="hidden rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-4 sm:p-5 text-sm sm:text-base text-slate-700 space-y-1.5 leading-relaxed">
+                            <div class="font-heading font-bold text-indigo-900 mb-1 flex items-center gap-1.5">
+                                <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500"></i>
+                                <span>วิธีทำทีละขั้นตอน:</span>
+                            </div>
+                            ${q.solution}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+            renderMath(container);
+        }
+
+        function selectQuizOption(qId, optIdx) {
+            const q = quizData.find(item => item.id === qId);
+            if (!q) return;
+
+            userAnswers[qId] = optIdx;
+            const isCorrect = optIdx === q.correctIndex;
+
+            const allOpts = document.querySelectorAll(`.quiz-opt-${qId}`);
+            allOpts.forEach((btn, idx) => {
+                btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+                btn.classList.add('border-slate-200');
+                if (idx === q.correctIndex && isCorrect) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50/80');
+                }
+            });
+
+            const selectedBtn = document.getElementById(`q-${qId}-opt-${optIdx}`);
+            const feedbackEl = document.getElementById(`q-${qId}-feedback`);
+
+            if (isCorrect) {
+                selectedBtn.classList.remove('border-slate-200');
+                selectedBtn.classList.add('border-emerald-500', 'bg-emerald-50/80');
+                feedbackEl.innerHTML = `<span class="text-emerald-600 flex items-center gap-1">✅ ยอดเยี่ยม! คำตอบถูกต้อง</span>`;
+                const solEl = document.getElementById(`q-${qId}-solution`);
+                solEl.classList.remove('hidden');
+                renderMath(solEl);
+            } else {
+                selectedBtn.classList.remove('border-slate-200');
+                selectedBtn.classList.add('border-rose-500', 'bg-rose-50/80');
+                feedbackEl.innerHTML = `<span class="text-rose-600 flex items-center gap-1">❌ ยังไม่ถูกต้อง ลองทบทวนหรือกดดูวิธีทำละเอียด</span>`;
+            }
+
+            let score = 0;
+            quizData.forEach(item => {
+                if (userAnswers[item.id] === item.correctIndex) score++;
+            });
+            document.getElementById('scoreText').textContent = score;
+        }
+
+        function toggleQuizSolution(qId) {
+            const solEl = document.getElementById(`q-${qId}-solution`);
+            solEl.classList.toggle('hidden');
+            if (!solEl.classList.contains('hidden')) {
+                renderMath(solEl);
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadNumberIntoShifter('78500000', 'เลขทดลองข้อ 1');
+            loadCalcPreset(2, 5, 6, 4, 'mul');
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>

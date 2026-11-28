@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 3: พหุนาม (Polynomial) และการจัดเรียงพจน์</title>
+
+    <!-- Google Fonts: Prompt & Sarabun for clean Thai typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- KaTeX for 100% accurate mathematical notation -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Font Awesome for crisp UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #0f172a;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Prompt', sans-serif;
+        }
+        .katex {
+            font-size: 1.08em;
+        }
+
+        /* Animated Conveyor Belt Track */
+        @keyframes beltMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 48px 0; }
+        }
+        .conveyor-track {
+            background-image: repeating-linear-gradient(
+                90deg,
+                rgba(51, 65, 85, 0.55) 0px,
+                rgba(51, 65, 85, 0.55) 24px,
+                rgba(15, 23, 42, 0.75) 24px,
+                rgba(15, 23, 42, 0.75) 48px
+            );
+            background-size: 48px 100%;
+            animation: beltMove 2.2s linear infinite;
+        }
+        .conveyor-track.paused {
+            animation-play-state: paused;
+        }
+
+        /* Term Tile Animations */
+        @keyframes mergePop {
+            0% { transform: scale(0.82); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.8); }
+            55% { transform: scale(1.08); box-shadow: 0 0 24px 6px rgba(16, 185, 129, 0.4); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        @keyframes shakeReject {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+        @keyframes pointerBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .anim-merge-pop {
+            animation: mergePop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .anim-shake-reject {
+            animation: shakeReject 0.45s ease-in-out;
+        }
+        .anim-pointer-bounce {
+            animation: pointerBounce 1.2s ease-in-out infinite;
+        }
+
+        .term-tile {
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            user-select: none;
+        }
+        .term-tile:hover {
+            transform: translateY(-3px);
+        }
+        .term-tile.drag-over {
+            border-color: #34d399 !important;
+            background-color: rgba(16, 185, 129, 0.18) !important;
+            transform: scale(1.05);
+        }
+        .term-tile.selected-source {
+            ring: 3px;
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.45);
+            transform: translateY(-4px) scale(1.03);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900 pb-12">
+
+    <!-- ===================================================================== -->
+    <!-- HEADER / HERO SECTION (Uniform max-w-6xl container)                   -->
+    <!-- ===================================================================== -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 text-white border-b border-indigo-500/30 shadow-lg">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-200 text-sm font-display mb-3">
+                        <i class="fa-solid fa-layer-group text-amber-400"></i>
+                        <span>แผนการเรียนรู้ที่ 3 • พีชคณิตพื้นฐาน</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+                        แผนที่ 3: พหุนาม (<span class="text-violet-300">Polynomial</span>) และการจัดเรียงพจน์
+                    </h1>
+                    <p class="mt-2 text-slate-300 text-base sm:text-lg max-w-3xl">
+                        เรียนรู้โครงสร้างของพหุนาม การยุบรวมพจน์คล้ายให้เป็นรูปผลสำเร็จ การจัดเรียงดีกรี และการหาดีกรีของพหุนาม
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl p-3.5 backdrop-blur-sm self-start md:self-center">
+                    <div class="w-12 h-12 rounded-xl bg-violet-500/20 border border-violet-400/30 flex items-center justify-center text-violet-300 text-sm font-bold">
+                        $P(x)$
+                    </div>
+                    <div class="text-xs sm:text-sm">
+                        <div class="text-slate-400">การจัดเรียงมาตรฐาน</div>
+                        <div class="font-display font-semibold text-white">ดีกรีมาก $\rightarrow$ ดีกรีน้อย</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ===================================================================== -->
+        <!-- SECTION 1: จุดประสงค์การเรียนรู้                                        -->
+        <!-- ===================================================================== -->
+        <section aria-labelledby="sec-objectives">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-display font-semibold uppercase tracking-wider text-indigo-600">Section 01</span>
+                            <h2 id="sec-objectives" class="text-xl sm:text-2xl font-bold text-slate-900">1. จุดประสงค์การเรียนรู้</h2>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="flex items-start gap-3.5 p-4 rounded-xl bg-indigo-50/60 border border-indigo-100">
+                            <span class="flex-shrink-0 w-8 h-8 rounded-lg bg-indigo-600 text-white font-display font-bold flex items-center justify-center text-sm">
+                                1
+                            </span>
+                            <p class="text-slate-800 text-base leading-relaxed pt-0.5">
+                                บอกได้ว่านิพจน์ที่กำหนดให้<strong class="text-indigo-900 font-semibold">เป็นพหุนามหรือไม่</strong> และ<strong class="text-indigo-900 font-semibold">ระบุพจน์ที่คล้ายกัน</strong>ได้
+                            </p>
+                        </div>
+
+                        <div class="flex items-start gap-3.5 p-4 rounded-xl bg-violet-50/60 border border-violet-100">
+                            <span class="flex-shrink-0 w-8 h-8 rounded-lg bg-violet-600 text-white font-display font-bold flex items-center justify-center text-sm">
+                                2
+                            </span>
+                            <p class="text-slate-800 text-base leading-relaxed pt-0.5">
+                                เขียนพหุนามใน<strong class="text-violet-900 font-semibold">รูปผลสำเร็จ</strong>และ<strong class="text-violet-900 font-semibold">จัดเรียงพจน์ตามดีกรี</strong>ได้
+                            </p>
+                        </div>
+
+                        <div class="flex items-start gap-3.5 p-4 rounded-xl bg-emerald-50/60 border border-emerald-100">
+                            <span class="flex-shrink-0 w-8 h-8 rounded-lg bg-emerald-600 text-white font-display font-bold flex items-center justify-center text-sm">
+                                3
+                            </span>
+                            <p class="text-slate-800 text-base leading-relaxed pt-0.5">
+                                บอก<strong class="text-emerald-900 font-semibold">ดีกรีของพหุนาม</strong>ที่กำหนดให้ได้
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 2: สรุปเนื้อหา                                                 -->
+        <!-- ===================================================================== -->
+        <section aria-labelledby="sec-summary">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center shadow-sm">
+                            <i class="fa-solid fa-book-open"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-display font-semibold uppercase tracking-wider text-violet-600">Section 02</span>
+                            <h2 id="sec-summary" class="text-xl sm:text-2xl font-bold text-slate-900">2. สรุปเนื้อหา</h2>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Card 1: Polynomial -->
+                        <div class="p-5 rounded-xl bg-indigo-50/50 border border-indigo-200/80 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-2 text-indigo-800 font-display font-semibold text-lg mb-2">
+                                    <i class="fa-solid fa-cubes-stacked text-indigo-600"></i>
+                                    <span>พหุนาม (Polynomial)</span>
+                                </div>
+                                <p class="text-slate-700 text-base leading-relaxed">
+                                    <strong class="text-slate-900">พหุนาม</strong> คือ นิพจน์ที่สามารถเขียนในรูปเอกนาม หรือเขียนในรูปการบวกของเอกนามตั้งแต่สองเอกนามขึ้นไป เรียกแต่ละเอกนามว่า <strong class="text-indigo-800">พจน์</strong>
+                                </p>
+                            </div>
+                            <div class="mt-4 bg-white rounded-xl p-3 border border-indigo-100 text-sm text-slate-600">
+                                <span class="font-semibold text-indigo-700">ตัวอย่าง:</span> $5x^2$, $3x - 7$, หรือ $4x^3 - 2x^2 + x - 5$ (มี $4$ พจน์)
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Simplified Polynomial -->
+                        <div class="p-5 rounded-xl bg-emerald-50/50 border border-emerald-200/80 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-2 text-emerald-800 font-display font-semibold text-lg mb-2">
+                                    <i class="fa-solid fa-compress text-emerald-600"></i>
+                                    <span>พหุนามในรูปผลสำเร็จ (Simplified Polynomial)</span>
+                                </div>
+                                <p class="text-slate-700 text-base leading-relaxed">
+                                    <strong class="text-slate-900">พหุนามในรูปผลสำเร็จ</strong> คือ พหุนามที่<strong class="text-emerald-800">ไม่มีพจน์ที่คล้ายกันอยู่เลย</strong> (ยุบรวมพจน์คล้ายหมดแล้ว)
+                                </p>
+                            </div>
+                            <div class="mt-4 bg-white rounded-xl p-3 border border-emerald-100 text-sm text-slate-600">
+                                <span class="font-semibold text-emerald-700">ตัวอย่าง:</span> $3x + 5x^3 - 2x \rightarrow 5x^3 + x$ (ยุบ $3x - 2x = x$)
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Degree of Polynomial -->
+                        <div class="p-5 rounded-xl bg-amber-50/50 border border-amber-200/80 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-2 text-amber-800 font-display font-semibold text-lg mb-2">
+                                    <i class="fa-solid fa-crown text-amber-600"></i>
+                                    <span>ดีกรีของพหุนาม (Degree of Polynomial)</span>
+                                </div>
+                                <p class="text-slate-700 text-base leading-relaxed">
+                                    <strong class="text-slate-900">ดีกรีของพหุนาม</strong> คือ <strong class="text-amber-800">ดีกรีสูงสุดของพจน์</strong>ในพหุนามในรูปผลสำเร็จนั้น
+                                </p>
+                            </div>
+                            <div class="mt-4 bg-white rounded-xl p-3 border border-amber-100 text-sm text-slate-600">
+                                <span class="font-semibold text-amber-700">ข้อควรระวัง:</span> ต้องยุบรวมพจน์คล้ายให้เป็นรูปผลสำเร็จก่อนเสมอ จึงจะพิจารณาดีกรีสูงสุดได้ถูกต้อง
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Ordering of Terms -->
+                        <div class="p-5 rounded-xl bg-violet-50/50 border border-violet-200/80 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-2 text-violet-800 font-display font-semibold text-lg mb-2">
+                                    <i class="fa-solid fa-arrow-down-wide-short text-violet-600"></i>
+                                    <span>การจัดเรียงพจน์ (Ordering of Terms)</span>
+                                </div>
+                                <p class="text-slate-700 text-base leading-relaxed">
+                                    <strong class="text-slate-900">การจัดเรียงพจน์</strong> นิยมเรียงดีกรีของพจน์<strong class="text-violet-800">จากมากไปน้อย</strong> (เช่น $4x^3 - 2x^2 + x - 5$) หรือ<strong class="text-violet-800">จากน้อยไปมาก</strong>
+                                </p>
+                            </div>
+                            <div class="mt-4 bg-white rounded-xl p-3 border border-violet-100 text-sm text-slate-600">
+                                <span class="font-semibold text-violet-700">ดีกรีแต่ละพจน์:</span> $4x^3$ (ดีกรี $3$) $\rightarrow -2x^2$ (ดีกรี $2$) $\rightarrow x$ (ดีกรี $1$) $\rightarrow -5$ (ดีกรี $0$)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 3: โมเดลอินเทอร์แรกทีฟ (Interactive Model)                     -->
+        <!-- ===================================================================== -->
+        <section aria-labelledby="sec-model">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="bg-slate-900 text-white rounded-3xl shadow-xl border border-slate-700/80 overflow-hidden">
+                    <!-- Lab Header -->
+                    <div class="bg-gradient-to-r from-indigo-900/90 via-slate-900 to-violet-900/80 px-6 sm:px-8 py-5 border-b border-slate-700/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-2xl bg-violet-500/20 border border-violet-400/40 flex items-center justify-center text-violet-300 text-xl shadow-inner">
+                                <i class="fa-solid fa-conveyor-belt-boxes fa-bars-staggered"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 text-[11px] font-display font-semibold uppercase tracking-wider bg-violet-500/20 text-violet-300 rounded-md border border-violet-400/30">Interactive Lab</span>
+                                    <span class="text-xs text-slate-400">Section 03</span>
+                                </div>
+                                <h2 id="sec-model" class="text-lg sm:text-2xl font-bold text-white mt-0.5">
+                                    3. เครื่องมือทดลอง: สายพานจัดระเบียบพหุนาม (Polynomial Sorter & Degree Ranker)
+                                </h2>
+                            </div>
+                        </div>
+                        <button id="btn-reset-belt" type="button" class="self-start sm:self-center px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-display border border-slate-600 transition flex items-center gap-2">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>รีเซ็ตพหุนามเดิม</span>
+                        </button>
+                    </div>
+
+                    <div class="p-6 sm:p-8 space-y-6">
+                        <!-- Mechanism Summary -->
+                        <div class="bg-slate-800/75 border border-slate-700 rounded-2xl p-4 text-sm sm:text-base text-slate-300 leading-relaxed">
+                            <strong class="text-white font-display"><i class="fa-solid fa-gears text-amber-400 mr-1.5"></i>กลไกการทำงาน:</strong>
+                            ป้อนพหุนามที่พจน์กระจัดกระจายลงบนสายพาน &rarr; <span class="text-emerald-300 font-semibold">ขั้นที่ 1</span> ลากพจน์ที่คล้ายกันมาวางซ้อนกัน (หรือคลิกเลือก 2 พจน์คล้าย) เพื่อยุบเป็น "รูปผลสำเร็จ" &rarr; <span class="text-amber-300 font-semibold">ขั้นที่ 2</span> กดปุ่มจัดเรียง ระบบจะจัดเรียงพจน์จากดีกรีมากไปน้อยโดยอัตโนมัติ พร้อมชี้ลูกศรไปที่พจน์หน้าสุดเพื่อประกาศ "ดีกรีของพหุนาม"
+                        </div>
+
+                        <!-- Input Bar + Presets -->
+                        <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 sm:p-5 space-y-4">
+                            <div class="flex flex-col md:flex-row gap-3">
+                                <div class="flex-1">
+                                    <label for="poly-input" class="block text-xs font-display font-semibold text-slate-300 mb-1.5">
+                                        ป้อนพหุนามที่ต้องการจัดระเบียบ (รองรับตัวแปร เช่น x, y, a, b และเลขยกกำลัง เช่น x^3, x^2y^3):
+                                    </label>
+                                    <input id="poly-input" type="text" value="3x + 5x^3 - 2x + 7 - x^3" placeholder="เช่น 3x + 5x^3 - 2x + 7 - x^3" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-600 text-white font-mono text-base focus:outline-none focus:border-violet-400">
+                                </div>
+                                <div class="flex items-end">
+                                    <button id="btn-load-poly" type="button" class="w-full md:w-auto px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-display font-semibold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-upload"></i>
+                                        <span>ส่งขึ้นสายพาน</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Input Error Message Box -->
+                            <div id="input-error-box" class="hidden rounded-xl bg-rose-950/90 border border-rose-500/80 px-4 py-3 text-sm text-rose-200 flex items-center gap-2.5">
+                                <i class="fa-solid fa-triangle-exclamation text-rose-400"></i>
+                                <span id="input-error-text"></span>
+                            </div>
+
+                            <!-- Quick Experiment Presets -->
+                            <div class="pt-1">
+                                <div class="text-xs font-display text-slate-400 mb-2">
+                                    <i class="fa-solid fa-flask text-amber-400 mr-1"></i>ชุดข้อมูลทดลองสำเร็จรูป (คลิกเพื่อส่งขึ้นสายพานทันที):
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" onclick="loadPresetPoly('3x + 5x^3 - 2x + 7 - x^3')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-violet-600/80 text-slate-200 border border-slate-600 text-xs sm:text-sm font-medium transition">
+                                        ตัวอย่างหลัก: $3x + 5x^3 - 2x + 7 - x^3$
+                                    </button>
+                                    <button type="button" onclick="loadPresetPoly('4x^3 + 2x^2 - 4x^3 + 5')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-violet-600/80 text-slate-200 border border-slate-600 text-xs sm:text-sm font-medium transition">
+                                        ข้อ 1: $4x^3 + 2x^2 - 4x^3 + 5$
+                                    </button>
+                                    <button type="button" onclick="loadPresetPoly('7 - 3x^2 + 5x^4 - x')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-violet-600/80 text-slate-200 border border-slate-600 text-xs sm:text-sm font-medium transition">
+                                        ข้อ 2: $7 - 3x^2 + 5x^4 - x$
+                                    </button>
+                                    <button type="button" onclick="loadPresetPoly('2x - 6x^3 + 9 + x^2')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-violet-600/80 text-slate-200 border border-slate-600 text-xs sm:text-sm font-medium transition">
+                                        ข้อ 3: $2x - 6x^3 + 9 + x^2$
+                                    </button>
+                                    <button type="button" onclick="loadPresetPoly('2x^2y^3 - 5x^4 + 8y^2')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-violet-600/80 text-slate-200 border border-slate-600 text-xs sm:text-sm font-medium transition">
+                                        ข้อ 4: $2x^2y^3 - 5x^4 + 8y^2$
+                                    </button>
+                                    <button type="button" onclick="loadPresetPoly('3y^2 + 5x^2 - 2xy + 4')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-violet-600/80 text-slate-200 border border-slate-600 text-xs sm:text-sm font-medium transition">
+                                        ข้อ 5: $3y^2 + 5x^2 - 2xy + 4$
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step Progress & Action Controls -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Step 1 Card -->
+                            <div id="step1-card" class="rounded-2xl border-2 border-emerald-500/70 bg-emerald-950/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span id="step1-badge" class="px-2.5 py-0.5 rounded-md bg-emerald-500 text-slate-950 font-display font-bold text-xs">ขั้นที่ 1</span>
+                                        <span class="font-display font-bold text-emerald-300 text-base">ยุบพจน์คล้ายเป็น "รูปผลสำเร็จ"</span>
+                                    </div>
+                                    <p id="step1-status" class="text-xs sm:text-sm text-slate-300 mt-1">
+                                        ลากพจน์ที่คล้ายกันมาวางซ้อนกัน (หรือคลิกเลือกทีละ 2 พจน์)
+                                    </p>
+                                </div>
+                                <button id="btn-auto-combine" type="button" class="self-start sm:self-center flex-shrink-0 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-semibold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span>ช่วยยุบอัตโนมัติ</span>
+                                </button>
+                            </div>
+
+                            <!-- Step 2 Card -->
+                            <div id="step2-card" class="rounded-2xl border-2 border-slate-700 bg-slate-800/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span id="step2-badge" class="px-2.5 py-0.5 rounded-md bg-slate-600 text-slate-200 font-display font-bold text-xs">ขั้นที่ 2</span>
+                                        <span class="font-display font-bold text-amber-300 text-base">จัดเรียงดีกรี (มาก &rarr; น้อย)</span>
+                                    </div>
+                                    <p id="step2-status" class="text-xs sm:text-sm text-slate-400 mt-1">
+                                        ต้องยุบพจน์ให้เป็นรูปผลสำเร็จก่อนจึงจะจัดเรียงได้
+                                    </p>
+                                </div>
+                                <button id="btn-sort-terms" type="button" class="self-start sm:self-center flex-shrink-0 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-bold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-arrow-down-wide-short"></i>
+                                    <span>จัดเรียงดีกรี</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- =============================================================== -->
+                        <!-- VISUAL CONVEYOR BELT WORKSPACE                                  -->
+                        <!-- =============================================================== -->
+                        <div class="rounded-2xl bg-slate-950 border-2 border-slate-700 p-5 sm:p-6 relative overflow-hidden">
+                            <!-- Belt Header Info -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                <div class="flex items-center gap-2 text-xs sm:text-sm font-display text-slate-300">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    <span>สายพานลำเลียงพจน์พหุนาม (Term Conveyor Belt)</span>
+                                </div>
+                                <div id="belt-feedback-toast" class="text-xs sm:text-sm font-display font-medium text-sky-300 min-h-[20px]">
+                                    ลากการ์ดพจน์ที่คล้ายกันมาซ้อนทับกันเพื่อรวมพจน์
+                                </div>
+                            </div>
+
+                            <!-- Degree Spotlight Arrow Banner (Shown after Step 2 Sort!) -->
+                            <div id="degree-spotlight-banner" class="hidden mb-4 rounded-2xl bg-gradient-to-r from-amber-500/20 via-amber-400/25 to-orange-500/20 border-2 border-amber-400/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center text-xl font-bold shadow-lg anim-pointer-bounce">
+                                        <i class="fa-solid fa-arrow-down"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs font-display font-semibold uppercase tracking-wider text-amber-300">
+                                            พจน์หน้าสุดชี้บอกดีกรีสูงสุด (Leading Term)
+                                        </div>
+                                        <div id="degree-announcement-text" class="text-lg sm:text-xl font-display font-bold text-white">
+                                            <!-- Filled dynamically -->
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="px-4 py-2 rounded-xl bg-slate-900/90 border border-amber-400/50 text-center">
+                                    <span class="text-[11px] text-amber-300 block font-display">ดีกรีของพหุนาม</span>
+                                    <span id="final-degree-number" class="text-2xl sm:text-3xl font-display font-extrabold text-amber-400">3</span>
+                                </div>
+                            </div>
+
+                            <!-- Conveyor Track Surface -->
+                            <div class="relative rounded-2xl border border-slate-700/90 bg-slate-900/90 p-5 sm:p-6 min-h-[190px] flex flex-col justify-center">
+                                <!-- Moving Belt Stripes -->
+                                <div id="belt-stripes" class="conveyor-track absolute inset-x-0 bottom-0 h-3 border-t border-slate-700 opacity-80"></div>
+
+                                <!-- Term Tiles Container -->
+                                <div id="belt-terms-container" class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 z-10 pb-2">
+                                    <!-- Term cards populated by JS -->
+                                </div>
+                            </div>
+
+                            <!-- Live Algebraic Expression Readout -->
+                            <div class="mt-4 rounded-xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <span class="text-xs font-display text-slate-400">รูปพหุนามปัจจุบันบนสายพาน:</span>
+                                <div id="live-poly-readout" class="text-xl sm:text-2xl font-bold text-white">
+                                    <!-- KaTeX rendered expression -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 4: คำถามหลังการทดลอง 5 ข้อ                                     -->
+        <!-- ===================================================================== -->
+        <section aria-labelledby="sec-experiment-q">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm">
+                                <i class="fa-solid fa-flask"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-display font-semibold uppercase tracking-wider text-amber-600">Section 04</span>
+                                <h2 id="sec-experiment-q" class="text-xl sm:text-2xl font-bold text-slate-900">
+                                    4. คำถามหลังการทดลอง 5 ข้อ
+                                </h2>
+                            </div>
+                        </div>
+                        <button type="button" onclick="toggleAllAnswers('exp-ans')" class="self-start sm:self-center text-xs sm:text-sm font-display font-medium text-amber-700 hover:text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3.5 py-2 rounded-xl transition">
+                            แสดงเฉลยทั้งหมด / ซ่อนเฉลยทั้งหมด
+                        </button>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Q1 -->
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div class="flex items-start gap-3">
+                                    <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-amber-500 text-white font-display font-bold text-sm flex items-center justify-center mt-0.5">1</span>
+                                    <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                        ก่อนที่จะหาดีกรีของพหุนาม $4x^3 + 2x^2 - 4x^3 + 5$ เหตุใดโมเดลจึงบังคับให้ยุบพจน์ให้เป็นรูปผลสำเร็จก่อน?
+                                    </p>
+                                </div>
+                                <button type="button" onclick="toggleSingleAnswer('exp-ans-1', this)" class="self-start flex-shrink-0 px-3.5 py-1.5 rounded-lg bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 text-sm font-display font-medium transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-eye"></i>
+                                    <span>ดูเฉลย</span>
+                                </button>
+                            </div>
+                            <div id="exp-ans-1" class="exp-ans hidden mt-4 pt-3.5 border-t border-slate-200 text-slate-700 text-base leading-relaxed bg-white rounded-lg p-4">
+                                <span class="font-display font-semibold text-emerald-700">แนวคำตอบ:</span> เพราะพจน์ $4x^3$ และ $-4x^3$ ซึ่งเป็นพจน์ที่มีดีกรี $3$ จะ<strong class="text-rose-700">หักล้างกันหมดไป ($4x^3 - 4x^3 = 0$)</strong> เมื่อยุบเป็นรูปผลสำเร็จแล้วจะเหลือเพียง $2x^2 + 5$ ทำให้พจน์ที่มีดีกรีสูงสุดที่แท้จริงคือ $2x^2$ (ดีกรีของพหุนามคือ $2$ ไม่ใช่ $3$) หากไม่ยุบพจน์ก่อนจะอ่านค่าดีกรีผิดพลาดได้
+                            </div>
+                        </div>
+
+                        <!-- Q2 -->
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div class="flex items-start gap-3">
+                                    <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-amber-500 text-white font-display font-bold text-sm flex items-center justify-center mt-0.5">2</span>
+                                    <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                        เมื่อจัดเรียงพจน์ของพหุนาม $7 - 3x^2 + 5x^4 - x$ จากดีกรีมากไปน้อย พจน์ใดจะอยู่ตำแหน่งแรกสุด?
+                                    </p>
+                                </div>
+                                <button type="button" onclick="toggleSingleAnswer('exp-ans-2', this)" class="self-start flex-shrink-0 px-3.5 py-1.5 rounded-lg bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 text-sm font-display font-medium transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-eye"></i>
+                                    <span>ดูเฉลย</span>
+                                </button>
+                            </div>
+                            <div id="exp-ans-2" class="exp-ans hidden mt-4 pt-3.5 border-t border-slate-200 text-slate-700 text-base leading-relaxed bg-white rounded-lg p-4">
+                                <span class="font-display font-semibold text-emerald-700">แนวคำตอบ:</span> พจน์ <strong class="text-indigo-700">$5x^4$</strong> จะอยู่ตำแหน่งแรกสุด เพราะมีดีกรีเท่ากับ $4$ ซึ่งสูงที่สุดในพหุนามนี้ (เมื่อเรียงจากมากไปน้อยจะได้ $5x^4 - 3x^2 - x + 7$)
+                            </div>
+                        </div>
+
+                        <!-- Q3 -->
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div class="flex items-start gap-3">
+                                    <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-amber-500 text-white font-display font-bold text-sm flex items-center justify-center mt-0.5">3</span>
+                                    <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                        ในโมเดล พจน์ที่เป็นค่าคงตัว (เช่น $+9$) จะถูกจัดวางไว้ตำแหน่งใดเมื่อเรียงดีกรีจากมากไปน้อย?
+                                    </p>
+                                </div>
+                                <button type="button" onclick="toggleSingleAnswer('exp-ans-3', this)" class="self-start flex-shrink-0 px-3.5 py-1.5 rounded-lg bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 text-sm font-display font-medium transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-eye"></i>
+                                    <span>ดูเฉลย</span>
+                                </button>
+                            </div>
+                            <div id="exp-ans-3" class="exp-ans hidden mt-4 pt-3.5 border-t border-slate-200 text-slate-700 text-base leading-relaxed bg-white rounded-lg p-4">
+                                <span class="font-display font-semibold text-emerald-700">แนวคำตอบ:</span> จะถูกจัดวางไว้<strong class="text-indigo-700">ตำแหน่งสุดท้าย (ขวาสุด)</strong> เพราะพจน์ที่เป็นค่าคงตัวที่ไม่ใช่ศูนย์มีดีกรีเท่ากับ $0$ (เช่น $9 = 9x^0$) ซึ่งเป็นดีกรีที่น้อยที่สุดเมื่อเทียบกับพจน์ที่มีตัวแปร
+                            </div>
+                        </div>
+
+                        <!-- Q4 -->
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div class="flex items-start gap-3">
+                                    <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-amber-500 text-white font-display font-bold text-sm flex items-center justify-center mt-0.5">4</span>
+                                    <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                        พหุนาม $2x^2y^3 - 5x^4 + 8y^2$ มีดีกรีของพหุนามเท่ากับเท่าใด (ดูจากพจน์ใด)?
+                                    </p>
+                                </div>
+                                <button type="button" onclick="toggleSingleAnswer('exp-ans-4', this)" class="self-start flex-shrink-0 px-3.5 py-1.5 rounded-lg bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 text-sm font-display font-medium transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-eye"></i>
+                                    <span>ดูเฉลย</span>
+                                </button>
+                            </div>
+                            <div id="exp-ans-4" class="exp-ans hidden mt-4 pt-3.5 border-t border-slate-200 text-slate-700 text-base leading-relaxed bg-white rounded-lg p-4">
+                                <span class="font-display font-semibold text-emerald-700">แนวคำตอบ:</span> มีดีกรีของพหุนามเท่ากับ <strong class="text-indigo-700">$5$</strong> โดยดูจากพจน์ <strong class="text-indigo-700">$2x^2y^3$</strong> ซึ่งมีผลบวกเลขชี้กำลังของตัวแปรเท่ากับ $2 + 3 = 5$ (สูงกว่า $-5x^4$ ที่มีดีกรี $4$ และ $8y^2$ ที่มีดีกรี $2$)
+                            </div>
+                        </div>
+
+                        <!-- Q5 -->
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div class="flex items-start gap-3">
+                                    <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-amber-500 text-white font-display font-bold text-sm flex items-center justify-center mt-0.5">5</span>
+                                    <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                        หากมีพจน์ที่มีดีกรีเท่ากันแต่คนละตัวแปร ระบบจะเรียงลำดับอย่างไร?
+                                    </p>
+                                </div>
+                                <button type="button" onclick="toggleSingleAnswer('exp-ans-5', this)" class="self-start flex-shrink-0 px-3.5 py-1.5 rounded-lg bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 text-sm font-display font-medium transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-eye"></i>
+                                    <span>ดูเฉลย</span>
+                                </button>
+                            </div>
+                            <div id="exp-ans-5" class="exp-ans hidden mt-4 pt-3.5 border-t border-slate-200 text-slate-700 text-base leading-relaxed bg-white rounded-lg p-4">
+                                <span class="font-display font-semibold text-emerald-700">แนวคำตอบ:</span> ระบบจะเรียงลำดับตาม<strong class="text-indigo-700">ลำดับตัวอักษรภาษาอังกฤษ (Lexicographical Order / พจนานุกรม)</strong> เช่น $x^2$, $-2xy$ และ $3y^2$ ต่างมีดีกรีเท่ากับ $2$ เท่ากัน ระบบจะเรียง $5x^2$ ไว้ก่อน $-2xy$ และตามด้วย $+3y^2$ (และไม่ว่าจะวางพจน์ใดก่อน ค่าดีกรีของพหุนามก็ยังคงเท่าเดิมคือ $2$)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 5: คำถามสรุป 5 ข้อ                                            -->
+        <!-- ===================================================================== -->
+        <section aria-labelledby="sec-summary-q">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                                <i class="fa-solid fa-clipboard-check"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-display font-semibold uppercase tracking-wider text-emerald-600">Section 05</span>
+                                <h2 id="sec-summary-q" class="text-xl sm:text-2xl font-bold text-slate-900">
+                                    5. คำถามสรุป 5 ข้อ
+                                </h2>
+                            </div>
+                        </div>
+                        <button type="button" onclick="toggleAllAnswers('sum-ans')" class="self-start sm:self-center text-xs sm:text-sm font-display font-medium text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3.5 py-2 rounded-xl transition">
+                            แสดงเฉลยทั้งหมด / ซ่อนเฉลยทั้งหมด
+                        </button>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Summary Q1 -->
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div class="flex items-start gap-3">
+                                    <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-emerald-600 text-white font-display font-bold text-sm flex items-center justify-center mt-0.5">1</span>
+                                    <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                        เอกนามถือเป็นพหุนามด้วยหรือไม่ จงอธิบาย
+                                    </p>
+                                </div>
+                                <button type="button" onclick="toggleSingleAnswer('sum-ans-1', this)" class="self-start flex-shrink-0 px-3.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 text-sm font-display font-medium transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-eye"></i>
+                                    <span>ดูเฉลย</span>
+                                </button>
+                            </div>
+                            <div id="sum-ans-1" class="sum-ans hidden mt-4 pt-3.5 border-t border-slate-200 text-slate-700 text-base leading-relaxed bg-white rounded-lg p-4">
+                                <span class="font-display font-semibold text-emerald-700">แนวคำตอบ:</span> <strong class="text-indigo-700">ถือเป็นพหุนามด้วย</strong> เพราะตามบทนิยาม พหุนามคือนิพจน์ที่สามารถเขียนในรูป<strong class="text-slate-900">เอกนาม</strong> หรือเขียนในรูปการบวกของเอกนามตั้งแต่สองเอกนามขึ้นไป ดังนั้นเอกนามทุกตัวจึงเป็นพหุนามที่มี $1$ พจน์
+                            </div>
+                        </div>
+
+                        <!-- Summary Q2 -->
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div class="flex items-start gap-3">
+                                    <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-emerald-600 text-white font-display font-bold text-sm flex items-center justify-center mt-0.5">2</span>
+                                    <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                        จงเขียนพหุนาม $5x^2 - 3x + 4 - 2x^2 + 7x - 9$ ให้อยู่ในรูปผลสำเร็จ
+                                    </p>
+                                </div>
+                                <button type="button" onclick="toggleSingleAnswer('sum-ans-2', this)" class="self-start flex-shrink-0 px-3.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 text-sm font-display font-medium transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-eye"></i>
+                                    <span>ดูเฉลย</span>
+                                </button>
+                            </div>
+                            <div id="sum-ans-2" class="sum-ans hidden mt-4 pt-3.5 border-t border-slate-200 text-slate-700 text-base leading-relaxed bg-white rounded-lg p-4">
+                                <span class="font-display font-semibold text-emerald-700">วิธีทำ:</span> จัดกลุ่มพจน์ที่คล้ายกันแล้วยุบรวม:<br>
+                                $(5x^2 - 2x^2) + (-3x + 7x) + (4 - 9) = \mathbf{3x^2 + 4x - 5}$
+                            </div>
+                        </div>
+
+                        <!-- Summary Q3 -->
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div class="flex items-start gap-3">
+                                    <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-emerald-600 text-white font-display font-bold text-sm flex items-center justify-center mt-0.5">3</span>
+                                    <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                        ดีกรีของพหุนาม $6x^3y^2 - 4x^4y^3 + 9x^6$ เท่ากับเท่าใด?
+                                    </p>
+                                </div>
+                                <button type="button" onclick="toggleSingleAnswer('sum-ans-3', this)" class="self-start flex-shrink-0 px-3.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 text-sm font-display font-medium transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-eye"></i>
+                                    <span>ดูเฉลย</span>
+                                </button>
+                            </div>
+                            <div id="sum-ans-3" class="sum-ans hidden mt-4 pt-3.5 border-t border-slate-200 text-slate-700 text-base leading-relaxed bg-white rounded-lg p-4">
+                                <span class="font-display font-semibold text-emerald-700">แนวคำตอบ:</span> เท่ากับ <strong class="text-indigo-700">$7$</strong> (พิจารณาดีกรีของแต่ละพจน์ในรูปผลสำเร็จ: $6x^3y^2$ มีดีกรี $3+2=5$, $-4x^4y^3$ มีดีกรี $4+3=7$, และ $9x^6$ มีดีกรี $6$ ดังนั้นดีกรีสูงสุดคือ $7$)
+                            </div>
+                        </div>
+
+                        <!-- Summary Q4 -->
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div class="flex items-start gap-3">
+                                    <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-emerald-600 text-white font-display font-bold text-sm flex items-center justify-center mt-0.5">4</span>
+                                    <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                        จงเรียงพจน์ของพหุนาม $-3 + 2x^4 - 5x + x^2$ จากดีกรีมากไปน้อย
+                                    </p>
+                                </div>
+                                <button type="button" onclick="toggleSingleAnswer('sum-ans-4', this)" class="self-start flex-shrink-0 px-3.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 text-sm font-display font-medium transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-eye"></i>
+                                    <span>ดูเฉลย</span>
+                                </button>
+                            </div>
+                            <div id="sum-ans-4" class="sum-ans hidden mt-4 pt-3.5 border-t border-slate-200 text-slate-700 text-base leading-relaxed bg-white rounded-lg p-4">
+                                <span class="font-display font-semibold text-emerald-700">แนวคำตอบ:</span> เรียงดีกรี $4 \rightarrow 2 \rightarrow 1 \rightarrow 0$ จะได้:<br>
+                                $\mathbf{2x^4 + x^2 - 5x - 3}$
+                            </div>
+                        </div>
+
+                        <!-- Summary Q5 -->
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div class="flex items-start gap-3">
+                                    <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-emerald-600 text-white font-display font-bold text-sm flex items-center justify-center mt-0.5">5</span>
+                                    <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                        นิพจน์ $\frac{5}{x} + 3x^2 - 1$ เป็นพหุนามหรือไม่ เพราะเหตุใด?
+                                    </p>
+                                </div>
+                                <button type="button" onclick="toggleSingleAnswer('sum-ans-5', this)" class="self-start flex-shrink-0 px-3.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 text-sm font-display font-medium transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-eye"></i>
+                                    <span>ดูเฉลย</span>
+                                </button>
+                            </div>
+                            <div id="sum-ans-5" class="sum-ans hidden mt-4 pt-3.5 border-t border-slate-200 text-slate-700 text-base leading-relaxed bg-white rounded-lg p-4">
+                                <span class="font-display font-semibold text-emerald-700">แนวคำตอบ:</span> <strong class="text-rose-700">ไม่เป็นพหุนาม</strong> เพราะพจน์แรก $\frac{5}{x}$ สามารถเขียนในรูปเลขยกกำลังได้เป็น $5x^{-1}$ ซึ่งเลขชี้กำลังของตัวแปร $x$ เป็น $-1$ (จำนวนเต็มลบ) ทำให้พจน์นี้ไม่ใช่เอกนาม นิพจน์ทั้งหมดจึงไม่เป็นพหุนาม
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer (Consistent max-w-6xl container) -->
+    <footer>
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs sm:text-sm text-slate-500 gap-2">
+                <div>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • แผนที่ 3: พหุนาม (Polynomial) และการจัดเรียงพจน์</div>
+                <div>แสดงผลสัญลักษณ์ทางคณิตศาสตร์ด้วย KaTeX</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- INTERACTIVE CONVEYOR BELT LOGIC & KATEX RENDERING                     -->
+    <!-- ===================================================================== -->
+    <script>
+        // State variables for the Polynomial Sorter & Degree Ranker
+        let currentRawInput = '3x + 5x^3 - 2x + 7 - x^3';
+        let beltTerms = []; // Array of { id, coeff, vars: {x:3}, canonicalKey, displayVarLatex, degree }
+        let selectedSourceId = null; // For click-to-combine accessibility
+        let isSortedState = false;
+        let nextTermUid = 1;
+
+        // Color palette mapped by term degree for clear visual hierarchy
+        const degreeThemes = {
+            0: { border: 'border-slate-500', badge: 'bg-slate-700 text-slate-200', text: 'text-slate-200' },
+            1: { border: 'border-sky-500/70', badge: 'bg-sky-500/20 text-sky-300', text: 'text-sky-300' },
+            2: { border: 'border-emerald-500/70', badge: 'bg-emerald-500/20 text-emerald-300', text: 'text-emerald-300' },
+            3: { border: 'border-violet-500/70', badge: 'bg-violet-500/20 text-violet-300', text: 'text-violet-300' },
+            4: { border: 'border-amber-500/70', badge: 'bg-amber-500/20 text-amber-300', text: 'text-amber-300' },
+            5: { border: 'border-rose-500/70', badge: 'bg-rose-500/20 text-rose-300', text: 'text-rose-300' }
+        };
+
+        function getThemeForDegree(deg) {
+            return degreeThemes[deg] || { border: 'border-fuchsia-500/70', badge: 'bg-fuchsia-500/20 text-fuchsia-300', text: 'text-fuchsia-300' };
+        }
+
+        // Parse a polynomial string into validated monomial term objects
+        function parsePolynomialString(rawStr) {
+            const cleaned = rawStr.replace(/\s+/g, '');
+            if (!cleaned) {
+                return { error: 'กรุณาป้อนพหุนามก่อนกดส่งขึ้นสายพาน' };
+            }
+
+            // Detect common non-polynomial patterns (division by variable, negative exponents, fractional exponents)
+            if (/\/[a-zA-Z]/.test(cleaned)) {
+                return { error: 'นิพจน์นี้มีตัวแปรเป็นตัวส่วน (เช่น /x) ทำให้เลขชี้กำลังติดลบ จึงไม่เป็นพหุนาม!' };
+            }
+            if (/\^-/.test(cleaned)) {
+                return { error: 'นิพจน์นี้มีเลขชี้กำลังของตัวแปรติดลบ จึงไม่เป็นพหุนาม!' };
+            }
+            if (/\^[0-9]*\.[0-9]+/.test(cleaned) || /\^\([0-9]+\/[0-9]+\)/.test(cleaned)) {
+                return { error: 'เลขชี้กำลังของตัวแปรต้องเป็นจำนวนเต็มบวกหรือศูนย์เท่านั้น จึงไม่เป็นพหุนาม!' };
+            }
+            if (/[^0-9a-zA-Z+\-^.]/.test(cleaned)) {
+                return { error: 'พบสัญลักษณ์ที่ไม่รองรับ กรุณาใช้เฉพาะตัวเลข ตัวแปร (a-z) เครื่องหมาย +, - และ ^' };
+            }
+
+            // Split into signed chunks (e.g., "+3x", "+5x^3", "-2x", "+7", "-x^3")
+            const normalized = (cleaned[0] === '+' || cleaned[0] === '-') ? cleaned : '+' + cleaned;
+            const rawTokens = normalized.match(/[+-][^+-]+/g);
+
+            if (!rawTokens || rawTokens.length === 0) {
+                return { error: 'รูปแบบพหุนามไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง' };
+            }
+
+            const parsedTerms = [];
+
+            for (const token of rawTokens) {
+                const sign = token[0] === '-' ? -1 : 1;
+                const body = token.slice(1);
+                if (!body) {
+                    return { error: 'พบเครื่องหมาย + หรือ - เกินมา กรุณาตรวจสอบพหุนามอีกครั้ง' };
+                }
+
+                // Match leading coefficient (integer or decimal)
+                const coeffMatch = body.match(/^([0-9]+(?:\.[0-9]+)?)/);
+                let coeffMag = 1;
+                let varPart = body;
+
+                if (coeffMatch) {
+                    coeffMag = parseFloat(coeffMatch[1]);
+                    varPart = body.slice(coeffMatch[1].length);
+                }
+
+                const coeff = sign * coeffMag;
+                const varsMap = {};
+
+                if (varPart.length > 0) {
+                    // Parse variable-exponent pairs like x^2y^3 or ba^2
+                    const varRegex = /([a-zA-Z])(?:\^([0-9]+))?/g;
+                    let consumedLength = 0;
+                    let match;
+                    while ((match = varRegex.exec(varPart)) !== null) {
+                        consumedLength += match[0].length;
+                        const vName = match[1];
+                        const exp = match[2] !== undefined ? parseInt(match[2], 10) : 1;
+                        if (exp > 0) {
+                            varsMap[vName] = (varsMap[vName] || 0) + exp;
+                        }
+                    }
+                    if (consumedLength !== varPart.length) {
+                        return { error: `ไม่สามารถอ่านพจน์ "${token}" ได้ กรุณาตรวจสอบเลขชี้กำลัง` };
+                    }
+                }
+
+                // Canonicalize variables alphabetically so ba^2 and a^2b share canonicalKey "a^2b"
+                const sortedVarNames = Object.keys(varsMap).sort();
+                let canonicalKey = '';
+                let displayVarLatex = '';
+                let degree = 0;
+
+                sortedVarNames.forEach(v => {
+                    const e = varsMap[v];
+                    degree += e;
+                    canonicalKey += (e === 1 ? v : `${v}^${e}`);
+                    displayVarLatex += (e === 1 ? v : `${v}^{${e}}`);
+                });
+
+                parsedTerms.push({
+                    id: 'term-' + (nextTermUid++),
+                    coeff,
+                    vars: varsMap,
+                    canonicalKey, // '' for constants
+                    displayVarLatex,
+                    degree,
+                    justMerged: false
+                });
+            }
+
+            return { terms: parsedTerms };
+        }
+
+        // Format a single term as KaTeX string (with or without leading + sign)
+        function formatTermLatex(term, includeLeadingPlus = false) {
+            const c = term.coeff;
+            const v = term.displayVarLatex;
+
+            if (c === 0) return includeLeadingPlus ? '+ 0' : '0';
+
+            const absC = Math.abs(c);
+            const signStr = c < 0 ? '-' : (includeLeadingPlus ? '+' : '');
+            const space = includeLeadingPlus ? ' ' : '';
+
+            if (v === '') {
+                return `${signStr}${space}${absC}`;
+            } else {
+                const coeffStr = absC === 1 ? '' : `${absC}`;
+                return `${signStr}${space}${coeffStr}${v}`;
+            }
+        }
+
+        // Check if any like terms still exist on the belt
+        function hasUncombinedLikeTerms() {
+            const seen = new Set();
+            for (const t of beltTerms) {
+                if (seen.has(t.canonicalKey)) return true;
+                seen.add(t.canonicalKey);
+            }
+            return false;
+        }
+
+        // Load a polynomial onto the conveyor belt
+        function loadPolynomialToBelt(rawStr) {
+            const errBox = document.getElementById('input-error-box');
+            const errText = document.getElementById('input-error-text');
+
+            const res = parsePolynomialString(rawStr);
+            if (res.error) {
+                errText.textContent = res.error;
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            errBox.classList.add('hidden');
+            currentRawInput = rawStr;
+            beltTerms = res.terms;
+            selectedSourceId = null;
+            isSortedState = false;
+
+            renderBelt();
+            setFeedbackToast('ส่งพหุนามขึ้นสายพานแล้ว! ขั้นที่ 1: ลากพจน์ที่คล้ายกันมาซ้อนกันเพื่อยุบรวม', 'text-sky-300');
+        }
+
+        function loadPresetPoly(expr) {
+            document.getElementById('poly-input').value = expr;
+            loadPolynomialToBelt(expr);
+        }
+
+        function setFeedbackToast(msg, colorClass = 'text-sky-300') {
+            const el = document.getElementById('belt-feedback-toast');
+            el.className = `text-xs sm:text-sm font-display font-medium ${colorClass} min-h-[20px]`;
+            el.textContent = msg;
+        }
+
+        // Combine two like terms by IDs
+        function combineTwoTerms(sourceId, targetId) {
+            if (sourceId === targetId) {
+                selectedSourceId = null;
+                renderBelt();
+                return;
+            }
+
+            const srcIdx = beltTerms.findIndex(t => t.id === sourceId);
+            const tgtIdx = beltTerms.findIndex(t => t.id === targetId);
+            if (srcIdx === -1 || tgtIdx === -1) return;
+
+            const srcTerm = beltTerms[srcIdx];
+            const tgtTerm = beltTerms[tgtIdx];
+
+            if (srcTerm.canonicalKey !== tgtTerm.canonicalKey) {
+                // Unlike terms: shake target card and explain why
+                selectedSourceId = null;
+                renderBelt();
+                const tgtEl = document.querySelector(`[data-term-id="${targetId}"]`);
+                if (tgtEl) {
+                    tgtEl.classList.add('anim-shake-reject', 'border-rose-500');
+                    setTimeout(() => tgtEl.classList.remove('anim-shake-reject', 'border-rose-500'), 550);
+                }
+                setFeedbackToast('ไม่สามารถยุบรวมได้! ทั้งสองพจน์มีตัวแปรหรือเลขชี้กำลังต่างกัน (ไม่เป็นพจน์คล้าย)', 'text-rose-400');
+                return;
+            }
+
+            // Like terms: sum coefficients
+            const newCoeff = tgtTerm.coeff + srcTerm.coeff;
+            selectedSourceId = null;
+            isSortedState = false;
+
+            if (newCoeff === 0) {
+                // Both terms cancel out completely!
+                beltTerms = beltTerms.filter(t => t.id !== sourceId && t.id !== targetId);
+                if (beltTerms.length === 0) {
+                    // Entire polynomial cancelled to 0
+                    beltTerms.push({
+                        id: 'term-' + (nextTermUid++),
+                        coeff: 0,
+                        vars: {},
+                        canonicalKey: '',
+                        displayVarLatex: '',
+                        degree: 0,
+                        justMerged: true
+                    });
+                }
+                setFeedbackToast('พจน์คล้ายหักล้างกันหมดพอดี (= 0) และถูกนำออกจากสายพาน!', 'text-amber-300');
+            } else {
+                const mergedTerm = {
+                    ...tgtTerm,
+                    id: 'term-' + (nextTermUid++),
+                    coeff: newCoeff,
+                    justMerged: true
+                };
+                // Replace target with mergedTerm and remove source
+                const updated = [];
+                for (let i = 0; i < beltTerms.length; i++) {
+                    if (i === tgtIdx) updated.push(mergedTerm);
+                    else if (i !== srcIdx) updated.push(beltTerms[i]);
+                }
+                beltTerms = updated;
+                setFeedbackToast('ยุบรวมพจน์ที่คล้ายกันสำเร็จ!', 'text-emerald-300');
+            }
+
+            renderBelt();
+        }
+
+        // Auto-combine all like terms (Helper button for Step 1)
+        function autoCombineAll() {
+            if (!hasUncombinedLikeTerms()) {
+                setFeedbackToast('พหุนามอยู่ในรูปผลสำเร็จเรียบร้อยแล้ว! กดปุ่ม "จัดเรียงดีกรี" ในขั้นที่ 2 ได้เลย', 'text-emerald-300');
+                return;
+            }
+
+            const grouped = [];
+            const map = new Map();
+
+            for (const t of beltTerms) {
+                if (map.has(t.canonicalKey)) {
+                    const existing = map.get(t.canonicalKey);
+                    existing.coeff += t.coeff;
+                    existing.justMerged = true;
+                } else {
+                    const clone = { ...t, id: 'term-' + (nextTermUid++), justMerged: false };
+                    map.set(t.canonicalKey, clone);
+                    grouped.push(clone);
+                }
+            }
+
+            // Filter out zero terms unless all terms cancelled
+            const nonZero = grouped.filter(t => t.coeff !== 0);
+            if (nonZero.length === 0) {
+                beltTerms = [{
+                    id: 'term-' + (nextTermUid++),
+                    coeff: 0,
+                    vars: {},
+                    canonicalKey: '',
+                    displayVarLatex: '',
+                    degree: 0,
+                    justMerged: true
+                }];
+            } else {
+                beltTerms = nonZero;
+            }
+
+            selectedSourceId = null;
+            isSortedState = false;
+            renderBelt();
+            setFeedbackToast('ยุบรวมพจน์คล้ายทั้งหมดเป็น "รูปผลสำเร็จ" เรียบร้อยแล้ว! ดำเนินการขั้นที่ 2 ต่อได้เลย', 'text-emerald-300');
+        }
+
+        // Step 2: Sort descending by degree (with alphabetical tie-breaker for equal degrees)
+        function sortTermsDescending() {
+            if (hasUncombinedLikeTerms()) {
+                // Enforce Step 1 before finding degree (directly teaches Question 1!)
+                setFeedbackToast('แจ้งเตือน: ยังมีพจน์ที่คล้ายกันหลงเหลืออยู่! กรุณายุบพจน์ให้เป็น "รูปผลสำเร็จ" ก่อนจัดเรียงและหาดีกรี', 'text-rose-400');
+                const step1Card = document.getElementById('step1-card');
+                step1Card.classList.add('anim-shake-reject');
+                setTimeout(() => step1Card.classList.remove('anim-shake-reject'), 500);
+                return;
+            }
+
+            beltTerms.sort((a, b) => {
+                if (b.degree !== a.degree) {
+                    return b.degree - a.degree; // Descending degree
+                }
+                // Tie-breaker when degrees are equal: constants last, then alphabetical canonicalKey (e.g., x^2 before xy before y^2)
+                if (a.canonicalKey === '' && b.canonicalKey !== '') return 1;
+                if (b.canonicalKey === '' && a.canonicalKey !== '') return -1;
+                return a.canonicalKey.localeCompare(b.canonicalKey);
+            });
+
+            beltTerms.forEach(t => { t.justMerged = true; });
+            isSortedState = true;
+            selectedSourceId = null;
+            renderBelt();
+            setFeedbackToast('จัดเรียงดีกรีจากมากไปน้อยสำเร็จ! พจน์หน้าสุดแสดงค่าดีกรีของพหุนาม', 'text-amber-300');
+        }
+
+        // Render the conveyor belt, step cards, degree spotlight, and live equation readout
+        function renderBelt() {
+            const container = document.getElementById('belt-terms-container');
+            const readoutEl = document.getElementById('live-poly-readout');
+            const spotlightBanner = document.getElementById('degree-spotlight-banner');
+            const beltStripes = document.getElementById('belt-stripes');
+
+            const uncombined = hasUncombinedLikeTerms();
+
+            // Update Step 1 & Step 2 Card Visual States
+            const step1Card = document.getElementById('step1-card');
+            const step1Status = document.getElementById('step1-status');
+            const step2Card = document.getElementById('step2-card');
+            const step2Badge = document.getElementById('step2-badge');
+            const step2Status = document.getElementById('step2-status');
+
+            if (uncombined) {
+                step1Card.className = 'rounded-2xl border-2 border-emerald-500/80 bg-emerald-950/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                step1Status.textContent = 'ยังมีพจน์ที่คล้ายกันบนสายพาน ลากวางซ้อนกันเพื่อยุบรวม';
+
+                step2Card.className = 'rounded-2xl border-2 border-slate-700 bg-slate-800/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 opacity-85';
+                step2Badge.className = 'px-2.5 py-0.5 rounded-md bg-slate-700 text-slate-300 font-display font-bold text-xs';
+                step2Status.textContent = 'ต้องยุบพจน์ให้เป็นรูปผลสำเร็จก่อนจึงจะจัดเรียงได้';
+                beltStripes.classList.remove('paused');
+            } else {
+                step1Card.className = 'rounded-2xl border border-emerald-500/40 bg-slate-800/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                step1Status.innerHTML = '<span class="text-emerald-300 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>อยู่ในรูปผลสำเร็จแล้ว!</span> ไม่มีพจน์คล้ายเหลืออยู่';
+
+                step2Card.className = 'rounded-2xl border-2 border-amber-400/80 bg-amber-950/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                step2Badge.className = 'px-2.5 py-0.5 rounded-md bg-amber-400 text-slate-950 font-display font-bold text-xs';
+                step2Status.textContent = isSortedState ? 'จัดเรียงดีกรีจากมากไปน้อยเรียบร้อยแล้ว' : 'พร้อมจัดเรียง! กดปุ่มเพื่อเรียงดีกรีจากมากไปน้อย';
+                if (isSortedState) beltStripes.classList.add('paused');
+                else beltStripes.classList.remove('paused');
+            }
+
+            // Render Term Tiles on the Belt
+            container.innerHTML = '';
+
+            beltTerms.forEach((term, idx) => {
+                const theme = getThemeForDegree(term.degree);
+                const isSelected = selectedSourceId === term.id;
+                const isLeadingSorted = isSortedState && idx === 0;
+
+                const tile = document.createElement('div');
+                tile.setAttribute('draggable', 'true');
+                tile.setAttribute('role', 'button');
+                tile.setAttribute('tabindex', '0');
+                tile.dataset.termId = term.id;
+
+                let extraBorder = isLeadingSorted
+                    ? 'border-2 border-amber-400 ring-2 ring-amber-400/40 bg-slate-800'
+                    : `border-2 ${theme.border} bg-slate-800/95`;
+
+                tile.className = `term-tile relative cursor-grab active:cursor-grabbing rounded-2xl ${extraBorder} px-4 py-3.5 min-w-[118px] flex flex-col items-center justify-between text-center shadow-lg ${term.justMerged ? 'anim-merge-pop' : ''} ${isSelected ? 'selected-source' : ''}`;
+                term.justMerged = false;
+
+                // Top Leading Crown if sorted & index 0
+                if (isLeadingSorted) {
+                    const crown = document.createElement('div');
+                    crown.className = 'absolute -top-3 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-display font-bold shadow whitespace-nowrap';
+                    crown.innerHTML = '<i class="fa-solid fa-crown mr-1"></i>พจน์หน้าสุด';
+                    tile.appendChild(crown);
+                }
+
+                // Degree Pill
+                const degBadge = document.createElement('span');
+                degBadge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-display font-semibold ${theme.badge} mb-2`;
+                degBadge.textContent = (term.coeff === 0 && term.canonicalKey === '') ? 'พหุนามศูนย์' : `ดีกรี ${term.degree}`;
+
+                // Math Term Render (with + sign if idx > 0 so it reads naturally on the belt)
+                const mathDiv = document.createElement('div');
+                mathDiv.className = `text-2xl sm:text-3xl font-bold ${theme.text} my-1`;
+                const tex = formatTermLatex(term, idx > 0);
+                katex.render(tex, mathDiv, { throwOnError: false });
+
+                // Variable group label
+                const varLabel = document.createElement('span');
+                varLabel.className = 'text-[11px] font-display text-slate-400 mt-1.5';
+                varLabel.textContent = term.canonicalKey === '' ? 'ค่าคงตัว' : `กลุ่มตัวแปร: ${term.canonicalKey}`;
+
+                tile.appendChild(degBadge);
+                tile.appendChild(mathDiv);
+                tile.appendChild(varLabel);
+
+                // Click-to-select & Click-to-merge support (for mobile & mouse users)
+                tile.addEventListener('click', () => {
+                    if (!selectedSourceId) {
+                        selectedSourceId = term.id;
+                        renderBelt();
+                        setFeedbackToast('เลือกพจน์ต้นทางแล้ว! คลิกอีกพจน์ที่คล้ายกันเพื่อนำมาซ้อนรวมกัน', 'text-sky-300');
+                    } else if (selectedSourceId === term.id) {
+                        selectedSourceId = null;
+                        renderBelt();
+                        setFeedbackToast('ยกเลิกการเลือกพจน์แล้ว', 'text-slate-400');
+                    } else {
+                        combineTwoTerms(selectedSourceId, term.id);
+                    }
+                });
+
+                // Drag & Drop handlers
+                tile.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', term.id);
+                    e.dataTransfer.effectAllowed = 'move';
+                });
+
+                tile.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    tile.classList.add('drag-over');
+                });
+
+                tile.addEventListener('dragleave', () => {
+                    tile.classList.remove('drag-over');
+                });
+
+                tile.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    tile.classList.remove('drag-over');
+                    const draggedId = e.dataTransfer.getData('text/plain');
+                    if (draggedId && draggedId !== term.id) {
+                        combineTwoTerms(draggedId, term.id);
+                    }
+                });
+
+                container.appendChild(tile);
+            });
+
+            // Live Polynomial Equation Readout
+            const fullPolyTex = beltTerms.map((t, i) => formatTermLatex(t, i > 0)).join(' ');
+            katex.render(fullPolyTex, readoutEl, { throwOnError: false });
+
+            // Degree Spotlight Banner (shown when sorted)
+            if (isSortedState && beltTerms.length > 0) {
+                const lead = beltTerms[0];
+                spotlightBanner.classList.remove('hidden');
+
+                const annEl = document.getElementById('degree-announcement-text');
+                const degNumEl = document.getElementById('final-degree-number');
+
+                if (lead.coeff === 0 && lead.canonicalKey === '') {
+                    annEl.innerHTML = 'พหุนามศูนย์ ($0$) ทางคณิตศาสตร์จะไม่กล่าวถึงดีกรี';
+                    degNumEl.textContent = '—';
+                } else {
+                    const leadTex = formatTermLatex(lead, false);
+                    annEl.innerHTML = `พจน์หน้าสุดคือ <span id="spotlight-lead-math" class="text-amber-300 underline decoration-amber-400/60 underline-offset-4"></span> &rarr; ดีกรีของพหุนามเท่ากับ <span class="text-amber-300">${lead.degree}</span>`;
+                    katex.render(leadTex, document.getElementById('spotlight-lead-math'), { throwOnError: false });
+                    degNumEl.textContent = lead.degree;
+                }
+            } else {
+                spotlightBanner.classList.add('hidden');
+            }
+        }
+
+        // Toggle single question answer
+        function toggleSingleAnswer(ansId, btnEl) {
+            const ansEl = document.getElementById(ansId);
+            const isHidden = ansEl.classList.contains('hidden');
+            if (isHidden) {
+                ansEl.classList.remove('hidden');
+                btnEl.innerHTML = '<i class="fa-solid fa-eye-slash"></i><span>ซ่อนเฉลย</span>';
+            } else {
+                ansEl.classList.add('hidden');
+                btnEl.innerHTML = '<i class="fa-solid fa-eye"></i><span>ดูเฉลย</span>';
+            }
+        }
+
+        // Toggle all answers in a section
+        function toggleAllAnswers(groupClass) {
+            const items = document.querySelectorAll('.' + groupClass);
+            const anyHidden = Array.from(items).some(el => el.classList.contains('hidden'));
+            items.forEach(el => {
+                const btn = el.parentElement.querySelector('button');
+                if (anyHidden) {
+                    el.classList.remove('hidden');
+                    if (btn) btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i><span>ซ่อนเฉลย</span>';
+                } else {
+                    el.classList.add('hidden');
+                    if (btn) btn.innerHTML = '<i class="fa-solid fa-eye"></i><span>ดูเฉลย</span>';
+                }
+            });
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    { left: '$$', right: '$$', display: true },
+                    { left: '$', right: '$', display: false },
+                    { left: '\\(', right: '\\)', display: false }
+                ],
+                throwOnError: false
+            });
+
+            document.getElementById('btn-load-poly').addEventListener('click', () => {
+                const val = document.getElementById('poly-input').value;
+                loadPolynomialToBelt(val);
+            });
+
+            document.getElementById('poly-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    loadPolynomialToBelt(e.target.value);
+                }
+            });
+
+            document.getElementById('btn-reset-belt').addEventListener('click', () => {
+                loadPolynomialToBelt(currentRawInput);
+            });
+
+            document.getElementById('btn-auto-combine').addEventListener('click', autoCombineAll);
+            document.getElementById('btn-sort-terms').addEventListener('click', sortTermsDescending);
+
+            // Load initial scattered polynomial
+            loadPolynomialToBelt(currentRawInput);
+        });
+    </script>
+</body>
+</html>

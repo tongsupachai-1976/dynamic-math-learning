@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 4: เลขยกกำลังที่มีเลขชี้กำลังเป็นศูนย์และจำนวนเต็มลบ | Interactive Math</title>
+
+    <!-- Google Fonts: Prompt, Sarabun & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- KaTeX for Mathematical Typesetting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        body: ['Sarabun', 'Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        .bg-grid-light {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        .bg-lab-grid {
+            background-color: #0f172a;
+            background-image:
+                linear-gradient(to right, rgba(99, 102, 241, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(99, 102, 241, 0.08) 1px, transparent 1px);
+            background-size: 26px 26px;
+        }
+
+        /* Escalator Step Transitions */
+        .escalator-step {
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes riderBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .rider-active {
+            animation: riderBounce 1.4s infinite ease-in-out;
+        }
+
+        /* Elevator Token Draggable Styling */
+        .elevator-token {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        .elevator-token:hover {
+            transform: translateY(-2px) scale(1.04);
+        }
+
+        @keyframes floorFlash {
+            0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.8); }
+            70% { box-shadow: 0 0 0 14px rgba(251, 191, 36, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+        }
+        .token-just-moved {
+            animation: floorFlash 0.65s ease-out;
+        }
+
+        .drop-zone-active {
+            border-color: #fbbf24 !important;
+            background-color: rgba(251, 191, 36, 0.12) !important;
+        }
+
+        .katex {
+            font-size: 1.06em;
+        }
+    </style>
+</head>
+<body class="bg-grid-light antialiased selection:bg-indigo-600 selection:text-white">
+
+    <!-- Sticky Navigation Bar -->
+    <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-700 flex items-center justify-center text-white font-bold shadow-sm">
+                    <span class="font-mono text-sm">a⁰</span>
+                </div>
+                <div>
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 block">Interactive Math Lab</span>
+                    <span class="text-sm font-bold text-slate-800 line-clamp-1">แผนที่ 4: เลขชี้กำลังเป็นศูนย์และจำนวนเต็มลบ</span>
+                </div>
+            </div>
+            <div class="hidden md:flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                <a href="#objectives" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">จุดประสงค์</a>
+                <a href="#concept" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">สรุปเนื้อหา</a>
+                <a href="#interactive-lab" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-semibold hover:bg-indigo-100 transition">บันไดเลื่อน & ลิฟต์</a>
+                <a href="#experiment-questions" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">คำถามหลังทดลอง</a>
+                <a href="#summary-quiz" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">คำถามสรุป</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- HEADER: แผนที่ 4: เลขยกกำลังที่มีเลขชี้กำลังเป็นศูนย์และจำนวนเต็มลบ      -->
+    <!-- ===================================================================== -->
+    <header class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white p-6 sm:p-10 shadow-xl border border-indigo-800/60">
+            <!-- Decorative ambient glow -->
+            <div class="absolute -top-24 -right-24 w-72 h-72 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="space-y-3 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-medium">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>บทเรียนคณิตศาสตร์เชิงโต้ตอบ • เลขยกกำลัง (Exponents)</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-bold tracking-tight leading-tight text-white">
+                        แผนที่ 4: เลขยกกำลังที่มีเลขชี้กำลังเป็นศูนย์และจำนวนเต็มลบ
+                    </h1>
+                    <p class="text-indigo-200 font-medium text-base sm:text-lg">
+                        Zero and Negative Exponents
+                    </p>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed font-body">
+                        ค้นพบความหมายที่แท้จริงเมื่อเลขชี้กำลังลดลงจนเป็น $0$ และติดลบ ผ่านการก้าวลงบันไดเลื่อนเลขชี้กำลังและการสลับชั้นเศษส่วนด้วยตัวคุณเอง
+                    </p>
+                </div>
+
+                <!-- Hero Key Identities Card -->
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 sm:p-6 shrink-0 shadow-lg space-y-3">
+                    <div class="text-xs uppercase tracking-wider text-amber-300 font-semibold text-center">นิยามสำคัญประจำบทเรียน</div>
+                    <div class="grid grid-cols-2 gap-3 text-center">
+                        <div class="py-2.5 px-4 bg-slate-950/60 rounded-xl border border-emerald-400/30">
+                            <div class="text-lg sm:text-xl font-bold text-emerald-300">$$a^0 = 1$$</div>
+                        </div>
+                        <div class="py-2.5 px-4 bg-slate-950/60 rounded-xl border border-amber-400/30">
+                            <div class="text-lg sm:text-xl font-bold text-amber-300">$$a^{-n} = \frac{1}{a^n}$$</div>
+                        </div>
+                    </div>
+                    <div class="text-xs text-slate-300 text-center">
+                        เมื่อ $a \neq 0$ และ $n$ เป็นจำนวนเต็มบวก
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: จุดประสงค์การเรียนรู้ (3 ข้อ)                               -->
+    <!-- ===================================================================== -->
+    <section id="objectives" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/90">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+                    <p class="text-sm text-slate-500">ทักษะและความเข้าใจที่คุณจะได้รับเมื่อศึกษาจบแผนที่นี้</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                <!-- Objective 1 -->
+                <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5 flex items-start gap-4 hover:border-emerald-300 hover:bg-emerald-50/30 transition">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-sm shadow-sm">
+                        1
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-medium">
+                        อธิบายที่มาและนิยามของ $a^0 = 1$ และ $a^{-n} = \frac{1}{a^n}$ เมื่อ $a \neq 0$ ได้
+                    </p>
+                </div>
+
+                <!-- Objective 2 -->
+                <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5 flex items-start gap-4 hover:border-emerald-300 hover:bg-emerald-50/30 transition">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-sm shadow-sm">
+                        2
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-medium">
+                        เปลี่ยนเลขยกกำลังที่มีเลขชี้กำลังเป็นจำนวนเต็มลบให้เป็นเลขชี้กำลังเป็นจำนวนเต็มบวก และในทางกลับกันได้
+                    </p>
+                </div>
+
+                <!-- Objective 3 -->
+                <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5 flex items-start gap-4 hover:border-emerald-300 hover:bg-emerald-50/30 transition">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-sm shadow-sm">
+                        3
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-medium">
+                        คำนวณค่าของนิพจน์ที่มีเลขชี้กำลังเป็นศูนย์และจำนวนเต็มลบได้ถูกต้อง
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: สรุปเนื้อหา (CORE CONCEPTS)                                 -->
+    <!-- ===================================================================== -->
+    <section id="concept" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/90">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหาสำคัญ</h2>
+                    <p class="text-sm text-slate-500">การขยายสมบัติการหารเลขยกกำลัง $\frac{a^m}{a^n} = a^{m-n}$ สู่เลขชี้กำลังเป็นศูนย์และจำนวนเต็มลบ</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Card 1: เลขชี้กำลังเป็นศูนย์ -->
+                <div class="rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50/70 border border-emerald-200 p-6 flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-semibold mb-3">
+                            <span>1. เลขชี้กำลังเป็นศูนย์ (Zero Exponent)</span>
+                        </div>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-body">
+                            เมื่อ $a$ แทนจำนวนใดๆ ที่ไม่เท่ากับศูนย์ ($a \neq 0$) จะได้ว่า
+                        </p>
+                        <div class="my-4 py-3.5 px-5 rounded-2xl bg-white border border-emerald-200 text-center shadow-2xs">
+                            <div class="text-2xl sm:text-3xl font-bold text-emerald-700">
+                                $$a^0 = 1$$
+                            </div>
+                        </div>
+                        <p class="text-xs sm:text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3 font-medium">
+                            ⚠️ <strong>ข้อควรระวัง:</strong> ยกเว้น $0^0$ ที่ <strong>ไม่นิยาม</strong> ในทางคณิตศาสตร์
+                        </p>
+                    </div>
+
+                    <div class="bg-white/90 rounded-xl p-4 border border-emerald-200/80 text-xs sm:text-sm text-slate-600 space-y-1">
+                        <div class="font-bold text-emerald-800">ที่มาจากการขยายสมบัติการหาร (กรณี $m = n$):</div>
+                        <div>$$\frac{a^n}{a^n} = a^{n-n} = a^0 \quad \text{และเนื่องจาก} \quad \frac{a^n}{a^n} = 1 \implies a^0 = 1$$</div>
+                    </div>
+                </div>
+
+                <!-- Card 2: เลขชี้กำลังเป็นจำนวนเต็มลบ -->
+                <div class="rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-50/70 border border-indigo-200 p-6 flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-semibold mb-3">
+                            <span>2. เลขชี้กำลังเป็นจำนวนเต็มลบ (Negative Exponent)</span>
+                        </div>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-body">
+                            เมื่อ $a$ แทนจำนวนใดๆ ที่ไม่เท่ากับศูนย์ ($a \neq 0$) และ $n$ แทนจำนวนเต็มบวก จะได้ว่า
+                        </p>
+                        <div class="my-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-center">
+                            <div class="py-3 px-4 rounded-2xl bg-white border border-indigo-200 shadow-2xs">
+                                <div class="text-xl sm:text-2xl font-bold text-indigo-700">
+                                    $$a^{-n} = \frac{1}{a^n}$$
+                                </div>
+                            </div>
+                            <div class="py-3 px-4 rounded-2xl bg-white border border-indigo-200 shadow-2xs">
+                                <div class="text-xl sm:text-2xl font-bold text-indigo-700">
+                                    $$\frac{1}{a^{-n}} = a^n$$
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/90 rounded-xl p-4 border border-indigo-200/80 text-xs sm:text-sm text-slate-600 space-y-1">
+                        <div class="font-bold text-indigo-800">ที่มาจากการขยายสมบัติการหาร (กรณี $m < n$):</div>
+                        <div>$$\frac{a^2}{a^5} = a^{2-5} = a^{-3} \quad \text{และ} \quad \frac{\cancel{a} \times \cancel{a}}{\cancel{a} \times \cancel{a} \times a \times a \times a} = \frac{1}{a^3}$$</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Golden Rule Banner -->
+            <div class="rounded-2xl bg-amber-50 border border-amber-200/90 p-4 sm:p-5 flex items-start sm:items-center gap-3.5 text-amber-950">
+                <div class="w-9 h-9 rounded-xl bg-amber-400/30 text-amber-700 flex items-center justify-center shrink-0 text-lg font-bold">
+                    💡
+                </div>
+                <p class="text-xs sm:text-sm leading-relaxed">
+                    <strong>ข้อสังเกตสำคัญ:</strong> เครื่องหมายลบหน้าเลขชี้กำลัง (เช่น $2^{-3}$) <strong>ไม่ได้ทำให้ค่าของจำนวนติดลบ</strong> แต่หมายถึง <strong>“ส่วนกลับ”</strong> ของเลขยกกำลังที่มีเลขชี้กำลังเป็นบวก ($2^{-3} = \frac{1}{2^3} = \frac{1}{8}$)
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: โมเดลอินเทอร์แรกทีฟ "บันไดเลื่อนเลขชี้กำลัง" & "ลิฟต์สลับชั้น" -->
+    <!-- ===================================================================== -->
+    <section id="interactive-lab" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="rounded-3xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden text-white">
+
+            <!-- Lab Header & Mode Switcher -->
+            <div class="p-6 sm:p-8 border-b border-slate-800 bg-gradient-to-r from-slate-900 via-indigo-950/70 to-slate-900">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-semibold mb-2">
+                            <span>⚙️ INTERACTIVE SIMULATION LAB</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white">
+                            โมเดล: “บันไดเลื่อนเลขชี้กำลัง” & “ลิฟต์สลับชั้นเศษส่วน”
+                        </h2>
+                        <p class="text-slate-300 text-sm mt-1">
+                            สำรวจรูปแบบการลดลงของค่าเมื่อหารด้วยฐานทีละขั้น และทดลองย้ายพจน์ข้ามเส้นคั่นเศษส่วน
+                        </p>
+                    </div>
+
+                    <!-- Mode Tabs -->
+                    <div class="inline-flex p-1.5 rounded-2xl bg-slate-950 border border-slate-800 self-start lg:self-auto shrink-0">
+                        <button id="tab-escalator" type="button" onclick="switchLabMode('escalator')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-indigo-600 text-white shadow-md">
+                            🪜 1. บันไดเลื่อนเลขชี้กำลัง
+                        </button>
+                        <button id="tab-elevator" type="button" onclick="switchLabMode('elevator')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-400 hover:text-white">
+                            🛗 2. ลิฟต์สลับชั้นเศษส่วน
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- MODE 1: บันไดเลื่อนเลขชี้กำลัง (EXPONENT ESCALATOR)            -->
+            <!-- =============================================================== -->
+            <div id="panel-escalator" class="p-4 sm:p-8 bg-lab-grid">
+                <!-- Controls Row -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 p-4 sm:p-5 rounded-2xl bg-slate-900/90 border border-slate-800">
+                    <!-- Base Selector -->
+                    <div>
+                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">เลือกฐาน ($a$) ที่ต้องการสำรวจ:</div>
+                        <div class="flex flex-wrap gap-2" id="base-selector-group">
+                            <button type="button" data-base="2" class="base-btn px-3.5 py-2 rounded-xl font-mono text-sm font-bold border transition cursor-pointer bg-indigo-600 border-indigo-400 text-white">
+                                a = 2
+                            </button>
+                            <button type="button" data-base="3" class="base-btn px-3.5 py-2 rounded-xl font-mono text-sm font-bold border transition cursor-pointer bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500">
+                                a = 3
+                            </button>
+                            <button type="button" data-base="5" class="base-btn px-3.5 py-2 rounded-xl font-mono text-sm font-bold border transition cursor-pointer bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500">
+                                a = 5
+                            </button>
+                            <button type="button" data-base="10" class="base-btn px-3.5 py-2 rounded-xl font-mono text-sm font-bold border transition cursor-pointer bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500">
+                                a = 10
+                            </button>
+                            <button type="button" data-base="-5" class="base-btn px-3.5 py-2 rounded-xl font-mono text-sm font-bold border transition cursor-pointer bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500">
+                                a = -5
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button id="btn-step-up" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-700 font-semibold text-xs sm:text-sm transition cursor-pointer">
+                            ⬆️ คูณด้วยฐาน ($\times a$)
+                        </button>
+                        <button id="btn-step-down" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-bold text-xs sm:text-sm transition shadow-lg shadow-amber-500/20 cursor-pointer">
+                            ⬇️ หารด้วยฐาน ($\div a$)
+                        </button>
+                        <button id="btn-escalator-reset" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-semibold text-xs sm:text-sm transition cursor-pointer">
+                            ↺ เริ่มบนสุด ($a^3$)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Escalator Display Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Left: 7-Step Staircase -->
+                    <div class="lg:col-span-8 space-y-2.5" id="escalator-steps-container">
+                        <!-- Rendered dynamically by JS -->
+                    </div>
+
+                    <!-- Right: Current Step Explanation & Insight Panel -->
+                    <div class="lg:col-span-4 space-y-4">
+                        <div class="rounded-2xl bg-slate-900/95 border border-indigo-500/30 p-5 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">ตำแหน่งปัจจุบันบนบันได</span>
+                                <span id="esc-zone-badge" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-semibold">
+                                    เลขชี้กำลังบวก
+                                </span>
+                            </div>
+
+                            <div id="esc-current-formula" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-center text-xl sm:text-2xl font-bold text-white">
+                                <!-- KaTeX rendered dynamically -->
+                            </div>
+
+                            <div id="esc-transition-box" class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-100 leading-relaxed">
+                                <!-- Step transition narration -->
+                            </div>
+
+                            <div class="pt-2 border-t border-slate-800 space-y-2 text-xs text-slate-400">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-sm bg-indigo-500/40 border border-indigo-400"></span>
+                                    <span>ขั้นบน ($n > 0$): การคูณซ้ำๆ ตามนิยามพื้นฐาน</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-sm bg-emerald-500/40 border border-emerald-400"></span>
+                                    <span>ขั้นศูนย์ ($n = 0$): จุดเปลี่ยนสำคัญ $a^0 = 1$ เสมอ</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-sm bg-amber-500/40 border border-amber-400"></span>
+                                    <span>ขั้นลบ ($n < 0$): หารด้วยฐานต่อ กลายเป็นเศษส่วน $\frac{1}{a^n}$</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- MODE 2: ลิฟต์สลับชั้นเศษส่วน (FRACTION ELEVATOR)              -->
+            <!-- =============================================================== -->
+            <div id="panel-elevator" class="hidden p-4 sm:p-8 bg-lab-grid">
+                <!-- Preset Selector for Elevator -->
+                <div class="mb-6 p-4 sm:p-5 rounded-2xl bg-slate-900/90 border border-slate-800">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                        <div class="text-xs font-semibold uppercase tracking-wider text-amber-300">
+                            เลือกโจทย์ลิฟต์สลับชั้น (คลิกหรือลากพจน์ข้ามเส้นคั่นเศษส่วนขึ้น-ลง):
+                        </div>
+                        <button id="btn-elevator-reset" type="button" class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold transition cursor-pointer">
+                            ↺ รีเซ็ตตำแหน่งเริ่มต้น
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-2" id="elevator-presets">
+                        <button type="button" data-epreset="0" class="epreset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-amber-500/20 border-amber-400 text-amber-200">
+                            1) $5^{-3}$ (เปลี่ยนเป็นเลขชี้กำลังบวก)
+                        </button>
+                        <button type="button" data-epreset="1" class="epreset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500">
+                            2) $\frac{1}{a^{-4}}$ (ย้ายขึ้นตัวเศษ)
+                        </button>
+                        <button type="button" data-epreset="2" class="epreset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500">
+                            3) $\frac{2^{-3} \times 5^2}{3^{-4}}$ (จัดรูปพจน์ผสม)
+                        </button>
+                        <button type="button" data-epreset="3" class="epreset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500">
+                            4) $\frac{x^{-2} \times y^3}{z^{-5}}$ (ตัวแปรพีชคณิต)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Elevator Interactive Shaft -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- Fraction Shaft (Left 7 cols) -->
+                    <div class="lg:col-span-7 rounded-2xl bg-slate-950/90 border border-slate-800 p-5 sm:p-7 space-y-4">
+                        <!-- Numerator Floor -->
+                        <div id="elevator-num-zone"
+                             ondragover="handleZoneDragOver(event, 'num')"
+                             ondragleave="handleZoneDragLeave(event, 'num')"
+                             ondrop="handleZoneDrop(event, 'num')"
+                             class="rounded-2xl border-2 border-dashed border-indigo-500/40 bg-indigo-950/20 p-4 sm:p-5 transition-colors">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                                    ชั้นบน: ตัวเศษ (Numerator)
+                                </span>
+                                <span class="text-[11px] text-slate-400">ลากลง หรือกดปุ่ม ⬇️ เพื่อย้ายลงล่าง</span>
+                            </div>
+                            <div id="elevator-num-items" class="min-h-[76px] flex flex-wrap items-center justify-center gap-3">
+                                <!-- Tokens rendered dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Fraction Bar Divider -->
+                        <div class="flex items-center gap-3 py-1">
+                            <div class="h-1.5 flex-1 rounded-full bg-gradient-to-r from-indigo-500 via-amber-400 to-indigo-500 shadow-[0_0_12px_rgba(251,191,36,0.6)]"></div>
+                            <span class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-bold tracking-wide">
+                                เส้นคั่นเศษส่วน (ข้ามเส้น = กลับเครื่องหมายเลขชี้กำลัง)
+                            </span>
+                            <div class="h-1.5 flex-1 rounded-full bg-gradient-to-r from-indigo-500 via-amber-400 to-indigo-500 shadow-[0_0_12px_rgba(251,191,36,0.6)]"></div>
+                        </div>
+
+                        <!-- Denominator Floor -->
+                        <div id="elevator-den-zone"
+                             ondragover="handleZoneDragOver(event, 'den')"
+                             ondragleave="handleZoneDragLeave(event, 'den')"
+                             ondrop="handleZoneDrop(event, 'den')"
+                             class="rounded-2xl border-2 border-dashed border-emerald-500/40 bg-emerald-950/20 p-4 sm:p-5 transition-colors">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                    ชั้นล่าง: ตัวส่วน (Denominator)
+                                </span>
+                                <span class="text-[11px] text-slate-400">ลากขึ้น หรือกดปุ่ม ⬆️ เพื่อย้ายขึ้นบน</span>
+                            </div>
+                            <div id="elevator-den-items" class="min-h-[76px] flex flex-wrap items-center justify-center gap-3">
+                                <!-- Tokens rendered dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Equivalence & Rule Readout (Right 5 cols) -->
+                    <div class="lg:col-span-5 rounded-2xl bg-slate-900/95 border border-slate-800 p-5 sm:p-6 space-y-4">
+                        <div class="text-xs font-bold uppercase tracking-wider text-amber-300">
+                            สมการแสดงความเท่ากันแบบเรียลไทม์
+                        </div>
+
+                        <div id="elevator-live-math" class="p-4 rounded-xl bg-slate-950 border border-amber-500/30 text-center text-lg sm:text-xl text-white overflow-x-auto">
+                            <!-- KaTeX rendered dynamically -->
+                        </div>
+
+                        <div id="elevator-action-log" class="p-4 rounded-xl bg-slate-800/80 border border-slate-700 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                            💡 ลองลากพจน์หรือกดปุ่มลูกศรบนการ์ดเพื่อย้ายพจน์ข้ามเส้นคั่นเศษส่วน!
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-indigo-950/50 border border-indigo-500/30 text-xs text-indigo-200 space-y-1.5">
+                            <div class="font-bold text-indigo-300">กฎลิฟต์สลับชั้นเศษส่วน:</div>
+                            <div>• ย้าย $a^{-n}$ จากตัวเศษ $\rightarrow$ ตัวส่วน กลายเป็น $\frac{1}{a^n}$</div>
+                            <div>• ย้าย $\frac{1}{a^{-n}}$ จากตัวส่วน $\rightarrow$ ตัวเศษ กลายเป็น $a^n$</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: คำถามหลังการทดลอง (5 ข้อ) พร้อมเฉลยทีละขั้น               -->
+    <!-- ===================================================================== -->
+    <section id="experiment-questions" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/90">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                        <p class="text-sm text-slate-500">ทบทวนข้อค้นพบจากบันไดเลื่อนเลขชี้กำลังและลิฟต์สลับชั้น พร้อมกดดูคำอธิบายทีละขั้น</p>
+                    </div>
+                </div>
+                <button id="btn-toggle-all-exp" type="button" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                    เปิด/ปิดเฉลยทั้งหมด
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Experiment Question 1 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/60 overflow-hidden">
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                                เมื่ออยู่ที่ขั้น $2^1 = 2$ แล้วกดปุ่ม "หารด้วยฐาน ($2$)" เพื่อลงมาที่ขั้น $2^0$ ค่าตัวเลขเปลี่ยนเป็นเท่าใด?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleExpSolution(1)" class="self-end sm:self-center shrink-0 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-amber-400 hover:text-amber-700 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                            <span id="exp-btn-text-1">ดูเฉลยทีละขั้น</span>
+                        </button>
+                    </div>
+                    <div id="exp-sol-1" class="hidden border-t border-amber-200/70 bg-amber-50/60 p-4 sm:p-5 text-sm text-slate-700 space-y-1.5">
+                        <div class="font-bold text-amber-800">คำอธิบายทีละขั้น:</div>
+                        <p>• <strong>ขั้นที่ 1:</strong> เริ่มต้นที่ขั้น $2^1$ ซึ่งมีค่าตัวเลขเท่ากับ $2$</p>
+                        <p>• <strong>ขั้นที่ 2:</strong> เมื่อกดปุ่ม "หารด้วยฐาน ($2$)" เลขชี้กำลังจะลดลง $1$ กลายเป็น $2^{1-1} = 2^0$ และค่าตัวเลขจะถูกหารด้วย $2$ นั่นคือ $2 \div 2 = 1$</p>
+                        <p>• <strong>สรุปคำตอบ:</strong> ค่าตัวเลขเปลี่ยนจาก $2$ เป็น <strong>$1$</strong> (เพราะ $\frac{2}{2} = 1$)</p>
+                    </div>
+                </div>
+
+                <!-- Experiment Question 2 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/60 overflow-hidden">
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                                หากเปลี่ยนฐานเป็น $10$ หรือ $-5$ เมื่อกดลงมาถึงขั้นเลขชี้กำลังเป็น $0$ ผลลัพธ์ที่ได้ยังคงเป็นค่าเดิมหรือไม่?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleExpSolution(2)" class="self-end sm:self-center shrink-0 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-amber-400 hover:text-amber-700 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                            <span id="exp-btn-text-2">ดูเฉลยทีละขั้น</span>
+                        </button>
+                    </div>
+                    <div id="exp-sol-2" class="hidden border-t border-amber-200/70 bg-amber-50/60 p-4 sm:p-5 text-sm text-slate-700 space-y-1.5">
+                        <div class="font-bold text-amber-800">คำอธิบายทีละขั้น:</div>
+                        <p>• <strong>ขั้นที่ 1:</strong> เมื่อใช้ฐาน $10$ จากขั้น $10^1 = 10$ หารด้วย $10$ จะได้ $10^0 = \frac{10}{10} = 1$</p>
+                        <p>• <strong>ขั้นที่ 2:</strong> เมื่อใช้ฐาน $-5$ จากขั้น $(-5)^1 = -5$ หารด้วย $-5$ จะได้ $(-5)^0 = \frac{-5}{-5} = 1$</p>
+                        <p>• <strong>สรุปคำตอบ:</strong> <strong>ยังคงเป็นค่าเดิมคือ $1$ เสมอ</strong> เพราะจำนวนใดๆ ที่ไม่เท่ากับศูนย์หารด้วยตัวมันเองย่อมมีผลลัพธ์เท่ากับ $1$ ($a^0 = 1$ เมื่อ $a \neq 0$)</p>
+                    </div>
+                </div>
+
+                <!-- Experiment Question 3 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/60 overflow-hidden">
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                                จากขั้น $3^0 = 1$ เมื่อกดหารด้วย $3$ ลงไปอีก $2$ ขั้น จะอยู่ที่ขั้นเลขชี้กำลังใด และมีค่าเศษส่วนเป็นเท่าใด?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleExpSolution(3)" class="self-end sm:self-center shrink-0 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-amber-400 hover:text-amber-700 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                            <span id="exp-btn-text-3">ดูเฉลยทีละขั้น</span>
+                        </button>
+                    </div>
+                    <div id="exp-sol-3" class="hidden border-t border-amber-200/70 bg-amber-50/60 p-4 sm:p-5 text-sm text-slate-700 space-y-1.5">
+                        <div class="font-bold text-amber-800">คำอธิบายทีละขั้น:</div>
+                        <p>• <strong>ขั้นที่ 1 (ลงขั้นที่ 1):</strong> จาก $3^0 = 1$ หารด้วย $3$ จะลงมาที่ขั้น $3^{-1} = 1 \div 3 = \frac{1}{3}$</p>
+                        <p>• <strong>ขั้นที่ 2 (ลงขั้นที่ 2):</strong> จาก $3^{-1} = \frac{1}{3}$ หารด้วย $3$ อีกครั้ง จะลงมาที่ขั้น $3^{-2} = \frac{1}{3} \div 3 = \frac{1}{3 \times 3} = \frac{1}{9}$</p>
+                        <p>• <strong>สรุปคำตอบ:</strong> จะอยู่ที่ขั้นเลขชี้กำลัง <strong>$3^{-2}$</strong> และมีค่าเศษส่วนเท่ากับ <strong>$\frac{1}{9}$</strong></p>
+                    </div>
+                </div>
+
+                <!-- Experiment Question 4 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/60 overflow-hidden">
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                                ในโหมดลิฟต์สลับชั้น เมื่อลาก $5^{-3}$ จากตัวเศษลงมาไว้ที่ตัวส่วน เครื่องหมายของเลขชี้กำลังเปลี่ยนไปอย่างไร?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleExpSolution(4)" class="self-end sm:self-center shrink-0 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-amber-400 hover:text-amber-700 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                            <span id="exp-btn-text-4">ดูเฉลยทีละขั้น</span>
+                        </button>
+                    </div>
+                    <div id="exp-sol-4" class="hidden border-t border-amber-200/70 bg-amber-50/60 p-4 sm:p-5 text-sm text-slate-700 space-y-1.5">
+                        <div class="font-bold text-amber-800">คำอธิบายทีละขั้น:</div>
+                        <p>• <strong>ขั้นที่ 1:</strong> เดิมพจน์ $5^{-3}$ อยู่ที่ชั้นบน (ตัวเศษ) ซึ่งสามารถเขียนในรูปเศษส่วนได้ว่า $\frac{5^{-3}}{1}$</p>
+                        <p>• <strong>ขั้นที่ 2:</strong> เมื่อย้ายพจน์ข้ามเส้นคั่นเศษส่วนลงมาไว้ที่ตัวส่วน ตามนิยาม $a^{-n} = \frac{1}{a^n}$ เลขชี้กำลังจะเปลี่ยนจาก $-3$ เป็น $+3$</p>
+                        <p>• <strong>สรุปคำตอบ:</strong> เครื่องหมายของเลขชี้กำลังเปลี่ยนจาก <strong>เครื่องหมายลบ ($-3$) เป็นเครื่องหมายบวก ($3$)</strong> กลายเป็น <strong>$\frac{1}{5^3}$</strong></p>
+                    </div>
+                </div>
+
+                <!-- Experiment Question 5 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/60 overflow-hidden">
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                                ค่าของ $2^{-3}$ เป็นจำนวนเต็มลบใช่หรือไม่ อธิบายเหตุผลจากการสังเกตค่าบนบันไดเลื่อน?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleExpSolution(5)" class="self-end sm:self-center shrink-0 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-amber-400 hover:text-amber-700 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                            <span id="exp-btn-text-5">ดูเฉลยทีละขั้น</span>
+                        </button>
+                    </div>
+                    <div id="exp-sol-5" class="hidden border-t border-amber-200/70 bg-amber-50/60 p-4 sm:p-5 text-sm text-slate-700 space-y-1.5">
+                        <div class="font-bold text-amber-800">คำอธิบายทีละขั้น:</div>
+                        <p>• <strong>ขั้นที่ 1:</strong> บนบันไดเลื่อนฐาน $2$ การก้าวลงแต่ละขั้นคือการหารด้วย $2$ จากขั้น $2^0 = 1 \rightarrow 2^{-1} = \frac{1}{2} \rightarrow 2^{-2} = \frac{1}{4} \rightarrow 2^{-3} = \frac{1}{8}$</p>
+                        <p>• <strong>ขั้นที่ 2:</strong> จะเห็นว่าค่าตัวเลขมีค่าน้อยลงเข้าใกล้ $0$ แต่ยังคงเป็นจำนวนบวกเสมอ ไม่ได้ติดลบแต่อย่างใด</p>
+                        <p>• <strong>สรุปคำตอบ:</strong> <strong>ไม่ใช่จำนวนเต็มลบ</strong> แต่มีค่าเป็นเศษส่วนบวกคือ <strong>$\frac{1}{8}$</strong> (หรือ $0.125$) เพราะเลขชี้กำลังที่ติดลบแสดงถึงการหารซ้ำๆ (ส่วนกลับ) ไม่ใช่ค่าลบของจำนวน</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: คำถามสรุป (5 ข้อ INTERACTIVE QUIZ)                        -->
+    <!-- ===================================================================== -->
+    <section id="summary-quiz" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/90">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุป (5 ข้อ)</h2>
+                        <p class="text-sm text-slate-500">ทดสอบความเข้าใจหลังเรียน เลือกคำตอบเพื่อตรวจผลและดูเฉลยละเอียดทันที</p>
+                    </div>
+                </div>
+
+                <!-- Score Pill -->
+                <div class="inline-flex items-center gap-3 px-4 py-2 rounded-2xl bg-slate-900 text-white text-sm font-semibold self-start sm:self-auto">
+                    <span>คะแนนของคุณ:</span>
+                    <span id="quiz-score" class="text-emerald-400 font-mono text-base font-bold">0 / 5</span>
+                    <button id="btn-reset-quiz" type="button" class="ml-1 text-xs px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 transition cursor-pointer">
+                        ทำใหม่
+                    </button>
+                </div>
+            </div>
+
+            <div id="quiz-container" class="space-y-6">
+                <!-- Rendered via JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="rounded-2xl bg-slate-900 text-slate-400 px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm border border-slate-800">
+            <div class="flex items-center gap-2 text-slate-200 font-medium">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>แผนที่ 4: เลขยกกำลังที่มีเลขชี้กำลังเป็นศูนย์และจำนวนเต็มลบ</span>
+            </div>
+            <div>
+                สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • ออกแบบเพื่อความเข้าใจเชิงมโนทัศน์
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC                                                      -->
+    <!-- ===================================================================== -->
+    <script>
+        // =========================================================================
+        // 1. KATEX RENDERING HELPER
+        // =========================================================================
+        function renderMathIn(element) {
+            if (typeof renderMathInElement === 'function' && element) {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // =========================================================================
+        // 2. MODE SWITCHING (ESCALATOR vs ELEVATOR)
+        // =========================================================================
+        function switchLabMode(mode) {
+            const tabEsc = document.getElementById('tab-escalator');
+            const tabEle = document.getElementById('tab-elevator');
+            const panelEsc = document.getElementById('panel-escalator');
+            const panelEle = document.getElementById('panel-elevator');
+
+            if (mode === 'escalator') {
+                tabEsc.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-indigo-600 text-white shadow-md';
+                tabEle.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-400 hover:text-white';
+                panelEsc.classList.remove('hidden');
+                panelEle.classList.add('hidden');
+            } else {
+                tabEle.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-amber-500 text-slate-950 shadow-md';
+                tabEsc.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-400 hover:text-white';
+                panelEle.classList.remove('hidden');
+                panelEsc.classList.add('hidden');
+                renderElevator();
+            }
+        }
+
+        // =========================================================================
+        // 3. MODE 1: EXPONENT ESCALATOR ENGINE
+        // =========================================================================
+        const EXPONENT_LEVELS = [3, 2, 1, 0, -1, -2, -3];
+        let escBase = 2;
+        let escCurrentExp = 3;
+        let escLastAction = 'init'; // 'init' | 'down' | 'up'
+
+        function formatBaseLatex(base) {
+            return base < 0 ? `(${base})` : `${base}`;
+        }
+
+        function computeStepDisplay(base, exp) {
+            const bTex = formatBaseLatex(base);
+            const powerTex = `${bTex}^{${exp}}`;
+
+            if (exp > 0) {
+                const val = Math.pow(base, exp);
+                const factors = Array(exp).fill(base < 0 ? `(${base})` : `${base}`).join(' \\times ');
+                return {
+                    powerTex,
+                    expandedTex: exp === 1 ? `${base}` : factors,
+                    fractionTex: `${val}`,
+                    decimalText: `${val.toLocaleString('en-US')}`,
+                    isFraction: false
+                };
+            } else if (exp === 0) {
+                return {
+                    powerTex,
+                    expandedTex: `\\frac{${bTex}^1}{${bTex}^1}`,
+                    fractionTex: `1`,
+                    decimalText: `1`,
+                    isFraction: false
+                };
+            } else {
+                const posExp = Math.abs(exp);
+                const denomVal = Math.pow(base, posExp);
+                const absDenom = Math.abs(denomVal);
+                const signPrefix = denomVal < 0 ? '-' : '';
+                const fracLatex = `${signPrefix}\\frac{1}{${absDenom}}`;
+                const decVal = 1 / denomVal;
+                // Clean decimal string up to 4 digits
+                const decStr = Number.isInteger(decVal)
+                    ? `${decVal}`
+                    : `${parseFloat(decVal.toFixed(4))}`;
+
+                return {
+                    powerTex,
+                    expandedTex: `\\frac{1}{${bTex}^{${posExp}}}`,
+                    fractionTex: fracLatex,
+                    decimalText: decStr,
+                    isFraction: true
+                };
+            }
+        }
+
+        function renderEscalator() {
+            const container = document.getElementById('escalator-steps-container');
+            container.innerHTML = '';
+            const bTex = formatBaseLatex(escBase);
+
+            EXPONENT_LEVELS.forEach((exp, idx) => {
+                const isCurrent = exp === escCurrentExp;
+                const info = computeStepDisplay(escBase, exp);
+
+                // Step indentation creates visual staircase cascade
+                const indentPx = idx * 10;
+
+                // Zone color theme
+                let cardStyle = 'bg-slate-900/80 border-slate-800 text-slate-300';
+                let badgeStyle = 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30';
+                let zoneTag = `ขั้นบวก`;
+
+                if (exp === 0) {
+                    cardStyle = isCurrent
+                        ? 'bg-emerald-950/90 border-emerald-400 text-white shadow-[0_0_24px_rgba(16,185,129,0.3)]'
+                        : 'bg-emerald-950/35 border-emerald-700/50 text-emerald-100';
+                    badgeStyle = 'bg-emerald-500/25 text-emerald-300 border-emerald-400/40';
+                    zoneTag = `ขั้นศูนย์ (= 1)`;
+                } else if (exp < 0) {
+                    cardStyle = isCurrent
+                        ? 'bg-amber-950/90 border-amber-400 text-white shadow-[0_0_24px_rgba(245,158,11,0.3)]'
+                        : 'bg-slate-900/85 border-amber-800/40 text-slate-200';
+                    badgeStyle = 'bg-amber-500/20 text-amber-300 border-amber-400/30';
+                    zoneTag = `ขั้นติดลบ`;
+                } else if (isCurrent) {
+                    cardStyle = 'bg-indigo-950/90 border-indigo-400 text-white shadow-[0_0_24px_rgba(99,102,241,0.35)]';
+                }
+
+                const stepEl = document.createElement('div');
+                stepEl.style.marginLeft = `${indentPx}px`;
+                stepEl.onclick = () => {
+                    escCurrentExp = exp;
+                    escLastAction = 'jump';
+                    renderEscalator();
+                };
+                stepEl.className = `escalator-step cursor-pointer rounded-2xl border-2 px-4 py-3 flex items-center justify-between gap-3 ${cardStyle}`;
+
+                stepEl.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-bold text-base ${
+                            isCurrent
+                                ? 'bg-amber-400 text-slate-950 rider-active shadow-md'
+                                : 'bg-slate-800 text-slate-400'
+                        }">
+                            ${isCurrent ? '🧑‍🚀' : `n=${exp}`}
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-base sm:text-lg font-bold">$${info.powerTex}$</span>
+                                <span class="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-md border ${badgeStyle}">
+                                    ${zoneTag}
+                                </span>
+                            </div>
+                            <div class="text-xs text-slate-400 mt-0.5">
+                                รูปกระจาย/นิยาม: $${info.expandedTex}$
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-right shrink-0">
+                        <div class="text-sm sm:text-base font-bold ${exp === 0 ? 'text-emerald-300' : (exp < 0 ? 'text-amber-300' : 'text-indigo-200')}">
+                            ค่าจริง: $${info.fractionTex}$
+                        </div>
+                        ${info.isFraction ? `<div class="text-[11px] font-mono text-slate-400">≈ ${info.decimalText}</div>` : ''}
+                    </div>
+                `;
+
+                container.appendChild(stepEl);
+
+                // Division arrow connector between steps
+                if (idx < EXPONENT_LEVELS.length - 1) {
+                    const connector = document.createElement('div');
+                    connector.style.marginLeft = `${indentPx + 22}px`;
+                    const isActiveTransition = (escLastAction === 'down' && exp === escCurrentExp + 1);
+                    connector.className = `flex items-center gap-2 text-[11px] font-mono py-0.5 ${
+                        isActiveTransition ? 'text-amber-300 font-bold' : 'text-slate-500'
+                    }`;
+                    connector.innerHTML = `
+                        <span>↓ หารด้วยฐาน ($\div ${bTex}$)</span>
+                    `;
+                    container.appendChild(connector);
+                }
+            });
+
+            // Update Right Narration Panel
+            updateEscalatorNarration();
+
+            // Update button disabled states
+            document.getElementById('btn-step-down').disabled = (escCurrentExp <= -3);
+            document.getElementById('btn-step-up').disabled = (escCurrentExp >= 3);
+
+            renderMathIn(document.getElementById('panel-escalator'));
+        }
+
+        function updateEscalatorNarration() {
+            const bTex = formatBaseLatex(escBase);
+            const info = computeStepDisplay(escBase, escCurrentExp);
+            const prevInfo = computeStepDisplay(escBase, escCurrentExp + 1);
+
+            const zoneBadge = document.getElementById('esc-zone-badge');
+            const currentFormula = document.getElementById('esc-current-formula');
+            const transitionBox = document.getElementById('esc-transition-box');
+
+            if (escCurrentExp > 0) {
+                zoneBadge.className = 'px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-semibold';
+                zoneBadge.textContent = `เลขชี้กำลังบวก (n = ${escCurrentExp})`;
+            } else if (escCurrentExp === 0) {
+                zoneBadge.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/25 text-emerald-300 text-xs font-semibold';
+                zoneBadge.textContent = `เลขชี้กำลังเป็นศูนย์ (n = 0)`;
+            } else {
+                zoneBadge.className = 'px-2.5 py-1 rounded-lg bg-amber-500/25 text-amber-300 text-xs font-semibold';
+                zoneBadge.textContent = `เลขชี้กำลังติดลบ (n = ${escCurrentExp})`;
+            }
+
+            currentFormula.innerHTML = `$$${info.powerTex} = ${info.expandedTex} = ${info.fractionTex}$$`;
+
+            if (escCurrentExp === 3 && escLastAction === 'init') {
+                transitionBox.innerHTML = `
+                    เริ่มต้นที่ขั้นสูงสุด <strong>$${bTex}^3 = ${info.fractionTex}$</strong> กดปุ่ม <strong>“หารด้วยฐาน ($\div ${bTex}$)”</strong> เพื่อสังเกตค่าที่ลดลงทีละขั้น!
+                `;
+            } else if (escCurrentExp === 0) {
+                transitionBox.innerHTML = `
+                    <strong>✨ จุดค้นพบสำคัญ:</strong> เมื่อก้าวจากขั้น $${bTex}^1 = ${escBase}$ ลงมาโดยหารด้วย $${bTex}$ จะได้ $\\frac{${escBase}}{${escBase}} = 1$ ดังนั้น <strong>$${bTex}^0 = 1$</strong> เสมอ!
+                `;
+            } else if (escCurrentExp < 0) {
+                const posExp = Math.abs(escCurrentExp);
+                const signNote = escBase > 0
+                    ? `สังเกตว่าแม้เลขชี้กำลังเป็นลบ (${escCurrentExp}) แต่ค่าที่ได้คือ <strong>$${info.fractionTex}$</strong> ซึ่งเป็น <strong>เศษส่วนบวก</strong> ไม่ใช่จำนวนลบ!`
+                    : `ฐานเป็นจำนวนลบ (${escBase}) เมื่อยกกำลังเลขคี่จะได้ค่าลบ และยกกำลังเลขคู่จะได้ค่าบวก ในรูปเศษส่วน $${info.fractionTex}$`;
+                transitionBox.innerHTML = `
+                    <strong>📉 ก้าวสู่ขั้นติดลบ:</strong> ก้าวลงมาจากขั้น $${bTex}^{${escCurrentExp + 1}}$ ด้วยการหารด้วย $${bTex}$ ได้เป็น $\\frac{1}{${bTex}^{${posExp}}} = ${info.fractionTex}$<br><span class="mt-1.5 block text-amber-200">${signNote}</span>
+                `;
+            } else {
+                transitionBox.innerHTML = `
+                    อยู่ที่ขั้น <strong>$${bTex}^{${escCurrentExp}} = ${info.fractionTex}$</strong> กดปุ่ม <strong>“หารด้วยฐาน ($\div ${bTex}$)”</strong> เพื่อก้าวลงบันไดเลื่อนต่อไป
+                `;
+            }
+        }
+
+        // Escalator Event Listeners
+        document.querySelectorAll('.base-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.base-btn').forEach(b => {
+                    b.className = 'base-btn px-3.5 py-2 rounded-xl font-mono text-sm font-bold border transition cursor-pointer bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500';
+                });
+                btn.className = 'base-btn px-3.5 py-2 rounded-xl font-mono text-sm font-bold border transition cursor-pointer bg-indigo-600 border-indigo-400 text-white';
+                escBase = parseInt(btn.dataset.base, 10);
+                escLastAction = 'jump';
+                renderEscalator();
+            });
+        });
+
+        document.getElementById('btn-step-down').addEventListener('click', () => {
+            if (escCurrentExp > -3) {
+                escCurrentExp--;
+                escLastAction = 'down';
+                renderEscalator();
+            }
+        });
+
+        document.getElementById('btn-step-up').addEventListener('click', () => {
+            if (escCurrentExp < 3) {
+                escCurrentExp++;
+                escLastAction = 'up';
+                renderEscalator();
+            }
+        });
+
+        document.getElementById('btn-escalator-reset').addEventListener('click', () => {
+            escCurrentExp = 3;
+            escLastAction = 'init';
+            renderEscalator();
+        });
+
+        // =========================================================================
+        // 4. MODE 2: FRACTION ELEVATOR ENGINE
+        // =========================================================================
+        const ELEVATOR_PRESETS = [
+            {
+                id: 0,
+                terms: [
+                    { id: 't1', base: '5', exp: -3, pos: 'num' }
+                ]
+            },
+            {
+                id: 1,
+                terms: [
+                    { id: 't1', base: 'a', exp: -4, pos: 'den' }
+                ]
+            },
+            {
+                id: 2,
+                terms: [
+                    { id: 't1', base: '2', exp: -3, pos: 'num' },
+                    { id: 't2', base: '5', exp: 2, pos: 'num' },
+                    { id: 't3', base: '3', exp: -4, pos: 'den' }
+                ]
+            },
+            {
+                id: 3,
+                terms: [
+                    { id: 't1', base: 'x', exp: -2, pos: 'num' },
+                    { id: 't2', base: 'y', exp: 3, pos: 'num' },
+                    { id: 't3', base: 'z', exp: -5, pos: 'den' }
+                ]
+            }
+        ];
+
+        let currentElevatorPresetIdx = 0;
+        let elevatorTerms = [];
+        let recentlyMovedId = null;
+        let draggedTermId = null;
+
+        function loadElevatorPreset(idx) {
+            currentElevatorPresetIdx = idx;
+            elevatorTerms = ELEVATOR_PRESETS[idx].terms.map(t => ({ ...t }));
+            recentlyMovedId = null;
+            document.getElementById('elevator-action-log').innerHTML =
+                '💡 ลากพจน์ข้ามเส้นคั่นเศษส่วน หรือกดปุ่ม <strong>ย้ายชั้น (⬆️/⬇️)</strong> บนการ์ดเพื่อสังเกตการเปลี่ยนเครื่องหมายของเลขชี้กำลัง!';
+            renderElevator();
+        }
+
+        function moveTermAcrossFraction(termId) {
+            const term = elevatorTerms.find(t => t.id === termId);
+            if (!term) return;
+
+            const oldPos = term.pos;
+            const oldExp = term.exp;
+            const newPos = oldPos === 'num' ? 'den' : 'num';
+            const newExp = -oldExp;
+
+            term.pos = newPos;
+            term.exp = newExp;
+            recentlyMovedId = termId;
+
+            const directionText = newPos === 'den'
+                ? 'จาก <strong>ตัวเศษ (ชั้นบน)</strong> ลงมาที่ <strong>ตัวส่วน (ชั้นล่าง)</strong>'
+                : 'จาก <strong>ตัวส่วน (ชั้นล่าง)</strong> ขึ้นไปที่ <strong>ตัวเศษ (ชั้นบน)</strong>';
+
+            document.getElementById('elevator-action-log').innerHTML = `
+                ⚡ ย้ายพจน์ $${term.base}^{${oldExp}}$ ${directionText} — เครื่องหมายเลขชี้กำลังเปลี่ยนจาก <strong>$${oldExp}$</strong> เป็น <strong>$${newExp > 0 ? '+' + newExp : newExp}$</strong> กลายเป็น $${term.base}^{${newExp}}$!
+            `;
+
+            renderElevator();
+        }
+
+        // HTML5 Drag & Drop handlers for Desktop
+        function handleTermDragStart(e, termId) {
+            draggedTermId = termId;
+            if (e.dataTransfer) {
+                e.dataTransfer.setData('text/plain', termId);
+                e.dataTransfer.effectAllowed = 'move';
+            }
+        }
+
+        function handleZoneDragOver(e, zone) {
+            e.preventDefault();
+            const zoneEl = document.getElementById(zone === 'num' ? 'elevator-num-zone' : 'elevator-den-zone');
+            zoneEl.classList.add('drop-zone-active');
+        }
+
+        function handleZoneDragLeave(e, zone) {
+            const zoneEl = document.getElementById(zone === 'num' ? 'elevator-num-zone' : 'elevator-den-zone');
+            zoneEl.classList.remove('drop-zone-active');
+        }
+
+        function handleZoneDrop(e, targetZone) {
+            e.preventDefault();
+            handleZoneDragLeave(e, targetZone);
+            const id = draggedTermId || (e.dataTransfer && e.dataTransfer.getData('text/plain'));
+            if (!id) return;
+            const term = elevatorTerms.find(t => t.id === id);
+            if (term && term.pos !== targetZone) {
+                moveTermAcrossFraction(id);
+            }
+            draggedTermId = null;
+        }
+
+        function renderElevator() {
+            const numContainer = document.getElementById('elevator-num-items');
+            const denContainer = document.getElementById('elevator-den-items');
+
+            const numList = elevatorTerms.filter(t => t.pos === 'num');
+            const denList = elevatorTerms.filter(t => t.pos === 'den');
+
+            numContainer.innerHTML = '';
+            denContainer.innerHTML = '';
+
+            if (numList.length === 0) {
+                numContainer.innerHTML = `
+                    <div class="px-5 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-400 font-mono text-lg font-bold">
+                        $1$ <span class="text-xs font-sans font-normal text-slate-500">(ตัวคูณเอกลักษณ์)</span>
+                    </div>
+                `;
+            } else {
+                numList.forEach((term, idx) => {
+                    if (idx > 0) {
+                        const mult = document.createElement('span');
+                        mult.className = 'text-slate-400 font-bold text-lg';
+                        mult.textContent = '×';
+                        numContainer.appendChild(mult);
+                    }
+                    numContainer.appendChild(createElevatorTokenCard(term));
+                });
+            }
+
+            if (denList.length === 0) {
+                denContainer.innerHTML = `
+                    <div class="px-5 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-400 font-mono text-lg font-bold">
+                        $1$ <span class="text-xs font-sans font-normal text-slate-500">(ส่วนเป็น 1)</span>
+                    </div>
+                `;
+            } else {
+                denList.forEach((term, idx) => {
+                    if (idx > 0) {
+                        const mult = document.createElement('span');
+                        mult.className = 'text-slate-400 font-bold text-lg';
+                        mult.textContent = '×';
+                        denContainer.appendChild(mult);
+                    }
+                    denContainer.appendChild(createElevatorTokenCard(term));
+                });
+            }
+
+            // Build live KaTeX expression
+            const initialPreset = ELEVATOR_PRESETS[currentElevatorPresetIdx];
+            const initialLatex = buildFractionLatex(initialPreset.terms);
+            const currentLatex = buildFractionLatex(elevatorTerms);
+
+            const liveMathEl = document.getElementById('elevator-live-math');
+            if (initialLatex === currentLatex) {
+                liveMathEl.innerHTML = `$$${currentLatex}$$`;
+            } else {
+                liveMathEl.innerHTML = `$$${initialLatex} \;=\; ${currentLatex}$$`;
+            }
+
+            renderMathIn(document.getElementById('panel-elevator'));
+        }
+
+        function buildFractionLatex(termsList) {
+            const numTerms = termsList.filter(t => t.pos === 'num');
+            const denTerms = termsList.filter(t => t.pos === 'den');
+
+            const formatTerm = (t) => `${t.base}^{${t.exp}}`;
+
+            const numStr = numTerms.length > 0 ? numTerms.map(formatTerm).join(' \\times ') : '1';
+            if (denTerms.length === 0) {
+                return numStr;
+            }
+            const denStr = denTerms.map(formatTerm).join(' \\times ');
+            return `\\frac{${numStr}}{${denStr}}`;
+        }
+
+        function createElevatorTokenCard(term) {
+            const isNeg = term.exp < 0;
+            const justMoved = term.id === recentlyMovedId;
+
+            const card = document.createElement('div');
+            card.draggable = true;
+            card.ondragstart = (e) => handleTermDragStart(e, term.id);
+
+            card.className = `elevator-token px-4 py-2.5 rounded-2xl border-2 flex items-center gap-3 cursor-grab active:cursor-grabbing shadow-md ${
+                isNeg
+                    ? 'bg-rose-950/90 border-rose-400/80 text-rose-100'
+                    : 'bg-emerald-950/90 border-emerald-400/80 text-emerald-100'
+            } ${justMoved ? 'token-just-moved' : ''}`;
+
+            const arrowLabel = term.pos === 'num' ? '⬇️ ย้ายลง' : '⬆️ ย้ายขึ้น';
+
+            card.innerHTML = `
+                <div class="text-lg sm:text-xl font-bold">
+                    $${term.base}^{${term.exp}}$
+                </div>
+                <button type="button"
+                    onclick="moveTermAcrossFraction('${term.id}')"
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                        isNeg
+                            ? 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+                            : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600'
+                    }">
+                    ${arrowLabel}
+                </button>
+            `;
+
+            return card;
+        }
+
+        // Elevator Preset Buttons
+        document.querySelectorAll('.epreset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.epreset-btn').forEach(b => {
+                    b.className = 'epreset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500';
+                });
+                btn.className = 'epreset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-amber-500/20 border-amber-400 text-amber-200';
+                loadElevatorPreset(parseInt(btn.dataset.epreset, 10));
+            });
+        });
+
+        document.getElementById('btn-elevator-reset').addEventListener('click', () => {
+            loadElevatorPreset(currentElevatorPresetIdx);
+        });
+
+        // =========================================================================
+        // 5. EXPERIMENT REFLECTION QUESTIONS TOGGLES
+        // =========================================================================
+        function toggleExpSolution(index) {
+            const solEl = document.getElementById(`exp-sol-${index}`);
+            const btnTextEl = document.getElementById(`exp-btn-text-${index}`);
+            const isHidden = solEl.classList.contains('hidden');
+            if (isHidden) {
+                solEl.classList.remove('hidden');
+                btnTextEl.textContent = 'ซ่อนเฉลย';
+                renderMathIn(solEl);
+            } else {
+                solEl.classList.add('hidden');
+                btnTextEl.textContent = 'ดูเฉลยทีละขั้น';
+            }
+        }
+
+        let allExpOpen = false;
+        document.getElementById('btn-toggle-all-exp').addEventListener('click', () => {
+            allExpOpen = !allExpOpen;
+            for (let i = 1; i <= 5; i++) {
+                const solEl = document.getElementById(`exp-sol-${i}`);
+                const btnTextEl = document.getElementById(`exp-btn-text-${i}`);
+                if (allExpOpen) {
+                    solEl.classList.remove('hidden');
+                    btnTextEl.textContent = 'ซ่อนเฉลย';
+                    renderMathIn(solEl);
+                } else {
+                    solEl.classList.add('hidden');
+                    btnTextEl.textContent = 'ดูเฉลยทีละขั้น';
+                }
+            }
+        });
+
+        // =========================================================================
+        // 6. INTERACTIVE SUMMARY QUIZ (5 QUESTIONS)
+        // =========================================================================
+        const QUIZ_DATA = [
+            {
+                id: 1,
+                question: 'จงหาค่าของ $5^0 + (-5)^0 - 5^0$',
+                options: [
+                    '$0$',
+                    '$1$',
+                    '$-1$',
+                    '$5$'
+                ],
+                correctIndex: 1,
+                explanation: 'เนื่องจากจำนวนใดๆ ที่ไม่เท่ากับศูนย์ยกกำลัง $0$ ย่อมมีค่าเท่ากับ $1$ จะได้ $5^0 = 1$ และ $(-5)^0 = 1$ ดังนั้น $1 + 1 - 1 = 1$'
+            },
+            {
+                id: 2,
+                question: 'จงเขียน $\\frac{1}{49}$ ให้อยู่ในรูปเลขยกกำลังที่มีเลขชี้กำลังเป็นจำนวนเต็มลบ',
+                options: [
+                    '$-7^2$',
+                    '$49^{-2}$',
+                    '$7^{-2}$',
+                    '$(-7)^{-2}$'
+                ],
+                correctIndex: 2,
+                explanation: 'เปลี่ยน $49$ ให้อยู่ในรูปเลขยกกำลังฐาน $7$ จะได้ $49 = 7^2$ ดังนั้น $\\frac{1}{49} = \\frac{1}{7^2} = 7^{-2}$ (ตามนิยาม $\\frac{1}{a^n} = a^{-n}$)'
+            },
+            {
+                id: 3,
+                question: 'จงหาค่าของ $3^{-2} + 2^{-3}$',
+                options: [
+                    '$\\frac{1}{17}$',
+                    '$\\frac{17}{72}$',
+                    '$-17$',
+                    '$\\frac{5}{72}$'
+                ],
+                correctIndex: 1,
+                explanation: 'เปลี่ยนเลขชี้กำลังติดลบเป็นเศษส่วนบวกก่อน: $3^{-2} = \\frac{1}{3^2} = \\frac{1}{9}$ และ $2^{-3} = \\frac{1}{2^3} = \\frac{1}{8}$ จากนั้นบวกเศษส่วนโดยทำตัวส่วนให้เท่ากัน: $\\frac{1}{9} + \\frac{1}{8} = \\frac{8 + 9}{72} = \\frac{17}{72}$'
+            },
+            {
+                id: 4,
+                question: 'จงเขียนผลลัพธ์ของ $\\frac{4^3 \\times 4^{-7}}{4^{-2}}$ ให้อยู่ในรูปเลขยกกำลังที่มีเลขชี้กำลังเป็นจำนวนเต็มบวก',
+                options: [
+                    '$4^2$',
+                    '$4^{-2}$',
+                    '$\\frac{1}{4^2}$',
+                    '$\\frac{1}{4^6}$'
+                ],
+                correctIndex: 2,
+                explanation: 'ตัวเศษ: $4^3 \\times 4^{-7} = 4^{3 + (-7)} = 4^{-4}$ จากนั้นหารด้วยตัวส่วน: $\\frac{4^{-4}}{4^{-2}} = 4^{-4 - (-2)} = 4^{-4 + 2} = 4^{-2}$ และเปลี่ยนให้เลขชี้กำลังเป็นจำนวนเต็มบวกได้ $\\frac{1}{4^2}$'
+            },
+            {
+                id: 5,
+                question: 'ข้อใดมีค่ามากที่สุด',
+                options: [
+                    'ก) $10^{-2}$',
+                    'ข) $(-10)^0$',
+                    'ค) $2^{-4}$',
+                    'ง) $\\left(\\frac{1}{2}\\right)^{-2}$'
+                ],
+                correctIndex: 3,
+                explanation: 'คำนวณค่าแต่ละตัวเลือก: ก) $10^{-2} = \\frac{1}{100} = 0.01$, ข) $(-10)^0 = 1$, ค) $2^{-4} = \\frac{1}{16} = 0.0625$, และ ง) $\\left(\\frac{1}{2}\\right)^{-2} = \\frac{1}{(1/2)^2} = 2^2 = 4$ ดังนั้นข้อ ง) มีค่ามากที่สุด'
+            }
+        ];
+
+        let userAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            QUIZ_DATA.forEach((q) => {
+                const answeredIdx = userAnswers[q.id];
+                const isAnswered = answeredIdx !== undefined;
+                const isCorrect = isAnswered && answeredIdx === q.correctIndex;
+
+                const card = document.createElement('div');
+                card.className = `rounded-2xl border p-5 sm:p-6 transition ${
+                    !isAnswered
+                        ? 'border-slate-200 bg-slate-50/50'
+                        : isCorrect
+                            ? 'border-emerald-300 bg-emerald-50/30'
+                            : 'border-rose-300 bg-rose-50/30'
+                }`;
+
+                const optionsHtml = q.options.map((opt, optIdx) => {
+                    let btnClass = 'border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800';
+                    let badge = String.fromCharCode(65 + optIdx);
+
+                    if (isAnswered) {
+                        if (optIdx === q.correctIndex) {
+                            btnClass = 'border-emerald-500 bg-emerald-500 text-white font-semibold shadow-sm';
+                            badge = '✓';
+                        } else if (optIdx === answeredIdx) {
+                            btnClass = 'border-rose-500 bg-rose-500 text-white font-semibold';
+                            badge = '✕';
+                        } else {
+                            btnClass = 'border-slate-200 bg-white/60 text-slate-400 opacity-70';
+                        }
+                    }
+
+                    return `
+                        <button type="button"
+                            ${isAnswered ? 'disabled' : ''}
+                            onclick="selectQuizOption(${q.id}, ${optIdx})"
+                            class="w-full text-left px-4 py-3 rounded-xl border-2 transition flex items-center gap-3 ${btnClass} ${isAnswered ? 'cursor-default' : 'cursor-pointer'}">
+                            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
+                                isAnswered && (optIdx === q.correctIndex || optIdx === answeredIdx)
+                                    ? 'bg-white/20 text-white'
+                                    : 'bg-slate-100 text-slate-600'
+                            }">${badge}</span>
+                            <span class="text-sm sm:text-base">${opt}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-3.5 mb-4">
+                        <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0">
+                            ${q.id}
+                        </span>
+                        <div class="text-slate-900 font-semibold text-base sm:text-lg pt-0.5">
+                            ${q.question}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${optionsHtml}
+                    </div>
+                    ${isAnswered ? `
+                        <div class="mt-4 p-4 rounded-xl border ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'} text-sm space-y-1">
+                            <div class="font-bold">
+                                ${isCorrect ? '🎉 ถูกต้อง!' : '💡 ยังไม่ถูก ลองดูวิธีคิดนะ:'}
+                            </div>
+                            <p class="leading-relaxed">${q.explanation}</p>
+                        </div>
+                    ` : ''}
+                `;
+
+                container.appendChild(card);
+            });
+
+            updateQuizScore();
+            renderMathIn(container);
+        }
+
+        function selectQuizOption(questionId, optionIndex) {
+            if (userAnswers[questionId] !== undefined) return;
+            userAnswers[questionId] = optionIndex;
+            renderQuiz();
+        }
+
+        function updateQuizScore() {
+            let score = 0;
+            QUIZ_DATA.forEach(q => {
+                if (userAnswers[q.id] === q.correctIndex) {
+                    score++;
+                }
+            });
+            document.getElementById('quiz-score').textContent = `${score} / ${QUIZ_DATA.length}`;
+        }
+
+        document.getElementById('btn-reset-quiz').addEventListener('click', () => {
+            userAnswers = {};
+            renderQuiz();
+        });
+
+        // =========================================================================
+        // 7. INITIALIZATION ON WINDOW LOAD
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMathIn(document.body);
+            renderEscalator();
+            loadElevatorPreset(0);
+            renderQuiz();
+        });
+
+        window.addEventListener('load', () => {
+            renderMathIn(document.body);
+        });
+    </script>
+</body>
+</html>

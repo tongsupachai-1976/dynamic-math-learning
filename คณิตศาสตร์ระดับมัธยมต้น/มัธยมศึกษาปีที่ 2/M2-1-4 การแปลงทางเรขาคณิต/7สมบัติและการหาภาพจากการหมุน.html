@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เรื่องที่ 7 สมบัติและการหาภาพจากการหมุน</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Sarabun & Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            heading: ['Prompt', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    h1, h2, h3, h4, h5, h6, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .katex {
+      font-size: 1.05em;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 antialiased selection:bg-emerald-500 selection:text-white">
+
+  <!-- Main Container: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+    
+    <!-- Hero / Header Section -->
+    <header class="bg-gradient-to-br from-emerald-800 via-teal-900 to-slate-900 text-white rounded-3xl p-6 sm:p-10 shadow-xl shadow-emerald-950/20 relative overflow-hidden">
+      <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-emerald-400/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -left-10 -top-10 w-60 h-60 bg-teal-400/20 rounded-full blur-2xl pointer-events-none"></div>
+      
+      <div class="relative z-10 max-w-3xl">
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-white text-xs sm:text-sm font-semibold tracking-wide border border-white/20">
+            <i class="fa-solid fa-arrows-spin text-emerald-300"></i> สื่อการเรียนรู้คณิตศาสตร์ มัธยมศึกษา
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/30 text-emerald-100 text-xs font-medium border border-emerald-400/30">
+            <i class="fa-solid fa-shapes"></i> เรขาคณิตและการแปลง
+          </span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold font-heading leading-tight tracking-tight">
+          เรื่องที่ 7 สมบัติและการหาภาพจากการหมุน
+        </h1>
+        <p class="mt-3 text-emerald-100 text-sm sm:text-base leading-relaxed">
+          เรียนรู้พีชคณิตพิกัดฉากของการหมุนรอบจุดกำเนิด (0,0) การแปลงจุดยอดรูปหลายเหลี่ยมตามกฎสำคัญ 90° และ 180° พร้อมจำลองการหมุนแบบโต้ตอบเรียลไทม์
+        </p>
+      </div>
+    </header>
+
+    <!-- 1. วัตถุประสงค์การเรียนรู้ -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+      <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-5">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg font-bold">
+          <i class="fa-solid fa-bullseye"></i>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold font-heading text-slate-800">
+          1. วัตถุประสงค์การเรียนรู้
+        </h2>
+      </div>
+      <p class="text-slate-600 mb-4 text-sm sm:text-base">เมื่อเรียนจบเรื่องนี้ นักเรียนสามารถ:</p>
+      
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 hover:bg-emerald-50/50 transition-colors border border-slate-100">
+          <div class="w-7 h-7 rounded-full bg-emerald-600 text-white flex-shrink-0 flex items-center justify-center text-xs font-bold mt-0.5">1</div>
+          <p class="text-slate-700 text-sm sm:text-base font-medium">ใช้สมบัติของการหมุนในการหาภาพของรูปเรขาคณิตได้</p>
+        </div>
+        <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 hover:bg-emerald-50/50 transition-colors border border-slate-100">
+          <div class="w-7 h-7 rounded-full bg-emerald-600 text-white flex-shrink-0 flex items-center justify-center text-xs font-bold mt-0.5">2</div>
+          <p class="text-slate-700 text-sm sm:text-base font-medium">หาพิกัดของจุดภาพจากการหมุนรอบจุดกำเนิดได้</p>
+        </div>
+        <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 hover:bg-emerald-50/50 transition-colors border border-slate-100">
+          <div class="w-7 h-7 rounded-full bg-emerald-600 text-white flex-shrink-0 flex items-center justify-center text-xs font-bold mt-0.5">3</div>
+          <p class="text-slate-700 text-sm sm:text-base font-medium">เปรียบเทียบภาพจากการหมุนในทิศทางที่แตกต่างกันได้</p>
+        </div>
+        <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 hover:bg-emerald-50/50 transition-colors border border-slate-100">
+          <div class="w-7 h-7 rounded-full bg-emerald-600 text-white flex-shrink-0 flex items-center justify-center text-xs font-bold mt-0.5">4</div>
+          <p class="text-slate-700 text-sm sm:text-base font-medium">ตรวจสอบความถูกต้องของภาพจากการหมุนได้</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. เนื้อหาหลัก -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-6">
+      <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+        <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-lg font-bold">
+          <i class="fa-solid fa-book-open"></i>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold font-heading text-slate-800">
+          2. เนื้อหาหลัก (Core Concepts)
+        </h2>
+      </div>
+
+      <!-- การหมุนบนระนาบพิกัด -->
+      <div class="bg-gradient-to-r from-emerald-50/80 via-white to-teal-50/80 border border-emerald-100 rounded-2xl p-5 sm:p-6 space-y-2">
+        <h3 class="text-lg font-bold font-heading text-emerald-950 flex items-center gap-2">
+          <i class="fa-solid fa-arrows-spin text-emerald-600"></i> การหมุนบนระนาบพิกัด
+        </h3>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          เมื่อกำหนดจุดหมุนเป็น <strong>จุดกำเนิด \(O(0, 0)\)</strong> เราสามารถพิจารณาและคำนวณพิกัดของจุดภาพ \((x', y')\) ที่ได้จากการหมุนจุดต้นแบบ \((x, y)\) ผ่านกฎทางพีชคณิตพิกัดที่ชัดเจนและแน่นอน
+        </p>
+      </div>
+
+      <!-- กฎการหมุนที่สำคัญรอบจุดกำเนิด -->
+      <div>
+        <h3 class="text-base sm:text-lg font-bold font-heading text-slate-800 mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-calculator text-emerald-600"></i> กฎการหมุนที่สำคัญรอบจุดกำเนิด (0, 0)
+        </h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono text-sm">
+          <!-- 90° ทวนเข็ม -->
+          <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-2 hover:border-emerald-300 transition shadow-sm">
+            <span class="text-xs font-sans font-bold text-emerald-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate-left"></i> หมุน 90 องศาทวนเข็มนาฬิกา
+            </span>
+            <p class="text-xs text-slate-500 font-sans">สลับพิกัด และเปลี่ยนเครื่องหมายพิกัดหน้า</p>
+            <div class="py-2.5 px-3 bg-white rounded-xl border border-slate-200 text-center font-bold text-slate-800">
+              \[ (x,y) \rightarrow (-y,x) \]
+            </div>
+          </div>
+
+          <!-- 180° -->
+          <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-2 hover:border-emerald-300 transition shadow-sm">
+            <span class="text-xs font-sans font-bold text-teal-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-repeat"></i> หมุน 180 องศา (ทุกทิศทาง)
+            </span>
+            <p class="text-xs text-slate-500 font-sans">เปลี่ยนเครื่องหมายของทั้งสองพิกัด</p>
+            <div class="py-2.5 px-3 bg-white rounded-xl border border-slate-200 text-center font-bold text-slate-800">
+              \[ (x,y) \rightarrow (-x,-y) \]
+            </div>
+          </div>
+
+          <!-- 90° ตามเข็ม -->
+          <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-2 hover:border-emerald-300 transition shadow-sm">
+            <span class="text-xs font-sans font-bold text-sky-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate-right"></i> หมุน 90 องศาตามเข็มนาฬิกา
+            </span>
+            <p class="text-xs text-slate-500 font-sans">สลับพิกัด และเปลี่ยนเครื่องหมายพิกัดหลัง</p>
+            <div class="py-2.5 px-3 bg-white rounded-xl border border-slate-200 text-center font-bold text-slate-800">
+              \[ (x,y) \rightarrow (y,-x) \]
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ตัวอย่าง & การหมุนรูปหลายเหลี่ยม -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
+        <!-- ตัวอย่าง -->
+        <div class="p-5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2.5">
+          <div class="flex items-center gap-2 text-amber-900 font-bold font-heading">
+            <i class="fa-solid fa-lightbulb text-amber-600"></i>
+            <span>ตัวอย่างการคำนวณ</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            กำหนดจุด \(A(2, 3)\) หมุนรอบจุดกำเนิด \(90^\circ\) ทวนเข็มนาฬิกา:
+          </p>
+          <div class="p-3 bg-white/95 rounded-xl border border-amber-200 font-mono text-xs sm:text-sm text-slate-800 space-y-1 shadow-sm">
+            <p>ตามกฎ: \((x, y) \rightarrow (-y, x)\)</p>
+            <p>\(A(2, 3) \rightarrow A'(-3, 2)\)</p>
+            <p class="font-bold text-emerald-800 font-sans pt-1">
+              \(\therefore A' = (-3, 2)\)
+            </p>
+          </div>
+        </div>
+
+        <!-- การหมุนรูปหลายเหลี่ยม -->
+        <div class="p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-2.5">
+          <div class="flex items-center gap-2 text-emerald-900 font-bold font-heading">
+            <i class="fa-solid fa-draw-polygon text-emerald-600"></i>
+            <span>การหมุนรูปหลายเหลี่ยม (Polygon Rotation)</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            การหาภาพของรูปหลายเหลี่ยม ทำได้โดยการ<strong>หมุนจุดยอดทุกจุดรอบจุดหมุนเดียวกัน ด้วยขนาดมุมและทิศทางเดียวกัน</strong> แล้วจึงลากส่วนของเส้นตรงเชื่อมจุดภาพตามลำดับเดิม ทำให้รูปภาพที่ได้คงขนาด รูปร่าง และความยาวด้านเท่าเดิมทุกประการ
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. แบบจำลองโต้ตอบ (Interactive Simulation) -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg font-bold">
+            <i class="fa-solid fa-gamepad"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold font-heading text-slate-800">
+              3. แบบจำลองโต้ตอบ
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">ชื่อแบบจำลอง: <span class="text-emerald-600 font-semibold">สำรวจพิกัดจากการหมุน</span></p>
+          </div>
+        </div>
+
+        <!-- Reset Button -->
+        <button onclick="resetDefaults()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs sm:text-sm font-medium transition-colors">
+          <i class="fa-solid fa-rotate-left text-xs"></i> <span>คืนค่าเริ่มต้น</span>
+        </button>
+      </div>
+
+      <!-- Simulation Layout: Canvas & Controls Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Canvas Visualizer (7 Cols) -->
+        <div class="lg:col-span-7 bg-slate-950 rounded-2xl p-4 shadow-inner flex flex-col items-center relative overflow-hidden">
+          <!-- Canvas Top Overlay Legend -->
+          <div class="w-full flex items-center justify-between text-xs text-slate-300 mb-2 px-1">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-indigo-500 inline-block border border-indigo-200"></span> 
+                รูปต้นแบบ <strong class="text-white">ABC</strong> (ลากจุดได้)
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-emerald-400 inline-block border border-emerald-200"></span> 
+                ภาพ <strong class="text-white">A′B′C′</strong>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> 
+                จุดหมุน <strong class="text-white">O(0,0)</strong>
+              </span>
+            </div>
+            <div class="text-[11px] text-slate-400 font-mono">
+              สเกล 1 ช่อง = 1 หน่วย
+            </div>
+          </div>
+
+          <!-- Canvas Container -->
+          <div class="w-full aspect-square max-h-[460px] bg-slate-900 rounded-xl overflow-hidden relative shadow-md">
+            <canvas id="rotationCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+            
+            <div class="absolute bottom-2 left-2 bg-slate-800/80 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] text-slate-300 pointer-events-none border border-slate-700">
+              <i class="fa-solid fa-hand-pointer text-emerald-400 mr-1"></i> ลากจุดยอด A, B, C บนกราฟเพื่อสำรวจพิกัด
+            </div>
+          </div>
+          
+          <div class="w-full mt-3 flex items-center justify-between text-[11px] text-slate-400">
+            <span><i class="fa-solid fa-chart-line text-emerald-400 mr-1"></i> ระนาบพิกัดฉากแกน X, Y (-8 ถึง +8)</span>
+            <span id="canvasRotationStatus" class="text-emerald-300 font-mono font-medium">หมุน 90° ทวนเข็มนาฬิกา รอบ (0, 0)</span>
+          </div>
+        </div>
+
+        <!-- Controls & Measurement Dashboard (5 Cols) -->
+        <div class="lg:col-span-5 space-y-5">
+          
+          <!-- Controls Panel -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200/70 pb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-md">
+                ตัวเลือกขนาดมุมและทิศทาง
+              </span>
+              <span class="text-xs text-slate-500 font-mono">จุดหมุน (0, 0)</span>
+            </div>
+
+            <!-- Standard Angle Presets Buttons -->
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button id="btn-rot-90-ccw" onclick="setPresetRotation(90, 'ccw')" class="p-2.5 rounded-xl border font-medium transition flex items-center justify-center gap-1.5 bg-emerald-600 text-white border-emerald-600 shadow-sm">
+                <i class="fa-solid fa-rotate-left text-xs"></i> <span>90° ทวนเข็ม</span>
+              </button>
+              <button id="btn-rot-90-cw" onclick="setPresetRotation(90, 'cw')" class="p-2.5 rounded-xl border font-medium transition flex items-center justify-center gap-1.5 bg-white text-slate-700 border-slate-200 hover:bg-slate-100">
+                <i class="fa-solid fa-rotate-right text-xs"></i> <span>90° ตามเข็ม</span>
+              </button>
+              <button id="btn-rot-180" onclick="setPresetRotation(180, 'ccw')" class="p-2.5 rounded-xl border font-medium transition flex items-center justify-center gap-1.5 bg-white text-slate-700 border-slate-200 hover:bg-slate-100">
+                <i class="fa-solid fa-repeat text-xs"></i> <span>180° (ทวน/ตาม)</span>
+              </button>
+              <button id="btn-rot-270-ccw" onclick="setPresetRotation(270, 'ccw')" class="p-2.5 rounded-xl border font-medium transition flex items-center justify-center gap-1.5 bg-white text-slate-700 border-slate-200 hover:bg-slate-100">
+                <i class="fa-solid fa-arrows-spin text-xs"></i> <span>270° ทวนเข็ม</span>
+              </button>
+            </div>
+
+            <!-- Angle Fine Slider -->
+            <div class="pt-1">
+              <div class="flex justify-between items-center text-xs font-semibold text-slate-700 mb-1">
+                <span>ปรับขนาดมุมละเอียด:</span>
+                <span id="label-angle" class="font-mono text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200 text-xs font-bold">90°</span>
+              </div>
+              <input id="slider-angle" type="range" min="0" max="360" step="15" value="90" 
+                class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600">
+            </div>
+
+            <!-- Direction Switcher -->
+            <div class="grid grid-cols-2 gap-2 text-xs pt-1">
+              <button type="button" id="btn-dir-ccw" onclick="setDirection('ccw')" class="py-2 px-3 rounded-xl border font-medium flex items-center justify-center gap-1.5 transition bg-emerald-600 text-white border-emerald-600 shadow-sm">
+                <i class="fa-solid fa-rotate-left"></i> <span>ทวนเข็มนาฬิกา</span>
+              </button>
+              <button type="button" id="btn-dir-cw" onclick="setDirection('cw')" class="py-2 px-3 rounded-xl border font-medium flex items-center justify-center gap-1.5 transition bg-white text-slate-700 border-slate-200 hover:bg-slate-100">
+                <i class="fa-solid fa-rotate-right"></i> <span>ตามเข็มนาฬิกา</span>
+              </button>
+            </div>
+
+            <!-- Visual Toggles -->
+            <div class="pt-2 border-t border-slate-200/70 grid grid-cols-2 gap-2 text-xs">
+              <label class="flex items-center gap-2 cursor-pointer select-none">
+                <input id="toggle-radius" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded">
+                <span class="text-slate-700 font-medium">เส้นรัศมี & ส่วนโค้ง</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer select-none">
+                <input id="toggle-labels" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded">
+                <span class="text-slate-700 font-medium">แสดงพิกัดบนรูป</span>
+              </label>
+            </div>
+
+            <!-- กิจกรรมทดลอง 5 ข้อ -->
+            <div class="pt-3 border-t border-slate-200/70">
+              <span class="text-xs font-bold text-slate-600 block mb-2">ปุ่มลัดกิจกรรมทดลอง:</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="runActivity(1)" id="act-btn-1" class="px-2.5 py-1 bg-white hover:bg-emerald-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:text-emerald-700 transition">
+                  1. เลือกจุดต้นแบบ
+                </button>
+                <button onclick="runActivity(2)" id="act-btn-2" class="px-2.5 py-1 bg-white hover:bg-emerald-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:text-emerald-700 transition">
+                  2. หมุน 90° ทวนเข็ม
+                </button>
+                <button onclick="runActivity(3)" id="act-btn-3" class="px-2.5 py-1 bg-white hover:bg-emerald-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:text-emerald-700 transition">
+                  3. หมุน 90° ตามเข็ม
+                </button>
+                <button onclick="runActivity(4)" id="act-btn-4" class="px-2.5 py-1 bg-white hover:bg-emerald-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:text-emerald-700 transition">
+                  4. หมุน 180°
+                </button>
+                <button onclick="runActivity(5)" id="act-btn-5" class="px-2.5 py-1 bg-white hover:bg-emerald-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:text-emerald-700 transition">
+                  5. เปรียบเทียบพิกัด
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Real-time Coordinates and Rules Table -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                ตารางพิกัดและสูตรการแปลง
+              </h4>
+              <span id="currentRuleBadge" class="text-[11px] font-mono font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">
+                (x, y) &rarr; (-y, x)
+              </span>
+            </div>
+
+            <div class="space-y-2.5 font-mono text-xs sm:text-sm">
+              <!-- Point A -->
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-5 h-5 rounded-md bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs">A</span>
+                  <span id="coord-A" class="font-semibold text-slate-700">(2, 3)</span>
+                </div>
+                <div id="dist-A" class="text-[11px] font-sans text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">
+                  r = 3.61
+                </div>
+                <i class="fa-solid fa-arrow-right text-slate-400 text-xs"></i>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-5 h-5 rounded-md bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs">A′</span>
+                  <span id="coord-A-prime" class="font-bold text-emerald-700">(-3, 2)</span>
+                </div>
+              </div>
+
+              <!-- Point B -->
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-5 h-5 rounded-md bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs">B</span>
+                  <span id="coord-B" class="font-semibold text-slate-700">(5, 1)</span>
+                </div>
+                <div id="dist-B" class="text-[11px] font-sans text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">
+                  r = 5.10
+                </div>
+                <i class="fa-solid fa-arrow-right text-slate-400 text-xs"></i>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-5 h-5 rounded-md bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs">B′</span>
+                  <span id="coord-B-prime" class="font-bold text-emerald-700">(-1, 5)</span>
+                </div>
+              </div>
+
+              <!-- Point C -->
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-5 h-5 rounded-md bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs">C</span>
+                  <span id="coord-C" class="font-semibold text-slate-700">(3, 6)</span>
+                </div>
+                <div id="dist-C" class="text-[11px] font-sans text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">
+                  r = 6.71
+                </div>
+                <i class="fa-solid fa-arrow-right text-slate-400 text-xs"></i>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-5 h-5 rounded-md bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs">C′</span>
+                  <span id="coord-C-prime" class="font-bold text-emerald-700">(-6, 3)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-check text-emerald-500"></i>
+              <span>ระยะห่าง \(r = |OP| = |OP'|\) คงที่ และคงขนาดรูปร่างเท่ากันทุกประการ</span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 4. คำถามนำเพื่อค้นพบ (Guided Discovery Questions) -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-5">
+      <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+        <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-lg font-bold">
+          <i class="fa-solid fa-lightbulb"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold font-heading text-slate-800">
+            4. คำถามนำเพื่อค้นพบ (Guided Discovery Questions)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">สังเกตจากแบบจำลองด้านบน แล้วคิดวิเคราะห์ก่อนคลิกดูแนวคำตอบ</p>
+        </div>
+      </div>
+
+      <div class="space-y-3" id="discoveryAccordion">
+        
+        <!-- Q1 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden transition-all duration-200">
+          <button onclick="toggleDiscovery('d1')" class="w-full text-left p-4 sm:p-5 bg-slate-50 hover:bg-slate-100 flex items-center justify-between gap-4 font-semibold text-slate-800 text-sm sm:text-base">
+            <span class="flex items-center gap-3">
+              <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold flex-shrink-0">1</span>
+              <span>เมื่อหมุน 180 องศา พิกัดของจุดภาพมีความสัมพันธ์กับพิกัดเดิมอย่างไร?</span>
+            </span>
+            <i id="icon-d1" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="ans-d1" class="hidden p-4 sm:p-5 bg-white text-slate-600 border-t border-slate-100 text-sm leading-relaxed">
+            <div class="p-3.5 bg-emerald-50 rounded-xl border-l-4 border-emerald-500 text-emerald-950">
+              <strong>แนวคำตอบ:</strong> พิกัดของจุดภาพจะมีค่าตัวเลขเท่าเดิม แต่ <strong>เปลี่ยนเป็นเครื่องหมายตรงกันข้ามของทั้งสองพิกัด</strong> นั่นคือ \((x, y) \rightarrow (-x, -y)\) ซึ่งให้ผลลัพธ์เหมือนกับการสะท้อนผ่านจุดกำเนิด (0, 0)
+            </div>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden transition-all duration-200">
+          <button onclick="toggleDiscovery('d2')" class="w-full text-left p-4 sm:p-5 bg-slate-50 hover:bg-slate-100 flex items-center justify-between gap-4 font-semibold text-slate-800 text-sm sm:text-base">
+            <span class="flex items-center gap-3">
+              <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold flex-shrink-0">2</span>
+              <span>การหมุน 90 องศาตามเข็มนาฬิกา แตกต่างจากการหมุนทวนเข็มนาฬิกาอย่างไร?</span>
+            </span>
+            <i id="icon-d2" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="ans-d2" class="hidden p-4 sm:p-5 bg-white text-slate-600 border-t border-slate-100 text-sm leading-relaxed">
+            <div class="p-3.5 bg-emerald-50 rounded-xl border-l-4 border-emerald-500 text-emerald-950 space-y-1">
+              <strong>แนวคำตอบ:</strong> แตกต่างกันที่ตำแหน่งการเปลี่ยนเครื่องหมายหลังจากสลับพิกัด \(x\) และ \(y\):
+              <ul class="list-disc list-inside space-y-1 mt-1 text-slate-700">
+                <li><strong>หมุน 90° ทวนเข็มนาฬิกา:</strong> พิกัดหน้าจะเปลี่ยนเครื่องหมายเป็นตรงข้าม \((x, y) \rightarrow (-y, x)\)</li>
+                <li><strong>หมุน 90° ตามเข็มนาฬิกา:</strong> พิกัดหลังจะเปลี่ยนเครื่องหมายเป็นตรงข้าม \((x, y) \rightarrow (y, -x)\)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden transition-all duration-200">
+          <button onclick="toggleDiscovery('d3')" class="w-full text-left p-4 sm:p-5 bg-slate-50 hover:bg-slate-100 flex items-center justify-between gap-4 font-semibold text-slate-800 text-sm sm:text-base">
+            <span class="flex items-center gap-3">
+              <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold flex-shrink-0">3</span>
+              <span>เหตุใดระยะห่างระหว่างจุดต้นแบบและจุดภาพจากจุดหมุนจึงเท่ากัน?</span>
+            </span>
+            <i id="icon-d3" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="ans-d3" class="hidden p-4 sm:p-5 bg-white text-slate-600 border-t border-slate-100 text-sm leading-relaxed">
+            <div class="p-3.5 bg-emerald-50 rounded-xl border-l-4 border-emerald-500 text-emerald-950">
+              <strong>แนวคำตอบ:</strong> เพราะว่าการหมุนเป็นการเคลื่อนที่ของจุดไปตามส่วนโค้งของวงกลม โดยมีจุดหมุนเป็นจุดศูนย์กลาง เส้นตรงที่ลากจากจุดหมุนไปยังจุดต้นแบบและจุดภาพจึงทำหน้าที่เป็น <strong>รัศมีของวงกลมวงเดียวกัน</strong> (\(r = \sqrt{x^2 + y^2} = \sqrt{(-y)^2 + x^2}\)) จึงมีความยาวเท่ากันเสมอ
+            </div>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden transition-all duration-200">
+          <button onclick="toggleDiscovery('d4')" class="w-full text-left p-4 sm:p-5 bg-slate-50 hover:bg-slate-100 flex items-center justify-between gap-4 font-semibold text-slate-800 text-sm sm:text-base">
+            <span class="flex items-center gap-3">
+              <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold flex-shrink-0">4</span>
+              <span>หากหมุนรูป 90 องศาสองครั้งในทิศทางเดียวกัน จะเทียบเท่ากับการหมุนกี่องศา?</span>
+            </span>
+            <i id="icon-d4" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="ans-d4" class="hidden p-4 sm:p-5 bg-white text-slate-600 border-t border-slate-100 text-sm leading-relaxed">
+            <div class="p-3.5 bg-emerald-50 rounded-xl border-l-4 border-emerald-500 text-emerald-950">
+              <strong>แนวคำตอบ:</strong> เทียบเท่ากับ <strong>การหมุน 180 องศา</strong> (\(90^\circ + 90^\circ = 180^\circ\)) และหากหมุน 90 องศาจำนวนสามครั้ง จะเทียบเท่ากับ 270 องศา
+            </div>
+          </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden transition-all duration-200">
+          <button onclick="toggleDiscovery('d5')" class="w-full text-left p-4 sm:p-5 bg-slate-50 hover:bg-slate-100 flex items-center justify-between gap-4 font-semibold text-slate-800 text-sm sm:text-base">
+            <span class="flex items-center gap-3">
+              <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold flex-shrink-0">5</span>
+              <span>การหมุนรอบจุดกำเนิดช่วยให้หาพิกัดของภาพได้อย่างไร?</span>
+            </span>
+            <i id="icon-d5" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="ans-d5" class="hidden p-4 sm:p-5 bg-white text-slate-600 border-t border-slate-100 text-sm leading-relaxed">
+            <div class="p-3.5 bg-emerald-50 rounded-xl border-l-4 border-emerald-500 text-emerald-950">
+              <strong>แนวคำตอบ:</strong> ช่วยให้สามารถหาพิกัดของภาพได้อย่างรวดเร็วและแม่นยำ 100% โดย <strong>ใช้กฎการสลับตำแหน่งพิกัดและเครื่องหมาย</strong> เช่น \((-y, x)\), \((-x, -y)\), \((y, -x)\) แทนการใช้วงเวียนและไม้โปรแทรกเตอร์วัดมุมบนกระดาษ
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. แบบฝึกหัดสำหรับนักเรียน -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-6">
+      <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg font-bold">
+          <i class="fa-solid fa-pen-to-square"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold font-heading text-slate-800">
+            5. แบบฝึกหัดสำหรับนักเรียน
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">ทดสอบความเข้าใจ มีระบบตรวจคำตอบอัตโนมัติและเฉลยวิธีคิดทีละขั้นตอน</p>
+        </div>
+      </div>
+
+      <div class="space-y-6">
+        
+        <!-- Exercise 1 -->
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">1</span>
+              จุด \(A(3, 2)\) หมุนรอบจุดกำเนิด 90 องศาทวนเข็มนาฬิกา จงหาพิกัด \(A'\)
+            </h3>
+            <span id="badge-ex1" class="hidden text-xs px-2.5 py-1 rounded-full font-medium"></span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="input-ex1" type="text" placeholder="ระบุพิกัด เช่น (-2, 3)" class="flex-1 text-sm p-3 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white font-mono">
+            <button onclick="checkExercise1()" class="text-xs px-4 py-2.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition font-medium flex items-center justify-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-check"></i> <span>ตรวจคำตอบ</span>
+            </button>
+            <button onclick="toggleSolution('ex1')" class="text-xs px-3 py-2.5 bg-slate-100 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-200 transition font-medium">
+              <span id="btn-sol-ex1">ดูเฉลย</span>
+            </button>
+          </div>
+
+          <div id="solution-ex1" class="hidden text-xs sm:text-sm bg-emerald-50 text-emerald-950 p-4 rounded-xl border border-emerald-200 space-y-1">
+            <strong class="text-emerald-900 font-sans">วิธีคิด:</strong>
+            <p>กฎการหมุน 90° ทวนเข็มนาฬิการอบจุดกำเนิด: \((x, y) \rightarrow (-y, x)\)</p>
+            <p>เมื่อ \(x = 3, y = 2\) จะได้ \(A'(-2, 3)\)</p>
+            <p class="font-bold text-emerald-900 pt-1">ตอบ: พิกัดของ \(A'\) คือ (-2, 3)</p>
+          </div>
+        </div>
+
+        <!-- Exercise 2 -->
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">2</span>
+              จุด \(B(4, -1)\) หมุนรอบจุดกำเนิด 180 องศา จงหาพิกัด \(B'\)
+            </h3>
+            <span id="badge-ex2" class="hidden text-xs px-2.5 py-1 rounded-full font-medium"></span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="input-ex2" type="text" placeholder="ระบุพิกัด เช่น (-4, 1)" class="flex-1 text-sm p-3 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white font-mono">
+            <button onclick="checkExercise2()" class="text-xs px-4 py-2.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition font-medium flex items-center justify-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-check"></i> <span>ตรวจคำตอบ</span>
+            </button>
+            <button onclick="toggleSolution('ex2')" class="text-xs px-3 py-2.5 bg-slate-100 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-200 transition font-medium">
+              <span id="btn-sol-ex2">ดูเฉลย</span>
+            </button>
+          </div>
+
+          <div id="solution-ex2" class="hidden text-xs sm:text-sm bg-emerald-50 text-emerald-950 p-4 rounded-xl border border-emerald-200 space-y-1">
+            <strong class="text-emerald-900 font-sans">วิธีคิด:</strong>
+            <p>กฎการหมุน 180° รอบจุดกำเนิด: \((x, y) \rightarrow (-x, -y)\)</p>
+            <p>เมื่อ \(x = 4, y = -1\) จะได้ \(B'(-4, -(-1)) = B'(-4, 1)\)</p>
+            <p class="font-bold text-emerald-900 pt-1">ตอบ: พิกัดของ \(B'\) คือ (-4, 1)</p>
+          </div>
+        </div>
+
+        <!-- Exercise 3 -->
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">3</span>
+              จุด \(C(-2, 5)\) หมุนรอบจุดกำเนิด 90 องศาตามเข็มนาฬิกา จงหาพิกัด \(C'\)
+            </h3>
+            <span id="badge-ex3" class="hidden text-xs px-2.5 py-1 rounded-full font-medium"></span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="input-ex3" type="text" placeholder="ระบุพิกัด เช่น (5, 2)" class="flex-1 text-sm p-3 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white font-mono">
+            <button onclick="checkExercise3()" class="text-xs px-4 py-2.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition font-medium flex items-center justify-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-check"></i> <span>ตรวจคำตอบ</span>
+            </button>
+            <button onclick="toggleSolution('ex3')" class="text-xs px-3 py-2.5 bg-slate-100 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-200 transition font-medium">
+              <span id="btn-sol-ex3">ดูเฉลย</span>
+            </button>
+          </div>
+
+          <div id="solution-ex3" class="hidden text-xs sm:text-sm bg-emerald-50 text-emerald-950 p-4 rounded-xl border border-emerald-200 space-y-1">
+            <strong class="text-emerald-900 font-sans">วิธีคิด:</strong>
+            <p>กฎการหมุน 90° ตามเข็มนาฬิการอบจุดกำเนิด: \((x, y) \rightarrow (y, -x)\)</p>
+            <p>เมื่อ \(x = -2, y = 5\) จะได้ \(C'(5, -(-2)) = C'(5, 2)\)</p>
+            <p class="font-bold text-emerald-900 pt-1">ตอบ: พิกัดของ \(C'\) คือ (5, 2)</p>
+          </div>
+        </div>
+
+        <!-- Exercise 4 -->
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+          <h3 class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">4</span>
+            กำหนดรูปสามเหลี่ยม ABC มีจุดยอด A(1, 1), B(3, 1), C(2, 4) จงหาพิกัดของภาพเมื่อหมุน 90 องศาทวนเข็มนาฬิกา
+          </h3>
+          <textarea rows="2" placeholder="ระบุพิกัด A', B', C' เช่น A'(-1, 1), B'(-1, 3), C'(-4, 2)" class="w-full text-sm p-3 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white font-mono"></textarea>
+          
+          <div class="flex justify-end">
+            <button onclick="toggleSolution('ex4')" class="text-xs text-emerald-700 font-semibold hover:text-emerald-900 flex items-center gap-1">
+              <i class="fa-regular fa-eye"></i> <span id="btn-sol-ex4">ดูแนวคำตอบ</span>
+            </button>
+          </div>
+
+          <div id="solution-ex4" class="hidden text-xs sm:text-sm bg-emerald-50 text-emerald-950 p-4 rounded-xl border border-emerald-200 space-y-1 font-mono">
+            <strong class="text-emerald-900 font-sans">การคำนวณแต่ละจุดด้วยกฎ \((x, y) \rightarrow (-y, x)\):</strong>
+            <ul class="list-disc list-inside space-y-0.5 text-slate-800 mt-1">
+              <li>จุด \(A(1, 1) \rightarrow A'\) <strong>(-1, 1)</strong></li>
+              <li>จุด \(B(3, 1) \rightarrow B'\) <strong>(-1, 3)</strong></li>
+              <li>จุด \(C(2, 4) \rightarrow C'\) <strong>(-4, 2)</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Exercise 5 -->
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+          <h3 class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">5</span>
+            จงเปรียบเทียบผลของการหมุน 90 องศาตามเข็มนาฬิกากับการหมุน 270 องศาทวนเข็มนาฬิกา
+          </h3>
+          <textarea rows="3" placeholder="อธิบายเปรียบเทียบผลลัพธ์ของภาพและพิกัดที่ได้..." class="w-full text-sm p-3 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"></textarea>
+          
+          <div class="flex justify-end">
+            <button onclick="toggleSolution('ex5')" class="text-xs text-emerald-700 font-semibold hover:text-emerald-900 flex items-center gap-1">
+              <i class="fa-regular fa-eye"></i> <span id="btn-sol-ex5">ดูแนวคำตอบ</span>
+            </button>
+          </div>
+
+          <div id="solution-ex5" class="hidden text-xs sm:text-sm bg-emerald-50 text-emerald-950 p-4 rounded-xl border border-emerald-200 leading-relaxed space-y-1.5">
+            <strong class="text-emerald-900">แนวคำตอบ:</strong>
+            <p>การหมุน 90 องศาตามเข็มนาฬิกา และการหมุน 270 องศาทวนเข็มนาฬิกา <strong>ให้ผลลัพธ์ของภาพและตำแหน่งพิกัดที่เหมือนกันทุกประการ</strong></p>
+            <p class="text-xs text-slate-700">เนื่องจากวงกลมมีมุมรอบจุดศูนย์กลางรวม \(360^\circ\) การหมุนทวนเข็ม \(270^\circ\) มีค่าเทียบเท่ากับการหมุนตามเข็ม \(360^\circ - 270^\circ = 90^\circ\) ซึ่งใช้กฎทางพีชคณิตเดียวกันคือ \((x, y) \rightarrow (y, -x)\)</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Footer Summary Card -->
+    <footer class="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <h4 class="font-bold font-heading text-lg sm:text-xl text-white">สรุปใจความสำคัญ: เรื่องที่ 7</h4>
+        <p class="text-slate-300 text-xs sm:text-sm mt-1 max-w-2xl">
+          การหาภาพจากการหมุนรอบจุดกำเนิดใช้กฎพิกัด \((-y, x)\), \((-x, -y)\) และ \((y, -x)\) ได้อย่างแม่นยำ โดยทุกจุดยังคงรักษาระยะห่างจากจุดกำเนิดและคงขนาดรูปทรงเท่าเดิมทุกประการ
+        </p>
+      </div>
+      <div class="text-xs text-emerald-200 flex-shrink-0 bg-white/10 px-4 py-2 rounded-xl backdrop-blur-sm border border-white/10 font-medium">
+        บทเรียนที่ 7 สมบูรณ์ <i class="fa-solid fa-circle-check text-emerald-400 ml-1"></i>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Interactive Simulation Canvas Script -->
+  <script>
+    // State management for Topic 7 Rotation
+    const state = {
+      // Triangle ABC Coordinates
+      points: [
+        { label: 'A', x: 2, y: 3 },
+        { label: 'B', x: 5, y: 1 },
+        { label: 'C', x: 3, y: 6 }
+      ],
+      // Center of Rotation is Origin (0,0)
+      center: { x: 0, y: 0 },
+      angleDeg: 90,
+      direction: 'ccw', // 'ccw' | 'cw'
+      showRadius: true,
+      showLabels: true,
+      gridMin: -8,
+      gridMax: 8,
+      dragIndex: -1,
+      isDragging: false
+    };
+
+    const canvas = document.getElementById('rotationCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // UI elements
+    const sliderAngle = document.getElementById('slider-angle');
+    const labelAngle = document.getElementById('label-angle');
+    const btnDirCcw = document.getElementById('btn-dir-ccw');
+    const btnDirCw = document.getElementById('btn-dir-cw');
+    const toggleRadius = document.getElementById('toggle-radius');
+    const toggleLabels = document.getElementById('toggle-labels');
+    const canvasRotationStatus = document.getElementById('canvasRotationStatus');
+    const currentRuleBadge = document.getElementById('currentRuleBadge');
+
+    // Preset buttons
+    const btnRot90Ccw = document.getElementById('btn-rot-90-ccw');
+    const btnRot90Cw = document.getElementById('btn-rot-90-cw');
+    const btnRot180 = document.getElementById('btn-rot-180');
+    const btnRot270Ccw = document.getElementById('btn-rot-270-ccw');
+
+    // Coordinate displays
+    const coordA = document.getElementById('coord-A');
+    const coordB = document.getElementById('coord-B');
+    const coordC = document.getElementById('coord-C');
+    const distA = document.getElementById('dist-A');
+    const distB = document.getElementById('dist-B');
+    const distC = document.getElementById('dist-C');
+    const coordAPrime = document.getElementById('coord-A-prime');
+    const coordBPrime = document.getElementById('coord-B-prime');
+    const coordCPrime = document.getElementById('coord-C-prime');
+
+    // Canvas Resizing for Retina / High DPI
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.resetTransform();
+      ctx.scale(dpr, dpr);
+      draw();
+    }
+
+    // Convert Math (x, y) to Screen Pixels
+    function toScreen(x, y) {
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      const range = state.gridMax - state.gridMin;
+      const sx = ((x - state.gridMin) / range) * w;
+      const sy = ((state.gridMax - y) / range) * h;
+      return { x: sx, y: sy };
+    }
+
+    // Convert Screen Pixels to Math (x, y)
+    function toMath(sx, sy) {
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      const range = state.gridMax - state.gridMin;
+      const mx = state.gridMin + (sx / w) * range;
+      const my = state.gridMax - (sy / h) * range;
+      return { x: Math.round(mx), y: Math.round(my) };
+    }
+
+    // Calculate rotated image point around (0,0)
+    function calculateRotation(p) {
+      const sign = state.direction === 'ccw' ? 1 : -1;
+      const rad = (state.angleDeg * Math.PI / 180) * sign;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+
+      const rx = p.x;
+      const ry = p.y;
+
+      const xRot = rx * cos - ry * sin;
+      const yRot = rx * sin + ry * cos;
+
+      const dist = Math.hypot(rx, ry);
+
+      return {
+        label: p.label,
+        x: Math.round(xRot * 100) / 100,
+        y: Math.round(yRot * 100) / 100,
+        dist: Math.round(dist * 100) / 100,
+        origAngle: Math.atan2(ry, rx),
+        rotAngle: rad
+      };
+    }
+
+    // Draw Grid & Axes
+    function drawGrid(w, h) {
+      ctx.save();
+      ctx.lineWidth = 1;
+
+      for (let i = state.gridMin; i <= state.gridMax; i++) {
+        const pt = toScreen(i, i);
+        
+        ctx.strokeStyle = (i === 0) ? '#64748b' : '#1e293b';
+        ctx.lineWidth = (i === 0) ? 2 : 0.6;
+
+        // Vertical lines
+        ctx.beginPath();
+        ctx.moveTo(pt.x, 0);
+        ctx.lineTo(pt.x, h);
+        ctx.stroke();
+
+        // Horizontal lines
+        ctx.beginPath();
+        ctx.moveTo(0, pt.y);
+        ctx.lineTo(w, pt.y);
+        ctx.stroke();
+
+        // Numbers on axes
+        if (i !== 0 && i % 2 === 0) {
+          ctx.font = '9px monospace';
+          ctx.fillStyle = '#64748b';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          const pOrigin = toScreen(0, 0);
+          ctx.fillText(i, pt.x, Math.min(Math.max(pOrigin.y + 4, 12), h - 14));
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(i, Math.min(Math.max(pOrigin.x - 4, 18), w - 4), pt.y);
+        }
+      }
+
+      // X and Y labels
+      const pZero = toScreen(0, 0);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('X', w - 8, pZero.y - 8);
+      ctx.textAlign = 'left';
+      ctx.fillText('Y', pZero.x + 8, 14);
+
+      ctx.restore();
+    }
+
+    // Draw Center of Rotation O(0,0)
+    function drawCenter() {
+      const sCenter = toScreen(0, 0);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(sCenter.x, sCenter.y, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#f59e0b'; // Amber
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      ctx.font = 'bold 11px Prompt, sans-serif';
+      ctx.fillStyle = '#fbbf24';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('O(0, 0)', sCenter.x + 9, sCenter.y - 9);
+
+      ctx.restore();
+    }
+
+    // Draw Radii and Angle Arc
+    function drawRadiiAndArcs(prePts, imgPts) {
+      if (!state.showRadius) return;
+
+      const sCenter = toScreen(0, 0);
+      const colors = ['#818cf8', '#38bdf8', '#fb7185'];
+
+      prePts.forEach((p, i) => {
+        const img = imgPts[i];
+        const sPre = toScreen(p.x, p.y);
+        const sImg = toScreen(img.x, img.y);
+
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = colors[i % colors.length];
+        ctx.lineWidth = 1.3;
+
+        // Radius from O to Pre-image
+        ctx.beginPath();
+        ctx.moveTo(sCenter.x, sCenter.y);
+        ctx.lineTo(sPre.x, sPre.y);
+        ctx.stroke();
+
+        // Radius from O to Image
+        ctx.beginPath();
+        ctx.moveTo(sCenter.x, sCenter.y);
+        ctx.lineTo(sImg.x, sImg.y);
+        ctx.stroke();
+
+        // Draw Angle Arc
+        if (state.angleDeg > 0 && img.dist > 0.5) {
+          ctx.setLineDash([]);
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = colors[i % colors.length];
+
+          const startAngle = -img.origAngle;
+          const endAngle = -(img.origAngle + img.rotAngle);
+          const arcRadius = Math.min(22 + i * 8, img.dist * ((canvas.width / (state.gridMax - state.gridMin)) / 2));
+
+          ctx.beginPath();
+          ctx.arc(sCenter.x, sCenter.y, arcRadius, startAngle, endAngle, state.direction === 'ccw');
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      });
+    }
+
+    // Draw Triangles
+    function drawPolygon(points, fillStyle, strokeStyle, labelSuffix, textColor, isDraggable = false) {
+      const screenPts = points.map(p => toScreen(p.x, p.y));
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(screenPts[0].x, screenPts[0].y);
+      for (let i = 1; i < screenPts.length; i++) {
+        ctx.lineTo(screenPts[i].x, screenPts[i].y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = fillStyle;
+      ctx.fill();
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Vertices
+      screenPts.forEach((sp, idx) => {
+        const isHovered = isDraggable && state.dragIndex === idx;
+
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, isHovered ? 7 : 5, 0, Math.PI * 2);
+        ctx.fillStyle = isHovered ? '#34d399' : strokeStyle;
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Label
+        if (state.showLabels) {
+          ctx.font = 'bold 11px sans-serif';
+          ctx.fillStyle = textColor;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          const label = points[idx].label + labelSuffix;
+          const coordText = `(${points[idx].x}, ${points[idx].y})`;
+          ctx.fillText(`${label} ${coordText}`, sp.x, sp.y - 7);
+        }
+      });
+
+      ctx.restore();
+    }
+
+    // Main Draw Function
+    function draw() {
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+      drawGrid(w, h);
+
+      // Compute rotated points
+      const imagePoints = state.points.map(calculateRotation);
+
+      // Draw radii and arc from Center O
+      drawRadiiAndArcs(state.points, imagePoints);
+
+      // Draw Original Triangle ABC (Indigo)
+      drawPolygon(
+        state.points,
+        'rgba(99, 102, 241, 0.25)',
+        '#6366f1',
+        '',
+        '#818cf8',
+        true
+      );
+
+      // Draw Rotated Triangle A'B'C' (Emerald)
+      drawPolygon(
+        imagePoints,
+        'rgba(16, 185, 129, 0.28)',
+        '#10b981',
+        '′',
+        '#6ee7b7',
+        false
+      );
+
+      // Draw Center of Rotation O(0,0)
+      drawCenter();
+
+      updateInfoCards(imagePoints);
+    }
+
+    // Update Coordinate Table & Rule Badges
+    function updateInfoCards(imagePoints) {
+      coordA.innerText = `(${state.points[0].x}, ${state.points[0].y})`;
+      coordB.innerText = `(${state.points[1].x}, ${state.points[1].y})`;
+      coordC.innerText = `(${state.points[2].x}, ${state.points[2].y})`;
+
+      distA.innerText = `r = ${imagePoints[0].dist}`;
+      distB.innerText = `r = ${imagePoints[1].dist}`;
+      distC.innerText = `r = ${imagePoints[2].dist}`;
+
+      coordAPrime.innerText = `(${imagePoints[0].x}, ${imagePoints[0].y})`;
+      coordBPrime.innerText = `(${imagePoints[1].x}, ${imagePoints[1].y})`;
+      coordCPrime.innerText = `(${imagePoints[2].x}, ${imagePoints[2].y})`;
+
+      const dirThai = state.direction === 'ccw' ? 'ทวนเข็มนาฬิกา' : 'ตามเข็มนาฬิกา';
+      canvasRotationStatus.innerText = `หมุน ${state.angleDeg}° ${dirThai} รอบ (0, 0)`;
+
+      // Identify Rule
+      if (state.angleDeg === 90 && state.direction === 'ccw') {
+        currentRuleBadge.innerText = '(x, y) → (-y, x)';
+      } else if (state.angleDeg === 90 && state.direction === 'cw') {
+        currentRuleBadge.innerText = '(x, y) → (y, -x)';
+      } else if (state.angleDeg === 180) {
+        currentRuleBadge.innerText = '(x, y) → (-x, -y)';
+      } else if (state.angleDeg === 270 && state.direction === 'ccw') {
+        currentRuleBadge.innerText = '(x, y) → (y, -x)';
+      } else if (state.angleDeg === 270 && state.direction === 'cw') {
+        currentRuleBadge.innerText = '(x, y) → (-y, x)';
+      } else {
+        currentRuleBadge.innerText = `หมุน ${state.angleDeg}° (${dirThai})`;
+      }
+    }
+
+    // Preset rotations handler
+    function setPresetRotation(deg, dir) {
+      state.angleDeg = deg;
+      state.direction = dir;
+      sliderAngle.value = deg;
+      labelAngle.innerText = `${deg}°`;
+      updateDirectionUI();
+      updatePresetButtonsUI();
+      draw();
+    }
+
+    function setDirection(dir) {
+      state.direction = dir;
+      updateDirectionUI();
+      updatePresetButtonsUI();
+      draw();
+    }
+
+    function updateDirectionUI() {
+      if (state.direction === 'ccw') {
+        btnDirCcw.className = 'py-2 px-3 rounded-xl border font-medium flex items-center justify-center gap-1.5 transition bg-emerald-600 text-white border-emerald-600 shadow-sm';
+        btnDirCw.className = 'py-2 px-3 rounded-xl border font-medium flex items-center justify-center gap-1.5 transition bg-white text-slate-700 border-slate-200 hover:bg-slate-100';
+      } else {
+        btnDirCw.className = 'py-2 px-3 rounded-xl border font-medium flex items-center justify-center gap-1.5 transition bg-emerald-600 text-white border-emerald-600 shadow-sm';
+        btnDirCcw.className = 'py-2 px-3 rounded-xl border font-medium flex items-center justify-center gap-1.5 transition bg-white text-slate-700 border-slate-200 hover:bg-slate-100';
+      }
+    }
+
+    function updatePresetButtonsUI() {
+      const presets = [
+        { el: btnRot90Ccw, deg: 90, dir: 'ccw' },
+        { el: btnRot90Cw, deg: 90, dir: 'cw' },
+        { el: btnRot180, deg: 180, dir: null },
+        { el: btnRot270Ccw, deg: 270, dir: 'ccw' }
+      ];
+
+      presets.forEach(p => {
+        const isActive = (p.deg === state.angleDeg) && (p.dir === null || p.dir === state.direction);
+        if (isActive) {
+          p.el.className = 'p-2.5 rounded-xl border font-medium transition flex items-center justify-center gap-1.5 bg-emerald-600 text-white border-emerald-600 shadow-sm';
+        } else {
+          p.el.className = 'p-2.5 rounded-xl border font-medium transition flex items-center justify-center gap-1.5 bg-white text-slate-700 border-slate-200 hover:bg-slate-100';
+        }
+      });
+    }
+
+    // Angle slider
+    sliderAngle.addEventListener('input', (e) => {
+      state.angleDeg = parseInt(e.target.value, 10);
+      labelAngle.innerText = `${state.angleDeg}°`;
+      updatePresetButtonsUI();
+      draw();
+    });
+
+    toggleRadius.addEventListener('change', (e) => {
+      state.showRadius = e.target.checked;
+      draw();
+    });
+
+    toggleLabels.addEventListener('change', (e) => {
+      state.showLabels = e.target.checked;
+      draw();
+    });
+
+    // Reset Defaults
+    function resetDefaults() {
+      state.points = [
+        { label: 'A', x: 2, y: 3 },
+        { label: 'B', x: 5, y: 1 },
+        { label: 'C', x: 3, y: 6 }
+      ];
+      setPresetRotation(90, 'ccw');
+    }
+
+    // Run Activities 1 - 5
+    function runActivity(num) {
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.getElementById(`act-btn-${i}`);
+        if (i === num) {
+          btn.className = 'px-2.5 py-1 bg-emerald-600 border border-emerald-600 rounded-lg text-xs font-medium text-white transition shadow-sm';
+        } else {
+          btn.className = 'px-2.5 py-1 bg-white hover:bg-emerald-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:text-emerald-700 transition';
+        }
+      }
+
+      switch (num) {
+        case 1:
+          state.points = [
+            { label: 'A', x: 2, y: 3 },
+            { label: 'B', x: 4, y: 2 },
+            { label: 'C', x: 3, y: 5 }
+          ];
+          draw();
+          break;
+        case 2:
+          setPresetRotation(90, 'ccw');
+          break;
+        case 3:
+          setPresetRotation(90, 'cw');
+          break;
+        case 4:
+          setPresetRotation(180, 'ccw');
+          break;
+        case 5:
+          state.showLabels = true;
+          toggleLabels.checked = true;
+          state.showRadius = true;
+          toggleRadius.checked = true;
+          draw();
+          break;
+      }
+    }
+
+    // Pointer Dragging for Vertices
+    function getCanvasCoords(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function findClosestVertex(screenX, screenY) {
+      let closestIdx = -1;
+      let minDist = 18;
+      state.points.forEach((p, idx) => {
+        const sp = toScreen(p.x, p.y);
+        const dist = Math.hypot(sp.x - screenX, sp.y - screenY);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = idx;
+        }
+      });
+      return closestIdx;
+    }
+
+    function handlePointerDown(e) {
+      const pos = getCanvasCoords(e);
+      const idx = findClosestVertex(pos.x, pos.y);
+      if (idx !== -1) {
+        state.isDragging = true;
+        state.dragIndex = idx;
+        draw();
+      }
+    }
+
+    function handlePointerMove(e) {
+      const pos = getCanvasCoords(e);
+
+      if (state.isDragging && state.dragIndex !== -1) {
+        const mathCoord = toMath(pos.x, pos.y);
+        const clampedX = Math.max(state.gridMin + 1, Math.min(state.gridMax - 1, mathCoord.x));
+        const clampedY = Math.max(state.gridMin + 1, Math.min(state.gridMax - 1, mathCoord.y));
+
+        state.points[state.dragIndex].x = clampedX;
+        state.points[state.dragIndex].y = clampedY;
+        draw();
+      } else {
+        const hoverIdx = findClosestVertex(pos.x, pos.y);
+        canvas.style.cursor = hoverIdx !== -1 ? 'pointer' : 'crosshair';
+      }
+    }
+
+    function handlePointerUp() {
+      state.isDragging = false;
+      state.dragIndex = -1;
+      draw();
+    }
+
+    canvas.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('mousemove', handlePointerMove);
+    window.addEventListener('mouseup', handlePointerUp);
+
+    canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      handlePointerDown(e);
+    }, { passive: false });
+    window.addEventListener('touchmove', handlePointerMove);
+    window.addEventListener('touchend', handlePointerUp);
+
+    // Accordions and Solution Toggles
+    function toggleDiscovery(id) {
+      const ans = document.getElementById('ans-' + id);
+      const icon = document.getElementById('icon-' + id);
+      if (ans.classList.contains('hidden')) {
+        ans.classList.remove('hidden');
+        icon.classList.add('rotate-180');
+      } else {
+        ans.classList.add('hidden');
+        icon.classList.remove('rotate-180');
+      }
+    }
+
+    function toggleSolution(id) {
+      const sol = document.getElementById('solution-' + id);
+      const btn = document.getElementById('btn-sol-' + id);
+      if (sol.classList.contains('hidden')) {
+        sol.classList.remove('hidden');
+        if (btn) btn.innerText = 'ซ่อนเฉลย';
+      } else {
+        sol.classList.add('hidden');
+        if (btn) btn.innerText = 'ดูเฉลย';
+      }
+    }
+
+    // Exercise Answer Checkers
+    function normalizeInput(val) {
+      return val.replace(/\s+/g, '').replace(/[\(\)]/g, '');
+    }
+
+    function checkExercise1() {
+      const input = document.getElementById('input-ex1').value;
+      const badge = document.getElementById('badge-ex1');
+      const clean = normalizeInput(input);
+
+      badge.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+      if (clean === '-2,3') {
+        badge.classList.add('bg-emerald-100', 'text-emerald-800');
+        badge.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> ถูกต้อง!';
+      } else {
+        badge.classList.add('bg-rose-100', 'text-rose-800');
+        badge.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i> ลองใหม่อีกครั้ง';
+      }
+    }
+
+    function checkExercise2() {
+      const input = document.getElementById('input-ex2').value;
+      const badge = document.getElementById('badge-ex2');
+      const clean = normalizeInput(input);
+
+      badge.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+      if (clean === '-4,1') {
+        badge.classList.add('bg-emerald-100', 'text-emerald-800');
+        badge.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> ถูกต้อง!';
+      } else {
+        badge.classList.add('bg-rose-100', 'text-rose-800');
+        badge.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i> ลองใหม่อีกครั้ง';
+      }
+    }
+
+    function checkExercise3() {
+      const input = document.getElementById('input-ex3').value;
+      const badge = document.getElementById('badge-ex3');
+      const clean = normalizeInput(input);
+
+      badge.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+      if (clean === '5,2') {
+        badge.classList.add('bg-emerald-100', 'text-emerald-800');
+        badge.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> ถูกต้อง!';
+      } else {
+        badge.classList.add('bg-rose-100', 'text-rose-800');
+        badge.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i> ลองใหม่อีกครั้ง';
+      }
+    }
+
+    // Auto-render KaTeX on load
+    window.addEventListener('load', () => {
+      resizeCanvas();
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '\\[', right: '\\]', display: true },
+            { left: '\\(', right: '\\)', display: false }
+          ]
+        });
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+    });
+  </script>
+</body>
+</html>

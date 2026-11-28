@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เรื่องที่ 1: ความรู้เบื้องต้นเกี่ยวกับพื้นที่ผิวและปริมาตร</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Three.js & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            },
+            surface: '#f97316',
+            volume: '#06b6d4',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      scroll-behavior: smooth;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Header / Navigation Bar -->
+  <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-blue-500/20">
+          <i class="fa-solid fa-shapes"></i>
+        </div>
+        <div>
+          <span class="text-xs uppercase font-semibold text-blue-600 tracking-wider">คณิตศาสตร์ ม.ต้น / ประถมปลาย</span>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">พื้นที่ผิวและปริมาตร</h1>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-600">
+        <a href="#objectives" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-blue-600 transition">วัตถุประสงค์</a>
+        <a href="#theory" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-blue-600 transition">เนื้อหาหลัก</a>
+        <a href="#simulator" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-blue-600 transition">แบบจำลอง 3D</a>
+        <a href="#inquiry" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-blue-600 transition">คำถามค้นพบ</a>
+        <a href="#exercises" class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition">แบบฝึกหัด</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container with strict dimensions requested -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10 flex-1">
+
+    <!-- Hero / Title Banner -->
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-700 via-indigo-700 to-sky-600 text-white p-6 sm:p-10 shadow-xl shadow-blue-900/10">
+      <div class="relative z-10 max-w-2xl">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur-sm border border-white/20 mb-3">
+          <i class="fa-solid fa-cube"></i> บทเรียนที่ 1
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3">
+          ความรู้เบื้องต้นเกี่ยวกับ<br>
+          <span class="text-amber-300">พื้นที่ผิว</span> และ <span class="text-cyan-300">ปริมาตร</span>
+        </h2>
+        <p class="text-blue-100 text-sm sm:text-base leading-relaxed mb-6 font-light">
+          สำรวจมิติของวัตถุสามมิติ ทำความเข้าใจความแตกต่างของ "ผิวภายนอกที่ห่อหุ้ม" กับ "ความจุเนื้อที่ภายใน" ผ่านแบบจำลอง 3D มีปฏิสัมพันธ์และแบบฝึกหัดจริง
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="#simulator" class="px-5 py-2.5 rounded-xl bg-white text-blue-700 font-semibold shadow hover:bg-blue-50 transition flex items-center gap-2 text-sm">
+            <i class="fa-solid fa-cube"></i> ทดลองเปิดแบบจำลอง 3D
+          </a>
+          <a href="#exercises" class="px-5 py-2.5 rounded-xl bg-blue-800/60 hover:bg-blue-800 border border-white/20 text-white font-semibold transition flex items-center gap-2 text-sm">
+            <i class="fa-solid fa-pencil"></i> ทำแบบฝึกหัด
+          </a>
+        </div>
+      </div>
+      <!-- Background decorative circle shapes -->
+      <div class="absolute -right-12 -bottom-12 w-80 h-80 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+      <div class="absolute right-1/4 -top-16 w-60 h-60 rounded-full bg-cyan-400/20 blur-xl pointer-events-none"></div>
+    </div>
+
+    <!-- 1. วัตถุประสงค์การเรียนรู้ -->
+    <section id="objectives" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-bullseye"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">1. วัตถุประสงค์การเรียนรู้</h2>
+          <p class="text-xs sm:text-sm text-slate-500">สิ่งที่นักเรียนจะได้รับหลังจากศึกษาบทเรียนนี้</p>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-blue-200 transition">
+          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
+            1
+          </div>
+          <div>
+            <h3 class="font-semibold text-slate-800 mb-1">อธิบายความหมาย</h3>
+            <p class="text-sm text-slate-600">สามารถบอกความหมายของ "พื้นที่ผิว" และ "ปริมาตร" ของรูปทรงเรขาคณิตสามมิติได้อย่างถูกต้อง</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-blue-200 transition">
+          <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
+            2
+          </div>
+          <div>
+            <h3 class="font-semibold text-slate-800 mb-1">จำแนกความแตกต่าง</h3>
+            <p class="text-sm text-slate-600">สามารถแยกแยะความแตกต่างระหว่างผิวภายนอกและเนื้อที่ภายใน รวมถึงนำไปประยุกต์กับโจทย์จริงได้</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-blue-200 transition">
+          <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
+            3
+          </div>
+          <div>
+            <h3 class="font-semibold text-slate-800 mb-1">ระบุหน่วยวัดที่ถูกต้อง</h3>
+            <p class="text-sm text-slate-600">เลือกใช้หน่วยตาราง (2 มิติ) และหน่วยลูกบาศก์ (3 มิติ) รวมถึงแปลงหน่วยได้อย่างแม่นยำ</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. เนื้อหาหลัก -->
+    <section id="theory" class="space-y-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-book-open"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">2. เนื้อหาหลัก</h2>
+            <p class="text-xs sm:text-sm text-slate-500">เจาะลึกความหมาย ความต่าง และหน่วยวัด</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 Cards: Surface Area vs Volume -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Surface Area Card -->
+        <div class="bg-white rounded-2xl p-6 border-2 border-orange-200 bg-gradient-to-b from-orange-50/40 to-white shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-700">
+              <i class="fa-solid fa-border-all mr-1"></i> ผิวภายนอก (2 มิติ รวมกัน)
+            </span>
+            <span class="text-xs font-bold text-slate-400">Surface Area</span>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-orange-500 inline-block"></span>
+            พื้นที่ผิว (Surface Area)
+          </h3>
+          <p class="text-slate-700 text-sm leading-relaxed mb-4">
+            หมายถึง <strong class="text-orange-700 font-semibold">ขนาดของพื้นที่ทั้งหมดที่ปกคลุมอยู่บนผิวภายนอก</strong> ของรูปทรงสามมิติ คือการนำพื้นที่ของหน้าทุกๆ ด้านมารวมกัน
+          </p>
+          
+          <div class="bg-white p-4 rounded-xl border border-orange-100 space-y-2 mb-4">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">ตัวอย่างการใช้งานจริง</div>
+            <ul class="text-sm text-slate-600 space-y-1.5 list-disc list-inside">
+              <li>การทาสีผนังห้องหรือกล่องด้านนอก</li>
+              <li>การคำนวณกระดาษสำหรับห่อของขวัญ</li>
+              <li>การเคลือบผิวด้านนอกของผลไม้หรือภาชนะ</li>
+            </ul>
+          </div>
+
+          <div class="bg-orange-50 rounded-xl p-3 border border-orange-200 text-xs sm:text-sm text-orange-900">
+            <strong class="font-semibold">หน่วยวัดมาตรฐาน:</strong> ตารางมิลลิเมตร (mm²), ตารางเซนติเมตร (cm²), ตารางเมตร (m²)
+          </div>
+        </div>
+
+        <!-- Volume Card -->
+        <div class="bg-white rounded-2xl p-6 border-2 border-cyan-200 bg-gradient-to-b from-cyan-50/40 to-white shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-cyan-100 text-cyan-800">
+              <i class="fa-solid fa-cube mr-1"></i> ปริมาณภายใน (3 มิติ)
+            </span>
+            <span class="text-xs font-bold text-slate-400">Volume</span>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-cyan-500 inline-block"></span>
+            ปริมาตร (Volume)
+          </h3>
+          <p class="text-slate-700 text-sm leading-relaxed mb-4">
+            หมายถึง <strong class="text-cyan-800 font-semibold">ปริมาณเนื้อที่หรือความจุภายใน</strong> ของรูปทรงสามมิติ ที่แสดงว่ารูปทรงนั้นสามารถบรรจุหรือมีเนื้อสารอยู่ได้มากเพียงใด
+          </p>
+          
+          <div class="bg-white p-4 rounded-xl border border-cyan-100 space-y-2 mb-4">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">ตัวอย่างการใช้งานจริง</div>
+            <ul class="text-sm text-slate-600 space-y-1.5 list-disc list-inside">
+              <li>ปริมาณน้ำดื่มที่บรรจุลงในขวดหรือถังน้ำ</li>
+              <li>ปริมาณอากาศภายในห้องเรียน</li>
+              <li>ความจุของกระเป๋าเดินทางหรือกล่องพัสดุ</li>
+            </ul>
+          </div>
+
+          <div class="bg-cyan-50 rounded-xl p-3 border border-cyan-200 text-xs sm:text-sm text-cyan-900">
+            <strong class="font-semibold">หน่วยวัดมาตรฐาน:</strong> ลูกบาศก์เซนติเมตร (cm³ หรือ cc), ลูกบาศก์เมตร (m³), ลิตร (L)
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison Table -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 overflow-hidden">
+        <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-scale-balanced text-indigo-600"></i> ตารางเปรียบเทียบ: พื้นที่ผิว vs ปริมาตร
+        </h3>
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-slate-700">
+                <th class="p-3 font-semibold w-1/4">หัวข้อเปรียบเทียบ</th>
+                <th class="p-3 font-semibold w-3/8 text-orange-700 bg-orange-50/50">พื้นที่ผิว (Surface Area)</th>
+                <th class="p-3 font-semibold w-3/8 text-cyan-700 bg-cyan-50/50">ปริมาตร (Volume)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr>
+                <td class="p-3 font-medium text-slate-800">1. มิติของแนวคิด</td>
+                <td class="p-3 text-slate-600">เกิดจากผลรวมของพื้นระนาบ <strong>2 มิติ</strong></td>
+                <td class="p-3 text-slate-600">วัดความจุในรูปทรง <strong>3 มิติ</strong></td>
+              </tr>
+              <tr>
+                <td class="p-3 font-medium text-slate-800">2. จุดที่พิจารณา</td>
+                <td class="p-3 text-slate-600">เฉพาะ <strong>เปลือกนอก / พื้นผิวภายนอก</strong></td>
+                <td class="p-3 text-slate-600"><strong>เนื้อที่ว่างหรือเนื้อสารภายใน</strong> ทั้งหมด</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-medium text-slate-800">3. คำนำหน้าหน่วย</td>
+                <td class="p-3 text-slate-600"><span class="px-2 py-0.5 rounded bg-orange-100 text-orange-800 font-mono">ตาราง... (sq. / ² )</span></td>
+                <td class="p-3 text-slate-600"><span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 font-mono">ลูกบาศก์... (cu. / ³ )</span></td>
+              </tr>
+              <tr>
+                <td class="p-3 font-medium text-slate-800">4. สูตรสำหรับทรงสี่เหลี่ยมมุมฉาก</td>
+                <td class="p-3 font-mono text-orange-800 font-semibold">2(กย + กส + ยส)</td>
+                <td class="p-3 font-mono text-cyan-800 font-semibold">กว้าง × ยาว × สูง</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Unit Relationship & Interactive Mini-Calculator -->
+      <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-6 sm:p-8 shadow-lg">
+        <div class="max-w-3xl mb-6">
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/30 text-indigo-300 border border-indigo-400/30">
+            Unit Conversions
+          </span>
+          <h3 class="text-xl sm:text-2xl font-bold text-white mt-2 mb-2">ความสัมพันธ์ระหว่างหน่วยวัด</h3>
+          <p class="text-slate-300 text-sm">
+            สังเกตว่าเมื่อเป็นมิติที่เพิ่มขึ้น อัตราการคูณของหน่วยจะยกกำลังตามมิตินั้นๆ เสมอ!
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div class="bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/10">
+            <h4 class="font-bold text-amber-300 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-square"></i> หน่วยพื้นที่ (ยกกำลัง 2)
+            </h4>
+            <p class="text-sm text-slate-200 font-mono leading-relaxed">
+              1 ม. = 100 ซม.<br>
+              1 ม.² = 100 × 100 ซม.²<br>
+              <strong class="text-white text-base bg-amber-500/20 px-2 py-0.5 rounded">1 m² = 10,000 cm²</strong>
+            </p>
+          </div>
+
+          <div class="bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/10">
+            <h4 class="font-bold text-cyan-300 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-cube"></i> หน่วยปริมาตร (ยกกำลัง 3)
+            </h4>
+            <p class="text-sm text-slate-200 font-mono leading-relaxed">
+              1 ม. = 100 ซม.<br>
+              1 ม.³ = 100 × 100 × 100 ซม.³<br>
+              <strong class="text-white text-base bg-cyan-500/20 px-2 py-0.5 rounded">1 m³ = 1,000,000 cm³</strong>
+            </p>
+          </div>
+        </div>
+
+        <!-- Mini Converter -->
+        <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+          <div class="text-xs uppercase font-semibold text-indigo-300 mb-3 tracking-wider flex items-center gap-2">
+            <i class="fa-solid fa-calculator"></i> เครื่องมือทดลองแปลงหน่วยอย่างง่าย
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">ใส่ค่าตัวเลข:</label>
+              <input type="number" id="convertInput" value="1" min="0" step="any"
+                class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-400">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">เลือกประเภทการแปลง:</label>
+              <select id="convertType" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-400">
+                <option value="m2_to_cm2">ตารางเมตร (m²) ➔ ตารางเซนติเมตร (cm²)</option>
+                <option value="cm2_to_m2">ตารางเซนติเมตร (cm²) ➔ ตารางเมตร (m²)</option>
+                <option value="m3_to_cm3">ลูกบาศก์เมตร (m³) ➔ ลูกบาศก์เซนติเมตร (cm³)</option>
+                <option value="cm3_to_m3">ลูกบาศก์เซนติเมตร (cm³) ➔ ลูกบาศก์เมตร (m³)</option>
+              </select>
+            </div>
+            <div class="bg-slate-800/80 border border-indigo-500/30 rounded-lg p-2.5 text-center">
+              <span class="text-xs text-slate-400 block">ผลลัพธ์:</span>
+              <span id="convertResult" class="font-bold text-amber-300 font-mono text-base break-all">10,000 cm²</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. แบบจำลองโต้ตอบ (Interactive 3D / Visualization Model) -->
+    <section id="simulator" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-cubes"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">3. แบบจำลอง 3D โต้ตอบ</h2>
+            <p class="text-xs sm:text-sm text-slate-500">หมุน ซูม และปรับขนาดรูปทรงสี่เหลี่ยมมุมฉากเพื่อสำรวจความสัมพันธ์</p>
+          </div>
+        </div>
+
+        <!-- Mode Buttons -->
+        <div class="flex flex-wrap gap-2">
+          <button id="btnModeSurface" onclick="setMode('surface')" 
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-orange-500 text-white shadow-sm transition hover:bg-orange-600 flex items-center gap-1.5">
+            <i class="fa-solid fa-border-all"></i> แสดงผิวภายนอก (Surface)
+          </button>
+          <button id="btnModeVolume" onclick="setMode('volume')" 
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-cyan-100 hover:text-cyan-800 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-cube"></i> แสดงเนื้อภายใน (Volume)
+          </button>
+          <button id="btnModeBoth" onclick="setMode('both')" 
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-100 hover:text-indigo-800 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-layer-group"></i> เปรียบเทียบพร้อมกัน
+          </button>
+        </div>
+      </div>
+
+      <!-- Simulator Layout: Left Canvas / Right Controls & Stats -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Canvas Container (7 cols on lg) -->
+        <div class="lg:col-span-7 flex flex-col">
+          <div class="relative w-full h-[360px] sm:h-[420px] rounded-2xl overflow-hidden bg-gradient-to-b from-slate-900 to-slate-800 border border-slate-700 shadow-inner">
+            <div id="three-canvas-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+            
+            <!-- Controls Hint Overlay -->
+            <div class="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg text-white text-xs flex items-center gap-2 pointer-events-none border border-white/10">
+              <i class="fa-solid fa-hand-pointer text-amber-400"></i> คลิกซ้ายค้างเพื่อหมุน | เลื่อนลูกกลิ้งเพื่อซูม
+            </div>
+
+            <!-- Current Mode Badge -->
+            <div class="absolute bottom-3 left-3">
+              <span id="modeBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-orange-500 text-white shadow">
+                โหมด: แสดงเฉพาะผิวภายนอก
+              </span>
+            </div>
+
+            <!-- Reset Camera Button -->
+            <button onclick="resetCamera()" class="absolute bottom-3 right-3 bg-white/20 hover:bg-white/30 backdrop-blur-md text-white text-xs px-2.5 py-1.5 rounded-lg border border-white/20 transition flex items-center gap-1">
+              <i class="fa-solid fa-arrows-rotate"></i> รีเซ็ตมุมมอง
+            </button>
+          </div>
+
+          <!-- Dimension labels beneath canvas -->
+          <div class="grid grid-cols-3 gap-2 mt-3 text-center text-xs">
+            <div class="p-2 rounded-lg bg-red-50 border border-red-200 text-red-800">
+              ความกว้าง (Width): <strong id="lbl-w-tag" class="font-bold text-sm">3</strong> ซม.
+            </div>
+            <div class="p-2 rounded-lg bg-green-50 border border-green-200 text-green-800">
+              ความยาว (Length): <strong id="lbl-l-tag" class="font-bold text-sm">4</strong> ซม.
+            </div>
+            <div class="p-2 rounded-lg bg-blue-50 border border-blue-200 text-blue-800">
+              ความสูง (Height): <strong id="lbl-h-tag" class="font-bold text-sm">2</strong> ซม.
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls & Calculations (5 cols on lg) -->
+        <div class="lg:col-span-5 space-y-5">
+          
+          <!-- Sliders Box -->
+          <div class="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-4">
+            <h4 class="font-bold text-slate-800 text-sm flex items-center justify-between">
+              <span><i class="fa-solid fa-sliders text-indigo-600 mr-1.5"></i> ปรับขนาดมิติ (เซนติเมตร)</span>
+              <span class="text-xs text-slate-400 font-normal">สัดส่วนจำลอง</span>
+            </h4>
+
+            <!-- Width Slider -->
+            <div>
+              <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
+                <span>ความกว้าง (Width - แกน X)</span>
+                <span id="valWidth" class="font-bold text-red-600">3 cm</span>
+              </div>
+              <input type="range" id="sliderWidth" min="1" max="6" step="1" value="3" 
+                class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-red-600">
+            </div>
+
+            <!-- Length Slider -->
+            <div>
+              <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
+                <span>ความยาว (Length - แกน Z)</span>
+                <span id="valLength" class="font-bold text-green-600">4 cm</span>
+              </div>
+              <input type="range" id="sliderLength" min="1" max="6" step="1" value="4" 
+                class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-green-600">
+            </div>
+
+            <!-- Height Slider -->
+            <div>
+              <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
+                <span>ความสูง (Height - แกน Y)</span>
+                <span id="valHeight" class="font-bold text-blue-600">2 cm</span>
+              </div>
+              <input type="range" id="sliderHeight" min="1" max="6" step="1" value="2" 
+                class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+            </div>
+          </div>
+
+          <!-- Dynamic Calculations Card -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+            
+            <!-- Surface Area Output -->
+            <div id="cardSurfaceArea" class="p-4 rounded-xl border-2 border-orange-400 bg-orange-50/70 transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-orange-800">พื้นที่ผิวทั้งหมด (6 ด้าน)</span>
+                <i class="fa-solid fa-border-all text-orange-500"></i>
+              </div>
+              <div class="text-2xl font-black text-orange-600 my-1">
+                <span id="calcSurfaceTotal">52</span> <span class="text-sm font-semibold">ตร.ซม. (cm²)</span>
+              </div>
+              <div class="text-[11px] text-slate-600 font-mono bg-white/70 p-1.5 rounded border border-orange-200">
+                2[(<span id="calc-wl">3×4</span>) + (<span id="calc-wh">3×2</span>) + (<span id="calc-lh">4×2</span>)] = <span id="calc-formula-res">52</span>
+              </div>
+            </div>
+
+            <!-- Volume Output -->
+            <div id="cardVolume" class="p-4 rounded-xl border-2 border-cyan-400 bg-cyan-50/70 transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-cyan-800">ปริมาตรความจุภายใน</span>
+                <i class="fa-solid fa-cubes text-cyan-500"></i>
+              </div>
+              <div class="text-2xl font-black text-cyan-700 my-1">
+                <span id="calcVolumeTotal">24</span> <span class="text-sm font-semibold">ลบ.ซม. (cm³)</span>
+              </div>
+              <div class="text-[11px] text-slate-600 font-mono bg-white/70 p-1.5 rounded border border-cyan-200">
+                กว้าง × ยาว × สูง = <span id="calc-vol-formula">3 × 4 × 2 = 24</span> ลูกบาศก์หน่วย
+              </div>
+            </div>
+
+          </div>
+
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-800 leading-relaxed">
+            <i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>
+            <strong>สังเกตข้อแตกต่าง:</strong> 
+            ในโหมด <em>แสดงเนื้อภายใน</em> รูปทรงจะแบ่งเป็นบล็อกลูกบาศก์ขนาด 1×1×1 ซม. เท่ากับ 
+            <span id="cubeUnitCount" class="font-bold underline">24</span> ก้อน เรียงต่อกันเต็มกล่อง!
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. คำถามนำเพื่อค้นพบ (Inquiry / Discovery Questions) -->
+    <section id="inquiry" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-compass"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">4. คำถามนำเพื่อค้นพบ (Discovery Questions)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">ชวนคิดและสำรวจก่อนเข้าสู่แบบฝึกหัด ทบทวนความเข้าใจเชิงลึก</p>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        
+        <!-- Question 1 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
+          <div class="p-4 sm:p-5 flex items-start justify-between gap-4 cursor-pointer" onclick="toggleAccordion('ans1')">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <div>
+                <h3 class="font-semibold text-slate-800 text-base">กล่องสองใบที่มีขนาดภายนอกต่างกัน จะมีพื้นที่ผิวและปริมาตรแตกต่างกันอย่างไร?</h3>
+                <p class="text-xs text-slate-500 mt-1">คลิกเพื่อดูแนวคิดและข้อสังเกต</p>
+              </div>
+            </div>
+            <span id="icon-ans1" class="text-slate-400 transform transition-transform"><i class="fa-solid fa-chevron-down"></i></span>
+          </div>
+          <div id="ans1" class="hidden px-5 pb-5 pt-1 text-sm text-slate-700 border-t border-slate-200 bg-white">
+            <div class="p-3 bg-blue-50/70 rounded-lg border border-blue-100 space-y-2">
+              <p><strong>แนวคิด:</strong> โดยทั่วไป กล่องที่มีขนาดมิติกว้าง ยาว และสูงมากกว่า มักจะมีทั้งพื้นที่ผิวและปริมาตรมากกว่า</p>
+              <p><em>อย่างไรก็ตาม ข้อควรระวัง:</em> รูปทรงสองรูปที่มี <strong>ปริมาตรเท่ากัน</strong> อาจมี <strong>พื้นที่ผิวไม่เท่ากัน</strong> ได้ เช่น กล่องทรงแคบยาวจะใช้พื้นที่ผิวภายนอกในการห่อหุ้มมากกว่ากล่องที่สมมาตรใกล้เคียงลูกบาศก์</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
+          <div class="p-4 sm:p-5 flex items-start justify-between gap-4 cursor-pointer" onclick="toggleAccordion('ans2')">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <div>
+                <h3 class="font-semibold text-slate-800 text-base">เหตุใดการหาปริมาณน้ำในภาชนะจึงใช้ปริมาตร ไม่ใช่พื้นที่ผิว?</h3>
+                <p class="text-xs text-slate-500 mt-1">คลิกเพื่อดูคำตอบ</p>
+              </div>
+            </div>
+            <span id="icon-ans2" class="text-slate-400 transform transition-transform"><i class="fa-solid fa-chevron-down"></i></span>
+          </div>
+          <div id="ans2" class="hidden px-5 pb-5 pt-1 text-sm text-slate-700 border-t border-slate-200 bg-white">
+            <div class="p-3 bg-emerald-50/70 rounded-lg border border-emerald-100 space-y-2">
+              <p><strong>แนวคิด:</strong> เพราะน้ำเป็นของเหลวที่มีตัวตนและต้องการ <strong>เนื้อที่ในการครอบครอง 3 มิติ</strong> (กว้าง × ยาว × สูง) ภายในภาชนะ</p>
+              <p>หากเราใช้พื้นที่ผิว เราจะทราบเพียงขนาดของวัสดุที่ใช้ทำภาชนะหรือผิวสัมผัสภายนอกเท่านั้น ไม่สามารถบอกได้ว่าข้างในจะจุน้ำได้กี่มิลลิลิตรหรือกี่ลูกบาศก์เซนติเมตร</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
+          <div class="p-4 sm:p-5 flex items-start justify-between gap-4 cursor-pointer" onclick="toggleAccordion('ans3')">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <div>
+                <h3 class="font-semibold text-slate-800 text-base">พื้นที่ผิวและปริมาตรมีหน่วยวัดเหมือนกันหรือไม่ เพราะเหตุใด?</h3>
+                <p class="text-xs text-slate-500 mt-1">คลิกเพื่อดูคำตอบ</p>
+              </div>
+            </div>
+            <span id="icon-ans3" class="text-slate-400 transform transition-transform"><i class="fa-solid fa-chevron-down"></i></span>
+          </div>
+          <div id="ans3" class="hidden px-5 pb-5 pt-1 text-sm text-slate-700 border-t border-slate-200 bg-white">
+            <div class="p-3 bg-indigo-50/70 rounded-lg border border-indigo-100 space-y-2">
+              <p><strong>คำตอบคือ: "ไม่เหมือนกัน"</strong> เพราะมิติในการวัดแตกต่างกันอย่างสิ้นเชิง:</p>
+              <ul class="list-disc list-inside space-y-1">
+                <li><strong>พื้นที่ผิว เป็นการวัด 2 มิติ</strong> (กว้าง × ยาว) จึงใช้หน่วย <em>ตารางหน่วย (square units เช่น cm², m²)</em></li>
+                <li><strong>ปริมาตร เป็นการวัด 3 มิติ</strong> (กว้าง × ยาว × สูง) จึงใช้หน่วย <em>ลูกบาศก์หน่วย (cubic units เช่น cm³, m³)</em></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. แบบฝึกหัดสำหรับนักเรียน (Interactive Quiz & Exercises) -->
+    <section id="exercises" class="space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-pen-to-square"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">5. แบบฝึกหัดสำหรับนักเรียน</h2>
+          <p class="text-xs sm:text-sm text-slate-500">ทดสอบความเข้าใจผ่านแบบฝึกหัด 3 ส่วน พร้อมการตรวจคำตอบอัตโนมัติ</p>
+        </div>
+      </div>
+
+      <!-- Exercise 1: Open Explanation -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="px-2.5 py-1 rounded-md bg-purple-100 text-purple-800 text-xs font-bold">ข้อที่ 1</span>
+          <h3 class="font-bold text-slate-800 text-base">อธิบายความแตกต่างระหว่างพื้นที่ผิวกับปริมาตรตามความเข้าใจของตนเอง</h3>
+        </div>
+        
+        <p class="text-xs sm:text-sm text-slate-600 mb-3">พิมพ์คำอธิบายสั้นๆ ของคุณลงในช่องด้านล่าง แล้วกดปุ่มเพื่อเปรียบเทียบกับเกณฑ์และแนวคำตอบที่สมบูรณ์</p>
+
+        <textarea id="studentEssay" rows="3" placeholder="ตัวอย่าง: พื้นที่ผิวคือพื้นที่ภายนอกของสิ่งของ ส่วนปริมาตรคือ..." 
+          class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-purple-400 focus:outline-none mb-3"></textarea>
+        
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="checkEssayAnswer()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-medium text-xs sm:text-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-check"></i> ตรวจคำตอบ & ดูแนวตอบ
+          </button>
+          <span id="essayFeedbackNotice" class="text-xs text-slate-500 italic"></span>
+        </div>
+
+        <div id="essayModelAnswer" class="hidden mt-4 p-4 rounded-xl bg-purple-50 border border-purple-200 text-sm text-purple-950">
+          <h4 class="font-bold text-purple-900 mb-1 flex items-center gap-1.5">
+            <i class="fa-solid fa-star text-amber-500"></i> แนวคำตอบที่ถูกต้อง:
+          </h4>
+          <p class="leading-relaxed">
+            <strong>พื้นที่ผิว</strong> คือขนาดของบริเวณหรือแผ่นผิวทั้งหมดที่ห่อหุ้มอยู่ภายนอกรูปทรง (2 มิติ รวมกัน, หน่วยเป็นตาราง...) 
+            ในขณะที่ <strong>ปริมาตร</strong> คือขนาดของความจุหรือเนื้อที่ว่างทั้งหมดที่อยู่ภายในรูปทรง (3 มิติ, หน่วยเป็นลูกบาศก์...)
+          </p>
+        </div>
+      </div>
+
+      <!-- Exercise 2: Categorization (Interactive Cards) -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-md bg-purple-100 text-purple-800 text-xs font-bold">ข้อที่ 2</span>
+            <h3 class="font-bold text-slate-800 text-base">จำแนกสถานการณ์ต่อไปนี้ว่าเกี่ยวข้องกับ "พื้นที่ผิว" หรือ "ปริมาตร"</h3>
+          </div>
+          <span id="quiz2ScoreBadge" class="hidden text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700"></span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-600 mb-4">คลิกเลือกหมวดหมู่ที่ถูกต้องในแต่ละสถานการณ์</p>
+
+        <div class="space-y-3" id="situationList">
+          
+          <!-- Item 1 -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-situation="1" data-correct="surface">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-paint-roller"></i>
+              </span>
+              <span class="text-sm font-medium text-slate-800">1) การทาสีด้านนอกของกล่องกระดาษ</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="selectCategory(1, 'surface')" id="btn-1-surface" class="choice-btn-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:border-orange-500 hover:text-orange-600 transition">
+                พื้นที่ผิว
+              </button>
+              <button onclick="selectCategory(1, 'volume')" id="btn-1-volume" class="choice-btn-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:border-cyan-500 hover:text-cyan-600 transition">
+                ปริมาตร
+              </button>
+              <span id="feedback-item-1" class="w-6 text-center text-sm font-bold"></span>
+            </div>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-situation="2" data-correct="volume">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-cyan-100 text-cyan-600 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-faucet-drip"></i>
+              </span>
+              <span class="text-sm font-medium text-slate-800">2) การหาปริมาณน้ำที่บรรจุเต็มถัง</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="selectCategory(2, 'surface')" id="btn-2-surface" class="choice-btn-2 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:border-orange-500 hover:text-orange-600 transition">
+                พื้นที่ผิว
+              </button>
+              <button onclick="selectCategory(2, 'volume')" id="btn-2-volume" class="choice-btn-2 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:border-cyan-500 hover:text-cyan-600 transition">
+                ปริมาตร
+              </button>
+              <span id="feedback-item-2" class="w-6 text-center text-sm font-bold"></span>
+            </div>
+          </div>
+
+          <!-- Item 3 -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-situation="3" data-correct="surface">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-gift"></i>
+              </span>
+              <span class="text-sm font-medium text-slate-800">3) การหากระดาษที่ใช้ห่อกล่องของขวัญ</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="selectCategory(3, 'surface')" id="btn-3-surface" class="choice-btn-3 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:border-orange-500 hover:text-orange-600 transition">
+                พื้นที่ผิว
+              </button>
+              <button onclick="selectCategory(3, 'volume')" id="btn-3-volume" class="choice-btn-3 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:border-cyan-500 hover:text-cyan-600 transition">
+                ปริมาตร
+              </button>
+              <span id="feedback-item-3" class="w-6 text-center text-sm font-bold"></span>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="mt-4 flex items-center justify-between pt-2">
+          <button onclick="verifyCategorizationQuiz()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-medium text-xs sm:text-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-spell-check"></i> ตรวจคำตอบข้อ 2
+          </button>
+          <span id="catMessage" class="text-xs font-medium"></span>
+        </div>
+      </div>
+
+      <!-- Exercise 3: Unit Conversion Quiz -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="px-2.5 py-1 rounded-md bg-purple-100 text-purple-800 text-xs font-bold">ข้อที่ 3</span>
+          <h3 class="font-bold text-slate-800 text-base">การแปลงหน่วยพื้นที่และปริมาตรตามที่กำหนด</h3>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-600 mb-4">เติมคำตอบตัวเลขลงในช่องว่างให้ถูกต้อง (ไม่ต้องใส่จุลภาค)</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          
+          <!-- Sub-item A -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+            <div class="text-sm font-semibold text-slate-800">ก) พื้นที่ 3 ตารางเมตร (m²) คิดเป็นกี่ตารางเซนติเมตร (cm²)?</div>
+            <div class="flex items-center gap-2">
+              <input type="text" id="quiz3a" placeholder="ใส่คำตอบตัวเลข" class="flex-1 p-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-purple-500">
+              <span class="text-xs text-slate-500 font-medium">cm²</span>
+            </div>
+            <div id="quiz3a-feedback" class="text-xs hidden font-medium"></div>
+          </div>
+
+          <!-- Sub-item B -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+            <div class="text-sm font-semibold text-slate-800">ข) ปริมาตร 2 ลูกบาศก์เมตร (m³) คิดเป็นกี่ลูกบาศก์เซนติเมตร (cm³)?</div>
+            <div class="flex items-center gap-2">
+              <input type="text" id="quiz3b" placeholder="ใส่คำตอบตัวเลข" class="flex-1 p-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-purple-500">
+              <span class="text-xs text-slate-500 font-medium">cm³</span>
+            </div>
+            <div id="quiz3b-feedback" class="text-xs hidden font-medium"></div>
+          </div>
+
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button onclick="checkUnitConversions()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-medium text-xs sm:text-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-calculator"></i> ตรวจคำตอบข้อ 3
+          </button>
+          <button onclick="toggleStepSolutions()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs sm:text-sm transition">
+            <i class="fa-solid fa-file-invoice"></i> แสดงวิธีคิดละเอียด
+          </button>
+        </div>
+
+        <div id="unitStepsSolution" class="hidden mt-4 p-4 rounded-xl bg-slate-100 border border-slate-300 text-xs sm:text-sm text-slate-800 space-y-2">
+          <p><strong>วิธีคิดข้อ ก:</strong> 1 m² = 10,000 cm² ดังนั้น 3 m² = 3 × 10,000 = <strong>30,000 cm²</strong></p>
+          <p><strong>วิธีคิดข้อ ข:</strong> 1 m³ = 1,000,000 cm³ ดังนั้น 2 m³ = 2 × 1,000,000 = <strong>2,000,000 cm³</strong></p>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p>© บทเรียนคณิตศาสตร์ เรื่องที่ 1: ความรู้เบื้องต้นเกี่ยวกับพื้นที่ผิวและปริมาตร</p>
+      <div class="flex items-center gap-4 text-slate-400">
+        <span><i class="fa-solid fa-cube text-blue-500 mr-1"></i> Interactive Web 3D</span>
+        <span>HTML + Tailwind CSS + Three.js</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application Logic & Three.js Simulation -->
+  <script>
+    /* =========================================================================
+       1. Three.js Interactive 3D Setup & Model Logic
+       ========================================================================= */
+    let scene, camera, renderer, controls;
+    let solidMesh = null;
+    let wireMesh = null;
+    let unitCubesGroup = null;
+    let container = document.getElementById('three-canvas-container');
+
+    // Current dimensions (Width = X, Height = Y, Length = Z)
+    let curW = 3;
+    let curL = 4;
+    let curH = 2;
+    let currentMode = 'surface'; // 'surface', 'volume', or 'both'
+
+    function initThree() {
+      // Scene
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0f172a); // slate-900
+
+      // Camera
+      const aspect = container.clientWidth / container.clientHeight;
+      camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 1000);
+      camera.position.set(7, 6, 9);
+
+      // Renderer
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      container.appendChild(renderer.domElement);
+
+      // OrbitControls
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      controls.maxDistance = 25;
+      controls.minDistance = 3;
+
+      // Lights
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+      scene.add(ambientLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      dirLight.position.set(10, 15, 10);
+      scene.add(dirLight);
+
+      const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.4);
+      fillLight.position.set(-10, -5, -10);
+      scene.add(fillLight);
+
+      // Grid helper on floor
+      const grid = new THREE.GridHelper(16, 16, 0x334155, 0x1e293b);
+      grid.position.y = -2.5;
+      scene.add(grid);
+
+      // Build model initial
+      update3DModel();
+
+      // Window resize listener
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    function onWindowResize() {
+      if (!container || !renderer || !camera) return;
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    }
+
+    function resetCamera() {
+      if (!camera || !controls) return;
+      camera.position.set(7, 6, 9);
+      controls.target.set(0, 0, 0);
+      controls.update();
+    }
+
+    function clearModel() {
+      if (solidMesh) {
+        scene.remove(solidMesh);
+        if (solidMesh.geometry) solidMesh.geometry.dispose();
+        solidMesh = null;
+      }
+      if (wireMesh) {
+        scene.remove(wireMesh);
+        if (wireMesh.geometry) wireMesh.geometry.dispose();
+        wireMesh = null;
+      }
+      if (unitCubesGroup) {
+        scene.remove(unitCubesGroup);
+        unitCubesGroup.traverse(child => {
+          if (child.geometry) child.geometry.dispose();
+          if (child.material) child.material.dispose();
+        });
+        unitCubesGroup = null;
+      }
+    }
+
+    function update3DModel() {
+      clearModel();
+
+      const geom = new THREE.BoxGeometry(curW, curH, curL);
+
+      if (currentMode === 'surface') {
+        // Mode 1: Surface Area emphasis (Solid face with distinct color)
+        const faceMaterial = new THREE.MeshStandardMaterial({
+          color: 0xf97316, // orange-500
+          roughness: 0.35,
+          metalness: 0.1,
+          transparent: true,
+          opacity: 0.95
+        });
+        solidMesh = new THREE.Mesh(geom, faceMaterial);
+        scene.add(solidMesh);
+
+        // Highlight edges
+        const edgeGeom = new THREE.EdgesGeometry(geom);
+        wireMesh = new THREE.LineSegments(edgeGeom, new THREE.LineBasicMaterial({ color: 0xffffff, linewidth: 2 }));
+        scene.add(wireMesh);
+
+      } else if (currentMode === 'volume') {
+        // Mode 2: Volume emphasis (Transparent container with 1x1x1 unit cubes inside)
+        const transparentMat = new THREE.MeshStandardMaterial({
+          color: 0x38bdf8,
+          transparent: true,
+          opacity: 0.18,
+          roughness: 0.1
+        });
+        solidMesh = new THREE.Mesh(geom, transparentMat);
+        scene.add(solidMesh);
+
+        const edgeGeom = new THREE.EdgesGeometry(geom);
+        wireMesh = new THREE.LineSegments(edgeGeom, new THREE.LineBasicMaterial({ color: 0x38bdf8, linewidth: 2 }));
+        scene.add(wireMesh);
+
+        // Add 1x1x1 internal unit cubes
+        unitCubesGroup = new THREE.Group();
+        const unitGeom = new THREE.BoxGeometry(0.92, 0.92, 0.92);
+        const unitMat = new THREE.MeshStandardMaterial({
+          color: 0x06b6d4, // cyan-500
+          roughness: 0.4,
+          transparent: true,
+          opacity: 0.75
+        });
+
+        // Compute offsets to center them in the box
+        const startX = -curW / 2 + 0.5;
+        const startY = -curH / 2 + 0.5;
+        const startZ = -curL / 2 + 0.5;
+
+        for (let x = 0; x < curW; x++) {
+          for (let y = 0; y < curH; y++) {
+            for (let z = 0; z < curL; z++) {
+              const uMesh = new THREE.Mesh(unitGeom, unitMat);
+              uMesh.position.set(startX + x, startY + y, startZ + z);
+              unitCubesGroup.add(uMesh);
+            }
+          }
+        }
+        scene.add(unitCubesGroup);
+
+      } else if (currentMode === 'both') {
+        // Mode 3: Both - Translucent surface with internal cubes
+        const bothMat = new THREE.MeshStandardMaterial({
+          color: 0xf97316,
+          transparent: true,
+          opacity: 0.45,
+          roughness: 0.2
+        });
+        solidMesh = new THREE.Mesh(geom, bothMat);
+        scene.add(solidMesh);
+
+        const edgeGeom = new THREE.EdgesGeometry(geom);
+        wireMesh = new THREE.LineSegments(edgeGeom, new THREE.LineBasicMaterial({ color: 0xfbbf24, linewidth: 2 }));
+        scene.add(wireMesh);
+
+        // Add smaller internal unit cubes
+        unitCubesGroup = new THREE.Group();
+        const unitGeom = new THREE.BoxGeometry(0.85, 0.85, 0.85);
+        const unitMat = new THREE.MeshStandardMaterial({
+          color: 0x06b6d4,
+          roughness: 0.3,
+          transparent: true,
+          opacity: 0.65
+        });
+
+        const startX = -curW / 2 + 0.5;
+        const startY = -curH / 2 + 0.5;
+        const startZ = -curL / 2 + 0.5;
+
+        for (let x = 0; x < curW; x++) {
+          for (let y = 0; y < curH; y++) {
+            for (let z = 0; z < curL; z++) {
+              const uMesh = new THREE.Mesh(unitGeom, unitMat);
+              uMesh.position.set(startX + x, startY + y, startZ + z);
+              unitCubesGroup.add(uMesh);
+            }
+          }
+        }
+        scene.add(unitCubesGroup);
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (controls) controls.update();
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      
+      const btnSurface = document.getElementById('btnModeSurface');
+      const btnVolume = document.getElementById('btnModeVolume');
+      const btnBoth = document.getElementById('btnModeBoth');
+      const badge = document.getElementById('modeBadge');
+
+      // Style resetting
+      btnSurface.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-orange-100 hover:text-orange-800 transition flex items-center gap-1.5";
+      btnVolume.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-cyan-100 hover:text-cyan-800 transition flex items-center gap-1.5";
+      btnBoth.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-100 hover:text-indigo-800 transition flex items-center gap-1.5";
+
+      if (mode === 'surface') {
+        btnSurface.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-orange-500 text-white shadow-sm flex items-center gap-1.5";
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-orange-500 text-white shadow";
+        badge.innerText = "โหมด: แสดงเฉพาะผิวภายนอก (Surface)";
+      } else if (mode === 'volume') {
+        btnVolume.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white shadow-sm flex items-center gap-1.5";
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-cyan-600 text-white shadow";
+        badge.innerText = "โหมด: แสดงเนื้อความจุภายใน (Volume)";
+      } else {
+        btnBoth.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm flex items-center gap-1.5";
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white shadow";
+        badge.innerText = "โหมด: เปรียบเทียบทั้งสองพร้อมกัน";
+      }
+
+      update3DModel();
+    }
+
+    /* =========================================================================
+       2. UI Controls & Dynamic Formula Calculations
+       ========================================================================= */
+    const sliderW = document.getElementById('sliderWidth');
+    const sliderL = document.getElementById('sliderLength');
+    const sliderH = document.getElementById('sliderHeight');
+
+    function updateCalculations() {
+      curW = parseInt(sliderW.value);
+      curL = parseInt(sliderL.value);
+      curH = parseInt(sliderH.value);
+
+      // Labels
+      document.getElementById('valWidth').innerText = `${curW} cm`;
+      document.getElementById('valLength').innerText = `${curL} cm`;
+      document.getElementById('valHeight').innerText = `${curH} cm`;
+
+      document.getElementById('lbl-w-tag').innerText = curW;
+      document.getElementById('lbl-l-tag').innerText = curL;
+      document.getElementById('lbl-h-tag').innerText = curH;
+
+      // Surface Area = 2*(wl + wh + lh)
+      const wl = curW * curL;
+      const wh = curW * curH;
+      const lh = curL * curH;
+      const surfaceArea = 2 * (wl + wh + lh);
+
+      document.getElementById('calcSurfaceTotal').innerText = surfaceArea.toLocaleString();
+      document.getElementById('calc-wl').innerText = `${curW}×${curL}=${wl}`;
+      document.getElementById('calc-wh').innerText = `${curW}×${curH}=${wh}`;
+      document.getElementById('calc-lh').innerText = `${curL}×${curH}=${lh}`;
+      document.getElementById('calc-formula-res').innerText = `${surfaceArea}`;
+
+      // Volume = w * l * h
+      const volume = curW * curL * curH;
+      document.getElementById('calcVolumeTotal').innerText = volume.toLocaleString();
+      document.getElementById('calc-vol-formula').innerText = `${curW} × ${curL} × ${curH} = ${volume}`;
+      document.getElementById('cubeUnitCount').innerText = volume;
+
+      // Refresh Three.js 3D model
+      update3DModel();
+    }
+
+    sliderW.addEventListener('input', updateCalculations);
+    sliderL.addEventListener('input', updateCalculations);
+    sliderH.addEventListener('input', updateCalculations);
+
+    /* =========================================================================
+       3. Unit Conversion Calculator (Section 2)
+       ========================================================================= */
+    const convInput = document.getElementById('convertInput');
+    const convType = document.getElementById('convertType');
+    const convResult = document.getElementById('convertResult');
+
+    function calculateUnitConversion() {
+      const val = parseFloat(convInput.value) || 0;
+      const type = convType.value;
+      let res = 0;
+      let unit = '';
+
+      switch (type) {
+        case 'm2_to_cm2':
+          res = val * 10000;
+          unit = 'cm²';
+          break;
+        case 'cm2_to_m2':
+          res = val / 10000;
+          unit = 'm²';
+          break;
+        case 'm3_to_cm3':
+          res = val * 1000000;
+          unit = 'cm³';
+          break;
+        case 'cm3_to_m3':
+          res = val / 1000000;
+          unit = 'm³';
+          break;
+      }
+      convResult.innerText = `${res.toLocaleString()} ${unit}`;
+    }
+
+    convInput.addEventListener('input', calculateUnitConversion);
+    convType.addEventListener('change', calculateUnitConversion);
+
+    /* =========================================================================
+       4. Inquiry Accordion
+       ========================================================================= */
+    function toggleAccordion(id) {
+      const el = document.getElementById(id);
+      const icon = document.getElementById(`icon-${id}`);
+      if (el.classList.contains('hidden')) {
+        el.classList.remove('hidden');
+        if (icon) icon.classList.add('rotate-180');
+      } else {
+        el.classList.add('hidden');
+        if (icon) icon.classList.remove('rotate-180');
+      }
+    }
+
+    /* =========================================================================
+       5. Exercises Logic
+       ========================================================================= */
+    // Ex 1: Open Essay
+    function checkEssayAnswer() {
+      const text = document.getElementById('studentEssay').value.trim();
+      const modelAns = document.getElementById('essayModelAnswer');
+      const notice = document.getElementById('essayFeedbackNotice');
+
+      if (!text) {
+        notice.innerText = "กรุณาพิมพ์ความคิดเห็นของตนเองก่อนเปิดดูแนวตอบ";
+        notice.className = "text-xs text-amber-600 font-medium";
+        return;
+      }
+      notice.innerText = "ยอดเยี่ยม! เปรียบเทียบกับแนวคิดด้านล่างนี้ได้เลย";
+      notice.className = "text-xs text-emerald-600 font-medium";
+      modelAns.classList.remove('hidden');
+    }
+
+    // Ex 2: Categorization
+    const userCatChoices = { 1: null, 2: null, 3: null };
+    const correctCat = { 1: 'surface', 2: 'volume', 3: 'surface' };
+
+    function selectCategory(qNum, choice) {
+      userCatChoices[qNum] = choice;
+
+      const btnSurface = document.getElementById(`btn-${qNum}-surface`);
+      const btnVolume = document.getElementById(`btn-${qNum}-volume`);
+
+      btnSurface.className = `choice-btn-${qNum} px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:border-orange-500 hover:text-orange-600 transition`;
+      btnVolume.className = `choice-btn-${qNum} px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:border-cyan-500 hover:text-cyan-600 transition`;
+
+      if (choice === 'surface') {
+        btnSurface.className = `choice-btn-${qNum} px-3 py-1.5 rounded-lg bg-orange-500 text-white font-medium text-xs shadow-sm`;
+      } else {
+        btnVolume.className = `choice-btn-${qNum} px-3 py-1.5 rounded-lg bg-cyan-600 text-white font-medium text-xs shadow-sm`;
+      }
+    }
+
+    function verifyCategorizationQuiz() {
+      let score = 0;
+      let allAnswered = true;
+
+      for (let i = 1; i <= 3; i++) {
+        const feedback = document.getElementById(`feedback-item-${i}`);
+        if (!userCatChoices[i]) {
+          allAnswered = false;
+          feedback.innerHTML = '<span class="text-amber-500 text-xs">เลือกก่อน</span>';
+          continue;
+        }
+
+        if (userCatChoices[i] === correctCat[i]) {
+          score++;
+          feedback.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-500"></i>';
+        } else {
+          feedback.innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-500"></i>';
+        }
+      }
+
+      const msg = document.getElementById('catMessage');
+      const badge = document.getElementById('quiz2ScoreBadge');
+
+      if (!allAnswered) {
+        msg.innerText = "กรุณาตอบให้ครบทั้ง 3 สถานการณ์";
+        msg.className = "text-xs font-medium text-amber-600";
+        return;
+      }
+
+      badge.classList.remove('hidden');
+      badge.innerText = `ได้คะแนน ${score}/3`;
+
+      if (score === 3) {
+        msg.innerText = "ถูกต้องครบทุกข้อ! ยอดเยี่ยมมาก";
+        msg.className = "text-xs font-bold text-emerald-600";
+      } else {
+        msg.innerText = `ถูก ${score} จาก 3 ข้อ ลองสังเกตอีกครั้งนะ`;
+        msg.className = "text-xs font-medium text-rose-600";
+      }
+    }
+
+    // Ex 3: Unit Conversion Quiz
+    function checkUnitConversions() {
+      const aVal = document.getElementById('quiz3a').value.replace(/,/g, '').trim();
+      const bVal = document.getElementById('quiz3b').value.replace(/,/g, '').trim();
+
+      const fbA = document.getElementById('quiz3a-feedback');
+      const fbB = document.getElementById('quiz3b-feedback');
+
+      fbA.classList.remove('hidden');
+      fbB.classList.remove('hidden');
+
+      // 3 m² = 30,000 cm²
+      if (aVal === "30000") {
+        fbA.innerHTML = '<span class="text-emerald-600"><i class="fa-solid fa-check"></i> ถูกต้อง! 3 m² = 30,000 cm²</span>';
+      } else {
+        fbA.innerHTML = '<span class="text-rose-600"><i class="fa-solid fa-xmark"></i> ยังไม่ถูกต้อง (คำตอบคือ 30000)</span>';
+      }
+
+      // 2 m³ = 2,000,000 cm³
+      if (bVal === "2000000") {
+        fbB.innerHTML = '<span class="text-emerald-600"><i class="fa-solid fa-check"></i> ถูกต้อง! 2 m³ = 2,000,000 cm³</span>';
+      } else {
+        fbB.innerHTML = '<span class="text-rose-600"><i class="fa-solid fa-xmark"></i> ยังไม่ถูกต้อง (คำตอบคือ 2000000)</span>';
+      }
+    }
+
+    function toggleStepSolutions() {
+      const box = document.getElementById('unitStepsSolution');
+      box.classList.toggle('hidden');
+    }
+
+    // On Load
+    window.onload = function() {
+      initThree();
+      animate();
+      calculateUnitConversion();
+      updateCalculations();
+    };
+  </script>
+</body>
+</html>

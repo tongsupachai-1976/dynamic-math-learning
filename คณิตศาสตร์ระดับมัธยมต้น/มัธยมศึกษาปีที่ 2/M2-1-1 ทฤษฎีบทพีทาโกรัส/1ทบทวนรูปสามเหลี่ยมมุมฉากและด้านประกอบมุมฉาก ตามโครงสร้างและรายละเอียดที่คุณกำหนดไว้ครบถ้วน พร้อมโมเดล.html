@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 1: ทบทวนรูปสามเหลี่ยมมุมฉากและด้านประกอบมุมฉาก</title>
+    
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- KaTeX for Crisp & Accurate Math Typography -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body, {
+            delimiters: [
+                {left: '$$', right: '$$', display: true},
+                {left: '$', right: '$', display: false}
+            ],
+            throwOnError: false
+        });"></script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        .math-var {
+            font-family: 'KaTeX_Math', 'Times New Roman', serif;
+            font-style: italic;
+        }
+        /* Custom Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            margin-top: -7px;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        /* Canvas touch action prevention for smooth dragging */
+        #triangleCanvas {
+            touch-action: none;
+            cursor: grab;
+        }
+        #triangleCanvas:active {
+            cursor: grabbing;
+        }
+        .answer-box {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Main Container: Fixed Max Width 1152px (max-w-6xl) -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- Header & Learning Objectives Card -->
+        <header class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 px-6 py-7 sm:px-8 sm:py-9 text-white">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs sm:text-sm font-heading font-medium mb-3">
+                    <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+                    <span>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • ทฤษฎีบทพีทาโกรัส</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-snug">
+                    แผนที่ 1: ทบทวนรูปสามเหลี่ยมมุมฉากและด้านประกอบมุมฉาก
+                </h1>
+                <p class="mt-2 text-blue-100 text-base sm:text-lg max-w-3xl">
+                    สำรวจโครงสร้าง ความสัมพันธ์ของมุมและด้านในรูปสามเหลี่ยมมุมฉากผ่านการลงมือทดลองด้วยตนเอง
+                </p>
+            </div>
+
+            <!-- Learning Objectives -->
+            <div class="p-6 sm:p-8 bg-slate-50/70">
+                <div class="flex items-center gap-2.5 mb-4">
+                    <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-800">จุดประสงค์การเรียนรู้</h2>
+                </div>
+                <ul class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <li class="flex items-start gap-3 bg-white p-4 rounded-xl border border-slate-200/70 shadow-xs">
+                        <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-heading font-bold shrink-0 mt-0.5">1</span>
+                        <span class="text-slate-700 text-base leading-relaxed">
+                            นักเรียนสามารถระบุส่วนประกอบของรูปสามเหลี่ยมมุมฉาก ได้แก่ <strong>ด้านประกอบมุมฉาก</strong> และ <strong>ด้านตรงข้ามมุมฉาก</strong> ได้อย่างถูกต้อง
+                        </span>
+                    </li>
+                    <li class="flex items-start gap-3 bg-white p-4 rounded-xl border border-slate-200/70 shadow-xs">
+                        <span class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-heading font-bold shrink-0 mt-0.5">2</span>
+                        <span class="text-slate-700 text-base leading-relaxed">
+                            นักเรียนสามารถบอกความสัมพันธ์เชิงตำแหน่งระหว่าง <strong>มุมฉาก</strong> กับ <strong>ด้านตรงข้ามมุมฉาก</strong> ในทิศทางการวางรูปที่หลากหลายได้
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </header>
+
+        <!-- Section 2: Content Summary -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">สรุปเนื้อหาสำคัญ</h2>
+                    <p class="text-sm text-slate-500">ทำความเข้าใจนิยามและสัญลักษณ์ของส่วนประกอบต่าง ๆ ในรูปสามเหลี่ยมมุมฉาก</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <!-- Card 1: Right Triangle -->
+                <div class="rounded-xl border-l-4 border-l-red-500 border border-slate-200 bg-red-50/30 p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-heading font-semibold uppercase tracking-wider text-red-600 bg-red-100 px-2.5 py-0.5 rounded-md">นิยามพื้นฐาน</span>
+                            <span class="text-red-600 font-bold text-sm">$90^\circ$</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">รูปสามเหลี่ยมมุมฉาก<br><span class="text-sm font-normal text-slate-500">(Right Triangle)</span></h3>
+                        <p class="text-slate-700 text-base leading-relaxed">
+                            คือ รูปสามเหลี่ยมที่มีมุมภายในมุมหนึ่งมีขนาดเท่ากับ $90^\circ$ (เรียกว่า <strong>มุมฉาก</strong>) โดยมักใช้สัญลักษณ์รูปสี่เหลี่ยมมุมฉากเล็ก ๆ ($\llcorner$) กำกับไว้ที่ยอดมุมนั้น
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-red-100 text-xs text-red-700 font-medium">
+                        • มุมภายในที่เหลืออีก 2 มุมจะเป็นมุมแหลมเสมอ
+                    </div>
+                </div>
+
+                <!-- Card 2: Hypotenuse -->
+                <div class="rounded-xl border-l-4 border-l-blue-500 border border-slate-200 bg-blue-50/30 p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-heading font-semibold uppercase tracking-wider text-blue-600 bg-blue-100 px-2.5 py-0.5 rounded-md">ด้านที่ยาวที่สุด</span>
+                            <span class="text-blue-600 font-bold text-base">ตัวแปร $c$</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">ด้านตรงข้ามมุมฉาก<br><span class="text-sm font-normal text-slate-500">(Hypotenuse)</span></h3>
+                        <p class="text-slate-700 text-base leading-relaxed">
+                            คือ ด้านที่อยู่<strong>ตรงข้ามกับมุม $90^\circ$</strong> และเป็นด้านที่<strong>ยาวที่สุด</strong>ของรูปสามเหลี่ยมมุมฉากเสมอ (นิยมแทนความยาวด้วยตัวแปร $c$)
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-blue-100 text-xs text-blue-700 font-medium">
+                        • ไม่สัมผัสหรือติดกับสัญลักษณ์มุมฉาก ($c > a$ และ $c > b$)
+                    </div>
+                </div>
+
+                <!-- Card 3: Legs -->
+                <div class="rounded-xl border-l-4 border-l-emerald-500 border border-slate-200 bg-emerald-50/30 p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-heading font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-md">ด้านประชิดมุมฉาก</span>
+                            <span class="text-emerald-700 font-bold text-base">ตัวแปร $a, b$</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">ด้านประกอบมุมฉาก<br><span class="text-sm font-normal text-slate-500">(Legs)</span></h3>
+                        <p class="text-slate-700 text-base leading-relaxed">
+                            คือ ด้านอีกสองด้านที่<strong>ประกอบกันเป็นมุมฉาก</strong> หรืออยู่ติดกับสัญลักษณ์มุม $90^\circ$ ทั้งสองด้าน (นิยมแทนความยาวด้วยตัวแปร $a$ และ $b$)
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-emerald-100 text-xs text-emerald-700 font-medium">
+                        • ความสัมพันธ์ทางเรขาคณิต: $c = \sqrt{a^2 + b^2}$
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Interactive Model - Right Triangle Explorer -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <!-- Model Header -->
+            <div class="bg-slate-900 text-white px-6 py-5 sm:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-400/30 text-blue-400 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-lg sm:text-xl font-bold">Right Triangle Explorer</h2>
+                            <span class="text-xs bg-blue-500/20 text-blue-300 border border-blue-400/30 px-2 py-0.5 rounded-full font-heading">Interactive</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300">นักสำรวจสามเหลี่ยมมุมฉาก — ลากจุดยอด $A, B, C$ หรือใช้แถบควบคุมเพื่อทดลอง</p>
+                    </div>
+                </div>
+
+                <!-- Orientation Presets -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs text-slate-400 mr-1 hidden md:inline">จัดวางด่วน:</span>
+                    <button onclick="setPreset('standard')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-heading font-medium text-slate-200 border border-slate-700 transition cursor-pointer">
+                        วางตั้งปกติ
+                    </button>
+                    <button onclick="setPreset('topRightAngle')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-heading font-medium text-slate-200 border border-slate-700 transition cursor-pointer">
+                        มุมฉากอยู่บนสุด
+                    </button>
+                    <button onclick="setPreset('tilted')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-heading font-medium text-slate-200 border border-slate-700 transition cursor-pointer">
+                        วางเอียงอิสระ
+                    </button>
+                    <button onclick="setPreset('isosceles')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-heading font-medium text-slate-200 border border-slate-700 transition cursor-pointer">
+                        หน้าจั่วมุมฉาก ($a=b$)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Model Workspace -->
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+                <!-- Left/Top: Interactive Canvas Area -->
+                <div class="lg:col-span-7 relative bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col">
+                    <!-- Instruction Banner -->
+                    <div class="px-4 py-2.5 bg-blue-50/80 border-b border-blue-100 flex flex-wrap items-center justify-between gap-2 text-xs text-blue-800">
+                        <span class="flex items-center gap-1.5 font-medium">
+                            <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/>
+                            </svg>
+                            ลากจุด <strong>A</strong> หรือ <strong>B</strong> เพื่อปรับความยาวและหมุน • ลากจุด <strong>C</strong> เพื่อเลื่อนตำแหน่ง
+                        </span>
+                        <span id="angleBadge" class="font-heading font-semibold bg-white px-2.5 py-0.5 rounded-md border border-blue-200 text-blue-700">
+                            มุมหมุน: 0°
+                        </span>
+                    </div>
+
+                    <!-- Responsive Canvas Wrapper -->
+                    <div id="canvasContainer" class="w-full h-[360px] sm:h-[430px] relative overflow-hidden">
+                        <canvas id="triangleCanvas" class="w-full h-full block"></canvas>
+                    </div>
+
+                    <!-- Rotation Slider Bar -->
+                    <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex items-center gap-4">
+                        <label for="rotationSlider" class="text-xs sm:text-sm font-heading font-semibold text-slate-700 whitespace-nowrap flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                            หมุนรูปทั้งรูป:
+                        </label>
+                        <input type="range" id="rotationSlider" min="0" max="360" value="0" class="w-full">
+                        <span id="rotationValueText" class="text-xs sm:text-sm font-mono font-bold text-blue-600 w-12 text-right">0°</span>
+                    </div>
+                </div>
+
+                <!-- Right/Bottom: Controls & Live Measurements -->
+                <div class="lg:col-span-5 p-5 sm:p-6 flex flex-col justify-between space-y-6 bg-white">
+                    
+                    <!-- Component Highlighting Toggles -->
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-heading font-bold text-slate-800 uppercase tracking-wide">ไฮไลต์สีแยกส่วนประกอบ</h3>
+                            <button id="toggleAllBtn" onclick="toggleAllHighlights()" class="text-xs font-heading font-semibold text-blue-600 hover:text-blue-800 underline cursor-pointer">
+                                เปิด/ปิดทั้งหมด
+                            </button>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            <!-- Toggle Right Angle (Red) -->
+                            <button id="btnRightAngle" onclick="toggleHighlight('rightAngle')" class="w-full flex items-center justify-between p-3 rounded-xl border-2 border-red-500 bg-red-50 text-red-900 transition cursor-pointer">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-4 h-4 rounded-full bg-red-500 shadow-xs shrink-0"></span>
+                                    <div class="text-left">
+                                        <div class="font-heading font-semibold text-sm">มุมฉาก ($90^\circ$ ที่จุด $C$)</div>
+                                        <div class="text-xs text-red-700">แสดงสัญลักษณ์มุมฉากสีแดง</div>
+                                    </div>
+                                </div>
+                                <span id="statusRightAngle" class="text-xs font-heading font-bold px-2.5 py-1 rounded-md bg-red-500 text-white">แสดงอยู่</span>
+                            </button>
+
+                            <!-- Toggle Hypotenuse (Blue) -->
+                            <button id="btnHypotenuse" onclick="toggleHighlight('hypotenuse')" class="w-full flex items-center justify-between p-3 rounded-xl border-2 border-blue-500 bg-blue-50 text-blue-900 transition cursor-pointer">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-4 h-4 rounded-full bg-blue-500 shadow-xs shrink-0"></span>
+                                    <div class="text-left">
+                                        <div class="font-heading font-semibold text-sm">ด้านตรงข้ามมุมฉาก ($c$)</div>
+                                        <div class="text-xs text-blue-700">ด้าน $AB$ อยู่ตรงข้ามมุม $90^\circ$</div>
+                                    </div>
+                                </div>
+                                <span id="statusHypotenuse" class="text-xs font-heading font-bold px-2.5 py-1 rounded-md bg-blue-500 text-white">แสดงอยู่</span>
+                            </button>
+
+                            <!-- Toggle Legs (Green) -->
+                            <button id="btnLegs" onclick="toggleHighlight('legs')" class="w-full flex items-center justify-between p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 transition cursor-pointer">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-4 h-4 rounded-full bg-emerald-500 shadow-xs shrink-0"></span>
+                                    <div class="text-left">
+                                        <div class="font-heading font-semibold text-sm">ด้านประกอบมุมฉาก ($a$ และ $b$)</div>
+                                        <div class="text-xs text-emerald-700">ด้าน $BC$ และ $AC$ ที่ติดมุมฉาก</div>
+                                    </div>
+                                </div>
+                                <span id="statusLegs" class="text-xs font-heading font-bold px-2.5 py-1 rounded-md bg-emerald-500 text-white">แสดงอยู่</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Real-time Length Comparison Proof -->
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/90 space-y-3.5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-heading font-bold text-slate-800">ค่าความยาวด้านแบบเรียลไทม์</h3>
+                            <span class="text-xs font-mono text-slate-500">$c = \sqrt{a^2 + b^2}$</span>
+                        </div>
+
+                        <!-- Bar for Side a -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs sm:text-sm font-medium">
+                                <span class="text-emerald-700 font-semibold">ด้านประกอบมุมฉาก $a$ ($BC$)</span>
+                                <span id="valA" class="font-mono font-bold text-emerald-700">6.0 หน่วย</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                <div id="barA" class="h-full bg-emerald-500 rounded-full transition-all duration-75" style="width: 60%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Bar for Side b -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs sm:text-sm font-medium">
+                                <span class="text-emerald-700 font-semibold">ด้านประกอบมุมฉาก $b$ ($AC$)</span>
+                                <span id="valB" class="font-mono font-bold text-emerald-700">8.0 หน่วย</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                <div id="barB" class="h-full bg-emerald-500 rounded-full transition-all duration-75" style="width: 80%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Bar for Side c (Hypotenuse) -->
+                        <div class="space-y-1 pt-1 border-t border-slate-200">
+                            <div class="flex justify-between text-xs sm:text-sm font-bold">
+                                <span class="text-blue-700">ด้านตรงข้ามมุมฉาก $c$ ($AB$)</span>
+                                <span id="valC" class="font-mono font-bold text-blue-700">10.0 หน่วย</span>
+                            </div>
+                            <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                                <div id="barC" class="h-full bg-blue-600 rounded-full transition-all duration-75" style="width: 100%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Real-time Proof Badge -->
+                        <div id="proofBox" class="p-2.5 rounded-lg bg-blue-600 text-white text-xs sm:text-sm font-medium flex items-center gap-2 shadow-xs">
+                            <svg class="w-5 h-5 text-amber-300 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                            <span id="proofText">พิสูจน์แล้ว: $10.0 > 6.0$ และ $10.0 > 8.0$ ($c$ ยาวที่สุดเสมอ)</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Post-Experiment Questions (5 Questions) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                        <p class="text-sm text-slate-500">สังเกตผลจากการปรับรูปสามเหลี่ยมมุมฉากในโมเดลด้านบน แล้วตรวจสอบคำตอบ</p>
+                    </div>
+                </div>
+                <button onclick="toggleSectionAnswers('exp')" id="btnToggleAllExp" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-heading font-semibold text-sm transition cursor-pointer">
+                    แสดงเฉลยทั้งหมด
+                </button>
+            </div>
+
+            <div class="space-y-4" id="expQuestionsContainer">
+                <!-- Question 1 -->
+                <div class="rounded-xl border border-slate-200 p-4 sm:p-5 hover:border-indigo-200 transition bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                เมื่อหมุนรูปสามเหลี่ยมมุมฉากให้มุมฉากไปอยู่ด้านบนสุด ด้านใดยังคงเป็นด้านที่ยาวที่สุด?
+                            </p>
+                        </div>
+                        <button onclick="toggleSingleAnswer('exp-1', this)" class="self-end sm:self-start shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                            ดูเฉลย
+                        </button>
+                    </div>
+                    <div id="exp-1" class="answer-box hidden mt-3 pt-3 border-t border-indigo-100 bg-indigo-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base">
+                        <span class="font-heading font-bold text-indigo-700">เฉลย:</span> <strong>ด้านตรงข้ามมุมฉาก ($c$)</strong> ยังคงเป็นด้านที่ยาวที่สุดเสมอ ไม่ว่าจะหมุนรูปไปในทิศทางใดก็ตาม (ซึ่งในตำแหน่งนี้จะวางตัวอยู่ในแนวนอนด้านล่างตรงข้ามกับยอดมุมฉากด้านบน)
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="rounded-xl border border-slate-200 p-4 sm:p-5 hover:border-indigo-200 transition bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                ด้านที่อยู่ติดกับสัญลักษณ์มุมฉากทั้งสองด้านเรียกว่าอะไร?
+                            </p>
+                        </div>
+                        <button onclick="toggleSingleAnswer('exp-2', this)" class="self-end sm:self-start shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                            ดูเฉลย
+                        </button>
+                    </div>
+                    <div id="exp-2" class="answer-box hidden mt-3 pt-3 border-t border-indigo-100 bg-indigo-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base">
+                        <span class="font-heading font-bold text-indigo-700">เฉลย:</span> เรียกว่า <strong>ด้านประกอบมุมฉาก (Legs)</strong> ซึ่งนิยมแทนความยาวด้วยตัวแปร $a$ และ $b$
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="rounded-xl border border-slate-200 p-4 sm:p-5 hover:border-indigo-200 transition bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                หากลากจุดยอดเพื่อขยายขนาดรูปสามเหลี่ยม ด้านตรงข้ามมุมฉากจะมีโอกาสสั้นกว่าด้านประกอบมุมฉากหรือไม่ เพราะเหตุใด?
+                            </p>
+                        </div>
+                        <button onclick="toggleSingleAnswer('exp-3', this)" class="self-end sm:self-start shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                            ดูเฉลย
+                        </button>
+                    </div>
+                    <div id="exp-3" class="answer-box hidden mt-3 pt-3 border-t border-indigo-100 bg-indigo-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base">
+                        <span class="font-heading font-bold text-indigo-700">เฉลย:</span> <strong>ไม่มีโอกาสสั้นกว่า</strong> เพราะด้านตรงข้ามมุมฉากอยู่ตรงข้ามมุม $90^\circ$ ซึ่งเป็นมุมที่ใหญ่ที่สุดในรูปสามเหลี่ยมมุมฉาก และตามความสัมพันธ์ทางเรขาคณิต $c = \sqrt{a^2 + b^2}$ เมื่อ $a, b > 0$ จะได้ว่า $c^2 > a^2$ และ $c^2 > b^2$ ทำให้ $c > a$ และ $c > b$ เสมอ
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="rounded-xl border border-slate-200 p-4 sm:p-5 hover:border-indigo-200 transition bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                ในสามเหลี่ยมมุมฉากหนึ่งรูป มีด้านประกอบมุมฉากได้กี่ด้าน และมีด้านตรงข้ามมุมฉากได้กี่ด้าน?
+                            </p>
+                        </div>
+                        <button onclick="toggleSingleAnswer('exp-4', this)" class="self-end sm:self-start shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                            ดูเฉลย
+                        </button>
+                    </div>
+                    <div id="exp-4" class="answer-box hidden mt-3 pt-3 border-t border-indigo-100 bg-indigo-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base">
+                        <span class="font-heading font-bold text-indigo-700">เฉลย:</span> มี<strong>ด้านประกอบมุมฉาก $2$ ด้าน</strong> และมี<strong>ด้านตรงข้ามมุมฉาก $1$ ด้าน</strong> (รวมทั้งหมด $3$ ด้าน)
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="rounded-xl border border-slate-200 p-4 sm:p-5 hover:border-indigo-200 transition bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                            <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                มุมอีกสองมุมที่ไม่ใช่มุมฉากในรูปสามเหลี่ยมมุมฉาก มีขนาดรวมกันได้เท่าไร และแต่ละมุมเป็นมุมชนิดใด?
+                            </p>
+                        </div>
+                        <button onclick="toggleSingleAnswer('exp-5', this)" class="self-end sm:self-start shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                            ดูเฉลย
+                        </button>
+                    </div>
+                    <div id="exp-5" class="answer-box hidden mt-3 pt-3 border-t border-indigo-100 bg-indigo-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base">
+                        <span class="font-heading font-bold text-indigo-700">เฉลย:</span> มีขนาดรวมกันได้ <strong>$90^\circ$</strong> (เนื่องจากผลรวมมุมภายในของรูปสามเหลี่ยมเท่ากับ $180^\circ$ เมื่อหักมุมฉากออก $90^\circ$ จึงเหลือ $180^\circ - 90^\circ = 90^\circ$) และแต่ละมุมเป็น <strong>"มุมแหลม"</strong> (มีขนาดมากกว่า $0^\circ$ แต่น้อยกว่า $90^\circ$)
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Summary Questions (5 Questions) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามสรุปความเข้าใจ (5 ข้อ)</h2>
+                        <p class="text-sm text-slate-500">ประเมินความเข้าใจรวบยอดเกี่ยวกับสมบัติของรูปสามเหลี่ยมมุมฉาก</p>
+                    </div>
+                </div>
+                <button onclick="toggleSectionAnswers('sum')" id="btnToggleAllSum" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-heading font-semibold text-sm transition cursor-pointer">
+                    แสดงเฉลยทั้งหมด
+                </button>
+            </div>
+
+            <div class="space-y-4" id="sumQuestionsContainer">
+                <!-- Summary Q1 -->
+                <div class="rounded-xl border border-slate-200 p-4 sm:p-5 hover:border-emerald-200 transition bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                สามเหลี่ยม $\triangle ABC$ มีมุม $B$ เป็นมุมฉาก ด้านใดคือด้านตรงข้ามมุมฉาก?
+                            </p>
+                        </div>
+                        <button onclick="toggleSingleAnswer('sum-1', this)" class="self-end sm:self-start shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 hover:text-emerald-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                            ดูเฉลย
+                        </button>
+                    </div>
+                    <div id="sum-1" class="answer-box hidden mt-3 pt-3 border-t border-emerald-100 bg-emerald-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base">
+                        <span class="font-heading font-bold text-emerald-700">เฉลย:</span> <strong>ด้าน $AC$</strong> (หรือส่วนของเส้นตรง $\overline{AC}$) เพราะเป็นด้านที่อยู่ตรงข้ามกับจุดยอดมุม $B$ ซึ่งเป็นมุมฉาก (ส่วนด้าน $AB$ และ $BC$ เป็นด้านประกอบมุมฉาก)
+                    </div>
+                </div>
+
+                <!-- Summary Q2 -->
+                <div class="rounded-xl border border-slate-200 p-4 sm:p-5 hover:border-emerald-200 transition bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                กำหนดความยาวด้านของสามเหลี่ยมมุมฉากคือ $5, 12, 13$ หน่วย ด้านใดคือด้านประกอบมุมฉาก?
+                            </p>
+                        </div>
+                        <button onclick="toggleSingleAnswer('sum-2', this)" class="self-end sm:self-start shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 hover:text-emerald-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                            ดูเฉลย
+                        </button>
+                    </div>
+                    <div id="sum-2" class="answer-box hidden mt-3 pt-3 border-t border-emerald-100 bg-emerald-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base">
+                        <span class="font-heading font-bold text-emerald-700">เฉลย:</span> ด้านที่มีความยาว <strong>$5$ หน่วย และ $12$ หน่วย</strong> คือด้านประกอบมุมฉาก (เพราะเป็นด้านที่สั้นกว่าสองด้าน ส่วนด้านที่ยาวที่สุดคือ $13$ หน่วย เป็นด้านตรงข้ามมุมฉาก ซึ่งตรวจสอบได้จาก $5^2 + 12^2 = 25 + 144 = 169 = 13^2$)
+                    </div>
+                </div>
+
+                <!-- Summary Q3 -->
+                <div class="rounded-xl border border-slate-200 p-4 sm:p-5 hover:border-emerald-200 transition bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                เหตุใดด้านตรงข้ามมุมฉากจึงต้องเป็นด้านที่ยาวที่สุดเสมอ?
+                            </p>
+                        </div>
+                        <button onclick="toggleSingleAnswer('sum-3', this)" class="self-end sm:self-start shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 hover:text-emerald-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                            ดูเฉลย
+                        </button>
+                    </div>
+                    <div id="sum-3" class="answer-box hidden mt-3 pt-3 border-t border-emerald-100 bg-emerald-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base">
+                        <span class="font-heading font-bold text-emerald-700">เฉลย:</span> เพราะตามสมบัติของรูปสามเหลี่ยมใด ๆ <strong>ด้านที่อยู่ตรงข้ามมุมที่มีขนาดใหญ่ที่สุดจะยาวที่สุดเสมอ</strong> และในรูปสามเหลี่ยมมุมฉาก มุมฉาก ($90^\circ$) เป็นมุมที่ใหญ่ที่สุด (อีกสองมุมรวมกันได้ $90^\circ$ จึงมีขนาดเล็กกว่า $90^\circ$ ทั้งคู่) ดังนั้นด้านตรงข้ามมุมฉากจึงยาวที่สุดเสมอ
+                    </div>
+                </div>
+
+                <!-- Summary Q4 -->
+                <div class="rounded-xl border border-slate-200 p-4 sm:p-5 hover:border-emerald-200 transition bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                ถ้าด้านประกอบมุมฉากทั้งสองด้านยาวเท่ากัน รูปสามเหลี่ยมนั้นจะมีสมบัติพิเศษเพิ่มเติมอย่างไร?
+                            </p>
+                        </div>
+                        <button onclick="toggleSingleAnswer('sum-4', this)" class="self-end sm:self-start shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 hover:text-emerald-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                            ดูเฉลย
+                        </button>
+                    </div>
+                    <div id="sum-4" class="answer-box hidden mt-3 pt-3 border-t border-emerald-100 bg-emerald-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base">
+                        <span class="font-heading font-bold text-emerald-700">เฉลย:</span> จะเป็น <strong>"รูปสามเหลี่ยมมุมฉากหน้าจั่ว" (Isosceles Right Triangle)</strong> โดยมีสมบัติเพิ่มเติมคือ มุมแหลมที่ฐานอีกสองมุมจะมีขนาดเท่ากันคือมุมละ <strong>$45^\circ$</strong> และถ้าด้านประกอบมุมฉากยาวด้านละ $a$ หน่วย ด้านตรงข้ามมุมฉากจะยาวเท่ากับ <strong>$a\sqrt{2}$</strong> หน่วย
+                    </div>
+                </div>
+
+                <!-- Summary Q5 -->
+                <div class="rounded-xl border border-slate-200 p-4 sm:p-5 hover:border-emerald-200 transition bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                            <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                จงบอกวิธีการสังเกตด้านตรงข้ามมุมฉากที่รวดเร็วที่สุดเมื่อเห็นภาพรูปสามเหลี่ยมมุมฉาก
+                            </p>
+                        </div>
+                        <button onclick="toggleSingleAnswer('sum-5', this)" class="self-end sm:self-start shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 hover:text-emerald-600 text-slate-700 text-xs font-heading font-semibold shadow-2xs transition cursor-pointer">
+                            ดูเฉลย
+                        </button>
+                    </div>
+                    <div id="sum-5" class="answer-box hidden mt-3 pt-3 border-t border-emerald-100 bg-emerald-50/70 rounded-lg p-3.5 text-slate-800 text-sm sm:text-base">
+                        <span class="font-heading font-bold text-emerald-700">เฉลย:</span> มองหา<strong>สัญลักษณ์มุมฉาก ($\llcorner$)</strong> เป็นอันดับแรก จากนั้นให้ลากสายตาพุ่งตรงออกจากมุมฉากไปยังด้านที่อยู่ฝั่งตรงข้าม ด้านนั้นคือ<strong>ด้านตรงข้ามมุมฉาก</strong>ทันที (หรือสังเกตง่าย ๆ ว่าเป็นด้านเดียวที่<strong>ไม่ได้สัมผัส/ไม่ติดกับสัญลักษณ์มุมฉากเลย</strong>)
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-slate-400 text-xs sm:text-sm py-4">
+            สื่อการเรียนการสอนคณิตศาสตร์เชิงโต้ตอบ • แผนที่ 1: ทบทวนรูปสามเหลี่ยมมุมฉากและด้านประกอบมุมฉาก
+        </footer>
+    </main>
+
+    <!-- Interactive Geometry & UI Script -->
+    <script>
+        /**
+         * Right Triangle Explorer - Mathematical & Canvas Engine
+         * -------------------------------------------------------
+         * Geometry Model:
+         * - Vertex C is ALWAYS the right angle (90 degrees).
+         * - Vector u = (cos(theta), sin(theta)) represents the direction from C to B (side a).
+         * - Vector v = (-sin(theta), cos(theta)) represents the direction from C to A (side b),
+         *   which is strictly perpendicular to u (u · v = 0, angle = 90°).
+         * - Side lengths in pixels: lenA, lenB.
+         * - Displayed scaled units: unitA = lenA / SCALE, unitB = lenB / SCALE, unitC = sqrt(unitA^2 + unitB^2).
+         *   Using exact Pythagorean theorem ensures 100% mathematical accuracy!
+         */
+
+        const canvas = document.getElementById('triangleCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('canvasContainer');
+
+        // Scale: 25 pixels = 1.0 math unit
+        const UNIT_SCALE = 25;
+        const MIN_LEN = 3.0 * UNIT_SCALE;  // Min 3.0 units
+        const MAX_LEN = 10.5 * UNIT_SCALE; // Max 10.5 units
+
+        // Triangle State
+        let state = {
+            cx: 0,              // Center/Vertex C X position (initialized on resize)
+            cy: 0,              // Center/Vertex C Y position
+            lenA: 6.0 * UNIT_SCALE, // Length of side a (BC)
+            lenB: 8.0 * UNIT_SCALE, // Length of side b (AC)
+            rotationDeg: 0,     // Rotation angle in degrees (0 = standard upright: B right, A up)
+            highlights: {
+                rightAngle: true,
+                hypotenuse: true,
+                legs: true
+            },
+            dragging: null,     // 'A', 'B', 'C', or null
+            hovering: null,
+            initialized: false
+        };
+
+        // Helper: Convert degrees to radians
+        const degToRad = (deg) => (deg * Math.PI) / 180;
+        const radToDeg = (rad) => (rad * 180) / Math.PI;
+
+        // Calculate exact coordinates of A, B, C based on state
+        function getVertices() {
+            // In canvas coordinates (Y goes down):
+            // At rotationDeg = 0:
+            // B is to the right of C (+X), A is above C (-Y).
+            const rad = degToRad(state.rotationDeg);
+            
+            // Direction vector for CB (side a)
+            const ux = Math.cos(rad);
+            const uy = Math.sin(rad);
+
+            // Direction vector for CA (side b) -> rotated -90 deg (counter-clockwise in standard math, upward when rad=0)
+            const vx = Math.sin(rad);
+            const vy = -Math.cos(rad);
+
+            const C = { x: state.cx, y: state.cy };
+            const B = { x: C.x + ux * state.lenA, y: C.y + uy * state.lenA };
+            const A = { x: C.x + vx * state.lenB, y: C.y + vy * state.lenB };
+
+            return { A, B, C, ux, uy, vx, vy };
+        }
+
+        // Set initial centered position for C so triangle fits nicely
+        function centerTriangle() {
+            const rect = container.getBoundingClientRect();
+            const rad = degToRad(state.rotationDeg);
+            const ux = Math.cos(rad), uy = Math.sin(rad);
+            const vx = Math.sin(rad), vy = -Math.cos(rad);
+
+            // Calculate centroid offset from C
+            const centroidOffsetX = (ux * state.lenA + vx * state.lenB) / 3;
+            const centroidOffsetY = (uy * state.lenA + vy * state.lenB) / 3;
+
+            state.cx = rect.width / 2 - centroidOffsetX;
+            state.cy = rect.height / 2 - centroidOffsetY;
+        }
+
+        // Handle Canvas Resize with High-DPI (Retina) support
+        function resizeCanvas() {
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            if (!state.initialized) {
+                // Adjust default scale slightly on narrow mobile screens
+                if (rect.width < 420) {
+                    state.lenA = 4.8 * UNIT_SCALE;
+                    state.lenB = 6.4 * UNIT_SCALE;
+                }
+                centerTriangle();
+                state.initialized = true;
+            } else {
+                // Keep C within bounds on resize
+                state.cx = Math.max(40, Math.min(rect.width - 40, state.cx));
+                state.cy = Math.max(40, Math.min(rect.height - 40, state.cy));
+            }
+            draw();
+        }
+
+        // Draw subtle math grid background
+        function drawGrid(width, height) {
+            ctx.save();
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            const step = 25; // 1 unit = 25px
+
+            for (let x = (width / 2) % step; x < width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+            for (let y = (height / 2) % step; y < height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        // Draw label pill on canvas
+        function drawPillLabel(text, x, y, bgColor, textColor) {
+            ctx.save();
+            ctx.font = '600 13px "Prompt", sans-serif';
+            const metrics = ctx.measureText(text);
+            const padX = 9;
+            const padY = 5;
+            const boxW = metrics.width + padX * 2;
+            const boxH = 24;
+
+            ctx.fillStyle = bgColor;
+            ctx.shadowColor = 'rgba(15, 23, 42, 0.12)';
+            ctx.shadowBlur = 6;
+            ctx.shadowOffsetY = 2;
+
+            ctx.beginPath();
+            ctx.roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 7);
+            ctx.fill();
+
+            ctx.shadowColor = 'transparent';
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y + 0.5);
+            ctx.restore();
+        }
+
+        // Main Render Function
+        function draw() {
+            const rect = container.getBoundingClientRect();
+            const width = rect.width;
+            const height = rect.height;
+
+            ctx.clearRect(0, 0, width, height);
+            drawGrid(width, height);
+
+            const { A, B, C, ux, uy, vx, vy } = getVertices();
+
+            // 1. Triangle Fill
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(C.x, C.y);
+            ctx.lineTo(B.x, B.y);
+            ctx.lineTo(A.x, A.y);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(59, 130, 246, 0.06)';
+            ctx.fill();
+            ctx.restore();
+
+            // 2. Right Angle Symbol at C (Red #EF4444 if highlighted)
+            const sqSize = 22;
+            const p1 = { x: C.x + ux * sqSize, y: C.y + uy * sqSize };
+            const p2 = { x: C.x + (ux + vx) * sqSize, y: C.y + (uy + vy) * sqSize };
+            const p3 = { x: C.x + vx * sqSize, y: C.y + vy * sqSize };
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(C.x, C.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.lineTo(p3.x, p3.y);
+            ctx.closePath();
+
+            if (state.highlights.rightAngle) {
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+                ctx.fill();
+                ctx.strokeStyle = '#EF4444';
+                ctx.lineWidth = 2.5;
+            } else {
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.8;
+            }
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.lineTo(p3.x, p3.y);
+            ctx.stroke();
+
+            // 90° text near right angle
+            if (state.highlights.rightAngle) {
+                const label90X = C.x + (ux + vx) * (sqSize + 15);
+                const label90Y = C.y + (uy + vy) * (sqSize + 15);
+                ctx.font = '700 13px "Prompt", sans-serif';
+                ctx.fillStyle = '#DC2626';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('90°', label90X, label90Y);
+            }
+            ctx.restore();
+
+            // 3. Draw Legs: Side a (CB) and Side b (CA) -> Green #10B981
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.lineWidth = state.highlights.legs ? 5.5 : 3;
+            ctx.strokeStyle = state.highlights.legs ? '#10B981' : '#64748b';
+
+            // Side a (C to B)
+            ctx.beginPath();
+            ctx.moveTo(C.x, C.y);
+            ctx.lineTo(B.x, B.y);
+            ctx.stroke();
+
+            // Side b (C to A)
+            ctx.beginPath();
+            ctx.moveTo(C.x, C.y);
+            ctx.lineTo(A.x, A.y);
+            ctx.stroke();
+            ctx.restore();
+
+            // 4. Draw Hypotenuse: Side c (AB) -> Blue #3B82F6
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.lineWidth = state.highlights.hypotenuse ? 6 : 3;
+            ctx.strokeStyle = state.highlights.hypotenuse ? '#3B82F6' : '#64748b';
+
+            ctx.beginPath();
+            ctx.moveTo(A.x, A.y);
+            ctx.lineTo(B.x, B.y);
+            ctx.stroke();
+            ctx.restore();
+
+            // 5. Calculate Exact Lengths in Math Units
+            const unitA = state.lenA / UNIT_SCALE;
+            const unitB = state.lenB / UNIT_SCALE;
+            const unitC = Math.sqrt(unitA * unitA + unitB * unitB);
+
+            // Outward normals for placing side labels cleanly outside the triangle
+            const centroid = {
+                x: (A.x + B.x + C.x) / 3,
+                y: (A.y + B.y + C.y) / 3
+            };
+
+            function getOutwardPos(p1, p2, offset) {
+                const midX = (p1.x + p2.x) / 2;
+                const midY = (p1.y + p2.y) / 2;
+                const dx = p2.x - p1.x;
+                const dy = p2.y - p1.y;
+                const len = Math.hypot(dx, dy) || 1;
+                let nx = -dy / len;
+                let ny = dx / len;
+                // Ensure normal points away from centroid
+                if ((midX + nx * 10 - centroid.x) ** 2 + (midY + ny * 10 - centroid.y) ** 2 <
+                    (midX - nx * 10 - centroid.x) ** 2 + (midY - ny * 10 - centroid.y) ** 2) {
+                    nx = -nx;
+                    ny = -ny;
+                }
+                return { x: midX + nx * offset, y: midY + ny * offset };
+            }
+
+            const posLabelA = getOutwardPos(C, B, 24);
+            const posLabelB = getOutwardPos(C, A, 24);
+            const posLabelC = getOutwardPos(A, B, 26);
+
+            drawPillLabel(
+                `a = ${unitA.toFixed(1)}`,
+                posLabelA.x, posLabelA.y,
+                state.highlights.legs ? '#10B981' : '#64748b',
+                '#ffffff'
+            );
+            drawPillLabel(
+                `b = ${unitB.toFixed(1)}`,
+                posLabelB.x, posLabelB.y,
+                state.highlights.legs ? '#10B981' : '#64748b',
+                '#ffffff'
+            );
+            drawPillLabel(
+                `c = ${unitC.toFixed(1)}`,
+                posLabelC.x, posLabelC.y,
+                state.highlights.hypotenuse ? '#2563EB' : '#475569',
+                '#ffffff'
+            );
+
+            // 6. Draw Draggable Vertices (A, B, C)
+            const vertices = [
+                { id: 'A', pt: A, color: '#3B82F6', label: 'A' },
+                { id: 'B', pt: B, color: '#3B82F6', label: 'B' },
+                { id: 'C', pt: C, color: state.highlights.rightAngle ? '#EF4444' : '#475569', label: 'C' }
+            ];
+
+            vertices.forEach(v => {
+                const isHovered = state.hovering === v.id || state.dragging === v.id;
+                const radius = isHovered ? 11 : 8.5;
+
+                // Outer glow ring
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(v.pt.x, v.pt.y, radius + 5, 0, Math.PI * 2);
+                ctx.fillStyle = isHovered ? 'rgba(59, 130, 246, 0.25)' : 'rgba(148, 163, 184, 0.18)';
+                ctx.fill();
+
+                // Main handle circle
+                ctx.beginPath();
+                ctx.arc(v.pt.x, v.pt.y, radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+                ctx.lineWidth = 3.5;
+                ctx.strokeStyle = v.color;
+                ctx.stroke();
+
+                // Vertex Letter (A, B, C) placed away from centroid
+                const dirX = v.pt.x - centroid.x;
+                const dirY = v.pt.y - centroid.y;
+                const dist = Math.hypot(dirX, dirY) || 1;
+                const textX = v.pt.x + (dirX / dist) * 22;
+                const textY = v.pt.y + (dirY / dist) * 22;
+
+                ctx.font = '700 15px "Prompt", sans-serif';
+                ctx.fillStyle = '#1e293b';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(v.label, textX, textY);
+                ctx.restore();
+            });
+
+            // Update Dashboard UI
+            updateDashboard(unitA, unitB, unitC);
+        }
+
+        // Update real-time length bars and proof text
+        function updateDashboard(a, b, c) {
+            document.getElementById('valA').textContent = `${a.toFixed(1)} หน่วย`;
+            document.getElementById('valB').textContent = `${b.toFixed(1)} หน่วย`;
+            document.getElementById('valC').textContent = `${c.toFixed(1)} หน่วย`;
+
+            // Scale bars relative to c (since c is always the longest side = 100%)
+            document.getElementById('barA').style.width = `${(a / c) * 100}%`;
+            document.getElementById('barB').style.width = `${(b / c) * 100}%`;
+            document.getElementById('barC').style.width = `100%`;
+
+            const deg = Math.round(((state.rotationDeg % 360) + 360) % 360);
+            document.getElementById('angleBadge').textContent = `มุมหมุน: ${deg}°`;
+            document.getElementById('rotationSlider').value = deg;
+            document.getElementById('rotationValueText').textContent = `${deg}°`;
+
+            const proofEl = document.getElementById('proofText');
+            proofEl.innerHTML = `พิสูจน์แล้ว: <strong>${c.toFixed(1)} &gt; ${a.toFixed(1)}</strong> และ <strong>${c.toFixed(1)} &gt; ${b.toFixed(1)}</strong> (ด้านตรงข้ามมุมฉาก <em>c</em> ยาวที่สุดเสมอ)`;
+        }
+
+        // Pointer Event Helpers (Mouse + Touch unified)
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function findHitVertex(pos) {
+            const { A, B, C } = getVertices();
+            const hitRadius = 24; // Generous hit radius for mobile touch
+            if (Math.hypot(pos.x - A.x, pos.y - A.y) <= hitRadius) return 'A';
+            if (Math.hypot(pos.x - B.x, pos.y - B.y) <= hitRadius) return 'B';
+            if (Math.hypot(pos.x - C.x, pos.y - C.y) <= hitRadius) return 'C';
+            return null;
+        }
+
+        function onPointerDown(e) {
+            const pos = getPointerPos(e);
+            const hit = findHitVertex(pos);
+            if (hit) {
+                state.dragging = hit;
+                draw();
+            }
+        }
+
+        function onPointerMove(e) {
+            const pos = getPointerPos(e);
+
+            if (!state.dragging) {
+                const hit = findHitVertex(pos);
+                if (hit !== state.hovering) {
+                    state.hovering = hit;
+                    canvas.style.cursor = hit ? 'grab' : 'default';
+                    draw();
+                }
+                return;
+            }
+
+            if (e.cancelable) e.preventDefault();
+            canvas.style.cursor = 'grabbing';
+
+            const rect = container.getBoundingClientRect();
+
+            if (state.dragging === 'C') {
+                // Move entire triangle by moving C within safe padding
+                state.cx = Math.max(35, Math.min(rect.width - 35, pos.x));
+                state.cy = Math.max(35, Math.min(rect.height - 35, pos.y));
+            } else if (state.dragging === 'B') {
+                // Dragging B changes side a length AND rotates triangle around C!
+                const dx = pos.x - state.cx;
+                const dy = pos.y - state.cy;
+                const newLenA = Math.max(MIN_LEN, Math.min(MAX_LEN, Math.hypot(dx, dy)));
+                const newAngle = radToDeg(Math.atan2(dy, dx));
+                state.lenA = newLenA;
+                state.rotationDeg = ((newAngle % 360) + 360) % 360;
+            } else if (state.dragging === 'A') {
+                // Dragging A changes side b length AND rotates triangle around C!
+                const dx = pos.x - state.cx;
+                const dy = pos.y - state.cy;
+                const newLenB = Math.max(MIN_LEN, Math.min(MAX_LEN, Math.hypot(dx, dy)));
+                // Vector CA is (sin(rad), -cos(rad)) => angle of CA is rotationDeg - 90
+                const angleCA = radToDeg(Math.atan2(dy, dx));
+                const newAngle = angleCA + 90;
+                state.lenB = newLenB;
+                state.rotationDeg = ((newAngle % 360) + 360) % 360;
+            }
+
+            draw();
+        }
+
+        function onPointerUp() {
+            if (state.dragging) {
+                state.dragging = null;
+                canvas.style.cursor = state.hovering ? 'grab' : 'default';
+                draw();
+            }
+        }
+
+        // Attach Canvas Listeners
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+        window.addEventListener('touchmove', onPointerMove, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // Rotation Slider Listener
+        document.getElementById('rotationSlider').addEventListener('input', (e) => {
+            state.rotationDeg = parseFloat(e.target.value);
+            centerTriangle();
+            draw();
+        });
+
+        // Preset Orientation Buttons
+        function setPreset(type) {
+            const rect = container.getBoundingClientRect();
+            const scaleFactor = rect.width < 420 ? 0.8 : 1.0;
+
+            if (type === 'standard') {
+                state.lenA = 6.0 * UNIT_SCALE * scaleFactor;
+                state.lenB = 8.0 * UNIT_SCALE * scaleFactor;
+                state.rotationDeg = 0;
+            } else if (type === 'topRightAngle') {
+                // Right angle at top (pointing up):
+                // At 0 deg, CB goes right (0 deg), CA goes up (-90 deg).
+                // Rotating +135 deg puts CB down-left (135 deg) and CA down-right (45 deg), so C is at the TOP!
+                state.lenA = 6.5 * UNIT_SCALE * scaleFactor;
+                state.lenB = 6.5 * UNIT_SCALE * scaleFactor;
+                state.rotationDeg = 135;
+            } else if (type === 'tilted') {
+                state.lenA = 5.0 * UNIT_SCALE * scaleFactor;
+                state.lenB = 8.5 * UNIT_SCALE * scaleFactor;
+                state.rotationDeg = 212;
+            } else if (type === 'isosceles') {
+                state.lenA = 6.5 * UNIT_SCALE * scaleFactor;
+                state.lenB = 6.5 * UNIT_SCALE * scaleFactor;
+                state.rotationDeg = 0;
+            }
+            centerTriangle();
+            draw();
+        }
+
+        // Component Highlight Toggle Functions
+        function toggleHighlight(key) {
+            state.highlights[key] = !state.highlights[key];
+            updateHighlightButtons();
+            draw();
+        }
+
+        function toggleAllHighlights() {
+            const anyOff = !state.highlights.rightAngle || !state.highlights.hypotenuse || !state.highlights.legs;
+            state.highlights.rightAngle = anyOff;
+            state.highlights.hypotenuse = anyOff;
+            state.highlights.legs = anyOff;
+            updateHighlightButtons();
+            draw();
+        }
+
+        function updateHighlightButtons() {
+            // Right Angle Button
+            const btnRA = document.getElementById('btnRightAngle');
+            const stRA = document.getElementById('statusRightAngle');
+            if (state.highlights.rightAngle) {
+                btnRA.className = 'w-full flex items-center justify-between p-3 rounded-xl border-2 border-red-500 bg-red-50 text-red-900 transition cursor-pointer';
+                stRA.className = 'text-xs font-heading font-bold px-2.5 py-1 rounded-md bg-red-500 text-white';
+                stRA.textContent = 'แสดงอยู่';
+            } else {
+                btnRA.className = 'w-full flex items-center justify-between p-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-500 transition cursor-pointer';
+                stRA.className = 'text-xs font-heading font-bold px-2.5 py-1 rounded-md bg-slate-300 text-slate-700';
+                stRA.textContent = 'ซ่อนอยู่';
+            }
+
+            // Hypotenuse Button
+            const btnHyp = document.getElementById('btnHypotenuse');
+            const stHyp = document.getElementById('statusHypotenuse');
+            if (state.highlights.hypotenuse) {
+                btnHyp.className = 'w-full flex items-center justify-between p-3 rounded-xl border-2 border-blue-500 bg-blue-50 text-blue-900 transition cursor-pointer';
+                stHyp.className = 'text-xs font-heading font-bold px-2.5 py-1 rounded-md bg-blue-500 text-white';
+                stHyp.textContent = 'แสดงอยู่';
+            } else {
+                btnHyp.className = 'w-full flex items-center justify-between p-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-500 transition cursor-pointer';
+                stHyp.className = 'text-xs font-heading font-bold px-2.5 py-1 rounded-md bg-slate-300 text-slate-700';
+                stHyp.textContent = 'ซ่อนอยู่';
+            }
+
+            // Legs Button
+            const btnLegs = document.getElementById('btnLegs');
+            const stLegs = document.getElementById('statusLegs');
+            if (state.highlights.legs) {
+                btnLegs.className = 'w-full flex items-center justify-between p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 transition cursor-pointer';
+                stLegs.className = 'text-xs font-heading font-bold px-2.5 py-1 rounded-md bg-emerald-500 text-white';
+                stLegs.textContent = 'แสดงอยู่';
+            } else {
+                btnLegs.className = 'w-full flex items-center justify-between p-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-500 transition cursor-pointer';
+                stLegs.className = 'text-xs font-heading font-bold px-2.5 py-1 rounded-md bg-slate-300 text-slate-700';
+                stLegs.textContent = 'ซ่อนอยู่';
+            }
+        }
+
+        // Interactive Q&A Reveal Logic
+        function toggleSingleAnswer(id, btn) {
+            const box = document.getElementById(id);
+            const isHidden = box.classList.contains('hidden');
+            if (isHidden) {
+                box.classList.remove('hidden');
+                btn.textContent = 'ซ่อนเฉลย';
+            } else {
+                box.classList.add('hidden');
+                btn.textContent = 'ดูเฉลย';
+            }
+        }
+
+        function toggleSectionAnswers(prefix) {
+            const containerId = prefix === 'exp' ? 'expQuestionsContainer' : 'sumQuestionsContainer';
+            const toggleBtnId = prefix === 'exp' ? 'btnToggleAllExp' : 'btnToggleAllSum';
+            const sectionContainer = document.getElementById(containerId);
+            const boxes = sectionContainer.querySelectorAll('.answer-box');
+            const buttons = sectionContainer.querySelectorAll('button');
+            const mainBtn = document.getElementById(toggleBtnId);
+
+            // Check if any answer is currently hidden
+            let hasHidden = false;
+            boxes.forEach(b => {
+                if (b.classList.contains('hidden')) hasHidden = true;
+            });
+
+            boxes.forEach(b => {
+                if (hasHidden) b.classList.remove('hidden');
+                else b.classList.add('hidden');
+            });
+
+            buttons.forEach(btn => {
+                btn.textContent = hasHidden ? 'ซ่อนเฉลย' : 'ดูเฉลย';
+            });
+
+            mainBtn.textContent = hasHidden ? 'ซ่อนเฉลยทั้งหมด' : 'แสดงเฉลยทั้งหมด';
+        }
+
+        // Initialize on Window Load and Resize
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function() {
+            resizeCanvas();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แผนที่ 5: การหารากที่สามของจำนวนเต็ม</title>
+
+  <!-- Google Fonts: Prompt, Sarabun & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- KaTeX for 100% accurate mathematical notation -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Sarabun', 'sans-serif'],
+            body: ['Sarabun', 'Prompt', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-sarabun {
+      font-family: 'Sarabun', 'Prompt', sans-serif;
+    }
+    .katex {
+      font-size: 1.08em;
+    }
+    .fade-in {
+      animation: fadeIn 0.32s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes blockDrop {
+      0% { opacity: 0; transform: translateY(-24px) scale(0.75); }
+      70% { opacity: 1; transform: translateY(4px) scale(1.06); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .block-drop {
+      animation: blockDrop 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    @keyframes cubeFuse {
+      0% { transform: scale(1); }
+      45% { transform: scale(0.92); box-shadow: 0 0 32px rgba(20, 184, 166, 0.75); }
+      100% { transform: scale(1); }
+    }
+    .cube-fuse-active {
+      animation: cubeFuse 0.48s ease-out;
+    }
+    @keyframes ejectPop {
+      0% { opacity: 0; transform: scale(0.35) translateY(12px); }
+      75% { opacity: 1; transform: scale(1.14) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .eject-pop {
+      animation: ejectPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes signSlideOut {
+      0% { opacity: 0; transform: translateX(24px) scale(0.8); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    .sign-slide-out {
+      animation: signSlideOut 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- HEADER & NAVIGATION -->
+  <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 text-white border-b border-indigo-800/40 shadow-md">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/35 text-teal-200 text-xs sm:text-sm font-semibold">
+              <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+              คณิตศาสตร์พื้นฐาน • ระบบจำนวนจริง
+            </span>
+            <span class="inline-flex items-center px-3 py-1 rounded-full bg-violet-500/25 border border-violet-400/35 text-violet-200 text-xs sm:text-sm font-semibold">
+              แผนที่ 5
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+            แผนที่ 5: การหารากที่สามของจำนวนเต็ม
+          </h1>
+          <p class="text-indigo-200/90 text-sm sm:text-base mt-2 font-sarabun">
+            เรียนรู้การแยกตัวประกอบเฉพาะ การจัดกลุ่ม 3 ตัวเหมือนกัน และการจัดการเครื่องหมายลบเพื่อลดรูปกรณฑ์ที่สาม
+          </p>
+        </div>
+
+        <!-- Quick Jump Navigation -->
+        <nav aria-label="สารบัญบทเรียน" class="flex flex-wrap gap-2 text-xs sm:text-sm">
+          <a href="#sec-objectives" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">1. จุดประสงค์</a>
+          <a href="#sec-summary" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">2. สรุปเนื้อหา</a>
+          <a href="#sec-assembler" class="px-3 py-1.5 rounded-xl bg-teal-500/25 hover:bg-teal-500/35 border border-teal-400/40 text-teal-200 font-medium transition">3. เครื่องจัดกลุ่มลูกบาศก์</a>
+          <a href="#sec-lab-questions" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">4. คำถามหลังทดลอง</a>
+          <a href="#sec-summary-questions" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">5. คำถามสรุป</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- SECTION 1: จุดประสงค์การเรียนรู้ -->
+    <section id="sec-objectives" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg shrink-0">
+          1
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+          <p class="text-xs sm:text-sm text-slate-500">ทักษะสำคัญที่ผู้เรียนจะสามารถปฏิบัติได้หลังจบกิจกรรมการเรียนรู้</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="w-7 h-7 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <p class="text-slate-700 font-sarabun text-base leading-relaxed">
+            หารากที่สามของ<strong>จำนวนเต็มที่เป็นกำลังสามสมบูรณ์</strong>โดยวิธีการแยกตัวประกอบได้
+          </p>
+        </div>
+
+        <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="w-7 h-7 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <p class="text-slate-700 font-sarabun text-base leading-relaxed">
+            <strong>ลดรูปกรณฑ์ที่สาม</strong>ของจำนวนเต็มให้อยู่ในรูปอย่างง่ายได้
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: สรุปเนื้อหา -->
+    <section id="sec-summary" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg shrink-0">
+          2
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหา</h2>
+          <p class="text-xs sm:text-sm text-slate-500">หลักการแยกตัวประกอบ การจัดกลุ่ม 3 ตัว และการดึงเครื่องหมายลบหน้ากรณฑ์ที่สาม</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Card 1: หลักการแยกตัวประกอบ -->
+        <div class="rounded-2xl bg-gradient-to-b from-indigo-50/80 to-white border border-indigo-100 p-5 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold mb-3">หลักการที่ 1</span>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">หลักการแยกตัวประกอบ</h3>
+            <p class="text-slate-700 font-sarabun text-base leading-relaxed">
+              แยกตัวประกอบเฉพาะของจำนวนเต็ม แล้วจัดกลุ่มตัวประกอบเฉพาะที่เหมือนกัน <strong>กลุ่มละ $3$ ตัว</strong>
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-indigo-100 text-xs sm:text-sm text-indigo-950 bg-indigo-50/70 rounded-xl p-3 font-sarabun">
+            <strong>ตัวอย่าง:</strong> $216 = (2 \times 2 \times 2) \times (3 \times 3 \times 3) = 2^3 \times 3^3$
+          </div>
+        </div>
+
+        <!-- Card 2: การดึงออกนอกกรณฑ์ -->
+        <div class="rounded-2xl bg-gradient-to-b from-teal-50/80 to-white border border-teal-100 p-5 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-teal-600 text-white text-xs font-semibold mb-3">หลักการที่ 2</span>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">การดึงออกนอกกรณฑ์</h3>
+            <p class="text-slate-700 font-sarabun text-base leading-relaxed">
+              ตัวประกอบที่เหมือนกันครบ <strong>$3$ ตัว</strong> ดึงออกมานอกเครื่องหมายกรณฑ์ ($\sqrt[3]{\phantom{x}}$) ได้ <strong>$1$ ตัว</strong> (ส่วนที่เหลือไม่ครบ $3$ ตัวจะค้างอยู่ภายในกรณฑ์)
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-teal-100 text-xs sm:text-sm text-teal-950 bg-teal-50/70 rounded-xl p-3 font-sarabun">
+            <strong>เหตุผล:</strong> $\sqrt[3]{a \times a \times a} = \sqrt[3]{a^3} = a$
+          </div>
+        </div>
+
+        <!-- Card 3: กรณีจำนวนเต็มลบ -->
+        <div class="rounded-2xl bg-gradient-to-b from-violet-50/80 to-white border border-violet-100 p-5 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-violet-600 text-white text-xs font-semibold mb-3">หลักการที่ 3</span>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">กรณีจำนวนเต็มลบ</h3>
+            <p class="text-slate-700 font-sarabun text-base leading-relaxed">
+              ดึงเครื่องหมายลบออกมาไว้<strong>หน้าเครื่องหมายกรณฑ์ก่อน</strong> แล้วจึงแยกตัวประกอบเฉพาะของจำนวนบวก:
+            </p>
+            <div class="mt-2.5 p-3 rounded-xl bg-white border border-violet-200/80 text-sm text-slate-800 overflow-x-auto">
+              $$\sqrt[3]{-216} = -\sqrt[3]{216} = -\sqrt[3]{2^3 \times 3^3} = -(2 \times 3) = -6$$
+            </div>
+          </div>
+          <div class="mt-3 text-xs text-violet-900 font-sarabun">
+            * ใช้สมบัติ $\sqrt[3]{-a} = -\sqrt[3]{a}$ สำหรับทุกจำนวนจริง $a$
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: โมเดลอินเทอร์แรกทีฟ (Interactive Model) -->
+    <section id="sec-assembler" class="bg-white rounded-2xl shadow-md border-2 border-indigo-200/80 overflow-hidden">
+      <!-- Banner -->
+      <div class="bg-gradient-to-r from-indigo-700 via-violet-700 to-teal-600 px-6 sm:px-8 py-5 text-white">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center font-bold text-xl border border-white/25 shrink-0">
+              3
+            </div>
+            <div>
+              <span class="text-xs uppercase tracking-wider text-teal-100 font-semibold">Interactive Model • โมเดลอินเทอร์แรกทีฟ</span>
+              <h2 class="text-xl sm:text-2xl font-bold">เครื่องจัดกลุ่มลูกบาศก์ 3 ชิ้น (Triple-Factor Cube Assembler)</h2>
+            </div>
+          </div>
+        </div>
+        <p class="text-indigo-50 text-sm font-sarabun mt-2">
+          ป้อนจำนวนเต็มบวกหรือลบ ระบบจะแยกเครื่องหมายลบ (ถ้ามี) และแตกตัวประกอบเฉพาะเป็นบล็อกตัวเลข ผู้เรียนสามารถ<strong>คลิกเลือกบล็อกที่เหมือนกัน $3$ ชิ้น</strong> หรือ<strong>ลากวาง (Drag &amp; Drop)</strong> ลงใน<strong>แท่นประกอบ 3 มิติ</strong> เพื่อรวมร่างเป็นลูกบาศก์ $1 \times 1 \times 1$ และดีดออกมานอกกรณฑ์ที่สาม
+        </p>
+      </div>
+
+      <!-- Assembler Workspace -->
+      <div class="p-6 sm:p-8 space-y-6">
+
+        <!-- Control Console -->
+        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <!-- Integer Input -->
+            <div class="flex flex-wrap items-center gap-3">
+              <label for="input-n" class="font-bold text-slate-800 text-sm sm:text-base">
+                ป้อนจำนวนเต็ม ($n$):
+              </label>
+              <div class="flex items-center gap-2">
+                <div class="flex items-center bg-white border-2 border-indigo-200 rounded-xl px-3 py-1.5 focus-within:border-indigo-600">
+                  <span class="font-mono text-lg font-bold text-violet-600 mr-1.5">∛</span>
+                  <input id="input-n" type="number" min="-9999" max="9999" value="-216"
+                    class="w-28 font-mono text-xl font-bold text-indigo-700 focus:outline-none" />
+                </div>
+                <button type="button" onclick="loadFromInput()"
+                  class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+                  เริ่มแยกตัวประกอบ
+                </button>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-auto-assemble" type="button" onclick="autoAssembleAnimated()"
+                class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow-sm transition flex items-center gap-1.5">
+                <span>⚡ จัดกลุ่มอัตโนมัติ (Auto-Assemble)</span>
+              </button>
+              <button id="btn-park-singles" type="button" onclick="parkRemainingSingles()"
+                class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm shadow-sm transition">
+                เก็บตัวไม่ครบ 3 เข้าในกรณฑ์
+              </button>
+              <button type="button" onclick="resetAssembler()"
+                class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-semibold text-sm transition">
+                รีเซ็ต
+              </button>
+            </div>
+          </div>
+
+          <!-- Preset Chips for Worksheet & Lab -->
+          <div class="pt-3 border-t border-slate-200/80 flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-semibold text-slate-500 mr-1">ปุ่มทดสอบค่าตามบทเรียนและใบงาน:</span>
+            <button type="button" onclick="loadAssemblerNumber(-216)" class="px-2.5 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 border border-violet-200 text-xs font-mono font-semibold text-violet-800 transition">-216 (ตัวอย่าง)</button>
+            <button type="button" onclick="loadAssemblerNumber(216)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-xs font-mono font-semibold text-slate-800 transition">216</button>
+            <button type="button" onclick="loadAssemblerNumber(-343)" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-mono font-semibold text-rose-700 transition">-343</button>
+            <button type="button" onclick="loadAssemblerNumber(54)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-xs font-mono font-semibold text-slate-800 transition">54</button>
+            <button type="button" onclick="loadAssemblerNumber(1000)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-xs font-mono font-semibold text-slate-800 transition">1,000</button>
+            <button type="button" onclick="loadAssemblerNumber(512)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-teal-50 border border-teal-200 text-xs font-mono font-semibold text-teal-800 transition">512</button>
+            <button type="button" onclick="loadAssemblerNumber(-1331)" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-mono font-semibold text-rose-700 transition">-1,331</button>
+            <button type="button" onclick="loadAssemblerNumber(40)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-teal-50 border border-teal-200 text-xs font-mono font-semibold text-teal-800 transition">40</button>
+            <button type="button" onclick="loadAssemblerNumber(-250)" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-mono font-semibold text-rose-700 transition">-250</button>
+            <button type="button" onclick="loadAssemblerNumber(1728)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-teal-50 border border-teal-200 text-xs font-mono font-semibold text-teal-800 transition">1,728</button>
+          </div>
+        </div>
+
+        <!-- Step 1 Banner: Sign Handling & Prime Factorization -->
+        <div class="rounded-2xl bg-slate-900 text-white p-4 sm:p-5 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="text-xs font-semibold text-teal-300 uppercase tracking-wider">ขั้นตอนที่ 1: จัดการเครื่องหมายลบ &amp; แยกตัวประกอบเฉพาะ</div>
+            <div id="step1-katex-display" class="text-base sm:text-lg font-bold text-white overflow-x-auto"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs shrink-0">
+            <span id="badge-sign-status" class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/35 text-rose-200 font-semibold">
+              ดึงเครื่องหมายลบ (-) ออกหน้ากรณฑ์แล้ว
+            </span>
+            <span id="badge-assembler-status" class="px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 font-semibold">
+              รอจัดกลุ่มครบ 3 ตัว
+            </span>
+          </div>
+        </div>
+
+        <!-- 3-Station Factory Floor -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+          <!-- STATION A: Prime Factor Conveyor Belt (4 cols) -->
+          <div class="lg:col-span-4 bg-slate-900 rounded-2xl p-5 border border-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="border-b border-slate-800 pb-3 mb-3">
+                <span class="text-[11px] font-mono font-bold text-indigo-400 uppercase">ขั้นตอนที่ 2 • สายพานวัตถุดิบ</span>
+                <h3 class="font-bold text-white text-base">บล็อกตัวประกอบเฉพาะ</h3>
+                <p class="text-xs text-slate-400 font-sarabun">คลิกเลือกบล็อกที่เหมือนกัน $3$ ชิ้น หรือลากไปใส่แท่นประกอบ 3 มิติ</p>
+              </div>
+
+              <div id="conveyor-blocks"
+                class="min-h-[195px] rounded-xl bg-slate-950/85 border border-slate-800 p-4 flex flex-wrap items-center justify-center gap-2.5 content-center">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <div id="assembler-feedback" class="mt-4 p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 text-xs sm:text-sm text-slate-200 font-sarabun">
+              💡 เลือกตัวประกอบเฉพาะที่เหมือนกัน 3 ตัวเพื่อประกอบเป็นลูกบาศก์ 1 × 1 × 1
+            </div>
+          </div>
+
+          <!-- STATION B: Triple-Factor 3D Cube Assembler Pedestal (4 cols) -->
+          <div class="lg:col-span-4 flex flex-col">
+            <div id="pedestal-dropzone"
+              ondragover="handlePedestalDragOver(event)"
+              ondragleave="handlePedestalDragLeave(event)"
+              ondrop="handlePedestalDrop(event)"
+              class="flex-1 rounded-2xl bg-gradient-to-b from-violet-950 via-slate-900 to-indigo-950 border-2 border-dashed border-violet-400/60 p-5 flex flex-col items-center justify-between text-center transition-all">
+              <div class="w-full">
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-200 text-[11px] font-mono font-bold uppercase tracking-wider">
+                  ขั้นตอนที่ 3 • แท่นประกอบ 3 มิติ
+                </span>
+                <h3 class="font-bold text-white text-base mt-1">Triple-Factor 3D Assembler</h3>
+                <p class="text-xs text-violet-200/80 font-sarabun mt-0.5">รวบรวมครบ 3 ตัวเหมือนกัน $\rightarrow$ สร้างลูกบาศก์ 1 × 1 × 1</p>
+              </div>
+
+              <!-- 3-Slot Pedestal + Live 3D Isometric Mini-Cube Canvas -->
+              <div class="my-3 w-full flex flex-col items-center gap-3">
+                <div class="flex items-center justify-center gap-2">
+                  <div id="cube-slot-1" class="w-12 h-12 rounded-xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex items-center justify-center font-mono text-lg font-bold text-slate-500">?</div>
+                  <span class="text-violet-400 font-bold">×</span>
+                  <div id="cube-slot-2" class="w-12 h-12 rounded-xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex items-center justify-center font-mono text-lg font-bold text-slate-500">?</div>
+                  <span class="text-violet-400 font-bold">×</span>
+                  <div id="cube-slot-3" class="w-12 h-12 rounded-xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex items-center justify-center font-mono text-lg font-bold text-slate-500">?</div>
+                </div>
+
+                <!-- 3D Cube Visual Preview Box -->
+                <div class="w-full bg-slate-950/75 rounded-xl border border-violet-500/25 py-2 px-3 flex items-center justify-center gap-3">
+                  <canvas id="mini-cube-canvas" width="92" height="84" class="shrink-0"></canvas>
+                  <div id="pedestal-cube-caption" class="text-left text-xs text-slate-300 font-sarabun leading-relaxed">
+                    ใส่บล็อกตัวประกอบเฉพาะที่เหมือนกันให้ครบ <strong>3 ชิ้น</strong> เพื่อสร้างลูกบาศก์ขนาด $1 \times 1 \times 1$
+                  </div>
+                </div>
+              </div>
+
+              <div class="w-full text-[11px] text-slate-400 font-sarabun bg-slate-900/70 rounded-xl py-2 px-3 border border-slate-800">
+                เมื่อครบ 3 ชิ้น ลูกบาศก์จะดีดตัวประกอบ 1 ตัวออกนอก $\sqrt[3]{\phantom{x}}$ ทันที
+              </div>
+            </div>
+          </div>
+
+          <!-- STATION C: Output Radical Expression (4 cols) -->
+          <div class="lg:col-span-4 bg-slate-900 rounded-2xl p-5 border border-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="border-b border-slate-800 pb-3 mb-3">
+                <span class="text-[11px] font-mono font-bold text-teal-400 uppercase">ผลลัพธ์การลดรูปกรณฑ์ที่สาม</span>
+                <h3 class="font-bold text-white text-base">โครงสร้างคำตอบ $\pm \, a\sqrt[3]{b}$</h3>
+              </div>
+
+              <div class="space-y-3">
+                <!-- Sign + Outside Radical -->
+                <div class="rounded-xl bg-teal-950/40 border border-teal-500/40 p-3">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-teal-300">ด้านหน้ากรณฑ์ (เครื่องหมาย + ชุดลูกบาศก์)</span>
+                    <span id="outside-val-badge" class="text-xs font-mono font-bold text-teal-300">ค่า = 1</span>
+                  </div>
+                  <div id="output-outside-zone" class="min-h-[44px] flex flex-wrap items-center gap-2">
+                    <!-- Populated by JS -->
+                  </div>
+                </div>
+
+                <!-- Inside Cube Root Radical -->
+                <div class="rounded-xl bg-amber-950/30 border border-amber-500/40 p-3">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-amber-300">ภายในกรณฑ์ $\sqrt[3]{\phantom{x}}$ (รวมไม่ครบ 3 ตัว)</span>
+                    <span id="inside-val-badge" class="text-xs font-mono font-bold text-amber-300">ค่า = 1</span>
+                  </div>
+                  <div id="output-inside-zone" class="min-h-[44px] flex flex-wrap items-center gap-2">
+                    <span class="text-xs text-slate-500 font-sarabun">ตัวประกอบที่เหลือไม่ครบ 3 ตัว</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live KaTeX Final Equation -->
+            <div class="mt-4 p-3.5 rounded-xl bg-indigo-950/90 border border-indigo-500/40 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-indigo-300 font-semibold mb-1">สมการคำตอบปัจจุบัน</div>
+              <div id="assembler-final-katex" class="text-lg sm:text-xl font-bold text-white overflow-x-auto"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: คำถามหลังการทดลอง (5 ข้อ) -->
+    <section id="sec-lab-questions" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-lg shrink-0">
+            4
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ทดลองป้อนตัวเลขในแท่นประกอบ 3 มิติ แล้วบันทึกข้อสังเกตหรือเปิดดูแนวคำตอบ</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleGroupAnswers('lab-ans')"
+          class="self-start sm:self-auto px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition">
+          เปิด/ปิด แนวคำตอบทั้งหมด
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Lab Q1 -->
+        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-base leading-relaxed">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold mr-2">ข้อ 1</span>
+              เมื่อป้อนเลข $216$ มีตัวประกอบเฉพาะที่เหมือนกันกี่กลุ่ม และแต่ละกลุ่มมีกี่ตัว?
+            </h3>
+            <button type="button" onclick="jumpToAssembler(216)"
+              class="self-start px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold shrink-0 transition">
+              ทดลองเลข $216$ ในเครื่องประกอบ
+            </button>
+          </div>
+          <div class="mt-3 flex flex-col sm:flex-row gap-2">
+            <input type="text" placeholder="พิมพ์ข้อสังเกตของนักเรียน..."
+              class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+            <button type="button" onclick="toggleSingleAnswer('lab-ans-1')"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="lab-ans-1" class="lab-ans hidden mt-3 p-4 rounded-xl bg-teal-50 border border-teal-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-teal-800">แนวคำตอบ:</strong> มีตัวประกอบเฉพาะที่เหมือนกัน <strong>$2$ กลุ่ม</strong> (คือกลุ่มของเลข $2$ และกลุ่มของเลข $3$) และ<strong>แต่ละกลุ่มมี $3$ ตัวเท่ากัน</strong> ($216 = (2 \times 2 \times 2) \times (3 \times 3 \times 3)$) จึงดึงออกนอกกรณฑ์ได้ $2 \times 3 = 6$
+          </div>
+        </div>
+
+        <!-- Lab Q2 -->
+        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-base leading-relaxed">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold mr-2">ข้อ 2</span>
+              เมื่อป้อนเลข $-343$ ระบบจัดการกับเครื่องหมายลบอย่างไรก่อนเริ่มแยกตัวประกอบ?
+            </h3>
+            <button type="button" onclick="jumpToAssembler(-343)"
+              class="self-start px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold shrink-0 transition">
+              ทดลองเลข $-343$ ในเครื่องประกอบ
+            </button>
+          </div>
+          <div class="mt-3 flex flex-col sm:flex-row gap-2">
+            <input type="text" placeholder="พิมพ์ข้อสังเกตของนักเรียน..."
+              class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+            <button type="button" onclick="toggleSingleAnswer('lab-ans-2')"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="lab-ans-2" class="lab-ans hidden mt-3 p-4 rounded-xl bg-teal-50 border border-teal-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-teal-800">แนวคำตอบ:</strong> ระบบจะ<strong>ดึงเครื่องหมายลบ ($-$) ออกมาวางไว้ด้านหน้าเครื่องหมายกรณฑ์ที่สามก่อน</strong> ($\sqrt[3]{-343} = -\sqrt[3]{343}$) จากนั้นจึงแยกตัวประกอบเฉพาะของจำนวนเต็มบวก $343 = 7 \times 7 \times 7$ และได้ผลลัพธ์สุดท้ายเป็น $-7$
+          </div>
+        </div>
+
+        <!-- Lab Q3 -->
+        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-base leading-relaxed">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold mr-2">ข้อ 3</span>
+              เมื่อป้อนเลข $54$ ตัวประกอบใดที่รวมครบ 3 ตัว และตัวประกอบใดที่เหลือค้างอยู่ในเครื่องหมายกรณฑ์?
+            </h3>
+            <button type="button" onclick="jumpToAssembler(54)"
+              class="self-start px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold shrink-0 transition">
+              ทดลองเลข $54$ ในเครื่องประกอบ
+            </button>
+          </div>
+          <div class="mt-3 flex flex-col sm:flex-row gap-2">
+            <input type="text" placeholder="พิมพ์ข้อสังเกตของนักเรียน..."
+              class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+            <button type="button" onclick="toggleSingleAnswer('lab-ans-3')"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="lab-ans-3" class="lab-ans hidden mt-3 p-4 rounded-xl bg-teal-50 border border-teal-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-teal-800">แนวคำตอบ:</strong> จาก $54 = 2 \times 3 \times 3 \times 3$ ตัวประกอบที่รวมครบ $3$ ตัวคือ <strong>$3$</strong> (ดึงออกมานอกกรณฑ์ได้ $1$ ตัว) และตัวประกอบที่เหลือค้างอยู่ในเครื่องหมายกรณฑ์คือ <strong>$2$</strong> จึงเขียนในรูปอย่างง่ายได้เป็น $\sqrt[3]{54} = 3\sqrt[3]{2}$
+          </div>
+        </div>
+
+        <!-- Lab Q4 -->
+        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-base leading-relaxed">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold mr-2">ข้อ 4</span>
+              หากป้อนเลข $1,000$ แท่นประกอบ 3 มิติจะสร้างลูกบาศก์ตัวประกอบได้กี่ชุด?
+            </h3>
+            <button type="button" onclick="jumpToAssembler(1000)"
+              class="self-start px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold shrink-0 transition">
+              ทดลองเลข $1,000$ ในเครื่องประกอบ
+            </button>
+          </div>
+          <div class="mt-3 flex flex-col sm:flex-row gap-2">
+            <input type="text" placeholder="พิมพ์ข้อสังเกตของนักเรียน..."
+              class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+            <button type="button" onclick="toggleSingleAnswer('lab-ans-4')"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="lab-ans-4" class="lab-ans hidden mt-3 p-4 rounded-xl bg-teal-50 border border-teal-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-teal-800">แนวคำตอบ:</strong> สร้างลูกบาศก์ตัวประกอบได้ทั้งหมด <strong>$2$ ชุด</strong> (คือชุดของเลข $2$ จำนวน $3$ ตัว และชุดของเลข $5$ จำนวน $3$ ตัว เพราะ $1,000 = 2^3 \times 5^3$) เมื่อนำตัวเลขที่หลุดออกมาคูณกันจะได้ $2 \times 5 = 10$ นั่นคือ $\sqrt[3]{1,000} = 10$
+          </div>
+        </div>
+
+        <!-- Lab Q5 -->
+        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50">
+          <h3 class="font-semibold text-slate-900 text-base leading-relaxed">
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold mr-2">ข้อ 5</span>
+            ทำไมการหารากที่สามจึงต้องจัดกลุ่มตัวประกอบทีละ 3 ตัว แทนที่จะเป็น 2 ตัวเหมือนรากที่สอง?
+          </h3>
+          <div class="mt-3 flex flex-col sm:flex-row gap-2">
+            <input type="text" placeholder="พิมพ์ข้อสังเกตของนักเรียน..."
+              class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+            <button type="button" onclick="toggleSingleAnswer('lab-ans-5')"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="lab-ans-5" class="lab-ans hidden mt-3 p-4 rounded-xl bg-teal-50 border border-teal-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-teal-800">แนวคำตอบ:</strong> เพราะรากที่สามคือจำนวนที่<strong>ยกกำลังสาม</strong>แล้วได้จำนวนนั้น (ในเชิงเรขาคณิตคือการหาความยาวด้านของลูกบาศก์ที่มี $3$ มิติ ได้แก่ กว้าง $\times$ ยาว $\times$ สูง) ตัวประกอบที่เหมือนกัน $3$ ตัวคูณกันจึงเขียนในรูปกำลังสาม $a \times a \times a = a^3$ ซึ่งเมื่อถอดรากที่สามตามสมบัติ $\sqrt[3]{a^3} = a$ จึงดึงออกมาได้ $1$ ตัวพอดี
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: คำถามสรุป (5 ข้อ) -->
+    <section id="sec-summary-questions" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-lg shrink-0">
+            5
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุป (5 ข้อ)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ฝึกฝนการหารากที่สามและลดรูปกรณฑ์ที่สาม พร้อมเฉลยแสดงวิธีทำละเอียด</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleGroupAnswers('sum-ans')"
+          class="self-start sm:self-auto px-4 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs sm:text-sm font-semibold transition">
+          เปิด/ปิด เฉลยสรุปทั้งหมด
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Sum Q1 -->
+        <div class="rounded-2xl border border-slate-200 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="font-semibold text-slate-900 text-base">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-teal-100 text-teal-800 text-xs font-bold mr-2">ข้อ 1</span>
+              จงหารากที่สามของ $512$ โดยวิธีการแยกตัวประกอบ
+            </h3>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="jumpToAssembler(512)"
+                class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+                ทดลองเลข $512$
+              </button>
+              <button type="button" onclick="toggleSingleAnswer('sum-ans-1')"
+                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition">
+                ตรวจเฉลย
+              </button>
+            </div>
+          </div>
+          <div class="mt-3">
+            <input type="text" placeholder="พิมพ์คำตอบของนักเรียน..."
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div id="sum-ans-1" class="sum-ans hidden mt-3 p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-indigo-900">เฉลย: $8$</strong><br />
+            <strong>วิธีทำ:</strong> แยกตัวประกอบเฉพาะของ $512$ ได้ $2$ คูณกัน $9$ ตัว จัดเป็น $3$ กลุ่ม กลุ่มละ $3$ ตัว:
+            $$\sqrt[3]{512} = \sqrt[3]{(2 \times 2 \times 2) \times (2 \times 2 \times 2) \times (2 \times 2 \times 2)} = \sqrt[3]{2^3 \times 2^3 \times 2^3} = 2 \times 2 \times 2 = 8$$
+          </div>
+        </div>
+
+        <!-- Sum Q2 -->
+        <div class="rounded-2xl border border-slate-200 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="font-semibold text-slate-900 text-base">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-teal-100 text-teal-800 text-xs font-bold mr-2">ข้อ 2</span>
+              จงหารากที่สามของ $-1,331$
+            </h3>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="jumpToAssembler(-1331)"
+                class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+                ทดลองเลข $-1,331$
+              </button>
+              <button type="button" onclick="toggleSingleAnswer('sum-ans-2')"
+                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition">
+                ตรวจเฉลย
+              </button>
+            </div>
+          </div>
+          <div class="mt-3">
+            <input type="text" placeholder="พิมพ์คำตอบของนักเรียน..."
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div id="sum-ans-2" class="sum-ans hidden mt-3 p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-indigo-900">เฉลย: $-11$</strong><br />
+            <strong>วิธีทำ:</strong> ดึงเครื่องหมายลบออกมาไว้หน้ากรณฑ์ก่อน แล้วแยกตัวประกอบเฉพาะของ $1,331$:
+            $$\sqrt[3]{-1,331} = -\sqrt[3]{1,331} = -\sqrt[3]{11 \times 11 \times 11} = -\sqrt[3]{11^3} = -11$$
+          </div>
+        </div>
+
+        <!-- Sum Q3 -->
+        <div class="rounded-2xl border border-slate-200 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="font-semibold text-slate-900 text-base">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-teal-100 text-teal-800 text-xs font-bold mr-2">ข้อ 3</span>
+              จงเขียน $\sqrt[3]{40}$ ให้อยู่ในรูปอย่างง่าย
+            </h3>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="jumpToAssembler(40)"
+                class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+                ทดลองเลข $40$
+              </button>
+              <button type="button" onclick="toggleSingleAnswer('sum-ans-3')"
+                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition">
+                ตรวจเฉลย
+              </button>
+            </div>
+          </div>
+          <div class="mt-3">
+            <input type="text" placeholder="พิมพ์คำตอบของนักเรียน..."
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div id="sum-ans-3" class="sum-ans hidden mt-3 p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-indigo-900">เฉลย: $2\sqrt[3]{5}$</strong><br />
+            <strong>วิธีทำ:</strong>
+            $$\sqrt[3]{40} = \sqrt[3]{2 \times 2 \times 2 \times 5} = \sqrt[3]{2^3 \times 5} = 2\sqrt[3]{5}$$
+          </div>
+        </div>
+
+        <!-- Sum Q4 -->
+        <div class="rounded-2xl border border-slate-200 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="font-semibold text-slate-900 text-base">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-teal-100 text-teal-800 text-xs font-bold mr-2">ข้อ 4</span>
+              จงเขียน $\sqrt[3]{-250}$ ให้อยู่ในรูปอย่างง่าย
+            </h3>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="jumpToAssembler(-250)"
+                class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+                ทดลองเลข $-250$
+              </button>
+              <button type="button" onclick="toggleSingleAnswer('sum-ans-4')"
+                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition">
+                ตรวจเฉลย
+              </button>
+            </div>
+          </div>
+          <div class="mt-3">
+            <input type="text" placeholder="พิมพ์คำตอบของนักเรียน..."
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div id="sum-ans-4" class="sum-ans hidden mt-3 p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-indigo-900">เฉลย: $-5\sqrt[3]{2}$</strong><br />
+            <strong>วิธีทำ:</strong>
+            $$\sqrt[3]{-250} = -\sqrt[3]{250} = -\sqrt[3]{2 \times 5 \times 5 \times 5} = -\sqrt[3]{5^3 \times 2} = -5\sqrt[3]{2}$$
+          </div>
+        </div>
+
+        <!-- Sum Q5 -->
+        <div class="rounded-2xl border border-slate-200 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="font-semibold text-slate-900 text-base">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-teal-100 text-teal-800 text-xs font-bold mr-2">ข้อ 5</span>
+              กล่องทรงลูกบาศก์ใบหนึ่งมีปริมาตร $1,728$ ลูกบาศก์เซนติเมตร กล่องใบนี้มีความยาวด้านละกี่เซนติเมตร?
+            </h3>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="jumpToAssembler(1728)"
+                class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+                ทดลองเลข $1,728$
+              </button>
+              <button type="button" onclick="toggleSingleAnswer('sum-ans-5')"
+                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition">
+                ตรวจเฉลย
+              </button>
+            </div>
+          </div>
+          <div class="mt-3">
+            <input type="text" placeholder="พิมพ์คำตอบของนักเรียน..."
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div id="sum-ans-5" class="sum-ans hidden mt-3 p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-indigo-900">เฉลย: ยาวด้านละ $12$ เซนติเมตร</strong><br />
+            <strong>วิธีทำ:</strong> ให้กล่องทรงลูกบาศก์มีความยาวด้านละ $x$ เซนติเมตร จะได้ปริมาตร $x^3 = 1,728$
+            $$x = \sqrt[3]{1,728} = \sqrt[3]{(2 \times 2 \times 2) \times (2 \times 2 \times 2) \times (3 \times 3 \times 3)} = 2 \times 2 \times 3 = 12\text{ เซนติเมตร}$$
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-200 bg-white mt-8">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-slate-500">
+      <span>แผนการจัดการเรียนรู้เชิงรุก • แผนที่ 5: การหารากที่สามของจำนวนเต็ม</span>
+      <span>Interactive Math Learning Module</span>
+    </div>
+  </footer>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    function renderMathIn(el) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el || document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    function renderTexToElement(el, texString) {
+      if (!el) return;
+      if (typeof katex !== 'undefined' && typeof katex.render === 'function') {
+        katex.render(texString, el, { throwOnError: false, displayMode: false });
+      } else {
+        el.textContent = texString;
+      }
+    }
+
+    // Prime factorization helper for positive integer >= 2
+    function getPrimeFactors(absN) {
+      const factors = [];
+      let d = 2;
+      let temp = absN;
+      while (d * d <= temp) {
+        while (temp % d === 0) {
+          factors.push(d);
+          temp = Math.floor(temp / d);
+        }
+        d++;
+      }
+      if (temp > 1) {
+        factors.push(temp);
+      }
+      return factors;
+    }
+
+    // Color theme per prime number
+    function getPrimeBlockColors(prime) {
+      const map = {
+        2:  { bg: 'from-sky-400 to-blue-600 border-sky-200 text-white', hex: '#38bdf8' },
+        3:  { bg: 'from-teal-400 to-emerald-600 border-teal-200 text-white', hex: '#2dd4bf' },
+        5:  { bg: 'from-amber-400 to-orange-600 border-amber-200 text-white', hex: '#fbbf24' },
+        7:  { bg: 'from-violet-400 to-purple-600 border-violet-200 text-white', hex: '#a78bfa' },
+        11: { bg: 'from-rose-400 to-pink-600 border-rose-200 text-white', hex: '#fb7185' },
+        13: { bg: 'from-fuchsia-400 to-purple-700 border-fuchsia-200 text-white', hex: '#e879f9' },
+      };
+      return map[prime] || { bg: 'from-cyan-400 to-indigo-600 border-cyan-200 text-white', hex: '#22d3ee' };
+    }
+
+    // State object for Triple-Factor Cube Assembler
+    let state = {
+      n: -216,
+      isNegative: true,
+      absN: 216,
+      isZero: false,
+      isOne: false,
+      conveyorBlocks: [], // { id, val }
+      selectedIds: [],    // up to 3 block IDs
+      outsideTriples: [], // prime values ejected out of cube root
+      insideSingles: [],  // prime values parked inside cube root
+      autoTimer: null,
+    };
+
+    function stopAutoTimer() {
+      if (state.autoTimer) {
+        clearInterval(state.autoTimer);
+        state.autoTimer = null;
+      }
+      const btn = document.getElementById('btn-auto-assemble');
+      if (btn) {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60', 'cursor-not-allowed');
+      }
+    }
+
+    function loadFromInput() {
+      const inp = document.getElementById('input-n');
+      let val = parseInt(inp.value, 10);
+      if (isNaN(val)) val = -216;
+      if (val < -9999) val = -9999;
+      if (val > 9999) val = 9999;
+      inp.value = val;
+      loadAssemblerNumber(val);
+    }
+
+    function loadAssemblerNumber(n) {
+      stopAutoTimer();
+      document.getElementById('input-n').value = n;
+
+      const isNegative = n < 0;
+      const absN = Math.abs(n);
+      const isZero = absN === 0;
+      const isOne = absN === 1;
+      const factors = absN >= 2 ? getPrimeFactors(absN) : [];
+
+      state = {
+        n,
+        isNegative,
+        absN,
+        isZero,
+        isOne,
+        conveyorBlocks: factors.map((val, idx) => ({ id: `blk-${idx}-${val}`, val })),
+        selectedIds: [],
+        outsideTriples: [],
+        insideSingles: [],
+        autoTimer: null,
+      };
+
+      // Step 1 KaTeX Banner
+      const step1El = document.getElementById('step1-katex-display');
+      const signBadge = document.getElementById('badge-sign-status');
+
+      if (isZero) {
+        renderTexToElement(step1El, `\\sqrt[3]{0} = 0`);
+        signBadge.className = 'px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-200 font-semibold';
+        signBadge.textContent = 'กรณีพิเศษ: ศูนย์ (0)';
+        setFeedback('รากที่สามของ 0 มีค่าเท่ากับ 0 ทันที', 'success');
+      } else if (isOne) {
+        const s = isNegative ? '-' : '';
+        renderTexToElement(step1El, `\\sqrt[3]{${n}} = ${s}\\sqrt[3]{1} = ${s}1`);
+        signBadge.className = isNegative
+          ? 'px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/35 text-rose-200 font-semibold'
+          : 'px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/35 text-teal-200 font-semibold';
+        signBadge.textContent = isNegative ? 'ดึงเครื่องหมายลบ (-) ออกหน้ากรณฑ์แล้ว' : 'จำนวนเต็มบวก (+)';
+        setFeedback(`เนื่องจาก 1 = 1³ จึงได้ผลลัพธ์เป็น ${s}1 ทันที`, 'success');
+      } else {
+        const factorChain = factors.join(' \\times ');
+        if (isNegative) {
+          renderTexToElement(step1El, `\\sqrt[3]{${n}} = -\\sqrt[3]{${absN}} = -\\sqrt[3]{${factorChain}}`);
+          signBadge.className = 'px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/35 text-rose-200 font-semibold sign-slide-out';
+          signBadge.textContent = 'ดึงเครื่องหมายลบ (-) ออกหน้ากรณฑ์แล้ว';
+          setFeedback(`ดึงเครื่องหมายลบ (-) ออกหน้ากรณฑ์แล้ว! ต่อจากนี้ให้เลือกตัวประกอบเฉพาะของ ${absN} ที่เหมือนกัน 3 ตัว`);
+        } else {
+          renderTexToElement(step1El, `\\sqrt[3]{${n}} = \\sqrt[3]{${factorChain}}`);
+          signBadge.className = 'px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/35 text-teal-200 font-semibold';
+          signBadge.textContent = 'จำนวนเต็มบวก (ไม่ต้องดึงเครื่องหมายลบ)';
+          setFeedback(`แยกตัวประกอบเฉพาะของ ${n} ได้ ${factors.length} ตัว — คลิกเลือกตัวที่เหมือนกัน 3 ตัวเพื่อประกอบลูกบาศก์`);
+        }
+      }
+
+      renderAssemblerUI(true);
+    }
+
+    function resetAssembler() {
+      loadAssemblerNumber(state.n);
+    }
+
+    function jumpToAssembler(n) {
+      loadAssemblerNumber(n);
+      document.getElementById('sec-assembler').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function setFeedback(msg, type = 'info') {
+      const el = document.getElementById('assembler-feedback');
+      if (!el) return;
+      el.textContent = msg;
+      if (type === 'error') {
+        el.className = 'mt-4 p-3 rounded-xl bg-rose-950/75 border border-rose-500/50 text-xs sm:text-sm text-rose-200 font-sarabun';
+      } else if (type === 'success') {
+        el.className = 'mt-4 p-3 rounded-xl bg-teal-950/75 border border-teal-500/50 text-xs sm:text-sm text-teal-200 font-sarabun';
+      } else {
+        el.className = 'mt-4 p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 text-xs sm:text-sm text-slate-200 font-sarabun';
+      }
+    }
+
+    function hasAnyTripleRemaining() {
+      const counts = {};
+      for (const b of state.conveyorBlocks) {
+        counts[b.val] = (counts[b.val] || 0) + 1;
+        if (counts[b.val] >= 3) return true;
+      }
+      return false;
+    }
+
+    // Select or deselect block
+    function toggleBlockSelection(blockId) {
+      stopAutoTimer();
+      const idx = state.selectedIds.indexOf(blockId);
+      if (idx !== -1) {
+        state.selectedIds.splice(idx, 1);
+        renderAssemblerUI(false);
+        return;
+      }
+
+      const clickedBlock = state.conveyorBlocks.find(b => b.id === blockId);
+      if (!clickedBlock) return;
+
+      if (state.selectedIds.length > 0) {
+        const firstBlock = state.conveyorBlocks.find(b => b.id === state.selectedIds[0]);
+        if (firstBlock && firstBlock.val !== clickedBlock.val) {
+          setFeedback(`❌ ประกอบไม่ได้! เลข ${firstBlock.val} กับเลข ${clickedBlock.val} ไม่เหมือนกัน (ต้องใช้ตัวเลขเดียวกันครบ 3 ตัว)`, 'error');
+          state.selectedIds = [blockId];
+          renderAssemblerUI(false);
+          return;
+        }
+      }
+
+      state.selectedIds.push(blockId);
+
+      if (state.selectedIds.length < 3) {
+        const need = 3 - state.selectedIds.length;
+        setFeedback(`วางเลข ${clickedBlock.val} บนแท่นแล้ว ${state.selectedIds.length}/3 ชิ้น — เลือกเลข ${clickedBlock.val} เพิ่มอีก ${need} ชิ้น!`);
+        renderAssemblerUI(false);
+      } else {
+        // Complete triple (3 blocks)!
+        const idsToRemove = [...state.selectedIds];
+        fuseTripleBlocks(idsToRemove, clickedBlock.val);
+      }
+    }
+
+    // Drag & Drop handlers
+    function handleBlockDragStart(event, blockId) {
+      event.dataTransfer.setData('text/plain', blockId);
+    }
+
+    function handlePedestalDragOver(event) {
+      event.preventDefault();
+      const zone = document.getElementById('pedestal-dropzone');
+      zone.classList.add('border-teal-400', 'bg-violet-900/60');
+    }
+
+    function handlePedestalDragLeave(event) {
+      const zone = document.getElementById('pedestal-dropzone');
+      zone.classList.remove('border-teal-400', 'bg-violet-900/60');
+    }
+
+    function handlePedestalDrop(event) {
+      event.preventDefault();
+      handlePedestalDragLeave(event);
+      const droppedId = event.dataTransfer.getData('text/plain');
+      if (!droppedId) return;
+      toggleBlockSelection(droppedId);
+    }
+
+    function fuseTripleBlocks(ids, primeVal) {
+      state.conveyorBlocks = state.conveyorBlocks.filter(b => !ids.includes(b.id));
+      state.selectedIds = [];
+      state.outsideTriples.push(primeVal);
+
+      // Animate pedestal pulse
+      const ped = document.getElementById('pedestal-dropzone');
+      if (ped) {
+        ped.classList.remove('cube-fuse-active');
+        void ped.offsetWidth;
+        ped.classList.add('cube-fuse-active');
+      }
+
+      if (!hasAnyTripleRemaining()) {
+        if (state.conveyorBlocks.length === 0) {
+          const signStr = state.isNegative ? '-' : '';
+          const prod = state.outsideTriples.reduce((a, b) => a * b, 1);
+          setFeedback(`🎉 สำเร็จครบทุกกลุ่ม! ได้ลูกบาศก์ครบพอดี คำตอบคือ ${signStr}${prod} (กำลังสามสมบูรณ์)`, 'success');
+        } else {
+          const remVals = state.conveyorBlocks.map(b => b.val).join(', ');
+          setFeedback(`✅ ประกอบลูกบาศก์เลข ${primeVal} สำเร็จ! เหลือตัวที่ไม่ครบ 3 (${remVals}) กดปุ่ม "เก็บตัวไม่ครบ 3 เข้าในกรณฑ์" เพื่อสรุปผล`, 'success');
+        }
+      } else {
+        setFeedback(`✅ รวมร่าง (${primeVal} × ${primeVal} × ${primeVal}) เป็นลูกบาศก์ 1 × 1 × 1 สำเร็จ! ดีดเลข ${primeVal} ออกมานอกกรณฑ์`, 'success');
+      }
+
+      renderAssemblerUI(false);
+    }
+
+    function parkRemainingSingles() {
+      stopAutoTimer();
+      if (hasAnyTripleRemaining()) {
+        setFeedback('⚠️ ยังมีกลุ่มตัวประกอบที่ครบ 3 ตัวเหลืออยู่บนสายพาน กรุณารวมให้ครบก่อนเก็บตัวที่เหลือเข้าในกรณฑ์', 'error');
+        return;
+      }
+      if (state.conveyorBlocks.length === 0) {
+        setFeedback('ไม่มีบล็อกตัวประกอบเหลือค้างบนสายพานแล้ว');
+        return;
+      }
+      state.conveyorBlocks.forEach(b => state.insideSingles.push(b.val));
+      state.conveyorBlocks = [];
+      state.selectedIds = [];
+      setFeedback('✅ เก็บตัวประกอบที่รวมไม่ครบ 3 ตัวเข้าไว้ภายในเครื่องหมายกรณฑ์ที่สามเรียบร้อยแล้ว!', 'success');
+      renderAssemblerUI(false);
+    }
+
+    function autoAssembleAnimated() {
+      if (state.autoTimer || state.isZero || state.isOne) return;
+
+      // If already completed, reset first
+      if (!hasAnyTripleRemaining() && state.conveyorBlocks.length === 0) {
+        loadAssemblerNumber(state.n);
+      }
+
+      const btn = document.getElementById('btn-auto-assemble');
+      btn.disabled = true;
+      btn.classList.add('opacity-60', 'cursor-not-allowed');
+
+      const stepAuto = () => {
+        // Find first triple of identical primes
+        const byVal = {};
+        let foundTripleIds = null;
+        let foundVal = null;
+
+        for (const b of state.conveyorBlocks) {
+          byVal[b.val] = byVal[b.val] || [];
+          byVal[b.val].push(b.id);
+          if (byVal[b.val].length === 3) {
+            foundTripleIds = byVal[b.val];
+            foundVal = b.val;
+            break;
+          }
+        }
+
+        if (foundTripleIds) {
+          fuseTripleBlocks(foundTripleIds, foundVal);
+        } else {
+          if (state.conveyorBlocks.length > 0) {
+            state.conveyorBlocks.forEach(b => state.insideSingles.push(b.val));
+            state.conveyorBlocks = [];
+            state.selectedIds = [];
+            setFeedback('✅ จัดกลุ่มอัตโนมัติเสร็จสมบูรณ์! ตัวที่ไม่ครบ 3 ถูกจัดเก็บไว้ภายในกรณฑ์ที่สาม', 'success');
+            renderAssemblerUI(false);
+          }
+          stopAutoTimer();
+        }
+      };
+
+      stepAuto();
+      if (hasAnyTripleRemaining() || state.conveyorBlocks.length > 0) {
+        state.autoTimer = setInterval(stepAuto, 720);
+      } else {
+        stopAutoTimer();
+      }
+    }
+
+    // Draw 3D Isometric Cube Preview inside Pedestal
+    function drawMini3DCube(filledCount, primeVal) {
+      const canvas = document.getElementById('mini-cube-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const cx = W / 2;
+      const cy = H / 2 + 4;
+      const s = 22; // isometric edge length
+
+      // Isometric projection helper
+      const iso = (x, y, z) => ({
+        x: cx + (x - z) * Math.cos(Math.PI / 6) * s,
+        y: cy + (x + z) * Math.sin(Math.PI / 6) * s - y * s,
+      });
+
+      const theme = primeVal ? getPrimeBlockColors(primeVal) : { hex: '#64748b' };
+      const activeColor = theme.hex;
+
+      // Draw 3 layers/slices representing the 3 factors coming together into a 1x1x1 cube
+      const vertices = {
+        p000: iso(-0.5, -0.5, -0.5),
+        p100: iso( 0.5, -0.5, -0.5),
+        p110: iso( 0.5,  0.5, -0.5),
+        p010: iso(-0.5,  0.5, -0.5),
+        p001: iso(-0.5, -0.5,  0.5),
+        p101: iso( 0.5, -0.5,  0.5),
+        p111: iso( 0.5,  0.5,  0.5),
+        p011: iso(-0.5,  0.5,  0.5),
+      };
+
+      const drawPoly = (pts, fill, stroke, dashed = false) => {
+        ctx.beginPath();
+        pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        ctx.closePath();
+        ctx.setLineDash(dashed ? [3, 3] : []);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      };
+
+      // Wireframe container
+      const alpha = filledCount === 0 ? 0.06 : (filledCount === 1 ? 0.16 : (filledCount === 2 ? 0.28 : 0.45));
+      const strokeCol = filledCount > 0 ? activeColor : '#475569';
+      const isDashed = filledCount < 3;
+
+      // Left face
+      drawPoly([vertices.p001, vertices.p101, vertices.p111, vertices.p011], `rgba(148, 163, 184, ${alpha})`, strokeCol, isDashed);
+      // Right face
+      drawPoly([vertices.p101, vertices.p100, vertices.p110, vertices.p111], `rgba(100, 116, 139, ${alpha})`, strokeCol, isDashed);
+      // Top face
+      drawPoly([vertices.p011, vertices.p111, vertices.p110, vertices.p010], `rgba(226, 232, 240, ${alpha + 0.08})`, strokeCol, isDashed);
+
+      ctx.setLineDash([]);
+      ctx.fillStyle = filledCount > 0 ? '#ffffff' : '#94a3b8';
+      ctx.font = 'bold 12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(filledCount > 0 ? `${filledCount}/3` : '0/3', cx, cy + 4);
+    }
+
+    function renderAssemblerUI(animateDrop) {
+      const conveyorEl = document.getElementById('conveyor-blocks');
+      const outsideZone = document.getElementById('output-outside-zone');
+      const insideZone = document.getElementById('output-inside-zone');
+      const statusBadge = document.getElementById('badge-assembler-status');
+
+      // 1. Render Conveyor Blocks
+      if (state.isZero || state.isOne) {
+        conveyorEl.innerHTML = `<span class="text-xs sm:text-sm text-slate-400 font-sarabun">ไม่จำเป็นต้องแยกตัวประกอบเพิ่มเติม</span>`;
+      } else if (state.conveyorBlocks.length === 0) {
+        conveyorEl.innerHTML = `<span class="text-xs sm:text-sm text-slate-500 font-sarabun">สายพานว่างเปล่า (จัดกลุ่มครบทั้งหมดแล้ว)</span>`;
+      } else {
+        conveyorEl.innerHTML = state.conveyorBlocks.map((blk, idx) => {
+          const isSelected = state.selectedIds.includes(blk.id);
+          const theme = getPrimeBlockColors(blk.val);
+          const ringCls = isSelected ? 'ring-4 ring-yellow-300 scale-110' : 'hover:scale-105';
+          const dropCls = animateDrop ? 'block-drop' : '';
+          const delayStyle = animateDrop ? `style="animation-delay: ${idx * 55}ms"` : '';
+
+          return `
+            <button type="button"
+              draggable="true"
+              ondragstart="handleBlockDragStart(event, '${blk.id}')"
+              onclick="toggleBlockSelection('${blk.id}')"
+              ${delayStyle}
+              class="w-12 h-12 sm:w-13 sm:h-13 rounded-2xl bg-gradient-to-br ${theme.bg} border-2 flex items-center justify-center font-mono text-lg sm:text-xl font-bold shadow-lg cursor-pointer transition-transform ${ringCls} ${dropCls}"
+              title="คลิกหรือลากเลข ${blk.val}">
+              ${blk.val}
+            </button>
+          `;
+        }).join('');
+      }
+
+      // 2. Render Pedestal 3 Slots
+      const selectedBlocks = state.selectedIds.map(id => state.conveyorBlocks.find(b => b.id === id)).filter(Boolean);
+      for (let i = 1; i <= 3; i++) {
+        const slotEl = document.getElementById(`cube-slot-${i}`);
+        const blk = selectedBlocks[i - 1];
+        if (blk) {
+          const theme = getPrimeBlockColors(blk.val);
+          slotEl.className = `w-12 h-12 rounded-xl bg-gradient-to-br ${theme.bg} border-2 flex items-center justify-center font-mono text-lg font-bold shadow-md`;
+          slotEl.textContent = blk.val;
+        } else {
+          slotEl.className = 'w-12 h-12 rounded-xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex items-center justify-center font-mono text-lg font-bold text-slate-500';
+          slotEl.textContent = '?';
+        }
+      }
+
+      // Update Mini 3D Cube Preview & Caption
+      const activePrime = selectedBlocks.length > 0 ? selectedBlocks[0].val : (state.outsideTriples.length > 0 ? state.outsideTriples[state.outsideTriples.length - 1] : null);
+      const displayCount = selectedBlocks.length > 0 ? selectedBlocks.length : (state.outsideTriples.length > 0 ? 3 : 0);
+      drawMini3DCube(displayCount, activePrime);
+
+      const pedCaption = document.getElementById('pedestal-cube-caption');
+      if (selectedBlocks.length > 0) {
+        pedCaption.innerHTML = `กำลังประกอบลูกบาศก์ของเลข <strong>${selectedBlocks[0].val}</strong> (${selectedBlocks.length}/3 ชิ้น) ต้องการอีก <strong>${3 - selectedBlocks.length} ชิ้น</strong>`;
+      } else if (state.outsideTriples.length > 0) {
+        const lastP = state.outsideTriples[state.outsideTriples.length - 1];
+        pedCaption.innerHTML = `ประกอบลูกบาศก์ $1 \\times 1 \\times 1$ ของเลข <strong>${lastP}</strong> สำเร็จและดีดออกนอกกรณฑ์แล้ว!`;
+      } else {
+        pedCaption.innerHTML = `ใส่บล็อกตัวประกอบเฉพาะที่เหมือนกันให้ครบ <strong>3 ชิ้น</strong> เพื่อสร้างลูกบาศก์ขนาด $1 \\times 1 \\times 1$`;
+      }
+      renderMathIn(pedCaption);
+
+      // 3. Render Outside Zone (Sign + Ejected Triples)
+      const outsideProd = state.outsideTriples.reduce((acc, v) => acc * v, 1);
+      const signedOutsideVal = state.isZero ? 0 : (state.isNegative ? -outsideProd : outsideProd);
+      document.getElementById('outside-val-badge').textContent = `ค่าหน้ากรณฑ์ = ${signedOutsideVal}`;
+
+      let outsideHTML = '';
+      if (state.isNegative && !state.isZero) {
+        outsideHTML += `
+          <span class="w-10 h-10 rounded-xl bg-rose-500 text-white font-mono font-bold text-xl flex items-center justify-center shadow sign-slide-out" title="เครื่องหมายลบที่ดึงออกมาไว้หน้ากรณฑ์">
+            −
+          </span>
+        `;
+      }
+
+      if (state.isZero) {
+        outsideHTML = `<span class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-mono font-bold text-lg flex items-center justify-center shadow">0</span>`;
+      } else if (state.outsideTriples.length === 0) {
+        outsideHTML += `<span class="text-xs text-slate-400 font-sarabun">${state.isNegative ? 'เครื่องหมายลบอยู่หน้ากรณฑ์ (รอชุดลูกบาศก์)' : 'ยังไม่มีลูกบาศก์หลุดออกมา (สัมประสิทธิ์ = 1)'}</span>`;
+      } else {
+        state.outsideTriples.forEach((val, idx) => {
+          if (idx > 0) {
+            outsideHTML += `<span class="text-teal-400 font-bold">×</span>`;
+          }
+          outsideHTML += `
+            <span class="w-10 h-10 rounded-xl bg-teal-400 text-slate-950 font-mono font-bold text-lg flex items-center justify-center shadow eject-pop">
+              ${val}
+            </span>
+          `;
+        });
+      }
+      outsideZone.innerHTML = outsideHTML;
+
+      // 4. Render Inside Zone (Unmatched Singles)
+      const insideProd = state.insideSingles.reduce((acc, v) => acc * v, 1);
+      document.getElementById('inside-val-badge').textContent = `ค่าในกรณฑ์ = ${insideProd}`;
+
+      if (state.insideSingles.length === 0) {
+        insideZone.innerHTML = `<span class="text-xs text-slate-500 font-sarabun">ตัวประกอบที่เหลือไม่ครบ 3 ตัว</span>`;
+      } else {
+        insideZone.innerHTML = state.insideSingles.map((val, idx) => `
+          ${idx > 0 ? '<span class="text-amber-400 font-bold">×</span>' : ''}
+          <span class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-mono font-bold text-lg flex items-center justify-center shadow eject-pop">
+            ${val}
+          </span>
+        `).join('');
+      }
+
+      // 5. Status Badge & Final KaTeX Equation
+      const isComplete = state.isZero || state.isOne || state.conveyorBlocks.length === 0;
+      if (isComplete) {
+        statusBadge.className = 'px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/35 text-teal-200 font-semibold';
+        statusBadge.textContent = 'จัดกลุ่มเสร็จสมบูรณ์';
+      } else if (!hasAnyTripleRemaining()) {
+        statusBadge.className = 'px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-200 font-semibold';
+        statusBadge.textContent = 'ครบทุกชุดแล้ว (เหลือตัวไม่ครบ 3)';
+      } else {
+        statusBadge.className = 'px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 font-semibold';
+        statusBadge.textContent = 'กำลังประกอบชุดละ 3 ตัว';
+      }
+
+      const finalEl = document.getElementById('assembler-final-katex');
+      if (state.isZero) {
+        renderTexToElement(finalEl, `\\sqrt[3]{0} = 0`);
+        return;
+      }
+      if (state.isOne) {
+        const s = state.isNegative ? '-' : '';
+        renderTexToElement(finalEl, `\\sqrt[3]{${state.n}} = ${s}1`);
+        return;
+      }
+
+      const signPrefix = state.isNegative ? '-' : '';
+      const previewInsideList = isComplete
+        ? state.insideSingles
+        : [...state.insideSingles, ...state.conveyorBlocks.map(b => b.val)];
+      const totalInsideVal = previewInsideList.reduce((a, b) => a * b, 1);
+
+      if (totalInsideVal === 1 && state.outsideTriples.length > 0) {
+        const outMult = state.outsideTriples.length > 1
+          ? `${signPrefix}(${state.outsideTriples.join(' \\times ')}) = ${signPrefix}${outsideProd}`
+          : `${signPrefix}${outsideProd}`;
+        renderTexToElement(finalEl, `\\sqrt[3]{${state.n}} = ${outMult}`);
+      } else {
+        const outExpr = state.outsideTriples.length === 0
+          ? signPrefix
+          : (state.outsideTriples.length > 1 ? `${signPrefix}(${state.outsideTriples.join(' \\times ')})` : `${signPrefix}${outsideProd}`);
+        const inExpr = previewInsideList.length > 1 ? previewInsideList.join(' \\times ') : `${totalInsideVal}`;
+        const finalOutsideCoeff = outsideProd === 1 ? signPrefix : `${signPrefix}${outsideProd}`;
+        const finalSimple = `${finalOutsideCoeff}\\sqrt[3]{${totalInsideVal}}`;
+
+        if (state.outsideTriples.length === 0 && previewInsideList.length === 1) {
+          renderTexToElement(finalEl, `\\sqrt[3]{${state.n}} = ${finalSimple}`);
+        } else {
+          renderTexToElement(finalEl, `\\sqrt[3]{${state.n}} = ${outExpr}\\sqrt[3]{${inExpr}} = ${finalSimple}`);
+        }
+      }
+    }
+
+    // ==========================
+    // QUESTIONS & ANSWERS TOGGLES
+    // ==========================
+    function toggleSingleAnswer(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle('hidden');
+      renderMathIn(el);
+    }
+
+    const groupStates = { 'lab-ans': false, 'sum-ans': false };
+    function toggleGroupAnswers(cls) {
+      groupStates[cls] = !groupStates[cls];
+      const open = groupStates[cls];
+      document.querySelectorAll(`.${cls}`).forEach(el => {
+        if (open) {
+          el.classList.remove('hidden');
+          renderMathIn(el);
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    // Initialize on DOMContentLoaded
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('input-n').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') loadFromInput();
+      });
+
+      const katexReady = setInterval(() => {
+        if (typeof katex !== 'undefined' && typeof renderMathInElement === 'function') {
+          clearInterval(katexReady);
+          renderMathIn(document.body);
+          loadAssemblerNumber(-216);
+        }
+      }, 40);
+    });
+  </script>
+</body>
+</html>

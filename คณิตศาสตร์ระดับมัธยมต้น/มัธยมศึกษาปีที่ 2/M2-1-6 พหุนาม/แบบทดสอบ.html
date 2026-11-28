@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง พหุนาม (30 ข้อ)</title>
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- MathJax 3 Configuration -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$']],
+        displayMath: [['$$', '$$']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+      },
+      startup: {
+        typeset: true
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ['Prompt', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+    /* Prevent MathJax inline line-breaks or awkward clipping */
+    mjx-container[jax="CHTML"][display="false"] {
+      display: inline-block;
+      margin: 0 0.12em;
+      vertical-align: middle;
+    }
+    mjx-container[jax="CHTML"][display="true"] {
+      margin: 0.65em 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .option-row {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .option-row:hover {
+      transform: translateX(2px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- HEADER SECTION -->
+  <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-950 text-white border-b border-indigo-800/40 shadow-md">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-heading font-medium mb-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน • ระดับชั้นมัธยมศึกษาตอนต้น
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white">
+            แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง พหุนาม
+          </h1>
+          <p class="mt-2 text-indigo-200 text-sm sm:text-base max-w-2xl">
+            ข้อสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ ครอบคลุมระดับความยาก (ง่าย / กลาง / ยาก) และการวัดผลด้าน K, P, A ครบทุกตัวชี้วัด
+          </p>
+        </div>
+
+        <!-- Quick Stats Card -->
+        <div class="grid grid-cols-3 gap-2.5 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 shrink-0">
+          <div class="text-center px-3 py-1.5 rounded-xl bg-white/10">
+            <div class="text-xs text-indigo-200 font-heading">ทำแล้ว</div>
+            <div id="answeredStat" class="text-lg sm:text-xl font-heading font-bold text-white mt-0.5">0 / 30</div>
+          </div>
+          <div class="text-center px-3 py-1.5 rounded-xl bg-white/10">
+            <div class="text-xs text-indigo-200 font-heading">คะแนนรวม</div>
+            <div id="scoreStat" class="text-lg sm:text-xl font-heading font-bold text-emerald-300 mt-0.5">- / 30</div>
+          </div>
+          <div class="text-center px-3 py-1.5 rounded-xl bg-white/10">
+            <div class="text-xs text-indigo-200 font-heading">โครงสร้าง</div>
+            <div class="text-xs sm:text-sm font-heading font-semibold text-amber-200 mt-1">K10•P10•A10</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- STICKY CONTROL & FILTER BAR -->
+  <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Filters -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-heading font-semibold text-slate-500 mr-1">กรองข้อสอบ:</span>
+          <select id="filterDiff" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 text-xs sm:text-sm font-heading font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+            <option value="ALL">ทุกระดับความยาก (30 ข้อ)</option>
+            <option value="ง่าย">ระดับง่าย (10 ข้อ)</option>
+            <option value="กลาง">ระดับกลาง (10 ข้อ)</option>
+            <option value="ยาก">ระดับยาก (10 ข้อ)</option>
+          </select>
+
+          <select id="filterDomain" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 text-xs sm:text-sm font-heading font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+            <option value="ALL">ทุกด้าน K / P / A (30 ข้อ)</option>
+            <option value="K">ด้าน K: ความรู้ความเข้าใจ (10 ข้อ)</option>
+            <option value="P">ด้าน P: ทักษะกระบวนการ (10 ข้อ)</option>
+            <option value="A">ด้าน A: คุณลักษณะ/การประยุกต์ (10 ข้อ)</option>
+          </select>
+
+          <select id="filterTopic" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 text-xs sm:text-sm font-heading font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+            <option value="ALL">ทุกตัวชี้วัดการเรียนรู้</option>
+            <option value="เอกนามและดีกรี">เอกนามและดีกรี</option>
+            <option value="การบวกและการลบเอกนาม">การบวกและการลบเอกนาม</option>
+            <option value="พหุนามและการจัดเรียงพจน์">พหุนามและการจัดเรียงพจน์</option>
+            <option value="การบวกและการลบพหุนาม">การบวกและการลบพหุนาม</option>
+            <option value="การคูณเอกนามกับพหุนาม">การคูณเอกนามกับพหุนาม</option>
+            <option value="การคูณพหุนามกับพหุนาม">การคูณพหุนามกับพหุนาม</option>
+            <option value="การหารพหุนามด้วยเอกนาม">การหารพหุนามด้วยเอกนาม</option>
+            <option value="การคูณและหารพหุนาม">การคูณและหารพหุนาม</option>
+            <option value="การคูณและลบพหุนาม">การคูณและลบพหุนาม</option>
+          </select>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="gradeAllBtn" type="button"
+            class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-heading font-semibold shadow-2xs transition cursor-pointer">
+            ✓ ตรวจคำตอบทั้งหมด
+          </button>
+          <button id="toggleAllExpBtn" type="button"
+            class="px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-heading font-semibold transition cursor-pointer">
+            💡 เปิด/ปิดเฉลยทั้งหมด
+          </button>
+          <button id="resetQuizBtn" type="button"
+            class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs sm:text-sm font-heading font-medium transition cursor-pointer">
+            ↺ ล้างคำตอบ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCORE SUMMARY MODAL / BANNER (Hidden until graded) -->
+  <section id="scoreBannerSection" class="hidden">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      <div class="bg-white rounded-2xl border-2 border-indigo-300 shadow-md p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-heading font-bold">
+              สรุปผลการประเมินผลสัมฤทธิ์
+            </span>
+            <h2 id="finalScoreHeadline" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">
+              คะแนนของคุณ: 0 / 30 คะแนน (0%)
+            </h2>
+            <p id="finalScoreFeedback" class="text-slate-600 text-sm sm:text-base mt-1"></p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 text-center">
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="text-xs font-heading text-emerald-700">ระดับง่าย</div>
+              <div id="breakdownEasy" class="text-base font-heading font-bold text-emerald-950 mt-0.5">0/10</div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+              <div class="text-xs font-heading text-amber-700">ระดับกลาง</div>
+              <div id="breakdownMed" class="text-base font-heading font-bold text-amber-950 mt-0.5">0/10</div>
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+              <div class="text-xs font-heading text-rose-700">ระดับยาก</div>
+              <div id="breakdownHard" class="text-base font-heading font-bold text-rose-950 mt-0.5">0/10</div>
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+              <div class="text-xs font-heading text-blue-700">ด้าน K</div>
+              <div id="breakdownK" class="text-base font-heading font-bold text-blue-950 mt-0.5">0/10</div>
+            </div>
+            <div class="p-3 rounded-xl bg-purple-50 border border-purple-200">
+              <div class="text-xs font-heading text-purple-700">ด้าน P</div>
+              <div id="breakdownP" class="text-base font-heading font-bold text-purple-950 mt-0.5">0/10</div>
+            </div>
+            <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+              <div class="text-xs font-heading text-teal-700">ด้าน A</div>
+              <div id="breakdownA" class="text-base font-heading font-bold text-teal-950 mt-0.5">0/10</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN QUIZ CONTAINER -->
+  <main class="flex-1">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div id="quizContainer" class="space-y-5">
+        <!-- Questions rendered dynamically -->
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-4">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm">
+      <div>แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง พหุนาม (30 ข้อ • K/P/A ครบทุกตัวชี้วัด)</div>
+      <div class="text-slate-500">แสดงผลสมการคณิตศาสตร์ด้วย MathJax 3</div>
+    </div>
+  </footer>
+
+  <script>
+    const QUESTIONS = [{"num": 1, "diff": "ง่าย", "domain": "K", "topic": "เอกนามและดีกรี", "q": "ข้อใดต่อไปนี้ <strong>เป็นเอกนาม</strong>", "opts": ["$3x^{-2}$", "$-7x^3y^2$", "$\\frac{4}{x} + 1$", "$2\\sqrt{x}$"], "ans": 1, "exp": "<strong>แนวคิด:</strong> เอกนามคือนิพจน์ที่เขียนในรูปการคูณของค่าคงตัวกับตัวแปรตั้งแต่หนึ่งตัวขึ้นไป โดยเลขชี้กำลังของตัวแปรแต่ละตัวต้องเป็นศูนย์หรือจำนวนเต็มบวก<br>• ตัวเลือก ก. มีเลขชี้กำลังติดลบ ($-2$)<br>• ตัวเลือก ข. $-7x^3y^2$ มีค่าคงตัว $-7$ และเลขชี้กำลังของ $x, y$ เป็น $3, 2$ ซึ่งเป็นจำนวนเต็มบวก จึง<strong>เป็นเอกนาม</strong><br>• ตัวเลือก ค. มีตัวแปรเป็นตัวส่วน ($4x^{-1}$) และมี 2 พจน์<br>• ตัวเลือก ง. $\\sqrt{x} = x^{\\frac{1}{2}}$ มีเลขชี้กำลังเป็นเศษส่วน"}, {"num": 2, "diff": "ง่าย", "domain": "K", "topic": "เอกนามและดีกรี", "q": "เอกนาม $-9a^4b^2c$ มีสัมประสิทธิ์และดีกรีตรงกับข้อใด", "opts": ["สัมประสิทธิ์คือ $-9$ และดีกรีคือ $6$", "สัมประสิทธิ์คือ $-9$ และดีกรีคือ $7$", "สัมประสิทธิ์คือ $9$ และดีกรีคือ $6$", "สัมประสิทธิ์คือ $-9$ และดีกรีคือ $4$"], "ans": 1, "exp": "<strong>แนวคิด:</strong><br>1. <strong>สัมประสิทธิ์</strong> คือส่วนที่เป็นค่าคงตัวของเอกนาม ซึ่งเท่ากับ $-9$<br>2. <strong>ดีกรีของเอกนาม</strong> คือผลบวกของเลขชี้กำลังของตัวแปรทั้งหมดในเอกนามนั้น (ตัวแปร $c$ มีเลขชี้กำลังเป็น $1$)<br>ดังนั้น ดีกรี $= 4 + 2 + 1 = 7$"}, {"num": 3, "diff": "ง่าย", "domain": "K", "topic": "การบวกและการลบเอกนาม", "q": "เอกนามในข้อใด <strong>คล้ายกัน</strong> กับ $-5x^2y^3$", "opts": ["$-5x^3y^2$", "$5x^2y$", "$8y^3x^2$", "$2xy^3$"], "ans": 2, "exp": "<strong>แนวคิด:</strong> เอกนามคล้ายต้องมีตัวแปรชุดเดียวกันและเลขชี้กำลังของตัวแปรแต่ละตัวเท่ากัน (ลำดับการคูณสลับที่ได้)<br>พิจารณา $8y^3x^2 = 8x^2y^3$ มีตัวแปร $x^2$ และ $y^3$ เหมือนกับ $-5x^2y^3$ ทุกประการ"}, {"num": 4, "diff": "ง่าย", "domain": "P", "topic": "การบวกและการลบเอกนาม", "q": "จงหาผลลัพธ์ของ $7x^2y + (-11x^2y) + 3x^2y$", "opts": ["$-x^2y$", "$x^2y$", "$-21x^2y$", "$-x^6y^3$"], "ans": 0, "exp": "<strong>แนวคิด:</strong> เนื่องจากทุกพจน์เป็นเอกนามคล้ายที่มีส่วนของตัวแปรคือ $x^2y$ จึงนำสัมประสิทธิ์มาบวกกัน:<br>$$7x^2y + (-11x^2y) + 3x^2y = [7 + (-11) + 3]x^2y = (-4 + 3)x^2y = -1x^2y = -x^2y$$"}, {"num": 5, "diff": "ง่าย", "domain": "K", "topic": "พหุนามและการจัดเรียงพจน์", "q": "พหุนาม $4x^3 - 7x^5 + 2x^2 - 9$ มีดีกรีของพหุนามเท่ากับเท่าใด", "opts": ["$3$", "$4$", "$5$", "$10$"], "ans": 2, "exp": "<strong>แนวคิด:</strong> พหุนามนี้อยู่ในรูปผลสำเร็จแล้ว ดีกรีของแต่ละพจน์คือ:<br>• $4x^3$ มีดีกรี $3$<br>• $-7x^5$ มีดีกรี $5$<br>• $2x^2$ มีดีกรี $2$<br>• $-9$ มีดีกรี $0$<br>ดีกรีของพหุนามคือดีกรีสูงสุดของพจน์ในพหุนามนั้น ซึ่งเท่ากับ $5$"}, {"num": 6, "diff": "ง่าย", "domain": "P", "topic": "พหุนามและการจัดเรียงพจน์", "q": "ข้อใดเขียนพหุนาม $5x - 3x^3 + 8 - 2x + 4x^3$ ในรูปผลสำเร็จและเรียงดีกรีจากมากไปน้อยได้ถูกต้อง", "opts": ["$x^3 + 3x + 8$", "$7x^3 + 7x + 8$", "$x^3 + 7x + 8$", "$8 + 3x + x^3$"], "ans": 0, "exp": "<strong>แนวคิด:</strong> จับกลุ่มพจน์ที่คล้ายกันแล้วยุบรวม:<br>$$(-3x^3 + 4x^3) + (5x - 2x) + 8 = x^3 + 3x + 8$$<br>เรียงลำดับดีกรีจากมากไปน้อย ($3 \\rightarrow 1 \\rightarrow 0$) ได้ $x^3 + 3x + 8$"}, {"num": 7, "diff": "ง่าย", "domain": "P", "topic": "การบวกและการลบพหุนาม", "q": "จงหาผลบวกของ $(3x^2 - 4x + 5) + (2x^2 + 6x - 9)$", "opts": ["$5x^2 + 2x - 4$", "$5x^2 - 10x - 4$", "$5x^2 + 2x + 14$", "$6x^2 + 2x - 4$"], "ans": 0, "exp": "<strong>แนวคิด:</strong> ถอดวงเล็บแล้วรวมพจน์ที่คล้ายกัน:<br>$$(3x^2 + 2x^2) + (-4x + 6x) + (5 - 9) = 5x^2 + 2x - 4$$"}, {"num": 8, "diff": "ง่าย", "domain": "P", "topic": "การคูณเอกนามกับพหุนาม", "q": "จงหาผลคูณของ $3x(2x^2 - 5x + 1)$", "opts": ["$6x^3 - 15x^2 + 3x$", "$6x^2 - 15x + 3$", "$5x^3 - 2x^2 + 4x$", "$6x^3 - 5x + 1$"], "ans": 0, "exp": "<strong>แนวคิด:</strong> ใช้สมบัติการแจกแจงคูณ $3x$ เข้าไปทุกพจน์:<br>$$3x(2x^2 - 5x + 1) = (3x)(2x^2) + (3x)(-5x) + (3x)(1) = 6x^{1+2} - 15x^{1+1} + 3x = 6x^3 - 15x^2 + 3x$$"}, {"num": 9, "diff": "ง่าย", "domain": "P", "topic": "การหารพหุนามด้วยเอกนาม", "q": "จงหาผลหารของ $\\frac{12x^4 - 8x^3 + 4x^2}{4x^2}$", "opts": ["$3x^2 - 2x$", "$3x^2 - 2x + 1$", "$3x^2 - 2x + 4$", "$8x^2 - 4x + 1$"], "ans": 1, "exp": "<strong>แนวคิด:</strong> แยกตัวส่วนหารทีละพจน์:<br>$$\\frac{12x^4}{4x^2} - \\frac{8x^3}{4x^2} + \\frac{4x^2}{4x^2} = 3x^{4-2} - 2x^{3-2} + 1 = 3x^2 - 2x + 1$$<br><em>หมายเหตุ: พจน์สุดท้าย $\\frac{4x^2}{4x^2} = 1$ ไม่ใช่ $0$</em>"}, {"num": 10, "diff": "ง่าย", "domain": "A", "topic": "เอกนามและดีกรี", "q": "ในการอธิบายให้เพื่อนเข้าใจว่าเหตุใดเลข $0$ จึงเป็นเอกนามที่ไม่กล่าวถึงดีกรี ข้อความใดให้เหตุผลทางคณิตศาสตร์ได้ถูกต้องและเหมาะสมที่สุด", "opts": ["เพราะเลข $0$ ไม่มีตัวแปรเขียนกำกับอยู่เลย จึงถือว่ามีดีกรีเท่ากับ $0$ เสมอ", "เพราะ $0 = 0 \\cdot x^1 = 0 \\cdot x^2 = 0 \\cdot x^n$ สามารถเขียนเลขชี้กำลังเป็นจำนวนเต็มบวกใด ๆ ก็ได้ จึงระบุค่าดีกรีที่แน่นอนไม่ได้", "เพราะเลข $0$ ไม่ใช่จำนวนจริง จึงไม่อยู่ในนิยามของเอกนาม", "เพราะเลข $0$ มีสัมประสิทธิ์เป็นลบเมื่อนำไปบวกกับพหุนามอื่น"], "ans": 1, "exp": "<strong>แนวคิด:</strong> เนื่องจาก $0$ คูณกับ $x^n$ (เมื่อ $n$ เป็นจำนวนเต็มบวกหรือศูนย์ใด ๆ) ย่อมได้ผลลัพธ์เท่ากับ $0$ เสมอ ทำให้เลขชี้กำลังของตัวแปรไม่คงที่ จึงไม่กล่าวถึงดีกรีของเอกนาม $0$ (ต่างจากค่าคงตัวที่ไม่ใช่ศูนย์ เช่น $7 = 7x^0$ ที่มีดีกรีเป็น $0$)"}, {"num": 11, "diff": "กลาง", "domain": "P", "topic": "การบวกและการลบพหุนาม", "q": "จงหาผลลบของ $(6x^2 - 3x + 4) - (2x^2 - 7x + 9)$", "opts": ["$4x^2 - 10x + 13$", "$4x^2 + 4x - 5$", "$4x^2 - 10x - 5$", "$4x^2 + 4x + 13$"], "ans": 1, "exp": "<strong>แนวคิด:</strong> กระจายเครื่องหมายลบเข้าทุกพจน์ในวงเล็บหลัง:<br>$$(6x^2 - 3x + 4) + (-2x^2 + 7x - 9)$$<br>$$= (6x^2 - 2x^2) + (-3x + 7x) + (4 - 9) = 4x^2 + 4x - 5$$"}, {"num": 12, "diff": "กลาง", "domain": "P", "topic": "การคูณพหุนามกับพหุนาม", "q": "จงหาผลคูณของ $(2x - 3)(3x + 4)$", "opts": ["$6x^2 - x - 12$", "$6x^2 + x - 12$", "$6x^2 - 17x - 12$", "$6x^2 - 12$"], "ans": 0, "exp": "<strong>แนวคิด:</strong> ใช้หลักการคูณทวินามกับทวินาม (FOIL):<br>$$(2x)(3x) + (2x)(4) + (-3)(3x) + (-3)(4)$$<br>$$= 6x^2 + 8x - 9x - 12 = 6x^2 - x - 12$$"}, {"num": 13, "diff": "กลาง", "domain": "P", "topic": "การหารพหุนามด้วยเอกนาม", "q": "จงหาผลหารของ $(18a^3b^2 - 12a^2b^3 + 6a^2b^2) \\div (-6a^2b^2)$", "opts": ["$-3a + 2b - 1$", "$3a - 2b + 1$", "$-3a - 2b - 1$", "$-3a + 2b$"], "ans": 0, "exp": "<strong>แนวคิด:</strong> หารทีละพจน์ด้วย $-6a^2b^2$ (เครื่องหมายทุกพจน์จะเปลี่ยนเป็นตรงกันข้าม):<br>$$\\frac{18a^3b^2}{-6a^2b^2} + \\frac{-12a^2b^3}{-6a^2b^2} + \\frac{6a^2b^2}{-6a^2b^2} = -3a + 2b - 1$$"}, {"num": 14, "diff": "กลาง", "domain": "K", "topic": "พหุนามและการจัดเรียงพจน์", "q": "ข้อใดกล่าวถูกต้องเกี่ยวกับพหุนาม $5x^4 - 3x^2y^3 + 7y^4 - 5x^4 + 2$", "opts": ["เป็นพหุนามในรูปผลสำเร็จแล้ว และมีดีกรีเท่ากับ $4$", "เมื่อเขียนในรูปผลสำเร็จ จะมีดีกรีของพหุนามเท่ากับ $5$", "เมื่อเขียนในรูปผลสำเร็จ จะมีจำนวน $5$ พจน์", "พจน์ $-3x^2y^3$ มีดีกรีเท่ากับ $3$"], "ans": 1, "exp": "<strong>แนวคิด:</strong> ยุบรวมพจน์คล้าย $5x^4 - 5x^4 = 0$ จะได้พหุนามในรูปผลสำเร็จคือ $-3x^2y^3 + 7y^4 + 2$ (มี 3 พจน์)<br>พิจารณาดีกรีของแต่ละพจน์: $-3x^2y^3$ มีดีกรี $2 + 3 = 5$, $7y^4$ มีดีกรี $4$, และ $2$ มีดีกรี $0$ ดังนั้นดีกรีสูงสุดของพหุนามคือ $5$"}, {"num": 15, "diff": "กลาง", "domain": "K", "topic": "การคูณพหุนามกับพหุนาม", "q": "กำหนดให้ $P(x)$ เป็นพหุนามดีกรี $3$ และ $Q(x)$ เป็นพหุนามดีกรี $4$ ข้อใดกล่าวถูกต้องเกี่ยวกับดีกรีของ $P(x) + Q(x)$ และ $P(x) \\cdot Q(x)$", "opts": ["$P(x) + Q(x)$ มีดีกรี $7$ และ $P(x) \\cdot Q(x)$ มีดีกรี $12$", "$P(x) + Q(x)$ มีดีกรีไม่เกิน $4$ และ $P(x) \\cdot Q(x)$ มีดีกรี $7$", "$P(x) + Q(x)$ มีดีกรี $4$ และ $P(x) \\cdot Q(x)$ มีดีกรี $12$", "$P(x) + Q(x)$ มีดีกรี $3$ และ $P(x) \\cdot Q(x)$ มีดีกรี $7$"], "ans": 1, "exp": "<strong>แนวคิด:</strong><br>• <strong>การบวกพหุนาม:</strong> พจน์ดีกรีสูงสุดไม่เพิ่มขึ้น ดีกรีของผลบวกจะไม่เกินดีกรีสูงสุดของตัวตั้งและตัวบวก คือ $\\max(3, 4) = 4$<br>• <strong>การคูณพหุนาม:</strong> พจน์ดีกรีสูงสุดเกิดจากการคูณพจน์ดีกรี $3$ กับดีกรี $4$ ซึ่งนำเลขชี้กำลังมาบวกกัน ได้ดีกรี $3 + 4 = 7$"}, {"num": 16, "diff": "กลาง", "domain": "K", "topic": "การหารพหุนามด้วยเอกนาม", "q": "ข้อใดต่อไปนี้ <strong>หารไม่ลงตัว</strong> (ผลหารที่ได้ไม่เป็นพหุนาม)", "opts": ["$(10x^4 - 5x^2) \\div 5x^2$", "$(6x^3y^2 + 9x^2y^3) \\div 3xy$", "$(8x^3 + 4x) \\div 2x^2$", "$(7a^3 - 7a^2) \\div (-7a^2)$"], "ans": 2, "exp": "<strong>แนวคิด:</strong> ตรวจสอบตัวเลือก ค. $\\frac{8x^3 + 4x}{2x^2} = \\frac{8x^3}{2x^2} + \\frac{4x}{2x^2} = 4x + 2x^{-1} = 4x + \\frac{2}{x}$<br>พจน์หลังมีเลขชี้กำลังติดลบ ($-1$) จึง<strong>ไม่เป็นพหุนาม</strong> (หารไม่ลงตัว)"}, {"num": 17, "diff": "กลาง", "domain": "A", "topic": "การบวกและการลบพหุนาม", "q": "นักเรียนคนหนึ่งหาผลลบ $(5x^2 + 3x - 2) - (2x^2 - 4x + 6)$ ได้คำตอบเป็น $3x^2 - x + 4$ ข้อใดวิเคราะห์สาเหตุความผิดพลาดของนักเรียนคนนี้ได้ถูกต้องที่สุด", "opts": ["นักเรียนนำสัมประสิทธิ์ของพจน์แรกมาคูณกันแทนที่จะนำมาลบกัน", "นักเรียนเปลี่ยนเครื่องหมายเฉพาะพจน์แรกในวงเล็บตัวลบ แต่ลืมกระจายเครื่องหมายลบเข้าพจน์กลางและพจน์ท้าย", "นักเรียนเรียงดีกรีของพหุนามจากน้อยไปมากผิดลำดับ", "นักเรียนรวมพจน์ที่ไม่คล้ายกันเข้าด้วยกัน"], "ans": 1, "exp": "<strong>แนวคิด:</strong> สังเกตคำตอบที่ผิด: $5x^2 - 2x^2 = 3x^2$ (ถูก), แต่ $3x - 4x = -x$ และ $-2 + 6 = +4$ แสดงว่านักเรียนถอดวงเล็บเป็น $5x^2 + 3x - 2 - 2x^2 - 4x + 6$ โดยลืมเปลี่ยนเครื่องหมายหน้า $-4x$ และ $+6$"}, {"num": 18, "diff": "กลาง", "domain": "A", "topic": "การบวกและการลบพหุนาม", "q": "สวนสาธารณะรูปสี่เหลี่ยมผืนผ้ามีด้านกว้างยาว $2x + 3$ เมตร และด้านยาวยาว $4x - 1$ เมตร ข้อใดคือความยาวรอบรูปของสวนแห่งนี้ในรูปพหุนาม", "opts": ["$6x + 2$ เมตร", "$12x + 4$ เมตร", "$8x^2 + 10x - 3$ เมตร", "$12x + 8$ เมตร"], "ans": 1, "exp": "<strong>แนวคิด:</strong> ความยาวรอบรูปสี่เหลี่ยมผืนผ้า $= 2(\\text{กว้าง} + \\text{ยาว})$<br>$$= 2[(2x + 3) + (4x - 1)] = 2(6x + 2) = 12x + 4 \\text{ เมตร}$$"}, {"num": 19, "diff": "กลาง", "domain": "A", "topic": "การคูณพหุนามกับพหุนาม", "q": "กล่องทรงสี่เหลี่ยมมุมฉากมีความกว้าง $x + 1$ หน่วย ความยาว $x + 3$ หน่วย และความสูง $2$ หน่วย ข้อใดคือปริมาตรของกล่องใบนี้", "opts": ["$2x^2 + 8x + 6$ ลูกบาศก์หน่วย", "$x^2 + 4x + 3$ ลูกบาศก์หน่วย", "$2x^2 + 6x + 6$ ลูกบาศก์หน่วย", "$4x + 10$ ลูกบาศก์หน่วย"], "ans": 0, "exp": "<strong>แนวคิด:</strong> ปริมาตร $= \\text{กว้าง} \\times \\text{ยาว} \\times \\text{สูง}$<br>$$= (x + 1)(x + 3)(2) = (x^2 + 4x + 3)(2) = 2x^2 + 8x + 6 \\text{ ลูกบาศก์หน่วย}$$"}, {"num": 20, "diff": "กลาง", "domain": "A", "topic": "การหารพหุนามด้วยเอกนาม", "q": "แผ่นไม้รูปสี่เหลี่ยมผืนผ้ามีพื้นที่ $15x^2 + 10x$ ตารางเซนติเมตร ถ้าด้านกว้างยาว $5x$ เซนติเมตร ด้านยาวของแผ่นไม้จะยาวกว่าด้านกว้างกี่เซนติเมตร", "opts": ["$3x + 2$ เซนติเมตร", "$-2x + 2$ เซนติเมตร", "$2x + 2$ เซนติเมตร", "$10x + 10$ เซนติเมตร"], "ans": 1, "exp": "<strong>แนวคิด:</strong><br>1. หาด้านยาว $= \\frac{\\text{พื้นที่}}{\\text{ด้านกว้าง}} = \\frac{15x^2 + 10x}{5x} = 3x + 2$ เซนติเมตร<br>2. ด้านยาว ยาวกว่า ด้านกว้าง $= (3x + 2) - 5x = -2x + 2$ เซนติเมตร"}, {"num": 21, "diff": "ยาก", "domain": "K", "topic": "เอกนามและดีกรี", "q": "กำหนดให้เอกนาม $A = -4x^{2m-1}y^{n+3}$ มีดีกรีเท่ากับ $12$ และเอกนาม $B = 7x^{m+2}y^{2n-1}$ คล้ายกับเอกนาม $A$ จงหาค่าของ $m + n$", "opts": ["$5$", "$6$", "$7$", "$8$"], "ans": 2, "exp": "<strong>แนวคิด:</strong><br>1. จาก $A$ และ $B$ เป็นเอกนามคล้าย เลขชี้กำลังของตัวแปรแต่ละตัวต้องเท่ากัน:<br>• $2m - 1 = m + 2 \\Rightarrow m = 3$<br>• $n + 3 = 2n - 1 \\Rightarrow n = 4$<br>2. ตรวจสอบดีกรีของ $A$: $(2(3) - 1) + (4 + 3) = 5 + 7 = 12$ (สอดคล้องตามเงื่อนไข)<br>ดังนั้น $m + n = 3 + 4 = 7$"}, {"num": 22, "diff": "ยาก", "domain": "P", "topic": "การบวกและการลบพหุนาม", "q": "กำหนดให้ $A = 3x^2 - 5x + 2$, $B = -2x^2 + 4x - 7$ และ $C = x^2 - 3x - 4$ จงหาพหุนาม $2A - (B - 3C)$", "opts": ["$11x^2 - 23x - 1$", "$5x^2 - 5x + 23$", "$11x^2 - 5x - 1$", "$7x^2 - 23x + 23$"], "ans": 0, "exp": "<strong>แนวคิด:</strong><br>1. หา $2A = 2(3x^2 - 5x + 2) = 6x^2 - 10x + 4$<br>2. หา $3C = 3(x^2 - 3x - 4) = 3x^2 - 9x - 12$<br>3. หา $B - 3C = (-2x^2 + 4x - 7) - (3x^2 - 9x - 12) = -5x^2 + 13x + 5$<br>4. หา $2A - (B - 3C) = (6x^2 - 10x + 4) - (-5x^2 + 13x + 5) = 11x^2 - 23x - 1$"}, {"num": 23, "diff": "ยาก", "domain": "P", "topic": "การคูณและหารพหุนาม", "q": "จงหาพหุนามผลสำเร็จของ $\\frac{(2x - 1)(4x^2 + 2x + 1) + 1}{2x} - (x - 3)(x + 3)$", "opts": ["$3x^2 + 9$", "$3x^2 - 9$", "$5x^2 + 9$", "$3x^2 + 4x + 9$"], "ans": 0, "exp": "<strong>แนวคิด:</strong><br>1. กระจาย $(2x - 1)(4x^2 + 2x + 1) = 8x^3 + 4x^2 + 2x - 4x^2 - 2x - 1 = 8x^3 - 1$<br>2. แทนค่าในเศษส่วน: $\\frac{(8x^3 - 1) + 1}{2x} = \\frac{8x^3}{2x} = 4x^2$<br>3. กระจาย $(x - 3)(x + 3) = x^2 - 9$<br>4. นำมาลบกัน: $4x^2 - (x^2 - 9) = 3x^2 + 9$"}, {"num": 24, "diff": "ยาก", "domain": "K", "topic": "การคูณพหุนามกับพหุนาม", "q": "กำหนดให้ $(x + a)(2x - 5) = 2x^2 + bx - 15$ สำหรับทุกจำนวนจริง $x$ จงหาค่าของ $a^2 - b$", "opts": ["$8$", "$10$", "$12$", "$6$"], "ans": 0, "exp": "<strong>แนวคิด:</strong> กระจายฝั่งซ้าย: $(x + a)(2x - 5) = 2x^2 + (2a - 5)x - 5a$<br>เทียบสัมประสิทธิ์กับ $2x^2 + bx - 15$:<br>• พจน์ค่าคงตัว: $-5a = -15 \\Rightarrow a = 3$<br>• พจน์ $x$: $b = 2a - 5 = 2(3) - 5 = 1$<br>ดังนั้น $a^2 - b = 3^2 - 1 = 9 - 1 = 8$"}, {"num": 25, "diff": "ยาก", "domain": "K", "topic": "การหารพหุนามด้วยเอกนาม", "q": "เมื่อนำพหุนาม $P(x)$ มาหารด้วยเอกนาม $3x^2$ ได้ผลหารคือ $2x^2 - 4x + 1$ และเหลือเศษ $5x - 2$ ข้อใดคือพหุนาม $P(x)$", "opts": ["$6x^4 - 12x^3 + 3x^2 + 5x - 2$", "$6x^4 - 12x^3 + 8x^2 - 2$", "$6x^4 - 4x + 5x - 1$", "$5x^4 - x^3 + 4x^2 + 5x - 2$"], "ans": 0, "exp": "<strong>แนวคิด:</strong> ใช้ความสัมพันธ์ $\\text{ตัวตั้ง} = (\\text{ตัวหาร} \\times \\text{ผลหาร}) + \\text{เศษ}$<br>$$P(x) = 3x^2(2x^2 - 4x + 1) + (5x - 2)$$<br>$$= (6x^4 - 12x^3 + 3x^2) + 5x - 2 = 6x^4 - 12x^3 + 3x^2 + 5x - 2$$"}, {"num": 26, "diff": "ยาก", "domain": "A", "topic": "การคูณเอกนามกับพหุนาม", "q": "เกษตรกรแบ่งที่ดินรูปสี่เหลี่ยมผืนผ้าออกเป็น $3$ แปลงย่อยเรียงต่อกันตามแนวยาว โดยทุกแปลงมีความกว้างเท่ากันคือ $4x$ เมตร และมีความยาวแต่ละแปลงเป็น $2x^2$, $3x$ และ $5$ เมตรตามลำดับ พื้นที่รวมทั้งหมดของที่ดินทั้ง $3$ แปลงมีค่าเท่าใด", "opts": ["$8x^3 + 12x^2 + 20x$ ตารางเมตร", "$6x^3 + 7x^2 + 9x$ ตารางเมตร", "$8x^2 + 12x + 20$ ตารางเมตร", "$8x^3 + 3x + 5$ ตารางเมตร"], "ans": 0, "exp": "<strong>แนวคิด:</strong> ใช้แบบจำลองพื้นที่สี่เหลี่ยมผืนผ้าและการแจกแจง:<br>$$\\text{พื้นที่รวม} = 4x(2x^2 + 3x + 5) = (4x)(2x^2) + (4x)(3x) + (4x)(5) = 8x^3 + 12x^2 + 20x \\text{ ตารางเมตร}$$"}, {"num": 27, "diff": "ยาก", "domain": "A", "topic": "การคูณพหุนามกับพหุนาม", "q": "รูปสี่เหลี่ยมจัตุรัสรูปหนึ่งมีด้านยาวด้านละ $3x - 2$ หน่วย หากขยายความยาวด้านออกไปด้านละ $4$ หน่วย พื้นที่ของรูปสี่เหลี่ยมจัตุรัสใหม่จะเพิ่มขึ้นจากเดิมกี่ตารางหน่วย", "opts": ["$24x$", "$16$", "$24x + 16$", "$9x^2 + 12x + 4$"], "ans": 0, "exp": "<strong>แนวคิด:</strong><br>• พื้นที่เดิม $= (3x - 2)^2 = (3x - 2)(3x - 2) = 9x^2 - 12x + 4$<br>• ด้านใหม่ยาว $(3x - 2) + 4 = 3x + 2$ หน่วย<br>• พื้นที่ใหม่ $= (3x + 2)^2 = (3x + 2)(3x + 2) = 9x^2 + 12x + 4$<br>• พื้นที่ที่เพิ่มขึ้น $= (9x^2 + 12x + 4) - (9x^2 - 12x + 4) = 24x$ ตารางหน่วย"}, {"num": 28, "diff": "ยาก", "domain": "A", "topic": "การหารพหุนามด้วยเอกนาม", "q": "ในการตรวจสอบคำตอบของโจทย์ $\\frac{9x^4 - 6x^3 + 3x^2}{3x^2}$ นักเรียน A ตอบ $3x^2 - 2x$ ส่วนนักเรียน B ตอบ $3x^2 - 2x + 1$ การนำความสัมพันธ์ระหว่างตัวตั้ง ตัวหาร และผลหารมาประยุกต์ใช้ในข้อใดช่วยตัดสินได้ชัดเจนที่สุด", "opts": ["นำ $3x^2$ คูณกับคำตอบของนักเรียน A จะได้ $9x^4 - 6x^3$ ซึ่งขาดพจน์ $+3x^2$ แสดงว่านักเรียน A ลืมหารพจน์สุดท้ายที่ได้ $1$", "นำ $3x^2$ บวกกับคำตอบของนักเรียน B จะได้ตรงกับตัวตั้งพอดี", "ดีกรีของคำตอบนักเรียน B มีค่ามากกว่าดีกรีของตัวตั้ง จึงเป็นคำตอบที่ถูกต้อง", "นำตัวตั้งลบด้วยตัวหารจะเหลือคำตอบของนักเรียน B ทันที"], "ans": 0, "exp": "<strong>แนวคิด:</strong> ใช้ความสัมพันธ์ $\\text{ตัวตั้ง} = \\text{ตัวหาร} \\times \\text{ผลหาร}$<br>• ทดสอบนักเรียน A: $3x^2(3x^2 - 2x) = 9x^4 - 6x^3 \\neq 9x^4 - 6x^3 + 3x^2$ (พจน์ $+3x^2$ หายไป)<br>• ทดสอบนักเรียน B: $3x^2(3x^2 - 2x + 1) = 9x^4 - 6x^3 + 3x^2$ (ตรงกับตัวตั้งทุกพจน์)"}, {"num": 29, "diff": "ยาก", "domain": "A", "topic": "การคูณและลบพหุนาม", "q": "กระดาษรูปสี่เหลี่ยมผืนผ้ากว้าง $3x + 1$ นิ้ว ยาว $4x + 5$ นิ้ว ถูกตัดมุมทั้งสี่ออกเป็นรูปสี่เหลี่ยมจัตุรัสขนาดด้านละ $x$ นิ้ว แล้วพับขึ้นเป็นกล่องเปิดฝา พื้นที่ฐานของกล่องใบนี้เท่ากับกี่ตารางนิ้ว", "opts": ["$2x^2 + 7x + 5$", "$12x^2 + 19x + 5$", "$2x^2 + 5x + 5$", "$3x + 6$"], "ans": 0, "exp": "<strong>แนวคิด:</strong> เมื่อตัดมุมทั้งสี่ออกด้านละ $x$ นิ้ว ทั้งความกว้างและความยาวของฐานกล่องจะลดลงด้านละ $2x$ นิ้ว:<br>• ความกว้างฐานกล่อง $= (3x + 1) - 2x = x + 1$ นิ้ว<br>• ความยาวฐานกล่อง $= (4x + 5) - 2x = 2x + 5$ นิ้ว<br>• พื้นที่ฐานกล่อง $= (x + 1)(2x + 5) = 2x^2 + 5x + 2x + 5 = 2x^2 + 7x + 5$ ตารางนิ้ว"}, {"num": 30, "diff": "ยาก", "domain": "A", "topic": "การคูณพหุนามกับพหุนาม", "q": "ผู้รับเหมาออกแบบทางเดินรอบสระว่ายน้ำรูปสี่เหลี่ยมผืนผ้า โดยสระว่ายน้ำกว้าง $3x$ เมตร ยาว $5x + 2$ เมตร และขอบนอกของทางเดินกว้าง $3x + 4$ เมตร ยาว $5x + 6$ เมตร พื้นที่ของทางเดินรอบสระว่ายน้ำคิดเป็นกี่ตารางเมตร", "opts": ["$32x + 24$", "$32x + 20$", "$15x^2 + 38x + 24$", "$26x + 24$"], "ans": 0, "exp": "<strong>แนวคิด:</strong><br>• พื้นที่ทั้งหมด (รวมทางเดิน) $= (3x + 4)(5x + 6) = 15x^2 + 18x + 20x + 24 = 15x^2 + 38x + 24$<br>• พื้นที่สระว่ายน้ำ $= 3x(5x + 2) = 15x^2 + 6x$<br>• พื้นที่ทางเดิน $= (15x^2 + 38x + 24) - (15x^2 + 6x) = 32x + 24$ ตารางเมตร"}];
+    const THAI_CHOICES = ['ก', 'ข', 'ค', 'ง'];
+
+    // User state
+    const userAnswers = {};      // { num: choiceIndex }
+    const openExplanations = {}; // { num: boolean }
+    let isGraded = false;
+
+    function getDiffBadgeStyle(diff) {
+      if (diff === 'ง่าย') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      if (diff === 'กลาง') return 'bg-amber-100 text-amber-800 border-amber-200';
+      return 'bg-rose-100 text-rose-800 border-rose-200';
+    }
+
+    function getDomainBadgeStyle(domain) {
+      if (domain === 'K') return { cls: 'bg-blue-100 text-blue-800 border-blue-200', label: 'ด้าน K (ความรู้)' };
+      if (domain === 'P') return { cls: 'bg-purple-100 text-purple-800 border-purple-200', label: 'ด้าน P (ทักษะ)' };
+      return { cls: 'bg-teal-100 text-teal-800 border-teal-200', label: 'ด้าน A (คุณลักษณะ/ประยุกต์)' };
+    }
+
+    function typesetMath(targetEl) {
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise(targetEl ? [targetEl] : undefined).catch((err) => console.warn(err));
+      }
+    }
+
+    function updateHeaderStats() {
+      const answeredCount = Object.keys(userAnswers).length;
+      document.getElementById('answeredStat').textContent = `${answeredCount} / 30`;
+
+      if (!isGraded) {
+        document.getElementById('scoreStat').textContent = `- / 30`;
+        document.getElementById('scoreBannerSection').classList.add('hidden');
+      } else {
+        let total = 0;
+        const stats = {
+          'ง่าย': 0, 'กลาง': 0, 'ยาก': 0,
+          'K': 0, 'P': 0, 'A': 0
+        };
+        QUESTIONS.forEach((q) => {
+          if (userAnswers[q.num] === q.ans) {
+            total++;
+            stats[q.diff]++;
+            stats[q.domain]++;
+          }
+        });
+        const pct = ((total / 30) * 100).toFixed(1);
+        document.getElementById('scoreStat').textContent = `${total} / 30`;
+        document.getElementById('scoreBannerSection').classList.remove('hidden');
+        document.getElementById('finalScoreHeadline').textContent = `คะแนนของคุณ: ${total} / 30 คะแนน (${pct}%)`;
+
+        let fb = '';
+        if (total >= 24) fb = 'ยอดเยี่ยมมาก! คุณมีความเข้าใจเรื่องพหุนามอย่างลึกซึ้งทั้งด้านความรู้ ทักษะ และการประยุกต์ใช้';
+        else if (total >= 18) fb = 'ทำได้ดี! ลองเปิดดูเฉลยละเอียดในข้อที่ตอบผิดเพื่อเสริมความแม่นยำยิ่งขึ้น';
+        else fb = 'แนะนำให้เปิดดูขั้นตอนวิธีคิดละเอียดในแต่ละข้อ แล้วทดลองทำใหม่อีกครั้งเพื่อพัฒนาความเข้าใจ';
+        document.getElementById('finalScoreFeedback').textContent = fb;
+
+        document.getElementById('breakdownEasy').textContent = `${stats['ง่าย']}/10`;
+        document.getElementById('breakdownMed').textContent = `${stats['กลาง']}/10`;
+        document.getElementById('breakdownHard').textContent = `${stats['ยาก']}/10`;
+        document.getElementById('breakdownK').textContent = `${stats['K']}/10`;
+        document.getElementById('breakdownP').textContent = `${stats['P']}/10`;
+        document.getElementById('breakdownA').textContent = `${stats['A']}/10`;
+      }
+    }
+
+    function selectChoice(qNum, optIdx) {
+      userAnswers[qNum] = optIdx;
+      renderQuiz();
+    }
+
+    function toggleExplanation(qNum) {
+      openExplanations[qNum] = !openExplanations[qNum];
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      const fDiff = document.getElementById('filterDiff').value;
+      const fDomain = document.getElementById('filterDomain').value;
+      const fTopic = document.getElementById('filterTopic').value;
+
+      const filtered = QUESTIONS.filter((q) => {
+        if (fDiff !== 'ALL' && q.diff !== fDiff) return false;
+        if (fDomain !== 'ALL' && q.domain !== fDomain) return false;
+        if (fTopic !== 'ALL' && q.topic !== fTopic) return false;
+        return true;
+      });
+
+      const container = document.getElementById('quizContainer');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500">
+            ไม่พบข้อสอบที่ตรงกับเงื่อนไขการกรองที่เลือก กรุณาเปลี่ยนตัวกรองด้านบน
+          </div>
+        `;
+        updateHeaderStats();
+        return;
+      }
+
+      container.innerHTML = filtered.map((q) => {
+        const selected = userAnswers[q.num];
+        const isExpOpen = !!openExplanations[q.num];
+        const domBadge = getDomainBadgeStyle(q.domain);
+        const diffCls = getDiffBadgeStyle(q.diff);
+
+        // Card border state when graded
+        let cardBorder = 'border-slate-200';
+        if (isGraded) {
+          if (selected === q.ans) cardBorder = 'border-emerald-400 ring-1 ring-emerald-200';
+          else if (selected !== undefined) cardBorder = 'border-rose-300 ring-1 ring-rose-100';
+        }
+
+        const optionsHtml = q.opts.map((optText, idx) => {
+          const isSelected = selected === idx;
+          const isCorrect = q.ans === idx;
+
+          let rowCls = 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/40';
+          let circleCls = 'border-slate-300 bg-slate-50 text-slate-700';
+          let statusIcon = '';
+
+          if (isGraded || isExpOpen) {
+            if (isCorrect) {
+              rowCls = 'border-emerald-400 bg-emerald-50/80 text-emerald-950 font-medium';
+              circleCls = 'border-emerald-600 bg-emerald-600 text-white';
+              statusIcon = '<span class="ml-auto text-xs font-heading font-bold text-emerald-700 shrink-0">✓ คำตอบที่ถูกต้อง</span>';
+            } else if (isSelected && !isCorrect) {
+              rowCls = 'border-rose-400 bg-rose-50/80 text-rose-950';
+              circleCls = 'border-rose-600 bg-rose-600 text-white';
+              statusIcon = '<span class="ml-auto text-xs font-heading font-bold text-rose-700 shrink-0">✗ ตัวเลือกที่ตอบ</span>';
+            }
+          } else if (isSelected) {
+            rowCls = 'border-indigo-500 bg-indigo-50/80 text-indigo-950 font-medium shadow-2xs';
+            circleCls = 'border-indigo-600 bg-indigo-600 text-white';
+          }
+
+          return `
+            <button type="button" onclick="selectChoice(${q.num}, ${idx})"
+              class="option-row w-full text-left flex items-center gap-3.5 px-4 py-3 rounded-xl border ${rowCls} cursor-pointer">
+              <span class="w-8 h-8 rounded-full border-2 ${circleCls} font-heading font-bold text-sm flex items-center justify-center shrink-0 transition">
+                ${THAI_CHOICES[idx]}
+              </span>
+              <span class="text-base leading-relaxed text-slate-800">${optText}</span>
+              ${statusIcon}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <article class="bg-white rounded-2xl border ${cardBorder} shadow-xs p-5 sm:p-6 transition-all">
+            <!-- Top Metadata Badges: [ข้อที่] | [ระดับความยาก] | [ด้าน K/P/A] | [ตัวชี้วัดการเรียนรู้] -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b border-slate-100">
+              <div class="flex flex-wrap items-center gap-2 text-xs font-heading font-semibold">
+                <span class="px-3 py-1 rounded-lg bg-slate-900 text-white">
+                  ข้อที่ ${q.num}
+                </span>
+                <span class="text-slate-300">|</span>
+                <span class="px-2.5 py-1 rounded-lg border ${diffCls}">
+                  ระดับความยาก: ${q.diff}
+                </span>
+                <span class="text-slate-300">|</span>
+                <span class="px-2.5 py-1 rounded-lg border ${domBadge.cls}">
+                  ${domBadge.label}
+                </span>
+                <span class="text-slate-300">|</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
+                  ตัวชี้วัด: ${q.topic}
+                </span>
+              </div>
+
+              <button type="button" onclick="toggleExplanation(${q.num})"
+                class="px-3 py-1.5 rounded-lg ${isExpOpen ? 'bg-amber-500 text-white' : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200'} text-xs font-heading font-semibold transition cursor-pointer">
+                ${isExpOpen ? '▲ ซ่อนเฉลย' : '▼ เปิดเฉลยละเอียด'}
+              </button>
+            </div>
+
+            <!-- Question Stem -->
+            <div class="text-base sm:text-lg text-slate-900 leading-relaxed mb-4">
+              ${q.q}
+            </div>
+
+            <!-- 4 Options with ก ข ค ง circles -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${optionsHtml}
+            </div>
+
+            <!-- Collapsible Detailed Solution -->
+            <div class="${isExpOpen ? 'block' : 'hidden'} mt-4 pt-4 border-t border-amber-200/80 rounded-xl bg-amber-50/60 p-4 text-sm sm:text-base text-slate-800 leading-relaxed">
+              <div class="flex items-center gap-2 font-heading font-bold text-amber-900 mb-1.5">
+                <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-xs">เฉลยข้อ ${THAI_CHOICES[q.ans]}</span>
+                <span>ขั้นตอนวิธีคิดละเอียด</span>
+              </div>
+              <div>${q.exp}</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      updateHeaderStats();
+      typesetMath(container);
+    }
+
+    // Event listeners
+    document.getElementById('filterDiff').addEventListener('change', renderQuiz);
+    document.getElementById('filterDomain').addEventListener('change', renderQuiz);
+    document.getElementById('filterTopic').addEventListener('change', renderQuiz);
+
+    document.getElementById('gradeAllBtn').addEventListener('click', () => {
+      isGraded = true;
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('toggleAllExpBtn').addEventListener('click', () => {
+      const anyClosed = QUESTIONS.some((q) => !openExplanations[q.num]);
+      QUESTIONS.forEach((q) => {
+        openExplanations[q.num] = anyClosed;
+      });
+      renderQuiz();
+    });
+
+    document.getElementById('resetQuizBtn').addEventListener('click', () => {
+      Object.keys(userAnswers).forEach((k) => delete userAnswers[k]);
+      Object.keys(openExplanations).forEach((k) => delete openExplanations[k]);
+      isGraded = false;
+      renderQuiz();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>

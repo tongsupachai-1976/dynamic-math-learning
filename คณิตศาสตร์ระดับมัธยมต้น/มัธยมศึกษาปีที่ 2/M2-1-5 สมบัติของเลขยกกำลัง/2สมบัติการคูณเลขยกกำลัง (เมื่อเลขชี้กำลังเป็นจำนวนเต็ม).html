@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แผนที่ 2: สมบัติการคูณเลขยกกำลัง (เมื่อเลขชี้กำลังเป็นจำนวนเต็ม)</title>
+
+  <!-- Google Fonts: Prompt & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- KaTeX CSS & JS for Crisp Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* Conveyor Belt Moving Stripes Animation */
+    @keyframes conveyorMove {
+      0% {
+        background-position: 0 0;
+      }
+      100% {
+        background-position: 48px 0;
+      }
+    }
+
+    .conveyor-track {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #334155,
+        #334155 12px,
+        #1e293b 12px,
+        #1e293b 24px
+      );
+      background-size: 48px 48px;
+    }
+
+    .conveyor-running {
+      animation: conveyorMove 1.1s linear infinite;
+    }
+
+    .conveyor-stopped {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #7f1d1d,
+        #7f1d1d 12px,
+        #450a0a 12px,
+        #450a0a 24px
+      );
+      background-size: 48px 48px;
+    }
+
+    /* Block Merge & Pop Animations */
+    @keyframes mergePulse {
+      0% {
+        transform: scale(0.85);
+        opacity: 0;
+      }
+      60% {
+        transform: scale(1.06);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .merge-pop {
+      animation: mergePulse 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes factorFadeIn {
+      0% {
+        opacity: 0;
+        transform: translateY(8px) scale(0.9);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .factor-chip {
+      animation: factorFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .drop-zone-active {
+      border-color: #4f46e5 !important;
+      background-color: rgba(238, 242, 255, 0.9) !important;
+      transform: scale(1.02);
+    }
+
+    .katex {
+      font-size: 1.06em;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- =========================================================
+       SECTION 1: HEADER BANNER
+       ========================================================= -->
+  <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 text-white border-b border-indigo-800/60 shadow-sm">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-medium">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span>รายวิชาคณิตศาสตร์พื้นฐาน • สมบัติของเลขยกกำลัง</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+            แผนที่ 2: สมบัติการคูณเลขยกกำลัง (เมื่อเลขชี้กำลังเป็นจำนวนเต็ม)
+          </h1>
+          <p class="text-indigo-200 text-sm sm:text-base max-w-3xl font-light">
+            ค้นพบกฎการบวกเลขชี้กำลังเมื่อฐานเหมือนกัน และฝึกเทคนิคการแปลงร่างฐานต่างให้เท่ากันผ่านสายพานจำลอง
+          </p>
+        </div>
+
+        <!-- Quick Navigation -->
+        <nav class="flex flex-wrap gap-2 shrink-0">
+          <a href="#objectives" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium transition">จุดประสงค์</a>
+          <a href="#summary" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium transition">สรุปเนื้อหา</a>
+          <a href="#interactive-lab" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 hover:bg-amber-300 text-xs sm:text-sm font-semibold shadow transition">สายพานทดลอง</a>
+          <a href="#quizzes" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium transition">แบบฝึกหัด</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       SECTION 2: LEARNING OBJECTIVES
+       ========================================================= -->
+  <section id="objectives" class="border-b border-slate-200/80 bg-white">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800">จุดประสงค์การเรียนรู้</h2>
+            <p class="text-xs sm:text-sm text-slate-500">เป้าหมายการเรียนรู้ประจำแผนที่ 2</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white p-4 rounded-xl border border-slate-200/80 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              ค้นพบและอธิบาย<strong>สมบัติการคูณเลขยกกำลังที่มีฐานเดียวกัน</strong>ได้
+            </p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200/80 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              หาผลคูณของเลขยกกำลังที่มีฐานเดียวกันและ<strong>เขียนคำตอบในรูปเลขยกกำลัง</strong>ได้
+            </p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200/80 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              ประยุกต์ใช้สมบัติการคูณในการจัดรูปเลขยกกำลังที่มี<strong>ฐานต่างกันแต่สามารถทำฐานให้เท่ากันได้</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 3: CONCEPT SUMMARY
+       ========================================================= -->
+  <section id="summary" class="border-b border-slate-200/80 bg-slate-50/70">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-800">สรุปเนื้อหา: สมบัติการคูณเลขยกกำลัง</h2>
+          <p class="text-xs sm:text-sm text-slate-500">หลักการบวกเลขชี้กำลังและการจัดรูปฐานให้เท่ากันก่อนดำเนินการ</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Main Law Card -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold mb-3 border border-indigo-100">
+              สมบัติการคูณเลขยกกำลัง (Product Rule)
+            </span>
+            <p class="text-slate-700 text-sm sm:text-base leading-relaxed mb-4">
+              เมื่อ $a$ แทนจำนวนใดๆ ที่ไม่เท่ากับศูนย์ ($a \neq 0$) และ $m, n$ แทนจำนวนเต็ม จะได้ว่า:
+            </p>
+            <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-xl p-4 sm:p-5 text-center overflow-x-auto">
+              <div class="text-xl sm:text-2xl font-bold text-indigo-950">
+                $$a^m \times a^n = a^{m+n}$$
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-slate-100 text-xs sm:text-sm text-slate-600 flex flex-wrap items-center justify-between gap-2">
+            <span><strong>หัวใจสำคัญ:</strong> ฐานต้องเหมือนกัน ($a$)</span>
+            <span class="text-indigo-700 font-semibold">นำเลขชี้กำลังมาบวกกัน ($m + n$)</span>
+          </div>
+        </div>
+
+        <!-- Different Base Strategy Card -->
+        <div class="lg:col-span-5 bg-amber-50/90 rounded-2xl border-2 border-amber-300/90 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 text-amber-900 font-bold text-base sm:text-lg mb-2.5">
+              <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span>เทคนิคเมื่อโจทย์ให้ฐานต่างกัน</span>
+            </div>
+            <p class="text-amber-950 text-sm leading-relaxed mb-3">
+              หากโจทย์ให้เลขยกกำลังที่มีฐานต่างกัน เช่น $2^4 \times 8$ ต้องเปลี่ยนฐาน $8$ ให้เป็น $2^3$ ก่อน แล้วจึงนำเลขชี้กำลังมาบวกกัน:
+            </p>
+          </div>
+
+          <div class="bg-white/95 rounded-xl p-4 border border-amber-200 space-y-2 text-sm">
+            <div class="flex items-center justify-between text-slate-700">
+              <span>ขั้นที่ 1 แปลงฐาน $8$:</span>
+              <span class="font-semibold text-indigo-700">$8 = 2 \times 2 \times 2 = 2^3$</span>
+            </div>
+            <div class="border-t border-amber-100"></div>
+            <div class="flex items-center justify-between text-slate-800">
+              <span>ขั้นที่ 2 ใช้สมบัติการคูณ:</span>
+              <span class="font-bold text-emerald-700">$2^4 \times 2^3 = 2^{4+3} = 2^7$</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 4: INTERACTIVE MODEL (EXPONENT MERGER CONVEYOR)
+       ========================================================= -->
+  <section id="interactive-lab" class="border-b border-slate-200/80 bg-white">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <!-- Lab Title Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Interactive Simulation Lab</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+              โมเดล: "สายพานรวมร่างเลขยกกำลัง" (Exponent Merger Conveyor)
+            </h2>
+          </div>
+        </div>
+
+        <button type="button" onclick="clearConveyor()" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm border border-slate-200 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span>ล้างสายพาน</span>
+        </button>
+      </div>
+
+      <!-- Main Lab Workspace -->
+      <div class="bg-slate-50 border border-slate-200 rounded-3xl p-4 sm:p-6 lg:p-8 shadow-sm space-y-6">
+
+        <!-- STEP 1: BLOCK INVENTORY (DRAG OR CLICK) -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-800">
+                1. คลังบล็อกเลขยกกำลัง (ลากวางลงสายพาน หรือคลิกเลือกทีละก้อน)
+              </h3>
+              <p class="text-xs text-slate-500">เลือกบล็อก 2 ก้อนเพื่อส่งเข้าเครื่องรวมร่างเลขยกกำลัง</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-medium border border-indigo-100">
+                ช่องถัดไป: <strong id="nextSlotIndicator">ช่อง A (ตัวตั้ง)</strong>
+              </span>
+            </div>
+          </div>
+
+          <!-- Draggable / Clickable Blocks Grid -->
+          <div id="blockPalette" class="flex flex-wrap gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Quick Lab Presets for the 5 Post-Lab Questions -->
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-500">โจทย์ทดลองด่วน:</span>
+            <button type="button" onclick="loadConveyorPreset('3^2', '3^4')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
+              ข้อ 1: $3^2 \times 3^4$
+            </button>
+            <button type="button" onclick="loadConveyorPreset('2^3', '3^2')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+              ข้อ 2: $2^3 \times 3^2$
+            </button>
+            <button type="button" onclick="loadConveyorPreset('5^2', '25')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+              ข้อ 3: $5^2 \times 25$
+            </button>
+            <button type="button" onclick="loadConveyorPreset('(-2)^3', '(-2)^4')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 transition">
+              ข้อ 4: $(-2)^3 \times (-2)^4$
+            </button>
+            <button type="button" onclick="loadConveyorPreset('7^4', '7^5')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
+              ข้อ 5: $7^4 \times 7^5 = 7^9$
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: CONVEYOR BELT MACHINE -->
+        <div class="bg-slate-900 rounded-3xl p-5 sm:p-6 text-white shadow-md border border-slate-800 relative overflow-hidden">
+          <!-- Machine Status Header -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div class="flex items-center gap-2.5">
+              <span id="statusLight" class="w-3.5 h-3.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+              <span id="statusLabel" class="text-xs sm:text-sm font-semibold tracking-wide text-slate-200">
+                สถานะสายพาน: พร้อมทำงาน (วางบล็อก 2 ก้อน)
+              </span>
+            </div>
+
+            <!-- Transform Base Action Button (Hidden until needed) -->
+            <button id="transformBtn" type="button" onclick="transformBasesOnBelt()" class="hidden items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg animate-bounce transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span id="transformBtnText">แปลงร่างฐานให้เท่ากัน!</span>
+            </button>
+          </div>
+
+          <!-- Conveyor Slots + Merger Output -->
+          <div class="grid grid-cols-1 lg:grid-cols-11 gap-4 items-center relative z-10">
+            <!-- Slot A -->
+            <div id="slotA"
+                 ondragover="handleDragOver(event, 'A')"
+                 ondragleave="handleDragLeave(event, 'A')"
+                 ondrop="handleDrop(event, 'A')"
+                 onclick="clearSlot('A')"
+                 title="คลิกเพื่อนำบล็อกออก หรือลากบล็อกมาวาง"
+                 class="lg:col-span-3 h-28 sm:h-32 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-800/80 flex flex-col items-center justify-center p-3 cursor-pointer transition-all hover:border-indigo-400">
+              <span class="text-[11px] uppercase tracking-wider text-slate-400 mb-1">บล็อกที่ 1 (ช่อง A)</span>
+              <div id="slotAContent" class="text-xl sm:text-2xl font-bold text-slate-300">
+                วางบล็อกที่นี่
+              </div>
+            </div>
+
+            <!-- Multiply Sign -->
+            <div class="lg:col-span-1 flex items-center justify-center">
+              <div class="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xl font-bold text-indigo-400">
+                ×
+              </div>
+            </div>
+
+            <!-- Slot B -->
+            <div id="slotB"
+                 ondragover="handleDragOver(event, 'B')"
+                 ondragleave="handleDragLeave(event, 'B')"
+                 ondrop="handleDrop(event, 'B')"
+                 onclick="clearSlot('B')"
+                 title="คลิกเพื่อนำบล็อกออก หรือลากบล็อกมาวาง"
+                 class="lg:col-span-3 h-28 sm:h-32 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-800/80 flex flex-col items-center justify-center p-3 cursor-pointer transition-all hover:border-indigo-400">
+              <span class="text-[11px] uppercase tracking-wider text-slate-400 mb-1">บล็อกที่ 2 (ช่อง B)</span>
+              <div id="slotBContent" class="text-xl sm:text-2xl font-bold text-slate-300">
+                วางบล็อกที่นี่
+              </div>
+            </div>
+
+            <!-- Arrow / Merger Chamber -->
+            <div class="lg:col-span-1 flex items-center justify-center">
+              <div class="w-10 h-10 rounded-full bg-indigo-600/30 border border-indigo-500/50 flex items-center justify-center text-lg font-bold text-indigo-300">
+                =
+              </div>
+            </div>
+
+            <!-- Merged Output Chamber -->
+            <div id="mergedChamber" class="lg:col-span-3 h-28 sm:h-32 rounded-2xl border-2 border-slate-700 bg-slate-800/90 flex flex-col items-center justify-center p-3 text-center transition-all">
+              <span class="text-[11px] uppercase tracking-wider text-slate-400 mb-1">ผลลัพธ์การรวมร่าง</span>
+              <div id="mergedResultContent" class="text-lg sm:text-2xl font-bold text-slate-400">
+                รอรับบล็อก...
+              </div>
+            </div>
+          </div>
+
+          <!-- Moving Belt Track Graphic -->
+          <div class="mt-5">
+            <div id="conveyorBeltBar" class="h-4 w-full rounded-full conveyor-track conveyor-running border border-slate-700 shadow-inner"></div>
+            <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1 px-2">
+              <span>INPUT ZONE</span>
+              <span>BASE CHECKER &amp; TRANSFORMER</span>
+              <span>MERGED OUTPUT</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: VISUAL FACTOR CHAIN & MATHEMATICAL EXPLANATION -->
+        <div id="visualBreakdownPanel" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+            <h4 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+              <span>🔍 ภาพแสดงการต่อเรียงตัวคูณและการวิเคราะห์ผลลัพธ์</span>
+            </h4>
+            <span id="factorCountBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
+              ยังไม่มีการรวมบล็อก
+            </span>
+          </div>
+
+          <!-- Factor Chain Display -->
+          <div id="factorChainBox" class="min-h-[64px] flex flex-wrap items-center gap-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-sm text-slate-500">
+            เลือกบล็อก 2 ก้อนวางบนสายพานด้านบน เพื่อดูการเรียงตัวประกอบและนับจำนวนตัวคูณรวม
+          </div>
+
+          <!-- Transformation / Alert / Sign Analysis Message -->
+          <div id="conveyorExplanationBox" class="mt-3 p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <strong>คำแนะนำ:</strong> ลองเริ่มจากวาง $3^2$ และ $3^4$ บนสายพาน หรือทดสอบวางฐานต่างกันอย่าง $5^2$ กับ $25$ เพื่อทดลองปุ่ม "แปลงร่างฐาน"
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 5 & 6: POST-LAB QUESTIONS & SUMMARY QUIZ
+       ========================================================= -->
+  <main id="quizzes" class="bg-slate-50/60">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10">
+
+      <!-- PART A: POST-LAB QUESTIONS (5 QUESTIONS) -->
+      <section aria-labelledby="postlab-heading">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+            </div>
+            <div>
+              <h2 id="postlab-heading" class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+              <p class="text-xs sm:text-sm text-slate-500">ทดลองวางบล็อกบนสายพานจำลอง แล้วเลือกคำตอบที่ถูกต้อง</p>
+            </div>
+          </div>
+          <button type="button" onclick="revealAllPostLab()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs sm:text-sm font-medium shadow-sm transition">
+            แสดงเฉลยทุกข้อ (หลังการทดลอง)
+          </button>
+        </div>
+
+        <div id="postLabList" class="space-y-4">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- PART B: SUMMARY QUIZ (5 QUESTIONS) -->
+      <section aria-labelledby="summary-quiz-heading" class="pt-4 border-t border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+            </div>
+            <div>
+              <h2 id="summary-quiz-heading" class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุปความเข้าใจ (5 ข้อ)</h2>
+              <p class="text-xs sm:text-sm text-slate-500">ตรวจสอบความเข้าใจเกี่ยวกับสมบัติการคูณเลขยกกำลังพร้อมเฉลยวิธีทำละเอียด</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div id="quizScoreBadge" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs sm:text-sm font-semibold">
+              คะแนน: 0 / 5
+            </div>
+            <button type="button" onclick="resetSummaryQuiz()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs sm:text-sm font-medium transition">
+              เริ่มทำใหม่
+            </button>
+          </div>
+        </div>
+
+        <div id="summaryQuizList" class="space-y-4">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- =========================================================
+       FOOTER
+       ========================================================= -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+      <div>
+        <span class="font-semibold text-slate-200">แผนที่ 2: สมบัติการคูณเลขยกกำลัง (เมื่อเลขชี้กำลังเป็นจำนวนเต็ม)</span>
+        <span class="block sm:inline sm:ml-2 text-slate-500">สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ</span>
+      </div>
+      <div class="text-slate-500">
+        ออกแบบเพื่อความถูกต้องทางคณิตศาสตร์และเข้าใจง่าย
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       APPLICATION LOGIC & KATEX RENDERING SCRIPT
+       ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. Block Catalog Definition
+    // ---------------------------------------------------------
+    // Each block defines:
+    // - id: unique key
+    // - labelTex: KaTeX string shown on the block
+    // - displayBase: current visual base ('3', '25', '-2', etc.)
+    // - displayExp: current visual exponent (e.g., 1 for 25)
+    // - canonicalBase: prime/reduced base ('3', '5', '-2', '7', '2')
+    // - canonicalExp: exponent when converted to canonicalBase
+    // - isComposite: true if it can be transformed (e.g. 25 -> 5^2, 8 -> 2^3, 27 -> 3^3)
+    const BLOCK_CATALOG = [
+      { id: '3^2', labelTex: '3^2', displayBase: '3', displayExp: 2, canonicalBase: '3', canonicalExp: 2, isComposite: false },
+      { id: '3^4', labelTex: '3^4', displayBase: '3', displayExp: 4, canonicalBase: '3', canonicalExp: 4, isComposite: false },
+      { id: '2^3', labelTex: '2^3', displayBase: '2', displayExp: 3, canonicalBase: '2', canonicalExp: 3, isComposite: false },
+      { id: '2^4', labelTex: '2^4', displayBase: '2', displayExp: 4, canonicalBase: '2', canonicalExp: 4, isComposite: false },
+      { id: '8', labelTex: '8', displayBase: '8', displayExp: 1, canonicalBase: '2', canonicalExp: 3, isComposite: true },
+      { id: '5^2', labelTex: '5^2', displayBase: '5', displayExp: 2, canonicalBase: '5', canonicalExp: 2, isComposite: false },
+      { id: '25', labelTex: '25', displayBase: '25', displayExp: 1, canonicalBase: '5', canonicalExp: 2, isComposite: true },
+      { id: '(-2)^3', labelTex: '(-2)^3', displayBase: '-2', displayExp: 3, canonicalBase: '-2', canonicalExp: 3, isComposite: false },
+      { id: '(-2)^4', labelTex: '(-2)^4', displayBase: '-2', displayExp: 4, canonicalBase: '-2', canonicalExp: 4, isComposite: false },
+      { id: '7^4', labelTex: '7^4', displayBase: '7', displayExp: 4, canonicalBase: '7', canonicalExp: 4, isComposite: false },
+      { id: '7^5', labelTex: '7^5', displayBase: '7', displayExp: 5, canonicalBase: '7', canonicalExp: 5, isComposite: false },
+      { id: '27', labelTex: '27', displayBase: '27', displayExp: 1, canonicalBase: '3', canonicalExp: 3, isComposite: true },
+    ];
+
+    const conveyorState = {
+      slotA: null, // cloned block object
+      slotB: null, // cloned block object
+      nextTarget: 'A',
+    };
+
+    function renderMathIn(el) {
+      if (typeof renderMathInElement === 'function' && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    function formatBlockTex(block) {
+      if (block.displayExp === 1 && block.isComposite) {
+        return `${block.displayBase}`;
+      }
+      if (block.displayBase.startsWith('-')) {
+        return `(${block.displayBase})^{${block.displayExp}}`;
+      }
+      return `${block.displayBase}^{${block.displayExp}}`;
+    }
+
+    function formatFactorUnit(baseStr) {
+      return baseStr.startsWith('-') ? `(${baseStr})` : baseStr;
+    }
+
+    // ---------------------------------------------------------
+    // 2. Render Block Palette & Drag/Click Handlers
+    // ---------------------------------------------------------
+    function renderBlockPalette() {
+      const palette = document.getElementById('blockPalette');
+      palette.innerHTML = BLOCK_CATALOG.map((b) => {
+        const badgeClass = b.isComposite
+          ? 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-900'
+          : b.displayBase.startsWith('-')
+          ? 'bg-purple-50 hover:bg-purple-100 border-purple-300 text-purple-900'
+          : 'bg-indigo-50 hover:bg-indigo-100 border-indigo-200 text-indigo-900';
+
+        return `
+          <div draggable="true"
+               ondragstart="handleDragStart(event, '${b.id}')"
+               onclick="handleBlockClick('${b.id}')"
+               class="select-none cursor-grab active:cursor-grabbing px-3.5 py-2 rounded-xl border-2 font-bold text-sm sm:text-base shadow-xs transition transform hover:-translate-y-0.5 active:scale-95 ${badgeClass}">
+            $${b.labelTex}$
+          </div>
+        `;
+      }).join('');
+
+      renderMathIn(palette);
+    }
+
+    function cloneBlock(blockId) {
+      const found = BLOCK_CATALOG.find((item) => item.id === blockId);
+      return found ? { ...found } : null;
+    }
+
+    function handleDragStart(e, blockId) {
+      e.dataTransfer.setData('text/plain', blockId);
+    }
+
+    function handleDragOver(e, slotKey) {
+      e.preventDefault();
+      document.getElementById(`slot${slotKey}`).classList.add('drop-zone-active');
+    }
+
+    function handleDragLeave(e, slotKey) {
+      document.getElementById(`slot${slotKey}`).classList.remove('drop-zone-active');
+    }
+
+    function handleDrop(e, slotKey) {
+      e.preventDefault();
+      document.getElementById(`slot${slotKey}`).classList.remove('drop-zone-active');
+      const blockId = e.dataTransfer.getData('text/plain');
+      const block = cloneBlock(blockId);
+      if (!block) return;
+
+      if (slotKey === 'A') {
+        conveyorState.slotA = block;
+        conveyorState.nextTarget = conveyorState.slotB ? 'A' : 'B';
+      } else {
+        conveyorState.slotB = block;
+        conveyorState.nextTarget = conveyorState.slotA ? 'B' : 'A';
+      }
+      evaluateConveyor();
+    }
+
+    function handleBlockClick(blockId) {
+      const block = cloneBlock(blockId);
+      if (!block) return;
+
+      if (!conveyorState.slotA) {
+        conveyorState.slotA = block;
+        conveyorState.nextTarget = 'B';
+      } else if (!conveyorState.slotB) {
+        conveyorState.slotB = block;
+        conveyorState.nextTarget = 'A';
+      } else {
+        // Both occupied: alternate replacing A and B
+        if (conveyorState.nextTarget === 'A') {
+          conveyorState.slotA = block;
+          conveyorState.nextTarget = 'B';
+        } else {
+          conveyorState.slotB = block;
+          conveyorState.nextTarget = 'A';
+        }
+      }
+      evaluateConveyor();
+    }
+
+    function clearSlot(slotKey) {
+      if (slotKey === 'A') {
+        conveyorState.slotA = null;
+        conveyorState.nextTarget = 'A';
+      } else {
+        conveyorState.slotB = null;
+        conveyorState.nextTarget = 'B';
+      }
+      evaluateConveyor();
+    }
+
+    function clearConveyor() {
+      conveyorState.slotA = null;
+      conveyorState.slotB = null;
+      conveyorState.nextTarget = 'A';
+      evaluateConveyor();
+    }
+
+    function loadConveyorPreset(idA, idB, scrollToLab = false) {
+      conveyorState.slotA = cloneBlock(idA);
+      conveyorState.slotB = cloneBlock(idB);
+      conveyorState.nextTarget = 'A';
+      evaluateConveyor();
+      if (scrollToLab) {
+        document.getElementById('interactive-lab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 3. Transform Base Mechanism
+    // ---------------------------------------------------------
+    function transformBasesOnBelt() {
+      let transformedNotes = [];
+
+      if (conveyorState.slotA && conveyorState.slotA.isComposite) {
+        const oldTex = formatBlockTex(conveyorState.slotA);
+        conveyorState.slotA.displayBase = conveyorState.slotA.canonicalBase;
+        conveyorState.slotA.displayExp = conveyorState.slotA.canonicalExp;
+        conveyorState.slotA.isComposite = false;
+        transformedNotes.push(`แปลง $${oldTex} = ${formatBlockTex(conveyorState.slotA)}$`);
+      }
+
+      if (conveyorState.slotB && conveyorState.slotB.isComposite) {
+        const oldTex = formatBlockTex(conveyorState.slotB);
+        conveyorState.slotB.displayBase = conveyorState.slotB.canonicalBase;
+        conveyorState.slotB.displayExp = conveyorState.slotB.canonicalExp;
+        conveyorState.slotB.isComposite = false;
+        transformedNotes.push(`แปลง $${oldTex} = ${formatBlockTex(conveyorState.slotB)}$`);
+      }
+
+      evaluateConveyor(transformedNotes.join(' และ '));
+    }
+
+    // ---------------------------------------------------------
+    // 4. Core Conveyor Evaluation Engine
+    // ---------------------------------------------------------
+    function evaluateConveyor(customTransformBanner = '') {
+      const slotAEl = document.getElementById('slotA');
+      const slotBEl = document.getElementById('slotB');
+      const slotAContent = document.getElementById('slotAContent');
+      const slotBContent = document.getElementById('slotBContent');
+      const mergedChamber = document.getElementById('mergedChamber');
+      const mergedResultContent = document.getElementById('mergedResultContent');
+      const beltBar = document.getElementById('conveyorBeltBar');
+      const statusLight = document.getElementById('statusLight');
+      const statusLabel = document.getElementById('statusLabel');
+      const transformBtn = document.getElementById('transformBtn');
+      const factorChainBox = document.getElementById('factorChainBox');
+      const factorCountBadge = document.getElementById('factorCountBadge');
+      const explanationBox = document.getElementById('conveyorExplanationBox');
+      const nextSlotIndicator = document.getElementById('nextSlotIndicator');
+
+      nextSlotIndicator.textContent = conveyorState.nextTarget === 'A' ? 'ช่อง A (ตัวตั้ง)' : 'ช่อง B (ตัวคูณ)';
+
+      // Render Slot A
+      if (conveyorState.slotA) {
+        slotAEl.className = 'lg:col-span-3 h-28 sm:h-32 rounded-2xl border-2 border-indigo-400 bg-indigo-950/70 flex flex-col items-center justify-center p-3 cursor-pointer transition-all shadow-md';
+        slotAContent.innerHTML = `<span class="text-2xl sm:text-3xl font-bold text-white">$${formatBlockTex(conveyorState.slotA)}$</span><span class="text-[11px] text-indigo-300 mt-1">ฐาน: ${conveyorState.slotA.displayBase}</span>`;
+      } else {
+        slotAEl.className = 'lg:col-span-3 h-28 sm:h-32 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-800/80 flex flex-col items-center justify-center p-3 cursor-pointer transition-all hover:border-indigo-400';
+        slotAContent.innerHTML = `<span class="text-base sm:text-lg font-medium text-slate-400">วางบล็อกที่นี่</span>`;
+      }
+
+      // Render Slot B
+      if (conveyorState.slotB) {
+        slotBEl.className = 'lg:col-span-3 h-28 sm:h-32 rounded-2xl border-2 border-indigo-400 bg-indigo-950/70 flex flex-col items-center justify-center p-3 cursor-pointer transition-all shadow-md';
+        slotBContent.innerHTML = `<span class="text-2xl sm:text-3xl font-bold text-white">$${formatBlockTex(conveyorState.slotB)}$</span><span class="text-[11px] text-indigo-300 mt-1">ฐาน: ${conveyorState.slotB.displayBase}</span>`;
+      } else {
+        slotBEl.className = 'lg:col-span-3 h-28 sm:h-32 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-800/80 flex flex-col items-center justify-center p-3 cursor-pointer transition-all hover:border-indigo-400';
+        slotBContent.innerHTML = `<span class="text-base sm:text-lg font-medium text-slate-400">วางบล็อกที่นี่</span>`;
+      }
+
+      // Hide transform button by default
+      transformBtn.classList.add('hidden');
+      transformBtn.classList.remove('inline-flex');
+
+      // Case 0: Fewer than 2 blocks on belt
+      if (!conveyorState.slotA || !conveyorState.slotB) {
+        beltBar.className = 'h-4 w-full rounded-full conveyor-track conveyor-running border border-slate-700 shadow-inner';
+        statusLight.className = 'w-3.5 h-3.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]';
+        statusLabel.textContent = 'สถานะสายพาน: กำลังรอรับบล็อกให้ครบ 2 ก้อน...';
+        mergedChamber.className = 'lg:col-span-3 h-28 sm:h-32 rounded-2xl border-2 border-slate-700 bg-slate-800/90 flex flex-col items-center justify-center p-3 text-center';
+        mergedResultContent.innerHTML = `<span class="text-base sm:text-lg font-medium text-slate-400">รออีก ${!conveyorState.slotA && !conveyorState.slotB ? '2' : '1'} ก้อน</span>`;
+        factorCountBadge.textContent = 'รอวางบล็อกครบ 2 ก้อน';
+        factorCountBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600';
+        factorChainBox.innerHTML = 'กรุณาวางบล็อกลงในช่อง A และช่อง B ให้ครบทั้งสองช่อง';
+        explanationBox.className = 'mt-3 p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs sm:text-sm text-slate-700 leading-relaxed';
+        explanationBox.innerHTML = '<strong>คำแนะนำ:</strong> เลือกบล็อกเลขยกกำลังจากคลังด้านบนให้ครบ 2 ก้อน เพื่อเริ่มการตรวจสอบฐานและรวมเลขชี้กำลัง';
+        renderMathIn(document.getElementById('interactive-lab'));
+        return;
+      }
+
+      const A = conveyorState.slotA;
+      const B = conveyorState.slotB;
+
+      // Case 1: Displayed bases match! -> MERGE SUCCESS
+      if (A.displayBase === B.displayBase) {
+        const totalExp = A.displayExp + B.displayExp;
+        const base = A.displayBase;
+        const resultBlock = { displayBase: base, displayExp: totalExp, isComposite: false };
+        const resultTex = formatBlockTex(resultBlock);
+
+        // Numeric value & sign
+        const baseNum = Number(base);
+        const numericVal = Math.pow(baseNum, totalExp);
+        const signText = numericVal > 0 ? 'จำนวนบวก ($+$)' : numericVal < 0 ? 'จำนวนลบ ($-$)' : 'ศูนย์ ($0$)';
+
+        beltBar.className = 'h-4 w-full rounded-full conveyor-track conveyor-running border border-emerald-500/50 shadow-inner';
+        statusLight.className = 'w-3.5 h-3.5 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399]';
+        statusLabel.textContent = 'สถานะสายพาน: ฐานเหมือนกัน! รวมร่างสำเร็จ';
+
+        mergedChamber.className = 'lg:col-span-3 h-28 sm:h-32 rounded-2xl border-2 border-emerald-400 bg-emerald-950/80 flex flex-col items-center justify-center p-3 text-center shadow-lg merge-pop';
+        mergedResultContent.innerHTML = `
+          <span class="text-2xl sm:text-3xl font-bold text-emerald-300">$${resultTex}$</span>
+          <span class="text-[11px] text-emerald-200 mt-1">$= ${base.startsWith('-') ? `(${base})` : base}^{${A.displayExp}+${B.displayExp}}$</span>
+        `;
+
+        // Build visual factor chips
+        factorCountBadge.textContent = `รวมตัวคูณทั้งหมด ${totalExp} ตัว`;
+        factorCountBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+
+        let chipsHtml = '';
+        const unitLabel = formatFactorUnit(base);
+
+        // Group A chips
+        for (let i = 0; i < A.displayExp; i++) {
+          chipsHtml += `<span style="animation-delay:${i * 55}ms" class="factor-chip opacity-0 px-2.5 py-1 rounded-lg bg-indigo-100 border border-indigo-300 text-indigo-900 font-mono font-bold text-xs sm:text-sm">${unitLabel}</span>`;
+          if (i < totalExp - 1) chipsHtml += `<span class="text-slate-400 font-bold">×</span>`;
+        }
+        // Group B chips
+        for (let j = 0; j < B.displayExp; j++) {
+          const idx = A.displayExp + j;
+          chipsHtml += `<span style="animation-delay:${idx * 55}ms" class="factor-chip opacity-0 px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-900 font-mono font-bold text-xs sm:text-sm">${unitLabel}</span>`;
+          if (idx < totalExp - 1) chipsHtml += `<span class="text-slate-400 font-bold">×</span>`;
+        }
+        chipsHtml += `<span class="mx-1.5 font-bold text-slate-600">=</span>`;
+        chipsHtml += `<span class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold text-sm">$${resultTex}$</span>`;
+
+        factorChainBox.innerHTML = chipsHtml;
+
+        const transformPrefix = customTransformBanner
+          ? `<div class="mb-2 px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 font-semibold">✨ แปลงร่างสำเร็จ: ${customTransformBanner}</div>`
+          : '';
+
+        explanationBox.className = 'mt-3 p-3.5 rounded-xl bg-emerald-50/90 border border-emerald-200 text-xs sm:text-sm text-emerald-950 leading-relaxed';
+        explanationBox.innerHTML = `
+          ${transformPrefix}
+          <strong>สรุปผลการรวมร่าง:</strong> เนื่องจากทั้งสองบล็อกมีฐานเป็น <strong>$${base}$</strong> เหมือนกัน จึงนำเลขชี้กำลังมาบวกกันได้เป็น
+          $${formatBlockTex(A)} \\times ${formatBlockTex(B)} = ${resultTex}$ (มีตัวคูณเรียงต่อกันทั้งหมด <strong>${totalExp} ตัว</strong> และค่าผลลัพธ์สุดท้ายเป็น <strong>${signText}</strong> คือ $${numericVal.toLocaleString('en-US')}$)
+        `;
+      }
+      // Case 2: Displayed bases differ, BUT canonical bases match! -> CAN TRANSFORM
+      else if (A.canonicalBase === B.canonicalBase) {
+        beltBar.className = 'h-4 w-full rounded-full conveyor-stopped border border-amber-500/70 shadow-inner';
+        statusLight.className = 'w-3.5 h-3.5 rounded-full bg-amber-400 animate-ping';
+        statusLabel.textContent = '⚠️ สายพานหยุดชั่วคราว: ฐานยังไม่เท่ากัน แต่แปลงร่างฐานได้!';
+
+        transformBtn.classList.remove('hidden');
+        transformBtn.classList.add('inline-flex');
+        document.getElementById('transformBtnText').textContent = `แปลงร่างฐานให้เป็นฐาน ${A.canonicalBase}!`;
+
+        mergedChamber.className = 'lg:col-span-3 h-28 sm:h-32 rounded-2xl border-2 border-amber-400 bg-amber-950/60 flex flex-col items-center justify-center p-3 text-center';
+        mergedResultContent.innerHTML = `
+          <span class="text-sm sm:text-base font-bold text-amber-300">รอแปลงร่างฐาน</span>
+          <span class="text-[11px] text-amber-200/80 mt-1">กดปุ่มสีส้มด้านบนเพื่อแยกตัวประกอบ</span>
+        `;
+
+        factorCountBadge.textContent = 'หยุดรอการแปลงฐาน';
+        factorCountBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+
+        factorChainBox.innerHTML = `
+          <span class="text-amber-800 font-medium">
+            บล็อกที่ 1 คือ <strong>$${formatBlockTex(A)}$</strong> และบล็อกที่ 2 คือ <strong>$${formatBlockTex(B)}$</strong> — ยังนับรวมกันโดยตรงไม่ได้ เพราะฐานยังเขียนไม่เหมือนกัน
+          </span>
+        `;
+
+        explanationBox.className = 'mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs sm:text-sm text-amber-950 leading-relaxed';
+        explanationBox.innerHTML = `
+          <strong>แจ้งเตือนจากสายพาน:</strong> ฐาน $${A.displayBase}$ และ $${B.displayBase}$ มีรูปเขียนต่างกัน แต่สามารถจัดรูปให้มีฐานเดียวกันคือ <strong>$${A.canonicalBase}$</strong> ได้ กรุณากดปุ่ม <strong>"แปลงร่างฐานให้เป็นฐาน ${A.canonicalBase}!"</strong> ด้านบนขวาของสายพาน
+        `;
+      }
+      // Case 3: Bases differ AND cannot be made equal! -> INCOMPATIBLE STOP
+      else {
+        beltBar.className = 'h-4 w-full rounded-full conveyor-stopped border border-rose-500/80 shadow-inner';
+        statusLight.className = 'w-3.5 h-3.5 rounded-full bg-rose-500 shadow-[0_0_12px_#f43f5e]';
+        statusLabel.textContent = '⛔ สายพานหยุดทำงาน: ฐานต่างกันและไม่สามารถแปลงให้เท่ากันได้!';
+
+        mergedChamber.className = 'lg:col-span-3 h-28 sm:h-32 rounded-2xl border-2 border-rose-500 bg-rose-950/70 flex flex-col items-center justify-center p-3 text-center';
+        mergedResultContent.innerHTML = `
+          <span class="text-base sm:text-lg font-bold text-rose-300">ไม่สามารถรวมร่างได้</span>
+          <span class="text-[11px] text-rose-200 mt-1">ฐาน $${A.canonicalBase} \\neq ${B.canonicalBase}$</span>
+        `;
+
+        factorCountBadge.textContent = 'ไม่สามารถรวมเลขชี้กำลังได้';
+        factorCountBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+
+        factorChainBox.innerHTML = `
+          <span class="text-rose-700 font-medium">
+            $${formatBlockTex(A)} \\times ${formatBlockTex(B)}$ — ตัวประกอบเป็นคนละฐานกัน จึงไม่สามารถยุบรวมเป็นเลขยกกำลังฐานเดียวได้
+          </span>
+        `;
+
+        explanationBox.className = 'mt-3 p-3.5 rounded-xl bg-rose-50 border border-rose-300 text-xs sm:text-sm text-rose-950 leading-relaxed';
+        explanationBox.innerHTML = `
+          <strong>เหตุผลทางคณิตศาสตร์:</strong> สมบัติ $a^m \\times a^n = a^{m+n}$ ใช้ได้เฉพาะเมื่อ<strong>ฐานเท่ากัน</strong>เท่านั้น บล็อกทั้งสองมีฐานเป็น <strong>$${A.canonicalBase}$</strong> และ <strong>$${B.canonicalBase}$</strong> ซึ่งเป็นคนละฐานและไม่สามารถแปลงฐานให้เหมือนกันได้ ระบบจึงไม่อนุญาตให้นำเลขชี้กำลังมาบวกกัน
+        `;
+      }
+
+      renderMathIn(document.getElementById('interactive-lab'));
+    }
+
+    // ---------------------------------------------------------
+    // 5. Post-Lab Questions (5 Questions)
+    // ---------------------------------------------------------
+    const postLabQuestions = [
+      {
+        id: 1,
+        question: 'เมื่อนำบล็อก $3^2$ มารวมกับ $3^4$ บนสายพาน ได้จำนวนตัวคูณทั้งหมดกี่ตัว และเขียนในรูปเลขยกกำลังได้อย่างไร?',
+        preset: { a: '3^2', b: '3^4', label: 'โหลด 3² × 3⁴ ลงสายพาน' },
+        options: [
+          'ได้ตัวคูณทั้งหมด $6$ ตัว เขียนในรูปเลขยกกำลังได้เป็น $3^6$',
+          'ได้ตัวคูณทั้งหมด $8$ ตัว เขียนในรูปเลขยกกำลังได้เป็น $3^8$',
+          'ได้ตัวคูณทั้งหมด $6$ ตัว เขียนในรูปเลขยกกำลังได้เป็น $9^6$',
+          'ได้ตัวคูณทั้งหมด $2$ ตัว เขียนในรูปเลขยกกำลังได้เป็น $3^2$',
+        ],
+        correctIndex: 0,
+        explanation:
+          'เพราะ $3^2$ มีตัวคูณ $3$ อยู่ $2$ ตัว และ $3^4$ มีตัวคูณ $3$ อยู่ $4$ ตัว เมื่อนำมาต่อเรียงกันบนสายพานจะได้ $3$ คูณกันทั้งหมด $2 + 4 = 6$ ตัว เขียนในรูปเลขยกกำลังได้เป็น $3^6$',
+      },
+      {
+        id: 2,
+        question: 'เกิดอะไรขึ้นเมื่อนำบล็อก $2^3$ มารวมกับ $3^2$ โดยตรง ทำไมระบบจึงไม่อนุญาตให้รวมกัน?',
+        preset: { a: '2^3', b: '3^2', label: 'โหลด 2³ × 3² ลงสายพาน' },
+        options: [
+          'สายพานหยุดและแจ้งเตือน เพราะฐานไม่เท่ากัน ($2 \\neq 3$) และไม่สามารถแปลงฐานให้เหมือนกันได้',
+          'สายพานรวมร่างได้เป็น $6^5$ เพราะนำฐานมาคูณกันและเลขชี้กำลังมาบวกกัน',
+          'สายพานรวมร่างได้เป็น $5^5$ เพราะนำฐานมาบวกกัน',
+          'สายพานรวมร่างได้เป็น $2^5$ โดยยึดฐานของบล็อกแรกเป็นหลัก',
+        ],
+        correctIndex: 0,
+        explanation:
+          'สายพานจะ<strong>หยุดทำงานและแจ้งเตือน</strong> เนื่องจากสมบัติ $a^m \\times a^n = a^{m+n}$ ใช้ได้เฉพาะกรณีที่<strong>ฐานเท่ากัน</strong> แต่ $2$ และ $3$ เป็นจำนวนเฉพาะที่ต่างกัน ไม่สามารถจัดรูปให้ฐานเท่ากันได้',
+      },
+      {
+        id: 3,
+        question: 'หากต้องการรวม $5^2$ กับ $25$ ต้องกดปุ่มแปลงร่างฐาน $25$ ให้กลายเป็นเลขยกกำลังใดก่อน?',
+        preset: { a: '5^2', b: '25', label: 'โหลด 5² × 25 ลงสายพาน' },
+        options: [
+          'แปลง $25$ ให้กลายเป็น $5^2$ ก่อน แล้วจึงรวมกับ $5^2$ ได้เป็น $5^4$',
+          'แปลง $25$ ให้กลายเป็น $5^5$ ก่อน แล้วจึงรวมกับ $5^2$ ได้เป็น $5^7$',
+          'แปลง $25$ ให้กลายเป็น $2^5$ ก่อน แล้วจึงรวมกัน',
+          'ไม่ต้องแปลงฐาน สามารถรวมได้เป็น $25^2$ ทันที',
+        ],
+        correctIndex: 0,
+        explanation:
+          'เนื่องจาก $25 = 5 \\times 5 = 5^2$ เมื่อกดปุ่มแปลงร่างฐาน ระบบจะเปลี่ยน $25$ เป็น $5^2$ ทำให้มีฐาน $5$ เท่ากัน จากนั้นจึงรวมร่างได้เป็น $5^2 \\times 5^2 = 5^{2+2} = 5^4$',
+      },
+      {
+        id: 4,
+        question: 'จากการทดลองนำ $(-2)^3$ คูณกับ $(-2)^4$ ผลลัพธ์ที่ได้มีเลขชี้กำลังเป็นเท่าใด และผลลัพธ์สุดท้ายเป็นบวกหรือลบ?',
+        preset: { a: '(-2)^3', b: '(-2)^4', label: 'โหลด (-2)³ × (-2)⁴ ลงสายพาน' },
+        options: [
+          'เลขชี้กำลังเป็น $7$ คือ $(-2)^7$ และผลลัพธ์สุดท้ายเป็น<strong>จำนวนลบ</strong> ($-128$)',
+          'เลขชี้กำลังเป็น $7$ คือ $(-2)^7$ และผลลัพธ์สุดท้ายเป็น<strong>จำนวนบวก</strong> ($128$)',
+          'เลขชี้กำลังเป็น $12$ คือ $(-2)^{12}$ และผลลัพธ์สุดท้ายเป็น<strong>จำนวนบวก</strong>',
+          'เลขชี้กำลังเป็น $1$ คือ $(-2)^1$ และผลลัพธ์สุดท้ายเป็น<strong>จำนวนลบ</strong>',
+        ],
+        correctIndex: 0,
+        explanation:
+          'ฐานคือ $-2$ เหมือนกัน นำเลขชี้กำลังมาบวกกันได้ $3 + 4 = 7$ จึงเขียนได้เป็น $(-2)^7$ และเนื่องจากฐานติดลบยกกำลังจำนวนคี่ ($7$) ผลลัพธ์สุดท้ายจึงเป็น<strong>จำนวนลบ</strong> (เท่ากับ $-128$)',
+      },
+      {
+        id: 5,
+        question: 'ถ้าสายพานแสดงผลลัพธ์รวมเป็น $7^9$ และบล็อกแรกคือ $7^4$ บล็อกที่สองที่นำมาวางต้องเป็นเลขยกกำลังใด?',
+        preset: { a: '7^4', b: '7^5', label: 'โหลด 7⁴ × 7⁵ ลงสายพาน' },
+        options: ['$7^5$', '$7^{13}$', '$7^{36}$', '$7^4$'],
+        correctIndex: 0,
+        explanation:
+          'จากสมบัติการคูณ $7^4 \\times 7^n = 7^{4+n} = 7^9$ จะได้ $4 + n = 9 \\Rightarrow n = 5$ ดังนั้นบล็อกที่สองต้องเป็น $7^5$',
+      },
+    ];
+
+    function renderPostLabQuestions() {
+      const container = document.getElementById('postLabList');
+      container.innerHTML = postLabQuestions
+        .map(
+          (q) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                ${q.id}
+              </span>
+              <h3 class="text-sm sm:text-base font-semibold text-slate-800 leading-relaxed">
+                ${q.question}
+              </h3>
+            </div>
+            <button type="button"
+              onclick="loadConveyorPreset('${q.preset.a}', '${q.preset.b}', true)"
+              class="self-start shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 transition">
+              <span>⚡ ${q.preset.label}</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 ml-0 sm:ml-10">
+            ${q.options
+              .map(
+                (opt, idx) => `
+              <button type="button"
+                id="pl-opt-${q.id}-${idx}"
+                onclick="checkPostLab(${q.id}, ${idx})"
+                class="text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-slate-50 text-xs sm:text-sm text-slate-700 transition flex items-center gap-2.5">
+                <span class="w-5 h-5 rounded-full border border-slate-300 text-[11px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                <span>${opt}</span>
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+
+          <div id="pl-exp-${q.id}" class="hidden mt-3 ml-0 sm:ml-10 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-900">
+            <strong>เฉลย:</strong> ${q.explanation}
+          </div>
+        </div>
+      `
+        )
+        .join('');
+    }
+
+    function checkPostLab(qId, selectedIdx) {
+      const q = postLabQuestions.find((item) => item.id === qId);
+      if (!q) return;
+
+      q.options.forEach((_, idx) => {
+        const btn = document.getElementById(`pl-opt-${qId}-${idx}`);
+        btn.className =
+          'text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition flex items-center gap-2.5 ';
+        if (idx === q.correctIndex) {
+          btn.className += 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold';
+        } else if (idx === selectedIdx) {
+          btn.className += 'bg-rose-50 border-rose-400 text-rose-900';
+        } else {
+          btn.className += 'border-slate-200 text-slate-500 opacity-75';
+        }
+      });
+
+      const expBox = document.getElementById(`pl-exp-${qId}`);
+      expBox.classList.remove('hidden');
+      renderMathIn(expBox);
+    }
+
+    function revealAllPostLab() {
+      postLabQuestions.forEach((q) => checkPostLab(q.id, q.correctIndex));
+    }
+
+    // ---------------------------------------------------------
+    // 6. Summary Quiz (5 Questions)
+    // ---------------------------------------------------------
+    const summaryQuestions = [
+      {
+        id: 1,
+        question: 'จงหาผลคูณของ $7^5 \\times 7^8 \\times 7$ ในรูปเลขยกกำลัง',
+        options: ['$7^{14}$', '$7^{13}$', '$7^{40}$', '$343^{14}$'],
+        correctIndex: 0,
+        explanation:
+          'อย่าลืมว่า $7 = 7^1$ ดังนั้นเมื่อนำเลขชี้กำลังทั้งหมดมาบวกกันจะได้:<br>$7^5 \\times 7^8 \\times 7^1 = 7^{5 + 8 + 1} = 7^{14}$',
+      },
+      {
+        id: 2,
+        question: 'จงเขียนผลลัพธ์ของ $3^4 \\times 27 \\times 3^2$ ในรูปเลขยกกำลังฐาน $3$',
+        options: ['$3^9$', '$3^7$', '$3^{24}$', '$27^7$'],
+        correctIndex: 0,
+        explanation:
+          'เปลี่ยน $27$ ให้อยู่ในรูปเลขยกกำลังฐาน $3$ ก่อน: $27 = 3 \\times 3 \\times 3 = 3^3$<br>จากนั้นนำเลขชี้กำลังมาบวกกัน: $3^4 \\times 3^3 \\times 3^2 = 3^{4 + 3 + 2} = 3^9$',
+      },
+      {
+        id: 3,
+        question: 'จงหาผลลัพธ์ของ $(-4)^3 \\times 4^2$ ในรูปเลขยกกำลัง',
+        options: ['$-4^5$ (หรือ $(-4)^5$)', '$4^5$', '$4^6$', '$-16^5$'],
+        correctIndex: 0,
+        explanation:
+          'พิจารณา $(-4)^3$ เนื่องจากเลขชี้กำลัง $3$ เป็นจำนวนคี่ จะได้ $(-4)^3 = -4^3$<br>ดังนั้น $(-4)^3 \\times 4^2 = -4^3 \\times 4^2 = -4^{3+2} = -4^5$ (ซึ่งมีค่าเท่ากับ $(-4)^5 = -1,024$)',
+      },
+      {
+        id: 4,
+        question: 'ถ้า $2^x \\times 2^5 = 2^{12}$ จงหาค่าของ $x$',
+        options: ['$x = 7$', '$x = 17$', '$x = 60$', '$x = 2.4$'],
+        correctIndex: 0,
+        explanation:
+          'จากสมบัติการคูณ $2^x \\times 2^5 = 2^{x+5}$<br>เปรียบเทียบเลขชี้กำลังกับฝั่งขวา $2^{12}$ จะได้สมการ $x + 5 = 12 \\Rightarrow x = 12 - 5 = 7$',
+      },
+      {
+        id: 5,
+        question: 'จงทำให้อยู่ในรูปอย่างง่าย: $(a^3b^2) \\times (a^4b^5)$ เมื่อ $a, b \\neq 0$',
+        options: ['$a^7b^7$', '$a^{12}b^{10}$', '$(ab)^{14}$', '$a^7b^{10}$'],
+        correctIndex: 0,
+        explanation:
+          'จัดกลุ่มตัวแปรที่มีฐานเดียวกันมาคูณกัน:<br>$(a^3b^2) \\times (a^4b^5) = (a^3 \\times a^4) \\times (b^2 \\times b^5) = a^{3+4}b^{2+5} = a^7b^7$',
+      },
+    ];
+
+    const userQuizAnswers = {};
+
+    function renderSummaryQuiz() {
+      const container = document.getElementById('summaryQuizList');
+      container.innerHTML = summaryQuestions
+        .map(
+          (q) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-start gap-3 mb-3">
+            <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+              ${q.id}
+            </span>
+            <h3 class="text-sm sm:text-base font-semibold text-slate-800 leading-relaxed">
+              ${q.question}
+            </h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 ml-0 sm:ml-10">
+            ${q.options
+              .map(
+                (opt, idx) => `
+              <button type="button"
+                id="sq-opt-${q.id}-${idx}"
+                onclick="checkSummaryQuiz(${q.id}, ${idx})"
+                class="text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-slate-50 text-xs sm:text-sm text-slate-700 transition flex items-center gap-2.5">
+                <span class="w-5 h-5 rounded-full border border-slate-300 text-[11px] font-bold flex items-center justify-center shrink-0">${['ก', 'ข', 'ค', 'ง'][idx]}</span>
+                <span>${opt}</span>
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+
+          <div id="sq-exp-${q.id}" class="hidden mt-3 ml-0 sm:ml-10 p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200 text-xs sm:text-sm text-slate-800 leading-relaxed">
+            <div class="font-bold text-indigo-900 mb-1">💡 เฉลยและวิธีทำละเอียด:</div>
+            <div>${q.explanation}</div>
+          </div>
+        </div>
+      `
+        )
+        .join('');
+    }
+
+    function checkSummaryQuiz(qId, selectedIdx) {
+      const q = summaryQuestions.find((item) => item.id === qId);
+      if (!q) return;
+
+      userQuizAnswers[qId] = selectedIdx === q.correctIndex;
+      updateQuizScore();
+
+      q.options.forEach((_, idx) => {
+        const btn = document.getElementById(`sq-opt-${qId}-${idx}`);
+        btn.className =
+          'text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition flex items-center gap-2.5 ';
+        if (idx === q.correctIndex) {
+          btn.className += 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold';
+        } else if (idx === selectedIdx) {
+          btn.className += 'bg-rose-50 border-rose-400 text-rose-900';
+        } else {
+          btn.className += 'border-slate-200 text-slate-500 opacity-75';
+        }
+      });
+
+      const expBox = document.getElementById(`sq-exp-${qId}`);
+      expBox.classList.remove('hidden');
+      renderMathIn(expBox);
+    }
+
+    function updateQuizScore() {
+      const score = Object.values(userQuizAnswers).filter(Boolean).length;
+      document.getElementById('quizScoreBadge').textContent = `คะแนน: ${score} / ${summaryQuestions.length}`;
+    }
+
+    function resetSummaryQuiz() {
+      for (const key in userQuizAnswers) delete userQuizAnswers[key];
+      updateQuizScore();
+      renderSummaryQuiz();
+      renderMathIn(document.getElementById('summaryQuizList'));
+    }
+
+    // ---------------------------------------------------------
+    // 7. Initialization
+    // ---------------------------------------------------------
+    document.addEventListener('DOMContentLoaded', () => {
+      renderBlockPalette();
+      renderPostLabQuestions();
+      renderSummaryQuiz();
+      evaluateConveyor();
+
+      const waitForKatex = setInterval(() => {
+        if (typeof renderMathInElement === 'function') {
+          renderMathIn(document.body);
+          clearInterval(waitForKatex);
+        }
+      }, 50);
+    });
+  </script>
+</body>
+</html>

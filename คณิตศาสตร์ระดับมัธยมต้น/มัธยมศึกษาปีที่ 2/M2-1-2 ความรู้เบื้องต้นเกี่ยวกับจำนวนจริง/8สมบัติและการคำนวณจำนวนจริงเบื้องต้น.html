@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แผนที่ 8: สมบัติและการคำนวณจำนวนจริงเบื้องต้น</title>
+
+  <!-- Google Fonts: Prompt, Sarabun & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- KaTeX v0.16.11 for 100% accurate mathematical notation -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Sarabun', 'sans-serif'],
+            body: ['Sarabun', 'Prompt', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      background-image: radial-gradient(#cbd5e1 0.75px, transparent 0.75px);
+      background-size: 24px 24px;
+    }
+    .font-sarabun {
+      font-family: 'Sarabun', 'Prompt', sans-serif;
+    }
+    .katex {
+      font-size: 1.08em;
+    }
+    .fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes tilePop {
+      0% { transform: scale(0.75); opacity: 0; }
+      75% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .tile-pop {
+      animation: tilePop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- HEADER & NAVIGATION -->
+  <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border-b border-indigo-800/40 shadow-md">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 text-xs sm:text-sm font-medium mb-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            แผนการจัดการเรียนรู้ที่ 8 • ระบบจำนวนจริง (ม.2)
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+            แผนที่ 8: สมบัติและการคำนวณจำนวนจริงเบื้องต้น
+          </h1>
+          <p class="text-indigo-200/90 text-sm sm:text-base mt-2 font-sarabun">
+            สำรวจสมบัติของจำนวนจริงเกี่ยวกับการบวกและการคูณ พร้อมฝึกจัดรูปและคำนวณพจน์ติดกรณฑ์ด้วยตราชั่งสมการและตัวต่อพีชคณิต
+          </p>
+        </div>
+
+        <!-- Quick Navigation Pills -->
+        <nav aria-label="สารบัญบทเรียน" class="flex flex-wrap gap-2 text-xs sm:text-sm">
+          <a href="#sec-objectives" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">1. จุดประสงค์</a>
+          <a href="#sec-summary" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">2. สรุปเนื้อหา</a>
+          <a href="#sec-balance" class="px-3 py-1.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 font-medium transition">3. ตราชั่งสมการ &amp; ตัวต่อ</a>
+          <a href="#sec-lab-questions" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">4. คำถามหลังทดลอง</a>
+          <a href="#sec-summary-questions" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">5. คำถามสรุป</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- SECTION 1: จุดประสงค์การเรียนรู้ -->
+    <section id="sec-objectives" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg shrink-0">
+          1
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+          <p class="text-xs sm:text-sm text-slate-500">เป้าหมายสำคัญที่ผู้เรียนจะสามารถอธิบายและปฏิบัติได้หลังจบกิจกรรม</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <p class="text-slate-700 font-sarabun text-base leading-relaxed">
+            บอก<strong>สมบัติของจำนวนจริงเกี่ยวกับการบวกและการคูณ</strong> (สมบัติปิด, การสลับที่, การเปลี่ยนหมู่, เอกลักษณ์, อินเวอร์ส, การแจกแจง) ได้
+          </p>
+        </div>
+
+        <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <p class="text-slate-700 font-sarabun text-base leading-relaxed">
+            ประยุกต์ใช้<strong>สมบัติของจำนวนจริงและสมบัติของราก</strong>ในการคำนวณและจัดรูปนิพจน์เบื้องต้นได้
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: สรุปเนื้อหา -->
+    <section id="sec-summary" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg shrink-0">
+          2
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหา</h2>
+          <p class="text-xs sm:text-sm text-slate-500">สมบัติการเท่ากัน สมบัติการบวกและการคูณของจำนวนจริง และการคำนวณพจน์ติดกรณฑ์</p>
+        </div>
+      </div>
+
+      <!-- 2.1 สมบัติการเท่ากัน -->
+      <div class="rounded-2xl bg-gradient-to-r from-indigo-50 via-indigo-50/60 to-slate-50 border border-indigo-200/80 p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold">ส่วนที่ 1 • สมบัติการเท่ากัน (Properties of Equality)</span>
+          <span class="text-xs text-indigo-800 font-medium">ให้ $a, b, c$ เป็นจำนวนจริงใด ๆ</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 font-sarabun text-sm">
+          <div class="bg-white p-3 rounded-xl border border-indigo-100 shadow-sm">
+            <div class="font-bold text-indigo-900">1. สมบัติการสะท้อน</div>
+            <div class="text-slate-700 mt-1">$a = a$</div>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-indigo-100 shadow-sm">
+            <div class="font-bold text-indigo-900">2. สมบัติสมมาตร</div>
+            <div class="text-slate-700 mt-1">ถ้า $a = b$ แล้ว $b = a$</div>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-indigo-100 shadow-sm">
+            <div class="font-bold text-indigo-900">3. สมบัติถ่ายทอด</div>
+            <div class="text-slate-700 mt-1">ถ้า $a = b$ และ $b = c$ แล้ว $a = c$</div>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-indigo-100 shadow-sm">
+            <div class="font-bold text-indigo-900">4. การบวกด้วยจำนวนเท่ากัน</div>
+            <div class="text-slate-700 mt-1">ถ้า $a = b$ แล้ว $a + c = b + c$</div>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-indigo-100 shadow-sm">
+            <div class="font-bold text-indigo-900">5. การคูณด้วยจำนวนเท่ากัน</div>
+            <div class="text-slate-700 mt-1">ถ้า $a = b$ แล้ว $ac = bc$</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.2 สมบัติของจำนวนจริงเกี่ยวกับการบวกและการคูณ -->
+      <div>
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-3">
+          ส่วนที่ 2 • สมบัติของจำนวนจริงเกี่ยวกับการบวกและการคูณ (ให้ $a, b, c \in \mathbb{R}$)
+        </h3>
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
+          <table class="w-full text-left border-collapse text-sm sm:text-base font-sarabun bg-white">
+            <thead>
+              <tr class="bg-slate-900 text-white">
+                <th class="p-3.5 font-bold">ชื่อสมบัติ</th>
+                <th class="p-3.5 font-bold">การบวก (+)</th>
+                <th class="p-3.5 font-bold">การคูณ (×)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr class="hover:bg-slate-50/80">
+                <td class="p-3.5 font-bold text-indigo-900">1. สมบัติปิด (Closure)</td>
+                <td class="p-3.5 text-slate-700">ผลบวกของจำนวนจริงยังคงเป็นจำนวนจริง ($a + b \in \mathbb{R}$)</td>
+                <td class="p-3.5 text-slate-700">ผลคูณของจำนวนจริงยังคงเป็นจำนวนจริง ($ab \in \mathbb{R}$)</td>
+              </tr>
+              <tr class="hover:bg-slate-50/80">
+                <td class="p-3.5 font-bold text-indigo-900">2. สมบัติการสลับที่ (Commutative)</td>
+                <td class="p-3.5 text-slate-700">$a + b = b + a$</td>
+                <td class="p-3.5 text-slate-700">$ab = ba$</td>
+              </tr>
+              <tr class="hover:bg-slate-50/80">
+                <td class="p-3.5 font-bold text-indigo-900">3. สมบัติการเปลี่ยนหมู่ (Associative)</td>
+                <td class="p-3.5 text-slate-700">$(a + b) + c = a + (b + c)$</td>
+                <td class="p-3.5 text-slate-700">$(ab)c = a(bc)$</td>
+              </tr>
+              <tr class="hover:bg-slate-50/80">
+                <td class="p-3.5 font-bold text-emerald-900">4. เอกลักษณ์ (Identity)</td>
+                <td class="p-3.5 text-slate-700">เอกลักษณ์การบวกคือ <strong>$0$</strong> ($a + 0 = a = 0 + a$)</td>
+                <td class="p-3.5 text-slate-700">เอกลักษณ์การคูณคือ <strong>$1$</strong> ($a \times 1 = a = 1 \times a$)</td>
+              </tr>
+              <tr class="hover:bg-slate-50/80">
+                <td class="p-3.5 font-bold text-amber-900">5. อินเวอร์ส / ตัวผกผัน (Inverse)</td>
+                <td class="p-3.5 text-slate-700">อินเวอร์สการบวกของ $a$ คือ <strong>$-a$</strong> ($a + (-a) = 0$)</td>
+                <td class="p-3.5 text-slate-700">อินเวอร์สการคูณของ $a$ คือ <strong>$\frac{1}{a}$</strong> เมื่อ $a \neq 0$ ($a \times \frac{1}{a} = 1$)</td>
+              </tr>
+              <tr class="bg-indigo-50/50">
+                <td class="p-3.5 font-bold text-indigo-950">6. สมบัติการแจกแจง (Distributive)</td>
+                <td colspan="2" class="p-3.5 text-slate-800 font-semibold">
+                  $a(b + c) = ab + ac$ &nbsp;และ&nbsp; $(b + c)a = ba + ca$
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2.3 การคำนวณเบื้องต้น -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
+        <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-5">
+          <span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold mb-2">การคำนวณเบื้องต้น 1</span>
+          <h4 class="font-bold text-slate-900 text-base mb-1.5">การบวกลบพจน์ที่มีกรณฑ์เดียวกัน</h4>
+          <p class="text-slate-700 font-sarabun text-sm sm:text-base leading-relaxed">
+            ใช้<strong>สมบัติการแจกแจง</strong>ดึงตัวร่วมที่เป็นกรณฑ์ชนิดเดียวกันออก แล้วนำสัมประสิทธิ์ด้านหน้ามาบวกหรือลบกัน (หากอันดับหรือเลขใต้กรณฑ์ไม่เท่ากัน ให้ลดรูปกรณฑ์ก่อน)
+          </p>
+          <div class="mt-3 p-3 rounded-xl bg-white border border-emerald-200/80 text-sm text-slate-800 overflow-x-auto">
+            $$3\sqrt{2} + 5\sqrt{2} = (3 + 5)\sqrt{2} = 8\sqrt{2}$$
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-amber-50/80 border border-amber-200 p-5">
+          <span class="inline-block px-2.5 py-1 rounded-lg bg-amber-600 text-white text-xs font-semibold mb-2">การคำนวณเบื้องต้น 2</span>
+          <h4 class="font-bold text-slate-900 text-base mb-1.5">การคูณหารรากที่สอง</h4>
+          <p class="text-slate-700 font-sarabun text-sm sm:text-base leading-relaxed">
+            ใช้สมบัติการคูณและหารของกรณฑ์ที่สอง ($\sqrt{a} \cdot \sqrt{b} = \sqrt{ab}$ และ $\frac{\sqrt{a}}{\sqrt{b}} = \sqrt{\frac{a}{b}}$ เมื่อ $a \ge 0, b > 0$) รวมถึงการทำตัวส่วนไม่ให้ติดกรณฑ์
+          </p>
+          <div class="mt-3 p-3 rounded-xl bg-white border border-amber-200/80 text-sm text-slate-800 overflow-x-auto">
+            $$\frac{1}{\sqrt{5}} = \frac{1}{\sqrt{5}} \times \frac{\sqrt{5}}{\sqrt{5}} = \frac{\sqrt{5}}{5}$$
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: โมเดลอินเทอร์แรกทีฟ (Interactive Model) -->
+    <section id="sec-balance" class="bg-white rounded-2xl shadow-md border-2 border-indigo-200/80 overflow-hidden">
+      <!-- Banner -->
+      <div class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-emerald-600 px-6 sm:px-8 py-5 text-white">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center font-bold text-xl border border-white/25 shrink-0">
+            3
+          </div>
+          <div>
+            <span class="text-xs uppercase tracking-wider text-emerald-100 font-semibold">Interactive Model • โมเดลอินเทอร์แรกทีฟ</span>
+            <h2 class="text-xl sm:text-2xl font-bold">ตราชั่งสมการและตัวต่อพีชคณิต (Algebraic Balance &amp; Radical Tiles)</h2>
+          </div>
+        </div>
+        <p class="text-indigo-50 text-sm font-sarabun mt-2">
+          เลือกวางแผ่นกระเบื้องตัวเลขและกรณฑ์ ($\sqrt{2}, \sqrt{3}, \sqrt{5}$) บนจานตราชั่งซ้าย-ขวาเพื่อตรวจสอบความสมดุล ฝึกยุบรวมกรณฑ์ชนิดเดียวกัน ทดสอบสมบัติการแจกแจงแบบพื้นที่ และคำนวณอินเวอร์สการบวก/การคูณ
+        </p>
+      </div>
+
+      <!-- Workbench Mode Tabs -->
+      <div class="bg-slate-100 px-6 sm:px-8 pt-4 border-b border-slate-200 flex flex-wrap gap-2">
+        <button id="tab-mode-scale" type="button" onclick="switchWorkbenchMode('scale')"
+          class="px-4 sm:px-5 py-3 rounded-t-xl font-semibold text-xs sm:text-sm md:text-base transition bg-white text-indigo-700 border-t border-x border-slate-200 shadow-sm -mb-px">
+          โหมด 1: ตราชั่งสมการ &amp; ยุบรวมตัวต่อกรณฑ์
+        </button>
+        <button id="tab-mode-dist" type="button" onclick="switchWorkbenchMode('dist')"
+          class="px-4 sm:px-5 py-3 rounded-t-xl font-semibold text-xs sm:text-sm md:text-base transition text-slate-600 hover:text-slate-900 hover:bg-slate-200/60">
+          โหมด 2: ตัวต่อพื้นที่การแจกแจง $a(b + c)$
+        </button>
+        <button id="tab-mode-inv" type="button" onclick="switchWorkbenchMode('inv')"
+          class="px-4 sm:px-5 py-3 rounded-t-xl font-semibold text-xs sm:text-sm md:text-base transition text-slate-600 hover:text-slate-900 hover:bg-slate-200/60">
+          โหมด 3: เครื่องทดสอบอินเวอร์ส &amp; ทำส่วนไม่ติดกรณฑ์
+        </button>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- MODE 1: ALGEBRAIC BALANCE SCALE & RADICAL TILES COMBINER  -->
+      <!-- ========================================================= -->
+      <div id="panel-mode-scale" class="p-6 sm:p-8 space-y-6">
+
+        <!-- Experiment Presets Bar -->
+        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-bold text-slate-800">ชุดการทดลองด่วนตามใบงาน:</span>
+            <button type="button" onclick="clearScalePans()"
+              class="px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+              ล้างจานตราชั่งทั้งหมด
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="loadScalePreset('combine3')"
+              class="px-3 py-2 rounded-xl bg-white hover:bg-indigo-50 border border-indigo-200 text-xs font-semibold text-indigo-900 shadow-sm transition">
+              1) $2\sqrt{3} + 4\sqrt{3}$ vs $6\sqrt{3}$
+            </button>
+            <button type="button" onclick="loadScalePreset('trap235')"
+              class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-semibold text-rose-900 shadow-sm transition">
+              2) $\sqrt{2} + \sqrt{3}$ vs $\sqrt{5}$ (จริงหรือเท็จ?)
+            </button>
+            <button type="button" onclick="loadScalePreset('closureAdd')"
+              class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-semibold text-amber-900 shadow-sm transition">
+              3) สมบัติปิดการบวก: $\sqrt{2} + (-\sqrt{2})$ vs $0$
+            </button>
+            <button type="button" onclick="loadScalePreset('closureMul')"
+              class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-semibold text-amber-900 shadow-sm transition">
+              4) สมบัติปิดการคูณ: $\sqrt{2} \times \sqrt{2}$ vs $2$
+            </button>
+            <button type="button" onclick="loadScalePreset('simplify8')"
+              class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold text-emerald-900 shadow-sm transition">
+              5) $5\sqrt{2} - 2\sqrt{2} + \sqrt{8}$ vs $5\sqrt{2}$
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic SVG Balance Scale Visualizer -->
+        <div class="bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-800 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span class="text-xs sm:text-sm font-bold text-white">ตาชั่งเปรียบเทียบค่าเชิงตัวเลข (Left Pan vs. Right Pan)</span>
+            </div>
+            <span id="scale-status-badge" class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
+              ⚖️ สมดุล! (ซ้าย = ขวา)
+            </span>
+          </div>
+
+          <!-- Balance SVG Canvas -->
+          <div class="w-full flex items-center justify-center bg-slate-950/80 rounded-xl border border-slate-800/80 p-2">
+            <svg id="svg-balance-scale" viewBox="0 0 640 210" class="w-full h-auto max-h-[210px]" role="img" aria-label="ตราชั่งสมการเปรียบเทียบค่าซ้ายและขวา">
+              <!-- Populated dynamically by JS -->
+            </svg>
+          </div>
+
+          <!-- Two Pans Tile Dropzones -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Left Pan -->
+            <div class="rounded-2xl bg-indigo-950/50 border-2 border-indigo-500/50 p-4 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="font-bold text-indigo-200 text-sm sm:text-base">จานซ้าย (นิพจน์ตั้งต้น)</span>
+                  <span id="left-pan-numval" class="font-mono text-xs px-2.5 py-0.5 rounded bg-indigo-500/30 text-indigo-100">ค่า ≈ 10.392</span>
+                </div>
+                <div id="left-pan-tiles" class="min-h-[68px] rounded-xl bg-slate-950/80 border border-indigo-400/30 p-3 flex flex-wrap items-center gap-2">
+                  <!-- Tiles rendered by JS -->
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-indigo-500/25">
+                <button type="button" onclick="combineLikeRadicals('left')"
+                  class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition">
+                  ⚡ ยุบรวมกรณฑ์ชนิดเดียวกัน
+                </button>
+                <button type="button" onclick="clearSinglePan('left')"
+                  class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">
+                  ล้างจานซ้าย
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Pan -->
+            <div class="rounded-2xl bg-emerald-950/45 border-2 border-emerald-500/50 p-4 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="font-bold text-emerald-200 text-sm sm:text-base">จานขวา (นิพจน์เปรียบเทียบ)</span>
+                  <span id="right-pan-numval" class="font-mono text-xs px-2.5 py-0.5 rounded bg-emerald-500/30 text-emerald-100">ค่า ≈ 10.392</span>
+                </div>
+                <div id="right-pan-tiles" class="min-h-[68px] rounded-xl bg-slate-950/80 border border-emerald-400/30 p-3 flex flex-wrap items-center gap-2">
+                  <!-- Tiles rendered by JS -->
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-emerald-500/25">
+                <button type="button" onclick="combineLikeRadicals('right')"
+                  class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow transition">
+                  ⚡ ยุบรวมกรณฑ์ชนิดเดียวกัน
+                </button>
+                <button type="button" onclick="clearSinglePan('right')"
+                  class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">
+                  ล้างจานขวา
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Algebraic Explanation Banner -->
+          <div id="scale-explanation-box" class="rounded-xl bg-slate-800/90 border border-slate-700 p-3.5 text-xs sm:text-sm text-slate-200 font-sarabun">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Tile Palette (Add tiles to Left or Right Pan) -->
+        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-bold text-slate-800">คลังตัวต่อพีชคณิต (เลือกจานเป้าหมายแล้วคลิกเพิ่มแผ่นกระเบื้อง):</span>
+            <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200 shadow-sm self-start">
+              <button id="target-pan-left" type="button" onclick="setTargetPan('left')"
+                class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold transition">
+                + เพิ่มลงจานซ้าย
+              </button>
+              <button id="target-pan-right" type="button" onclick="setTargetPan('right')"
+                class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-bold transition">
+                + เพิ่มลงจานขวา
+              </button>
+            </div>
+          </div>
+
+          <div id="tile-palette-grid" class="flex flex-wrap gap-2">
+            <!-- Palette buttons generated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- MODE 2: DISTRIBUTIVE PROPERTY AREA TILES a(b + c)         -->
+      <!-- ========================================================= -->
+      <div id="panel-mode-dist" class="hidden p-6 sm:p-8 space-y-6">
+        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-900 text-base">จำลองพื้นที่ตัวต่อพิสูจน์สมบัติการแจกแจง: $a(b + c) = ab + ac$</h3>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setDistPreset('3', '4', 'sqrt2')"
+                class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold shadow-sm transition">
+                ตัวอย่าง 1: $3(4 + \sqrt{2})$
+              </button>
+              <button type="button" onclick="setDistPreset('sqrt3', 'sqrt3', '2')"
+                class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold shadow-sm transition">
+                ตัวอย่าง 2: $\sqrt{3}(\sqrt{3} + 2)$
+              </button>
+              <button type="button" onclick="setDistPreset('sqrt2', '3', '5')"
+                class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-semibold transition">
+                ตัวอย่าง 3: $\sqrt{2}(3 + 5)$
+              </button>
+            </div>
+          </div>
+
+          <!-- Selectors for a, b, c -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+              <label for="sel-dist-a" class="block text-xs font-bold text-indigo-800 mb-1">ตัวคูณด้านนอก ($a$):</label>
+              <select id="sel-dist-a" onchange="updateDistAreaModel()" class="w-full rounded-lg border border-slate-300 p-2 font-mono text-sm font-bold text-slate-800">
+                <option value="3">3</option>
+                <option value="2">2</option>
+                <option value="5">5</option>
+                <option value="sqrt2">√2</option>
+                <option value="sqrt3">√3</option>
+              </select>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+              <label for="sel-dist-b" class="block text-xs font-bold text-emerald-800 mb-1">พจน์แรกในวงเล็บ ($b$):</label>
+              <select id="sel-dist-b" onchange="updateDistAreaModel()" class="w-full rounded-lg border border-slate-300 p-2 font-mono text-sm font-bold text-slate-800">
+                <option value="4">4</option>
+                <option value="3">3</option>
+                <option value="sqrt3">√3</option>
+                <option value="sqrt2">√2</option>
+              </select>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+              <label for="sel-dist-c" class="block text-xs font-bold text-amber-800 mb-1">พจน์ที่สองในวงเล็บ ($c$):</label>
+              <select id="sel-dist-c" onchange="updateDistAreaModel()" class="w-full rounded-lg border border-slate-300 p-2 font-mono text-sm font-bold text-slate-800">
+                <option value="sqrt2">√2</option>
+                <option value="2">2</option>
+                <option value="5">5</option>
+                <option value="sqrt3">√3</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Area Tile Split Box -->
+        <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 border border-slate-800 space-y-5">
+          <div class="text-xs font-semibold text-indigo-300 uppercase tracking-wider">โมเดลสี่เหลี่ยมผืนผ้าแบ่งพื้นที่ (Area Model)</div>
+
+          <div id="dist-area-visual" class="flex flex-col md:flex-row items-stretch justify-center gap-3 py-2">
+            <!-- Populated by JS -->
+          </div>
+
+          <div id="dist-katex-steps" class="p-4 rounded-xl bg-slate-800/90 border border-slate-700 text-center text-base sm:text-lg font-bold text-white overflow-x-auto">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- MODE 3: INVERSE & RATIONALIZING DENOMINATOR LAB           -->
+      <!-- ========================================================= -->
+      <div id="panel-mode-inv" class="hidden p-6 sm:p-8 space-y-6">
+        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">เครื่องมือหาอินเวอร์สการบวก อินเวอร์สการคูณ และทำส่วนไม่ให้ติดกรณฑ์</h3>
+              <p class="text-xs sm:text-sm text-slate-500 font-sarabun">เลือกจำนวนจริง $a$ เพื่อตรวจสอบตัวผกผันทั้งสองแบบพร้อมการพิสูจน์ตามบทนิยาม</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="selectInverseTarget('sqrt5')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold shadow-sm transition">$\sqrt{5}$ (ข้อ 4)</button>
+              <button type="button" onclick="selectInverseTarget('-7')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold transition">$-7$ (สรุปข้อ 1)</button>
+              <button type="button" onclick="selectInverseTarget('sqrt3')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold transition">$\sqrt{3}$ (สรุปข้อ 1)</button>
+              <button type="button" onclick="selectInverseTarget('sqrt2')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold transition">$\sqrt{2}$</button>
+              <button type="button" onclick="selectInverseTarget('2sqrt3')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold transition">$2\sqrt{3}$</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="inverse-results-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- SECTION 4: คำถามหลังการทดลอง (5 ข้อ) -->
+    <section id="sec-lab-questions" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-lg shrink-0">
+            4
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ทดลองจัดวางแผ่นกระเบื้องบนตราชั่งสมการด้านบน แล้วบันทึกคำตอบหรือตรวจสอบแนวคำตอบ</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleGroupAnswers('lab-ans')"
+          class="self-start sm:self-auto px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition">
+          เปิด/ปิด แนวคำตอบทั้งหมด
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Lab Q1 -->
+        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-base leading-relaxed">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold mr-2">ข้อ 1</span>
+              เมื่อนำแผ่นกระเบื้อง $2\sqrt{3}$ มารวมกับ $4\sqrt{3}$ บนตราชั่ง ใช้สมบัติข้อใดในการรวมตัวเลขหน้ากรณฑ์เข้าด้วยกัน?
+            </h3>
+            <button type="button" onclick="jumpToScalePreset('combine3')"
+              class="self-start px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold shrink-0 transition">
+              โหลดเข้าตราชั่ง
+            </button>
+          </div>
+          <div class="mt-3 flex flex-col sm:flex-row gap-2">
+            <input type="text" placeholder="พิมพ์คำตอบของนักเรียน..."
+              class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+            <button type="button" onclick="toggleSingleAnswer('lab-ans-1')"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="lab-ans-1" class="lab-ans hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-emerald-800">แนวคำตอบ:</strong> ใช้<strong>สมบัติการแจกแจง (Distributive Property)</strong> โดยดึงตัวร่วม $\sqrt{3}$ ออกมาไว้ด้านหลังวงเล็บ:
+            $$2\sqrt{3} + 4\sqrt{3} = (2 + 4)\sqrt{3} = 6\sqrt{3}$$
+          </div>
+        </div>
+
+        <!-- Lab Q2 -->
+        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-base leading-relaxed">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold mr-2">ข้อ 2</span>
+              หากนำแผ่น $\sqrt{2}$ มาวางรวมกับแผ่น $\sqrt{3}$ สามารถรวมเป็นแผ่น $\sqrt{5}$ ได้หรือไม่ ตรวจสอบจากค่าบนตราชั่ง?
+            </h3>
+            <button type="button" onclick="jumpToScalePreset('trap235')"
+              class="self-start px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold shrink-0 transition">
+              ทดสอบบนตราชั่ง
+            </button>
+          </div>
+          <div class="mt-3 flex flex-col sm:flex-row gap-2">
+            <input type="text" placeholder="พิมพ์คำตอบของนักเรียน..."
+              class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+            <button type="button" onclick="toggleSingleAnswer('lab-ans-2')"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="lab-ans-2" class="lab-ans hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-emerald-800">แนวคำตอบ:</strong> <strong>ไม่ได้ ($\sqrt{2} + \sqrt{3} \neq \sqrt{5}$)</strong> เพราะเป็นกรณฑ์ต่างชนิดกันจึงใช้สมบัติการแจกแจงรวมไม่ได้ และเมื่อตรวจสอบค่าบนตราชั่งจะพบว่าตราชั่งเอียงลงทางซ้ายอย่างชัดเจน เนื่องจาก $\sqrt{2} + \sqrt{3} \approx 1.414 + 1.732 = 3.146$ ในขณะที่ $\sqrt{5} \approx 2.236$ เท่านั้น
+          </div>
+        </div>
+
+        <!-- Lab Q3 -->
+        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-base leading-relaxed">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold mr-2">ข้อ 3</span>
+              เซตของจำนวนอตรรกยะมี "สมบัติปิด" ภายใต้การบวกและการคูณหรือไม่ (ทดลองนำ $\sqrt{2}$ บวกกับ $-\sqrt{2}$ และ $\sqrt{2}$ คูณกับ $\sqrt{2}$)?
+            </h3>
+            <div class="flex gap-1.5 shrink-0">
+              <button type="button" onclick="jumpToScalePreset('closureAdd')"
+                class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
+                ทดสอบการบวก
+              </button>
+              <button type="button" onclick="jumpToScalePreset('closureMul')"
+                class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
+                ทดสอบการคูณ
+              </button>
+            </div>
+          </div>
+          <div class="mt-3 flex flex-col sm:flex-row gap-2">
+            <input type="text" placeholder="พิมพ์คำตอบของนักเรียน..."
+              class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+            <button type="button" onclick="toggleSingleAnswer('lab-ans-3')"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="lab-ans-3" class="lab-ans hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-emerald-800">แนวคำตอบ:</strong> <strong>ไม่มีสมบัติปิด</strong> ทั้งภายใต้การบวกและการคูณ เพราะสามารถยกตัวอย่างค้านได้ดังนี้:
+            <ul class="list-disc list-inside mt-1 space-y-1">
+              <li><strong>การบวก:</strong> $\sqrt{2}$ และ $-\sqrt{2}$ ต่างเป็นจำนวนอตรรกยะ แต่ $\sqrt{2} + (-\sqrt{2}) = 0$ ซึ่งเป็น<strong>จำนวนตรรกยะ</strong></li>
+              <li><strong>การคูณ:</strong> $\sqrt{2}$ เป็นจำนวนอตรรกยะ แต่ $\sqrt{2} \times \sqrt{2} = 2$ ซึ่งเป็น<strong>จำนวนตรรกยะ</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Lab Q4 -->
+        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-base leading-relaxed">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold mr-2">ข้อ 4</span>
+              อินเวอร์สการคูณของ $\sqrt{5}$ คือจำนวนใด และเมื่อทำส่วนไม่ให้ติดกรณฑ์จะได้ค่าเท่าใด?
+            </h3>
+            <button type="button" onclick="jumpToInverseMode('sqrt5')"
+              class="self-start px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold shrink-0 transition">
+              ทดสอบในโหมดอินเวอร์ส
+            </button>
+          </div>
+          <div class="mt-3 flex flex-col sm:flex-row gap-2">
+            <input type="text" placeholder="พิมพ์คำตอบของนักเรียน..."
+              class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+            <button type="button" onclick="toggleSingleAnswer('lab-ans-4')"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="lab-ans-4" class="lab-ans hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-emerald-800">แนวคำตอบ:</strong> อินเวอร์สการคูณของ $\sqrt{5}$ คือ <strong>$\frac{1}{\sqrt{5}}$</strong> และเมื่อทำตัวส่วนไม่ให้ติดกรณฑ์โดยคูณทั้งเศษและส่วนด้วย $\sqrt{5}$ จะได้:
+            $$\frac{1}{\sqrt{5}} \times \frac{\sqrt{5}}{\sqrt{5}} = \frac{\sqrt{5}}{5}$$
+          </div>
+        </div>
+
+        <!-- Lab Q5 -->
+        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-base leading-relaxed">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold mr-2">ข้อ 5</span>
+              การคูณ $3 \times (4 + \sqrt{2}) = 12 + 3\sqrt{2}$ แสดงให้เห็นถึงสมบัติใดของจำนวนจริง?
+            </h3>
+            <button type="button" onclick="jumpToDistMode('3', '4', 'sqrt2')"
+              class="self-start px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold shrink-0 transition">
+              ดูตัวต่อพื้นที่การแจกแจง
+            </button>
+          </div>
+          <div class="mt-3 flex flex-col sm:flex-row gap-2">
+            <input type="text" placeholder="พิมพ์คำตอบของนักเรียน..."
+              class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+            <button type="button" onclick="toggleSingleAnswer('lab-ans-5')"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="lab-ans-5" class="lab-ans hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-emerald-800">แนวคำตอบ:</strong> แสดงให้เห็นถึง<strong>สมบัติการแจกแจง (Distributive Property)</strong> $a(b + c) = ab + ac$ โดยนำ $3$ คูณกระจายเข้าไปในแต่ละพจน์ของ $(4 + \sqrt{2})$ ได้เป็น $(3 \times 4) + (3 \times \sqrt{2}) = 12 + 3\sqrt{2}$
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: คำถามสรุป (5 ข้อ) -->
+    <section id="sec-summary-questions" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg shrink-0">
+            5
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุป (5 ข้อ)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ตรวจสอบความเข้าใจรวบยอด พร้อมเฉลยแสดงวิธีทำอย่างละเอียด</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleGroupAnswers('sum-ans')"
+          class="self-start sm:self-auto px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-semibold transition">
+          เปิด/ปิด เฉลยสรุปทั้งหมด
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Sum Q1 -->
+        <div class="rounded-2xl border border-slate-200 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="font-semibold text-slate-900 text-base">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold mr-2">ข้อ 1</span>
+              จงหาอินเวอร์สการบวกและอินเวอร์สการคูณของ $-7$ และ $\sqrt{3}$
+            </h3>
+            <button type="button" onclick="toggleSingleAnswer('sum-ans-1')"
+              class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+              ตรวจเฉลย
+            </button>
+          </div>
+          <div class="mt-3">
+            <input type="text" placeholder="พิมพ์คำตอบของนักเรียน..."
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div id="sum-ans-1" class="sum-ans hidden mt-3 p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-indigo-900">เฉลย:</strong>
+            <ul class="list-disc list-inside mt-1.5 space-y-1">
+              <li><strong>สำหรับ $-7$:</strong> อินเวอร์สการบวกคือ <strong>$7$</strong> (เพราะ $-7 + 7 = 0$) และอินเวอร์สการคูณคือ <strong>$-\frac{1}{7}$</strong> (เพราะ $(-7) \times \left(-\frac{1}{7}\right) = 1$)</li>
+              <li><strong>สำหรับ $\sqrt{3}$:</strong> อินเวอร์สการบวกคือ <strong>$-\sqrt{3}$</strong> (เพราะ $\sqrt{3} + (-\sqrt{3}) = 0$) และอินเวอร์สการคูณคือ <strong>$\frac{1}{\sqrt{3}}$</strong> หรือเมื่อทำส่วนไม่ติดกรณฑ์จะได้ <strong>$\frac{\sqrt{3}}{3}$</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Sum Q2 -->
+        <div class="rounded-2xl border border-slate-200 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="font-semibold text-slate-900 text-base">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold mr-2">ข้อ 2</span>
+              จงหาผลลัพธ์ของ $5\sqrt{2} - 2\sqrt{2} + \sqrt{8}$
+            </h3>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="jumpToScalePreset('simplify8')"
+                class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+                ทดลองบนตราชั่ง
+              </button>
+              <button type="button" onclick="toggleSingleAnswer('sum-ans-2')"
+                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition">
+                ตรวจเฉลย
+              </button>
+            </div>
+          </div>
+          <div class="mt-3">
+            <input type="text" placeholder="พิมพ์คำตอบของนักเรียน..."
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div id="sum-ans-2" class="sum-ans hidden mt-3 p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-indigo-900">เฉลย: $5\sqrt{2}$</strong><br />
+            <strong>วิธีทำ:</strong> ลดรูป $\sqrt{8} = \sqrt{4 \times 2} = 2\sqrt{2}$ ก่อน แล้วใช้สมบัติการแจกแจงรวมพจน์กรณฑ์เดียวกัน:
+            $$5\sqrt{2} - 2\sqrt{2} + \sqrt{8} = 5\sqrt{2} - 2\sqrt{2} + 2\sqrt{2} = (5 - 2 + 2)\sqrt{2} = 5\sqrt{2}$$
+          </div>
+        </div>
+
+        <!-- Sum Q3 -->
+        <div class="rounded-2xl border border-slate-200 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="font-semibold text-slate-900 text-base">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold mr-2">ข้อ 3</span>
+              จงหาผลลัพธ์ของ $\sqrt{3}(\sqrt{3} + 2)$
+            </h3>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="jumpToDistMode('sqrt3', 'sqrt3', '2')"
+                class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+                ดูในตัวต่อพื้นที่
+              </button>
+              <button type="button" onclick="toggleSingleAnswer('sum-ans-3')"
+                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition">
+                ตรวจเฉลย
+              </button>
+            </div>
+          </div>
+          <div class="mt-3">
+            <input type="text" placeholder="พิมพ์คำตอบของนักเรียน..."
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div id="sum-ans-3" class="sum-ans hidden mt-3 p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-indigo-900">เฉลย: $3 + 2\sqrt{3}$</strong><br />
+            <strong>วิธีทำ:</strong> ใช้สมบัติการแจกแจงคูณ $\sqrt{3}$ เข้าไปในวงเล็บ:
+            $$\sqrt{3}(\sqrt{3} + 2) = (\sqrt{3} \times \sqrt{3}) + (\sqrt{3} \times 2) = 3 + 2\sqrt{3}$$
+          </div>
+        </div>
+
+        <!-- Sum Q4 -->
+        <div class="rounded-2xl border border-slate-200 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="font-semibold text-slate-900 text-base">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold mr-2">ข้อ 4</span>
+              เซตของจำนวนเต็มมีสมบัติปิดภายใต้การหารหรือไม่ จงยกตัวอย่างค้าน
+            </h3>
+            <button type="button" onclick="toggleSingleAnswer('sum-ans-4')"
+              class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+              ตรวจเฉลย
+            </button>
+          </div>
+          <div class="mt-3">
+            <input type="text" placeholder="พิมพ์คำตอบของนักเรียน..."
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div id="sum-ans-4" class="sum-ans hidden mt-3 p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-indigo-900">เฉลย: ไม่มีสมบัติปิดภายใต้การหาร</strong><br />
+            <strong>ตัวอย่างค้าน:</strong> กำหนดให้ $1$ และ $2$ ต่างเป็นจำนวนเต็ม ($1, 2 \in \mathbb{Z}$) แต่เมื่อนำมาหารกันจะได้ $1 \div 2 = \frac{1}{2} = 0.5$ ซึ่ง<strong>ไม่เป็นจำนวนเต็ม</strong> ($\frac{1}{2} \notin \mathbb{Z}$) รวมถึงกรณีหารด้วย $0$ ที่ไม่นิยามค่าด้วย
+          </div>
+        </div>
+
+        <!-- Sum Q5 -->
+        <div class="rounded-2xl border border-slate-200 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="font-semibold text-slate-900 text-base">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold mr-2">ข้อ 5</span>
+              สมการ $(x + \sqrt{5}) + 0 = x + \sqrt{5}$ เป็นจริงตามสมบัติข้อใดของระบบจำนวนจริง?
+            </h3>
+            <button type="button" onclick="toggleSingleAnswer('sum-ans-5')"
+              class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+              ตรวจเฉลย
+            </button>
+          </div>
+          <div class="mt-3">
+            <input type="text" placeholder="พิมพ์คำตอบของนักเรียน..."
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div id="sum-ans-5" class="sum-ans hidden mt-3 p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-indigo-900">เฉลย: สมบัติการมีเอกลักษณ์การบวก (Additive Identity Property)</strong><br />
+            <strong>เหตุผล:</strong> เพราะจำนวนจริงใด ๆ เมื่อบวกด้วย $0$ จะได้ผลลัพธ์เท่ากับจำนวนจริงนั้นเสมอ ($a + 0 = a$ โดยให้ $a = x + \sqrt{5}$)
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-200 bg-white mt-8">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-slate-500">
+      <span>แผนการจัดการเรียนรู้เชิงรุก • แผนที่ 8: สมบัติและการคำนวณจำนวนจริงเบื้องต้น</span>
+      <span>Interactive Math Learning Module</span>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE APPLICATION LOGIC -->
+  <script>
+    function renderMathIn(el) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el || document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    function renderTexToElement(el, texString) {
+      if (!el) return;
+      if (typeof katex !== 'undefined' && typeof katex.render === 'function') {
+        katex.render(texString, el, { throwOnError: false, displayMode: false });
+      } else {
+        el.textContent = texString;
+      }
+    }
+
+    // ==============================================
+    // MODE 1: ALGEBRAIC BALANCE SCALE & TILE COMBINER
+    // ==============================================
+    // Tile types:
+    // { type: 'int' | 'sqrt2' | 'sqrt3' | 'sqrt5' | 'sqrt8', coeff: number, labelTex: string, val: number }
+    const PALETTE_ITEMS = [
+      { type: 'int',   coeff: 1,  labelTex: '1',          val: 1,              color: 'bg-slate-200 text-slate-900 border-slate-300' },
+      { type: 'int',   coeff: 2,  labelTex: '2',          val: 2,              color: 'bg-slate-200 text-slate-900 border-slate-300' },
+      { type: 'int',   coeff: 3,  labelTex: '3',          val: 3,              color: 'bg-slate-200 text-slate-900 border-slate-300' },
+      { type: 'int',   coeff: 4,  labelTex: '4',          val: 4,              color: 'bg-slate-200 text-slate-900 border-slate-300' },
+      { type: 'int',   coeff: 12, labelTex: '12',         val: 12,             color: 'bg-slate-200 text-slate-900 border-slate-300' },
+      { type: 'sqrt2', coeff: 1,  labelTex: '\\sqrt{2}',  val: Math.SQRT2,     color: 'bg-sky-400 text-slate-950 border-sky-200' },
+      { type: 'sqrt2', coeff: -1, labelTex: '-\\sqrt{2}', val: -Math.SQRT2,    color: 'bg-rose-400 text-slate-950 border-rose-200' },
+      { type: 'sqrt2', coeff: -2, labelTex: '-2\\sqrt{2}',val: -2*Math.SQRT2,  color: 'bg-rose-400 text-slate-950 border-rose-200' },
+      { type: 'sqrt2', coeff: 3,  labelTex: '3\\sqrt{2}', val: 3*Math.SQRT2,   color: 'bg-sky-400 text-slate-950 border-sky-200' },
+      { type: 'sqrt2', coeff: 5,  labelTex: '5\\sqrt{2}', val: 5*Math.SQRT2,   color: 'bg-sky-400 text-slate-950 border-sky-200' },
+      { type: 'sqrt8', coeff: 1,  labelTex: '\\sqrt{8}',  val: Math.sqrt(8),   color: 'bg-cyan-400 text-slate-950 border-cyan-200' },
+      { type: 'sqrt3', coeff: 1,  labelTex: '\\sqrt{3}',  val: Math.sqrt(3),   color: 'bg-emerald-400 text-slate-950 border-emerald-200' },
+      { type: 'sqrt3', coeff: 2,  labelTex: '2\\sqrt{3}', val: 2*Math.sqrt(3), color: 'bg-emerald-400 text-slate-950 border-emerald-200' },
+      { type: 'sqrt3', coeff: 4,  labelTex: '4\\sqrt{3}', val: 4*Math.sqrt(3), color: 'bg-emerald-400 text-slate-950 border-emerald-200' },
+      { type: 'sqrt3', coeff: 6,  labelTex: '6\\sqrt{3}', val: 6*Math.sqrt(3), color: 'bg-emerald-400 text-slate-950 border-emerald-200' },
+      { type: 'sqrt5', coeff: 1,  labelTex: '\\sqrt{5}',  val: Math.sqrt(5),   color: 'bg-amber-400 text-slate-950 border-amber-200' },
+    ];
+
+    let scaleState = {
+      leftTiles: [],
+      rightTiles: [],
+      targetPan: 'left',
+      customNote: '',
+      tileUidCounter: 1,
+    };
+
+    function createTileObj(item) {
+      return {
+        uid: `t-${scaleState.tileUidCounter++}`,
+        type: item.type,
+        coeff: item.coeff,
+        labelTex: item.labelTex,
+        val: item.val,
+        color: item.color,
+      };
+    }
+
+    function formatTermTex(type, coeff) {
+      if (coeff === 0) return '0';
+      if (type === 'int') return `${coeff}`;
+      const rad = type === 'sqrt2' ? '\\sqrt{2}' : (type === 'sqrt3' ? '\\sqrt{3}' : (type === 'sqrt5' ? '\\sqrt{5}' : '\\sqrt{8}'));
+      if (coeff === 1) return rad;
+      if (coeff === -1) return `-${rad}`;
+      return `${coeff}${rad}`;
+    }
+
+    function setTargetPan(pan) {
+      scaleState.targetPan = pan;
+      const btnL = document.getElementById('target-pan-left');
+      const btnR = document.getElementById('target-pan-right');
+      if (pan === 'left') {
+        btnL.className = 'px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold transition';
+        btnR.className = 'px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-bold transition';
+      } else {
+        btnR.className = 'px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold transition';
+        btnL.className = 'px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-bold transition';
+      }
+    }
+
+    function addTileToTargetPan(paletteIdx) {
+      const item = PALETTE_ITEMS[paletteIdx];
+      if (!item) return;
+      scaleState.customNote = '';
+      const tile = createTileObj(item);
+      if (scaleState.targetPan === 'left') {
+        scaleState.leftTiles.push(tile);
+      } else {
+        scaleState.rightTiles.push(tile);
+      }
+      renderScaleUI();
+    }
+
+    function removeTile(pan, uid) {
+      scaleState.customNote = '';
+      if (pan === 'left') {
+        scaleState.leftTiles = scaleState.leftTiles.filter(t => t.uid !== uid);
+      } else {
+        scaleState.rightTiles = scaleState.rightTiles.filter(t => t.uid !== uid);
+      }
+      renderScaleUI();
+    }
+
+    function clearSinglePan(pan) {
+      scaleState.customNote = '';
+      if (pan === 'left') scaleState.leftTiles = [];
+      else scaleState.rightTiles = [];
+      renderScaleUI();
+    }
+
+    function clearScalePans() {
+      scaleState.leftTiles = [];
+      scaleState.rightTiles = [];
+      scaleState.customNote = 'ล้างจานตราชั่งทั้งสองข้างเรียบร้อยแล้ว เลือกแผ่นกระเบื้องจากคลังด้านล่างเพื่อเริ่มทดลอง';
+      renderScaleUI();
+    }
+
+    function combineLikeRadicals(pan) {
+      const list = pan === 'left' ? scaleState.leftTiles : scaleState.rightTiles;
+      if (list.length === 0) return;
+
+      // Sum coefficients by canonical type (convert sqrt8 -> 2*sqrt2 automatically!)
+      const sums = { int: 0, sqrt2: 0, sqrt3: 0, sqrt5: 0 };
+      let simplifiedSqrt8 = false;
+
+      list.forEach(t => {
+        if (t.type === 'sqrt8') {
+          sums.sqrt2 += 2 * t.coeff;
+          simplifiedSqrt8 = true;
+        } else {
+          sums[t.type] = (sums[t.type] || 0) + t.coeff;
+        }
+      });
+
+      const newTiles = [];
+      if (sums.int !== 0) {
+        newTiles.push(createTileObj({
+          type: 'int',
+          coeff: sums.int,
+          labelTex: `${sums.int}`,
+          val: sums.int,
+          color: 'bg-slate-200 text-slate-900 border-slate-300'
+        }));
+      }
+      if (sums.sqrt2 !== 0) {
+        newTiles.push(createTileObj({
+          type: 'sqrt2',
+          coeff: sums.sqrt2,
+          labelTex: formatTermTex('sqrt2', sums.sqrt2),
+          val: sums.sqrt2 * Math.SQRT2,
+          color: sums.sqrt2 > 0 ? 'bg-sky-400 text-slate-950 border-sky-200' : 'bg-rose-400 text-slate-950 border-rose-200'
+        }));
+      }
+      if (sums.sqrt3 !== 0) {
+        newTiles.push(createTileObj({
+          type: 'sqrt3',
+          coeff: sums.sqrt3,
+          labelTex: formatTermTex('sqrt3', sums.sqrt3),
+          val: sums.sqrt3 * Math.sqrt(3),
+          color: sums.sqrt3 > 0 ? 'bg-emerald-400 text-slate-950 border-emerald-200' : 'bg-rose-400 text-slate-950 border-rose-200'
+        }));
+      }
+      if (sums.sqrt5 !== 0) {
+        newTiles.push(createTileObj({
+          type: 'sqrt5',
+          coeff: sums.sqrt5,
+          labelTex: formatTermTex('sqrt5', sums.sqrt5),
+          val: sums.sqrt5 * Math.sqrt(5),
+          color: sums.sqrt5 > 0 ? 'bg-amber-400 text-slate-950 border-amber-200' : 'bg-rose-400 text-slate-950 border-rose-200'
+        }));
+      }
+
+      if (newTiles.length === 0) {
+        newTiles.push(createTileObj({
+          type: 'int',
+          coeff: 0,
+          labelTex: '0',
+          val: 0,
+          color: 'bg-amber-300 text-slate-950 border-amber-200'
+        }));
+      }
+
+      if (pan === 'left') scaleState.leftTiles = newTiles;
+      else scaleState.rightTiles = newTiles;
+
+      scaleState.customNote = simplifiedSqrt8
+        ? '✅ ลดรูป $\\sqrt{8} = 2\\sqrt{2}$ และใช้<strong>สมบัติการแจกแจง</strong>รวมพจน์กรณฑ์ชนิดเดียวกันสำเร็จ!'
+        : '✅ ใช้<strong>สมบัติการแจกแจง</strong> $ac + bc = (a + b)c$ ยุบรวมพจน์กรณฑ์ชนิดเดียวกันเรียบร้อยแล้ว!';
+
+      renderScaleUI();
+    }
+
+    function loadScalePreset(presetKey) {
+      scaleState.leftTiles = [];
+      scaleState.rightTiles = [];
+
+      const findP = (type, coeff) => PALETTE_ITEMS.find(p => p.type === type && p.coeff === coeff);
+
+      if (presetKey === 'combine3') {
+        scaleState.leftTiles = [createTileObj(findP('sqrt3', 2)), createTileObj(findP('sqrt3', 4))];
+        scaleState.rightTiles = [createTileObj(findP('sqrt3', 6))];
+        scaleState.customNote = 'ทดลองข้อ 1: นำ $2\\sqrt{3}$ รวมกับ $4\\sqrt{3}$ บนจานซ้าย เทียบกับ $6\\sqrt{3}$ บนจานขวา — กดปุ่ม <strong>"ยุบรวมกรณฑ์ชนิดเดียวกัน"</strong> เพื่อดูการใช้สมบัติการแจกแจง!';
+      } else if (presetKey === 'trap235') {
+        scaleState.leftTiles = [createTileObj(findP('sqrt2', 1)), createTileObj(findP('sqrt3', 1))];
+        scaleState.rightTiles = [createTileObj(findP('sqrt5', 1))];
+        scaleState.customNote = '⚠️ ข้อควรระวัง (ข้อ 2): $\\sqrt{2} + \\sqrt{3} \\approx 3.146$ ส่วน $\\sqrt{5} \\approx 2.236$ ตาชั่งจึง<strong>เอียงไม่สมดุล</strong>! กรณฑ์ต่างชนิดกันไม่สามารถนำตัวเลขใต้กรณฑ์มาบวกกันได้';
+      } else if (presetKey === 'closureAdd') {
+        scaleState.leftTiles = [createTileObj(findP('sqrt2', 1)), createTileObj(findP('sqrt2', -1))];
+        scaleState.rightTiles = [createTileObj({ type: 'int', coeff: 0, labelTex: '0', val: 0, color: 'bg-amber-300 text-slate-950 border-amber-200' })];
+        scaleState.customNote = 'ทดสอบสมบัติปิดการบวก (ข้อ 3): $\\sqrt{2} + (-\\sqrt{2}) = 0$ ได้ผลลัพธ์เป็น<strong>จำนวนตรรกยะ ($0$)</strong> แสดงว่าเซตของจำนวนอตรรกยะไม่มีสมบัติปิดภายใต้การบวก';
+      } else if (presetKey === 'closureMul') {
+        scaleState.leftTiles = [createTileObj({ type: 'int', coeff: 2, labelTex: '\\sqrt{2} \\times \\sqrt{2}', val: 2, color: 'bg-sky-400 text-slate-950 border-sky-200' })];
+        scaleState.rightTiles = [createTileObj(findP('int', 2))];
+        scaleState.customNote = 'ทดสอบสมบัติปิดการคูณ (ข้อ 3): $\\sqrt{2} \\times \\sqrt{2} = 2$ ได้ผลลัพธ์เป็น<strong>จำนวนตรรกยะ ($2$)</strong> แสดงว่าเซตของจำนวนอตรรกยะไม่มีสมบัติปิดภายใต้การคูณ';
+      } else if (presetKey === 'simplify8') {
+        scaleState.leftTiles = [
+          createTileObj(findP('sqrt2', 5)),
+          createTileObj(findP('sqrt2', -2)),
+          createTileObj(findP('sqrt8', 1))
+        ];
+        scaleState.rightTiles = [createTileObj(findP('sqrt2', 5))];
+        scaleState.customNote = 'ทดลองสรุปข้อ 2: $5\\sqrt{2} - 2\\sqrt{2} + \\sqrt{8}$ — กดปุ่ม <strong>"ยุบรวมกรณฑ์ชนิดเดียวกัน"</strong> บนจานซ้ายเพื่อลดรูป $\\sqrt{8} = 2\\sqrt{2}$ และรวมพจน์!';
+      }
+
+      renderScaleUI();
+    }
+
+    function renderScaleUI() {
+      // 1. Render Palette
+      const paletteGrid = document.getElementById('tile-palette-grid');
+      if (paletteGrid) {
+        paletteGrid.innerHTML = PALETTE_ITEMS.map((item, idx) => `
+          <button type="button" onclick="addTileToTargetPan(${idx})"
+            class="px-3 py-1.5 rounded-xl border ${item.color} font-bold text-xs sm:text-sm shadow-sm hover:scale-105 transition">
+            $${item.labelTex}$
+          </button>
+        `).join('');
+      }
+
+      // 2. Render Left & Right Pan Tiles
+      const renderPan = (panKey, containerId) => {
+        const list = panKey === 'left' ? scaleState.leftTiles : scaleState.rightTiles;
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        if (list.length === 0) {
+          container.innerHTML = `<span class="text-xs text-slate-500 font-sarabun">จานว่างเปล่า (คลิกเลือกแผ่นกระเบื้องด้านล่าง)</span>`;
+        } else {
+          container.innerHTML = list.map((t, idx) => `
+            ${idx > 0 ? '<span class="text-slate-400 font-bold">+</span>' : ''}
+            <button type="button" onclick="removeTile('${panKey}', '${t.uid}')" title="คลิกเพื่อนำออก"
+              class="px-3 py-1.5 rounded-xl border ${t.color} font-bold text-sm shadow tile-pop hover:opacity-80 transition">
+              $${t.labelTex}$
+            </button>
+          `).join('');
+        }
+      };
+
+      renderPan('left', 'left-pan-tiles');
+      renderPan('right', 'right-pan-tiles');
+
+      // 3. Calculate Numerical Sums & Update Badges
+      const leftVal = scaleState.leftTiles.reduce((sum, t) => sum + t.val, 0);
+      const rightVal = scaleState.rightTiles.reduce((sum, t) => sum + t.val, 0);
+
+      document.getElementById('left-pan-numval').textContent = `ค่า ≈ ${Number(leftVal.toFixed(4))}`;
+      document.getElementById('right-pan-numval').textContent = `ค่า ≈ ${Number(rightVal.toFixed(4))}`;
+
+      const diff = leftVal - rightVal;
+      const isBalanced = Math.abs(diff) < 1e-6;
+      const statusBadge = document.getElementById('scale-status-badge');
+
+      if (isBalanced) {
+        statusBadge.className = 'px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold bg-emerald-500/20 border border-emerald-400/40 text-emerald-300';
+        statusBadge.textContent = '⚖️ สมดุล! (ค่าซ้าย = ค่าขวา)';
+      } else if (diff > 0) {
+        statusBadge.className = 'px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold bg-rose-500/20 border border-rose-400/40 text-rose-300';
+        statusBadge.textContent = '⚠️ ไม่สมดุล! (ฝั่งซ้ายหนักกว่าฝั่งขวา)';
+      } else {
+        statusBadge.className = 'px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold bg-rose-500/20 border border-rose-400/40 text-rose-300';
+        statusBadge.textContent = '⚠️ ไม่สมดุล! (ฝั่งขวาหนักกว่าฝั่งซ้าย)';
+      }
+
+      // 4. Update Explanation Box
+      const expBox = document.getElementById('scale-explanation-box');
+      if (scaleState.customNote) {
+        expBox.innerHTML = scaleState.customNote;
+      } else {
+        expBox.innerHTML = isBalanced
+          ? `<strong>ผลการชั่ง:</strong> จานซ้าย ($\\approx ${leftVal.toFixed(3)}$) และจานขวา ($\\approx ${rightVal.toFixed(3)}$) มีค่าเท่ากันพอดี ตราชั่งอยู่ในสภาวะสมดุล`
+          : `<strong>ผลการชั่ง:</strong> จานซ้าย ($\\approx ${leftVal.toFixed(3)}$) และจานขวา ($\\approx ${rightVal.toFixed(3)}$) <strong>มีค่าไม่เท่ากัน</strong> ตราชั่งจึงเอียงลงด้านที่มีค่ามากกว่า`;
+      }
+
+      // 5. Render SVG Balance Scale
+      drawBalanceScaleSVG(leftVal, rightVal, isBalanced);
+
+      renderMathIn(document.getElementById('panel-mode-scale'));
+    }
+
+    function drawBalanceScaleSVG(leftVal, rightVal, isBalanced) {
+      const svg = document.getElementById('svg-balance-scale');
+      if (!svg) return;
+
+      // Tilt angle in degrees: positive diff (left heavier) -> counterclockwise tilt (left pan goes down, right pan goes up)
+      const rawDiff = leftVal - rightVal;
+      const clampedAngleDeg = isBalanced ? 0 : Math.max(-14, Math.min(14, rawDiff * 6.5));
+      const angleRad = (clampedAngleDeg * Math.PI) / 180;
+
+      const cx = 320;
+      const pivotY = 58;
+      const halfBeam = 175;
+
+      // Left arm endpoint (-halfBeam, 0) rotated by -angleRad (so positive angleDeg pushes left down)
+      const lx = cx - halfBeam * Math.cos(angleRad);
+      const ly = pivotY + halfBeam * Math.sin(angleRad);
+
+      // Right arm endpoint (+halfBeam, 0)
+      const rx = cx + halfBeam * Math.cos(angleRad);
+      const ry = pivotY - halfBeam * Math.sin(angleRad);
+
+      const beamColor = isBalanced ? '#34d399' : '#fb7185';
+      const symbolText = isBalanced ? '=' : (rawDiff > 0 ? '>' : '<');
+
+      svg.innerHTML = `
+        <!-- Base Pedestal -->
+        <rect x="255" y="184" width="130" height="14" rx="7" fill="#334155" />
+        <polygon points="320,58 302,184 338,184" fill="#475569" />
+        <circle cx="320" cy="58" r="10" fill="${beamColor}" stroke="#0f172a" stroke-width="3" />
+
+        <!-- Tilting Beam -->
+        <line x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}"
+          stroke="${beamColor}" stroke-width="6" stroke-linecap="round" />
+
+        <!-- Left Pan Hanger & Tray -->
+        <line x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${(lx - 32).toFixed(1)}" y2="${(ly + 52).toFixed(1)}" stroke="#94a3b8" stroke-width="1.8" />
+        <line x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${(lx + 32).toFixed(1)}" y2="${(ly + 52).toFixed(1)}" stroke="#94a3b8" stroke-width="1.8" />
+        <path d="M ${(lx - 48).toFixed(1)} ${(ly + 52).toFixed(1)} Q ${lx.toFixed(1)} ${(ly + 66).toFixed(1)} ${(lx + 48).toFixed(1)} ${(ly + 52).toFixed(1)}"
+          fill="rgba(99,102,241,0.35)" stroke="#818cf8" stroke-width="3" stroke-linecap="round" />
+        <text x="${lx.toFixed(1)}" y="${(ly + 45).toFixed(1)}" text-anchor="middle" fill="#c7d2fe" font-size="12" font-weight="bold" font-family="JetBrains Mono, monospace">
+          ≈ ${Number(leftVal.toFixed(3))}
+        </text>
+
+        <!-- Right Pan Hanger & Tray -->
+        <line x1="${rx.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${(rx - 32).toFixed(1)}" y2="${(ry + 52).toFixed(1)}" stroke="#94a3b8" stroke-width="1.8" />
+        <line x1="${rx.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${(rx + 32).toFixed(1)}" y2="${(ry + 52).toFixed(1)}" stroke="#94a3b8" stroke-width="1.8" />
+        <path d="M ${(rx - 48).toFixed(1)} ${(ry + 52).toFixed(1)} Q ${rx.toFixed(1)} ${(ry + 66).toFixed(1)} ${(rx + 48).toFixed(1)} ${(ry + 52).toFixed(1)}"
+          fill="rgba(16,185,129,0.35)" stroke="#34d399" stroke-width="3" stroke-linecap="round" />
+        <text x="${rx.toFixed(1)}" y="${(ry + 45).toFixed(1)}" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="bold" font-family="JetBrains Mono, monospace">
+          ≈ ${Number(rightVal.toFixed(3))}
+        </text>
+
+        <!-- Center Comparison Badge -->
+        <rect x="296" y="102" width="48" height="36" rx="10" fill="#0f172a" stroke="${beamColor}" stroke-width="2" />
+        <text x="320" y="126" text-anchor="middle" fill="${beamColor}" font-size="20" font-weight="bold" font-family="JetBrains Mono, monospace">
+          ${symbolText}
+        </text>
+      `;
+    }
+
+    // ==============================================
+    // MODE 2: DISTRIBUTIVE PROPERTY AREA TILES
+    // ==============================================
+    const TERM_DICT = {
+      '2':     { tex: '2',          val: 2,              type: 'int',   n: 2 },
+      '3':     { tex: '3',          val: 3,              type: 'int',   n: 3 },
+      '4':     { tex: '4',          val: 4,              type: 'int',   n: 4 },
+      '5':     { tex: '5',          val: 5,              type: 'int',   n: 5 },
+      'sqrt2': { tex: '\\sqrt{2}',  val: Math.SQRT2,     type: 'rad',   n: 2 },
+      'sqrt3': { tex: '\\sqrt{3}',  val: Math.sqrt(3),   type: 'rad',   n: 3 },
+    };
+
+    function multiplyTwoTerms(t1, t2) {
+      if (t1.type === 'int' && t2.type === 'int') {
+        const prod = t1.n * t2.n;
+        return { rawTex: `${t1.tex} \\times ${t2.tex}`, simpTex: `${prod}` };
+      }
+      if (t1.type === 'rad' && t2.type === 'rad') {
+        if (t1.n === t2.n) {
+          return { rawTex: `${t1.tex} \\times ${t2.tex}`, simpTex: `${t1.n}` };
+        }
+        return { rawTex: `${t1.tex} \\times ${t2.tex}`, simpTex: `\\sqrt{${t1.n * t2.n}}` };
+      }
+      // One int, one rad
+      const intTerm = t1.type === 'int' ? t1 : t2;
+      const radTerm = t1.type === 'rad' ? t1 : t2;
+      return { rawTex: `${t1.tex} \\times ${t2.tex}`, simpTex: `${intTerm.n}${radTerm.tex}` };
+    }
+
+    function setDistPreset(aKey, bKey, cKey) {
+      document.getElementById('sel-dist-a').value = aKey;
+      document.getElementById('sel-dist-b').value = bKey;
+      document.getElementById('sel-dist-c').value = cKey;
+      updateDistAreaModel();
+    }
+
+    function updateDistAreaModel() {
+      const aKey = document.getElementById('sel-dist-a').value;
+      const bKey = document.getElementById('sel-dist-b').value;
+      const cKey = document.getElementById('sel-dist-c').value;
+
+      const tA = TERM_DICT[aKey];
+      const tB = TERM_DICT[bKey];
+      const tC = TERM_DICT[cKey];
+
+      const ab = multiplyTwoTerms(tA, tB);
+      const ac = multiplyTwoTerms(tA, tC);
+
+      const visualEl = document.getElementById('dist-area-visual');
+      visualEl.innerHTML = `
+        <!-- Left Height Label -->
+        <div class="flex md:flex-col items-center justify-center px-3 py-2 rounded-xl bg-indigo-950/80 border border-indigo-400/40 text-indigo-200 font-bold text-base shrink-0">
+          <span class="text-xs text-indigo-300 md:mb-1 mr-2 md:mr-0">ความสูง $a$</span>
+          <span>$${tA.tex}$</span>
+        </div>
+
+        <!-- Rectangle 1: a * b -->
+        <div class="flex-1 rounded-2xl bg-emerald-950/60 border-2 border-emerald-400/60 p-5 flex flex-col items-center justify-center text-center space-y-2">
+          <span class="text-xs font-semibold text-emerald-300">ส่วนที่ 1: กว้าง $b = ${tB.tex}$</span>
+          <div class="text-lg sm:text-xl font-bold text-white">
+            พื้นที่ $= ${ab.rawTex} = ${ab.simpTex}$
+          </div>
+        </div>
+
+        <!-- Plus Divider -->
+        <div class="flex items-center justify-center text-2xl font-bold text-slate-400 px-1">+</div>
+
+        <!-- Rectangle 2: a * c -->
+        <div class="flex-1 rounded-2xl bg-amber-950/50 border-2 border-amber-400/60 p-5 flex flex-col items-center justify-center text-center space-y-2">
+          <span class="text-xs font-semibold text-amber-300">ส่วนที่ 2: กว้าง $c = ${tC.tex}$</span>
+          <div class="text-lg sm:text-xl font-bold text-white">
+            พื้นที่ $= ${ac.rawTex} = ${ac.simpTex}$
+          </div>
+        </div>
+      `;
+
+      const stepsEl = document.getElementById('dist-katex-steps');
+      stepsEl.innerHTML = `
+        $$${tA.tex}(${tB.tex} + ${tC.tex}) = (${ab.rawTex}) + (${ac.rawTex}) = ${ab.simpTex} + ${ac.simpTex}$$
+      `;
+
+      renderMathIn(document.getElementById('panel-mode-dist'));
+    }
+
+    // ==============================================
+    // MODE 3: INVERSE & RATIONALIZING DENOMINATOR LAB
+    // ==============================================
+    const INVERSE_DATA = {
+      'sqrt5': {
+        aTex: '\\sqrt{5}',
+        addInvTex: '-\\sqrt{5}',
+        addCheckTex: '\\sqrt{5} + (-\\sqrt{5}) = 0',
+        mulInvRawTex: '\\frac{1}{\\sqrt{5}}',
+        rationalizeStepTex: '\\frac{1}{\\sqrt{5}} \\times \\frac{\\sqrt{5}}{\\sqrt{5}} = \\frac{\\sqrt{5}}{5}',
+        mulCheckTex: '\\sqrt{5} \\times \\frac{\\sqrt{5}}{5} = \\frac{5}{5} = 1',
+      },
+      '-7': {
+        aTex: '-7',
+        addInvTex: '7',
+        addCheckTex: '(-7) + 7 = 0',
+        mulInvRawTex: '-\\frac{1}{7}',
+        rationalizeStepTex: '-\\frac{1}{7} \\text{ (ตัวส่วนเป็นจำนวนเต็มอยู่แล้ว)}',
+        mulCheckTex: '(-7) \\times \\left(-\\frac{1}{7}\\right) = 1',
+      },
+      'sqrt3': {
+        aTex: '\\sqrt{3}',
+        addInvTex: '-\\sqrt{3}',
+        addCheckTex: '\\sqrt{3} + (-\\sqrt{3}) = 0',
+        mulInvRawTex: '\\frac{1}{\\sqrt{3}}',
+        rationalizeStepTex: '\\frac{1}{\\sqrt{3}} \\times \\frac{\\sqrt{3}}{\\sqrt{3}} = \\frac{\\sqrt{3}}{3}',
+        mulCheckTex: '\\sqrt{3} \\times \\frac{\\sqrt{3}}{3} = \\frac{3}{3} = 1',
+      },
+      'sqrt2': {
+        aTex: '\\sqrt{2}',
+        addInvTex: '-\\sqrt{2}',
+        addCheckTex: '\\sqrt{2} + (-\\sqrt{2}) = 0',
+        mulInvRawTex: '\\frac{1}{\\sqrt{2}}',
+        rationalizeStepTex: '\\frac{1}{\\sqrt{2}} \\times \\frac{\\sqrt{2}}{\\sqrt{2}} = \\frac{\\sqrt{2}}{2}',
+        mulCheckTex: '\\sqrt{2} \\times \\frac{\\sqrt{2}}{2} = \\frac{2}{2} = 1',
+      },
+      '2sqrt3': {
+        aTex: '2\\sqrt{3}',
+        addInvTex: '-2\\sqrt{3}',
+        addCheckTex: '2\\sqrt{3} + (-2\\sqrt{3}) = 0',
+        mulInvRawTex: '\\frac{1}{2\\sqrt{3}}',
+        rationalizeStepTex: '\\frac{1}{2\\sqrt{3}} \\times \\frac{\\sqrt{3}}{\\sqrt{3}} = \\frac{\\sqrt{3}}{2 \\times 3} = \\frac{\\sqrt{3}}{6}',
+        mulCheckTex: '2\\sqrt{3} \\times \\frac{\\sqrt{3}}{6} = \\frac{6}{6} = 1',
+      }
+    };
+
+    function selectInverseTarget(key) {
+      const d = INVERSE_DATA[key] || INVERSE_DATA['sqrt5'];
+      const grid = document.getElementById('inverse-results-grid');
+      grid.innerHTML = `
+        <!-- Additive Inverse Card -->
+        <div class="rounded-2xl bg-slate-900 text-white p-5 sm:p-6 border border-slate-800 space-y-3">
+          <span class="inline-block px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-bold">
+            1. อินเวอร์สการบวก (Additive Inverse: $-a$)
+          </span>
+          <div class="p-4 rounded-xl bg-slate-800/90 border border-slate-700 text-center space-y-2">
+            <div class="text-xs text-slate-400">จำนวนตั้งต้น $a = ${d.aTex}$</div>
+            <div class="text-xl sm:text-2xl font-bold text-rose-300">อินเวอร์สการบวกคือ $${d.addInvTex}$</div>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-950/40 border border-rose-500/30 text-sm text-rose-200 font-sarabun">
+            <strong>ตรวจสอบ:</strong> $${d.addCheckTex}$ (ได้เอกลักษณ์การบวกคือ $0$)
+          </div>
+        </div>
+
+        <!-- Multiplicative Inverse Card -->
+        <div class="rounded-2xl bg-slate-900 text-white p-5 sm:p-6 border border-slate-800 space-y-3">
+          <span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">
+            2. อินเวอร์สการคูณ (Multiplicative Inverse: $\\frac{1}{a}$)
+          </span>
+          <div class="p-4 rounded-xl bg-slate-800/90 border border-slate-700 text-center space-y-2">
+            <div class="text-xs text-slate-400">รูปตั้งต้น $\\frac{1}{a} = ${d.mulInvRawTex}$</div>
+            <div class="text-base sm:text-lg font-bold text-emerald-300 overflow-x-auto">
+              $$${d.rationalizeStepTex}$$
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-sm text-emerald-200 font-sarabun">
+            <strong>ตรวจสอบ:</strong> $${d.mulCheckTex}$ (ได้เอกลักษณ์การคูณคือ $1$)
+          </div>
+        </div>
+      `;
+      renderMathIn(grid);
+    }
+
+    // ==============================================
+    // WORKBENCH TAB SWITCHERS & JUMP HELPERS
+    // ==============================================
+    function switchWorkbenchMode(mode) {
+      const modes = ['scale', 'dist', 'inv'];
+      modes.forEach(m => {
+        const btn = document.getElementById(`tab-mode-${m}`);
+        const panel = document.getElementById(`panel-mode-${m}`);
+        if (m === mode) {
+          btn.className = 'px-4 sm:px-5 py-3 rounded-t-xl font-semibold text-xs sm:text-sm md:text-base transition bg-white text-indigo-700 border-t border-x border-slate-200 shadow-sm -mb-px';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'px-4 sm:px-5 py-3 rounded-t-xl font-semibold text-xs sm:text-sm md:text-base transition text-slate-600 hover:text-slate-900 hover:bg-slate-200/60';
+          panel.classList.add('hidden');
+        }
+      });
+      renderMathIn(document.getElementById('sec-balance'));
+    }
+
+    function jumpToScalePreset(presetKey) {
+      switchWorkbenchMode('scale');
+      loadScalePreset(presetKey);
+      document.getElementById('sec-balance').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function jumpToDistMode(aKey, bKey, cKey) {
+      switchWorkbenchMode('dist');
+      setDistPreset(aKey, bKey, cKey);
+      document.getElementById('sec-balance').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function jumpToInverseMode(key) {
+      switchWorkbenchMode('inv');
+      selectInverseTarget(key);
+      document.getElementById('sec-balance').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // ==============================================
+    // QUESTIONS & ANSWERS TOGGLES
+    // ==============================================
+    function toggleSingleAnswer(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle('hidden');
+      renderMathIn(el);
+    }
+
+    const groupStates = { 'lab-ans': false, 'sum-ans': false };
+    function toggleGroupAnswers(cls) {
+      groupStates[cls] = !groupStates[cls];
+      const open = groupStates[cls];
+      document.querySelectorAll(`.${cls}`).forEach(el => {
+        if (open) {
+          el.classList.remove('hidden');
+          renderMathIn(el);
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      const waitKatex = setInterval(() => {
+        if (typeof katex !== 'undefined' && typeof renderMathInElement === 'function') {
+          clearInterval(waitKatex);
+          renderMathIn(document.body);
+          loadScalePreset('combine3');
+          updateDistAreaModel();
+          selectInverseTarget('sqrt5');
+        }
+      }, 40);
+    });
+  </script>
+</body>
+</html>

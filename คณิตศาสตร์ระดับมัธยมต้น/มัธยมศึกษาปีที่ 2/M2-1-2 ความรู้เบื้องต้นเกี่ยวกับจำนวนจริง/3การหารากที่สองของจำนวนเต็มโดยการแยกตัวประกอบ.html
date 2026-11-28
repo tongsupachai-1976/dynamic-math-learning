@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แผนที่ 3: การหารากที่สองของจำนวนเต็มโดยการแยกตัวประกอบ</title>
+
+  <!-- Google Fonts: Prompt, Sarabun & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- KaTeX for 100% accurate mathematical notation -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Sarabun', 'sans-serif'],
+            body: ['Sarabun', 'Prompt', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-sarabun {
+      font-family: 'Sarabun', 'Prompt', sans-serif;
+    }
+    .katex {
+      font-size: 1.08em;
+    }
+    .fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Factor ball drop & merge animations */
+    @keyframes ballDrop {
+      0% { opacity: 0; transform: translateY(-28px) scale(0.75); }
+      70% { opacity: 1; transform: translateY(4px) scale(1.06); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .ball-drop {
+      animation: ballDrop 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    @keyframes pulsePress {
+      0% { transform: scale(1); }
+      45% { transform: scale(0.92); box-shadow: 0 0 28px rgba(16, 185, 129, 0.65); }
+      100% { transform: scale(1); }
+    }
+    .compressor-active {
+      animation: pulsePress 0.45s ease-out;
+    }
+    @keyframes popOut {
+      0% { opacity: 0; transform: scale(0.4) translateY(10px); }
+      75% { opacity: 1; transform: scale(1.12) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .pop-out {
+      animation: popOut 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- HEADER & NAVIGATION -->
+  <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border-b border-indigo-800/40 shadow-md">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-medium mb-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            แผนการจัดการเรียนรู้ที่ 3 • คณิตศาสตร์พื้นฐาน (จำนวนจริง)
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+            แผนที่ 3: การหารากที่สองของจำนวนเต็มโดยการแยกตัวประกอบ
+          </h1>
+          <p class="text-indigo-200/90 text-sm sm:text-base mt-2 font-sarabun">
+            สำรวจการแยกตัวประกอบเฉพาะและการจับคู่ตัวประกอบที่เหมือนกันเพื่อลดรูปกรณฑ์ที่สองให้อยู่ในรูปอย่างง่าย
+          </p>
+        </div>
+
+        <!-- Quick Navigation Pills -->
+        <nav aria-label="สารบัญบทเรียน" class="flex flex-wrap gap-2 text-xs sm:text-sm">
+          <a href="#sec-objectives" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">1. จุดประสงค์</a>
+          <a href="#sec-summary" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">2. สรุปเนื้อหา</a>
+          <a href="#sec-lab" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-medium transition">3. โรงงานจับคู่ตัวประกอบ</a>
+          <a href="#sec-lab-questions" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">4. คำถามหลังทดลอง</a>
+          <a href="#sec-summary-questions" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">5. คำถามสรุป</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- SECTION 1: จุดประสงค์การเรียนรู้ -->
+    <section id="sec-objectives" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg shrink-0">
+          1
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+          <p class="text-xs sm:text-sm text-slate-500">ทักษะสำคัญที่ผู้เรียนจะทำได้หลังจบกิจกรรมการเรียนรู้</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <p class="text-slate-700 font-sarabun text-base leading-relaxed">
+            หารากที่สองของ<strong>จำนวนเต็มบวกที่เป็นกำลังสองสมบูรณ์</strong>โดยวิธีการแยกตัวประกอบได้
+          </p>
+        </div>
+
+        <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <p class="text-slate-700 font-sarabun text-base leading-relaxed">
+            <strong>ลดรูปกรณฑ์ที่สอง</strong>ของจำนวนเต็มบวกให้อยู่ในรูปอย่างง่ายได้
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: สรุปเนื้อหา -->
+    <section id="sec-summary" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg shrink-0">
+          2
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหา</h2>
+          <p class="text-xs sm:text-sm text-slate-500">หลักการแยกตัวประกอบเฉพาะ การจับคู่ และการลดรูปกรณฑ์ที่สอง</p>
+        </div>
+      </div>
+
+      <!-- 3 Core Concept Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Card 1 -->
+        <div class="rounded-2xl bg-gradient-to-b from-indigo-50/80 to-white border border-indigo-100 p-5 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold mb-3">ขั้นที่ 1</span>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">การแยกตัวประกอบ</h3>
+            <p class="text-slate-700 font-sarabun text-base leading-relaxed">
+              เขียนจำนวนเต็มในรูปผลคูณของ<strong>ตัวประกอบเฉพาะ (Prime Factorization)</strong> เช่น $2, 3, 5, 7, 11, 13, \dots$
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-indigo-100 text-xs sm:text-sm text-indigo-900 bg-indigo-50/70 rounded-xl p-3 font-sarabun">
+            <strong>ตัวอย่าง:</strong> $72 = 2 \times 2 \times 2 \times 3 \times 3 = 2^3 \times 3^2$
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="rounded-2xl bg-gradient-to-b from-emerald-50/80 to-white border border-emerald-100 p-5 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold mb-3">ขั้นที่ 2</span>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">หลักการจับคู่</h3>
+            <p class="text-slate-700 font-sarabun text-base leading-relaxed">
+              ตัวประกอบเฉพาะที่<strong>เหมือนกัน $2$ ตัว</strong> สามารถดึงออกมาไว้นอกเครื่องหมายกรณฑ์ ($\sqrt{\phantom{x}}$) ได้ <strong>$1$ ตัว</strong> (ส่วนที่เหลือไร้คู่จะติดอยู่ภายในกรณฑ์)
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-emerald-100 text-xs sm:text-sm text-emerald-900 bg-emerald-50/70 rounded-xl p-3 font-sarabun">
+            <strong>เหตุผล:</strong> $\sqrt{a \times a} = \sqrt{a^2} = a$ (เมื่อ $a \ge 0$)
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="rounded-2xl bg-gradient-to-b from-amber-50/80 to-white border border-amber-100 p-5 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-amber-600 text-white text-xs font-semibold mb-3">ขั้นที่ 3</span>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">สมบัติการคูณของรากที่สอง</h3>
+            <p class="text-slate-700 font-sarabun text-base leading-relaxed">
+              $\sqrt{a \times b} = \sqrt{a} \times \sqrt{b}$ เมื่อ $a \ge 0$ และ $b \ge 0$
+            </p>
+            <div class="mt-2.5 p-3 rounded-xl bg-white border border-amber-200/80 text-sm text-slate-800 overflow-x-auto">
+              $$\sqrt{72} = \sqrt{2 \times 2 \times 2 \times 3 \times 3} = 2 \times 3\sqrt{2} = 6\sqrt{2}$$
+            </div>
+          </div>
+          <div class="mt-3 text-xs text-amber-900 font-sarabun">
+            * นำตัวเลขที่ดึงออกมาได้ทั้งหมดมาคูณกันไว้นอกกรณฑ์
+          </div>
+        </div>
+      </div>
+
+      <!-- Crucial Caution Callout Box -->
+      <div class="rounded-2xl bg-slate-900 text-white p-5 sm:p-6 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-bold">
+            ⚠️ ข้อควรระวังสำคัญในการตอบคำถาม
+          </div>
+          <h4 class="text-base sm:text-lg font-bold text-white">
+            ความแตกต่างระหว่าง "รากที่สองของ $n$" กับ "ค่าหลักของรากที่สอง ($\sqrt{n}$)"
+          </h4>
+          <p class="text-slate-300 font-sarabun text-sm sm:text-base leading-relaxed">
+            • หากโจทย์ถาม <strong>"รากที่สองของ $n$"</strong> (เมื่อ $n > 0$) ต้องตอบ <strong>$2$ ค่า</strong> คือ $\sqrt{n}$ และ $-\sqrt{n}$ (เช่น รากที่สองของ $324$ คือ $18$ และ $-18$)<br />
+            • หากโจทย์เขียนสัญลักษณ์ <strong>"$\sqrt{n}$"</strong> หมายถึง <strong>ค่าหลักของรากที่สอง (รากที่เป็นบวกเท่านั้น)</strong> ต้องตอบค่าบวกเพียงค่าเดียว (เช่น $\sqrt{324} = 18$)
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: โมเดลอินเทอร์แรกทีฟ (Interactive Model) -->
+    <section id="sec-lab" class="bg-white rounded-2xl shadow-md border-2 border-indigo-200/80 overflow-hidden">
+      <!-- Lab Banner -->
+      <div class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-emerald-600 px-6 sm:px-8 py-5 text-white">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center font-bold text-xl border border-white/25 shrink-0">
+              3
+            </div>
+            <div>
+              <span class="text-xs uppercase tracking-wider text-indigo-100 font-semibold">Interactive Model • โมเดลอินเทอร์แรกทีฟ</span>
+              <h2 class="text-xl sm:text-2xl font-bold">โรงงานจับคู่ตัวประกอบเฉพาะ (Prime Factor Pairing Lab)</h2>
+            </div>
+          </div>
+        </div>
+        <p class="text-indigo-50 text-sm font-sarabun mt-2">
+          ป้อนจำนวนเต็มบวก ระบบจะแตกตัวประกอบเฉพาะเป็นลูกบอลตัวเลขตกลงมา ผู้เรียนสามารถ<strong>ลากลูกบอลที่เหมือนกัน $2$ ลูก</strong> (หรือ<strong>คลิกเลือก $2$ ลูก</strong>) เข้าสู่ <strong>"เครื่องอัดรากที่สอง"</strong> เพื่อรวมร่างเป็น $1$ ตัวหลุดออกมานอกกรณฑ์ ส่วนลูกบอลที่ไร้คู่จะติดอยู่ข้างในเครื่องหมายกรณฑ์
+        </p>
+      </div>
+
+      <!-- Lab Workspace -->
+      <div class="p-6 sm:p-8 space-y-6">
+
+        <!-- Top Control Console -->
+        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <!-- Number Input -->
+            <div class="flex flex-wrap items-center gap-3">
+              <label for="input-number" class="font-bold text-slate-800 text-sm sm:text-base">
+                ป้อนจำนวนเต็มบวก ($n$):
+              </label>
+              <div class="flex items-center gap-2">
+                <div class="flex items-center bg-white border-2 border-indigo-200 rounded-xl px-3 py-1.5 focus-within:border-indigo-600">
+                  <span class="font-mono text-lg font-bold text-slate-400 mr-1.5">√</span>
+                  <input id="input-number" type="number" min="2" max="9999" value="72"
+                    class="w-24 font-mono text-xl font-bold text-indigo-700 focus:outline-none" />
+                </div>
+                <button type="button" onclick="loadNumberFromInput()"
+                  class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+                  แตกตัวประกอบ
+                </button>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-auto-pair" type="button" onclick="autoPairAnimated()"
+                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition flex items-center gap-1.5">
+                <span>⚡ จับคู่อัตโนมัติ (Auto-Pair)</span>
+              </button>
+              <button id="btn-send-singles" type="button" onclick="sendRemainingToInside()"
+                class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm shadow-sm transition">
+                ส่งตัวที่ไร้คู่เข้าในกรณฑ์
+              </button>
+              <button type="button" onclick="resetCurrentNumber()"
+                class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-semibold text-sm transition">
+                รีเซ็ต
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Test Presets from Lesson & Worksheet -->
+          <div class="pt-3 border-t border-slate-200/80 flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-semibold text-slate-500 mr-1">ปุ่มทดสอบด่วน:</span>
+            <button type="button" onclick="loadLabNumber(72)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-xs font-mono font-semibold text-slate-800 transition">72 (ตัวอย่าง)</button>
+            <button type="button" onclick="loadLabNumber(144)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-xs font-mono font-semibold text-slate-800 transition">144</button>
+            <button type="button" onclick="loadLabNumber(50)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-xs font-mono font-semibold text-slate-800 transition">50</button>
+            <button type="button" onclick="loadLabNumber(13)" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-mono font-semibold text-rose-700 transition">13 (เฉพาะ)</button>
+            <button type="button" onclick="loadLabNumber(29)" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-mono font-semibold text-rose-700 transition">29 (เฉพาะ)</button>
+            <button type="button" onclick="loadLabNumber(360)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-xs font-mono font-semibold text-slate-800 transition">360</button>
+            <button type="button" onclick="loadLabNumber(324)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-xs font-mono font-semibold text-emerald-800 transition">324</button>
+            <button type="button" onclick="loadLabNumber(98)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-xs font-mono font-semibold text-emerald-800 transition">98</button>
+            <button type="button" onclick="loadLabNumber(450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-xs font-mono font-semibold text-emerald-800 transition">450</button>
+            <button type="button" onclick="loadLabNumber(180)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-xs font-mono font-semibold text-emerald-800 transition">180</button>
+          </div>
+        </div>
+
+        <!-- Prime Factorization Banner -->
+        <div class="rounded-2xl bg-slate-900 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-slate-800">
+          <div class="flex flex-wrap items-center gap-2 text-sm sm:text-base">
+            <span class="text-slate-400 font-sarabun">ผลแยกตัวประกอบเฉพาะ:</span>
+            <span id="lab-factor-equation" class="font-bold text-indigo-300"></span>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span id="lab-ball-count-badge" class="px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 font-semibold">
+              ลูกบอลทั้งหมด: 5 ลูก
+            </span>
+            <span id="lab-status-badge" class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-200 font-semibold">
+              รอการจับคู่
+            </span>
+          </div>
+        </div>
+
+        <!-- Interactive Factory Floor (3 Stations) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+          <!-- STATION A: Raw Factor Ball Tray (5 cols) -->
+          <div class="lg:col-span-5 bg-slate-900 rounded-2xl p-5 border border-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+                <div>
+                  <h3 class="font-bold text-white text-base">1. ถาดลูกบอลตัวประกอบเฉพาะ</h3>
+                  <p class="text-xs text-slate-400 font-sarabun">คลิกเลือกลูกบอลที่เหมือนกัน $2$ ลูก หรือลากไปใส่เครื่องอัด</p>
+                </div>
+              </div>
+
+              <!-- Ball Drop Container -->
+              <div id="tray-balls"
+                class="min-h-[180px] rounded-xl bg-slate-950/80 border border-slate-800 p-4 flex flex-wrap items-center justify-center gap-3 content-center">
+                <!-- Factor balls rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Feedback Message -->
+            <div id="lab-feedback-msg" class="mt-4 p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 text-xs sm:text-sm text-slate-200 font-sarabun">
+              💡 แตะหรือคลิกลูกบอลตัวเลขที่เหมือนกัน 2 ลูกเพื่อส่งเข้าเครื่องอัดรากที่สอง
+            </div>
+          </div>
+
+          <!-- STATION B: Square Root Compressor (3 cols) -->
+          <div class="lg:col-span-3 flex flex-col">
+            <div id="compressor-zone"
+              ondragover="handleCompressorDragOver(event)"
+              ondragleave="handleCompressorDragLeave(event)"
+              ondrop="handleCompressorDrop(event)"
+              class="flex-1 rounded-2xl bg-gradient-to-b from-indigo-950 via-slate-900 to-indigo-950 border-2 border-dashed border-indigo-500/60 p-5 flex flex-col items-center justify-between text-center transition-all">
+              <div class="w-full">
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[11px] font-mono font-bold uppercase tracking-wider">
+                  STATION 2
+                </span>
+                <h3 class="font-bold text-white text-base mt-1">เครื่องอัดรากที่สอง</h3>
+                <p class="text-xs text-indigo-200/80 font-sarabun mt-0.5">รวมร่าง 2 ตัวเหมือนกัน $\rightarrow$ หลุดออก 1 ตัว</p>
+              </div>
+
+              <!-- Compressor Slots -->
+              <div class="my-4 w-full flex items-center justify-center gap-2">
+                <div id="slot-1" class="w-14 h-14 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex items-center justify-center font-mono text-xl font-bold text-slate-500">
+                  ?
+                </div>
+                <span class="text-indigo-400 font-bold text-lg">×</span>
+                <div id="slot-2" class="w-14 h-14 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex items-center justify-center font-mono text-xl font-bold text-slate-500">
+                  ?
+                </div>
+              </div>
+
+              <div class="w-full text-xs text-slate-400 font-sarabun bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
+                ลากลูกบอลมาวางที่นี่<br />หรือคลิกเลือก 2 ลูกจากถาดซ้ายมือ
+              </div>
+            </div>
+          </div>
+
+          <!-- STATION C: Output Radical Expression (4 cols) -->
+          <div class="lg:col-span-4 bg-slate-900 rounded-2xl p-5 border border-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="border-b border-slate-800 pb-3 mb-3">
+                <h3 class="font-bold text-white text-base">3. ผลลัพธ์การลดรูปกรณฑ์ที่สอง</h3>
+                <p class="text-xs text-slate-400 font-sarabun">แยกส่วนที่หลุดออกมานอกกรณฑ์ กับส่วนที่ติดอยู่ในกรณฑ์</p>
+              </div>
+
+              <!-- Visual Radical Builder Box -->
+              <div class="min-h-[180px] rounded-xl bg-slate-950/90 border border-slate-800 p-4 flex flex-col justify-center gap-4">
+                <!-- Outside Radical -->
+                <div class="rounded-xl bg-emerald-950/40 border border-emerald-500/40 p-3">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-emerald-300">นอกเครื่องหมายกรณฑ์ (จับคู่สำเร็จ)</span>
+                    <span id="outside-product-badge" class="text-xs font-mono font-bold text-emerald-400">ผลคูณ = 1</span>
+                  </div>
+                  <div id="outside-zone" class="min-h-[44px] flex flex-wrap items-center gap-2">
+                    <span class="text-xs text-slate-500 font-sarabun">ยังไม่มีตัวเลขหลุดออกมา</span>
+                  </div>
+                </div>
+
+                <!-- Inside Radical -->
+                <div class="rounded-xl bg-amber-950/30 border border-amber-500/40 p-3">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-amber-300">ในเครื่องหมายกรณฑ์ $\sqrt{\phantom{x}}$ (ไร้คู่)</span>
+                    <span id="inside-product-badge" class="text-xs font-mono font-bold text-amber-400">ผลคูณ = 1</span>
+                  </div>
+                  <div id="inside-zone" class="min-h-[44px] flex flex-wrap items-center gap-2">
+                    <span class="text-xs text-slate-500 font-sarabun">ตัวเลขที่เหลือไร้คู่จะมาอยู่ตรงนี้</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Final Live KaTeX Equation -->
+            <div class="mt-4 p-3.5 rounded-xl bg-indigo-950/90 border border-indigo-500/40 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-indigo-300 font-semibold mb-1">สมการสรุปผลลัพธ์</div>
+              <div id="lab-final-katex" class="text-lg sm:text-xl font-bold text-white overflow-x-auto"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: คำถามหลังการทดลอง (5 ข้อ) -->
+    <section id="sec-lab-questions" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-lg shrink-0">
+            4
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ทดลองป้อนตัวเลขในโรงงานจับคู่ตัวประกอบเฉพาะ แล้วบันทึกคำตอบหรือตรวจสอบแนวคำตอบ</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleGroupAnswers('lab-ans')"
+          class="self-start sm:self-auto px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition">
+          เปิด/ปิด แนวคำตอบทั้งหมด
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Lab Q1 -->
+        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-base leading-relaxed">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold mr-2">ข้อ 1</span>
+              เมื่อป้อนเลข $144$ มีลูกบอลตัวประกอบเฉพาะทั้งหมดกี่ลูก และจับคู่ได้ครบทุกคู่หรือไม่?
+            </h3>
+            <button type="button" onclick="jumpToLabNumber(144)"
+              class="self-start px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold shrink-0 transition">
+              โหลด $144$ ลงในโรงงาน
+            </button>
+          </div>
+          <div class="mt-3 flex flex-col sm:flex-row gap-2">
+            <input type="text" placeholder="พิมพ์ข้อสังเกตของนักเรียน..."
+              class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+            <button type="button" onclick="toggleSingleAnswer('lab-ans-1')"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="lab-ans-1" class="lab-ans hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-emerald-800">แนวคำตอบ:</strong> มีลูกบอลตัวประกอบเฉพาะทั้งหมด <strong>$6$ ลูก</strong> (ได้แก่ $2, 2, 2, 2, 3, 3$ เพราะ $144 = 2^4 \times 3^2$) และ<strong>จับคู่ได้ครบทุกคู่พอดี ($3$ คู่)</strong> ไม่มีลูกบอลเหลือค้างอยู่ในเครื่องหมายกรณฑ์เลย ได้ผลลัพธ์เป็น $\sqrt{144} = 2 \times 2 \times 3 = 12$
+          </div>
+        </div>
+
+        <!-- Lab Q2 -->
+        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-base leading-relaxed">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold mr-2">ข้อ 2</span>
+              เมื่อป้อนเลข $50$ ตัวประกอบใดที่จับคู่ได้ และตัวประกอบใดที่เหลือค้างอยู่ในเครื่องหมายกรณฑ์?
+            </h3>
+            <button type="button" onclick="jumpToLabNumber(50)"
+              class="self-start px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold shrink-0 transition">
+              โหลด $50$ ลงในโรงงาน
+            </button>
+          </div>
+          <div class="mt-3 flex flex-col sm:flex-row gap-2">
+            <input type="text" placeholder="พิมพ์ข้อสังเกตของนักเรียน..."
+              class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+            <button type="button" onclick="toggleSingleAnswer('lab-ans-2')"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="lab-ans-2" class="lab-ans hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-emerald-800">แนวคำตอบ:</strong> เนื่องจาก $50 = 2 \times 5 \times 5$ ตัวประกอบที่จับคู่ได้คือ <strong>$5$</strong> (จับได้ $1$ คู่ ดึงออกมานอกกรณฑ์เป็น $5$) ส่วนตัวประกอบที่เหลือค้างอยู่ในเครื่องหมายกรณฑ์คือ <strong>$2$</strong> จึงเขียนในรูปอย่างง่ายได้เป็น $\sqrt{50} = 5\sqrt{2}$
+          </div>
+        </div>
+
+        <!-- Lab Q3 -->
+        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-base leading-relaxed">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold mr-2">ข้อ 3</span>
+              หากป้อนจำนวนเฉพาะ (เช่น $13$ หรือ $29$) ลงในโรงงาน จะเกิดอะไรขึ้น?
+            </h3>
+            <div class="flex gap-1.5 shrink-0">
+              <button type="button" onclick="jumpToLabNumber(13)"
+                class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+                โหลด $13$
+              </button>
+              <button type="button" onclick="jumpToLabNumber(29)"
+                class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+                โหลด $29$
+              </button>
+            </div>
+          </div>
+          <div class="mt-3 flex flex-col sm:flex-row gap-2">
+            <input type="text" placeholder="พิมพ์ข้อสังเกตของนักเรียน..."
+              class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+            <button type="button" onclick="toggleSingleAnswer('lab-ans-3')"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="lab-ans-3" class="lab-ans hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-emerald-800">แนวคำตอบ:</strong> จะมีลูกบอลตกลงมา<strong>เพียง $1$ ลูกเท่านั้น</strong> (คือตัวมันเอง) จึง<strong>ไม่สามารถจับคู่ได้เลย</strong> ไม่มีตัวเลขใดหลุดออกมานอกเครื่องหมายกรณฑ์ ทำให้คงรูปเดิมคือ $\sqrt{13}$ หรือ $\sqrt{29}$ (เป็นรูปอย่างง่ายอยู่แล้ว)
+          </div>
+        </div>
+
+        <!-- Lab Q4 -->
+        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-base leading-relaxed">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold mr-2">ข้อ 4</span>
+              เมื่อป้อนเลข $360$ และจับคู่สำเร็จ ตัวเลขที่อยู่นอกกรณฑ์และในกรณฑ์คืออะไร?
+            </h3>
+            <button type="button" onclick="jumpToLabNumber(360)"
+              class="self-start px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold shrink-0 transition">
+              โหลด $360$ ลงในโรงงาน
+            </button>
+          </div>
+          <div class="mt-3 flex flex-col sm:flex-row gap-2">
+            <input type="text" placeholder="พิมพ์ข้อสังเกตของนักเรียน..."
+              class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+            <button type="button" onclick="toggleSingleAnswer('lab-ans-4')"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="lab-ans-4" class="lab-ans hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-emerald-800">แนวคำตอบ:</strong> จาก $360 = 2 \times 2 \times 2 \times 3 \times 3 \times 5$ จับคู่ $2$ ได้ $1$ คู่ และจับคู่ $3$ ได้ $1$ คู่ เหลือ $2$ กับ $5$ อย่างละ $1$ ตัว<br />
+            • ตัวเลขที่อยู่<strong>นอกกรณฑ์</strong>คือ $2 \times 3 = \mathbf{6}$<br />
+            • ตัวเลขที่อยู่<strong>ในกรณฑ์</strong>คือ $2 \times 5 = \mathbf{10}$<br />
+            ดังนั้น $\sqrt{360} = 6\sqrt{10}$
+          </div>
+        </div>
+
+        <!-- Lab Q5 -->
+        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50">
+          <h3 class="font-semibold text-slate-900 text-base leading-relaxed">
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold mr-2">ข้อ 5</span>
+            การจับคู่ตัวประกอบ 2 ตัวแล้วดึงออกมา 1 ตัว สอดคล้องกับสมบัติเลขยกกำลังข้อใด?
+          </h3>
+          <div class="mt-3 flex flex-col sm:flex-row gap-2">
+            <input type="text" placeholder="พิมพ์ข้อสังเกตของนักเรียน..."
+              class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+            <button type="button" onclick="toggleSingleAnswer('lab-ans-5')"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="lab-ans-5" class="lab-ans hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-emerald-800">แนวคำตอบ:</strong> สอดคล้องกับสมบัติของเลขยกกำลังและกรณฑ์ที่สองดังนี้:
+            <ul class="list-disc list-inside mt-1 space-y-1">
+              <li><strong>สมบัติเลขยกกำลังซ้อนและเลขชี้กำลังเศษส่วน:</strong> $\sqrt{a^2} = (a^2)^{\frac{1}{2}} = a^{2 \times \frac{1}{2}} = a^1 = a$ (เมื่อ $a \ge 0$)</li>
+              <li><strong>สมบัติการแจกแจงเลขชี้กำลังของผลคูณ:</strong> $(a \cdot b)^n = a^n \cdot b^n$ หรือ $\sqrt{a^2 \cdot b} = (a^2)^{\frac{1}{2}} \cdot b^{\frac{1}{2}} = a\sqrt{b}$</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: คำถามสรุป (5 ข้อ) -->
+    <section id="sec-summary-questions" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg shrink-0">
+            5
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุป (5 ข้อ)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">แบบฝึกหัดตรวจสอบความเข้าใจรวบยอด พร้อมเฉลยวิธีทำอย่างละเอียด</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleGroupAnswers('sum-ans')"
+          class="self-start sm:self-auto px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-semibold transition">
+          เปิด/ปิด เฉลยสรุปทั้งหมด
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Sum Q1 -->
+        <div class="rounded-2xl border border-slate-200 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="font-semibold text-slate-900 text-base">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold mr-2">ข้อ 1</span>
+              จงหารากที่สองของ $324$ โดยวิธีการแยกตัวประกอบ
+            </h3>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="jumpToLabNumber(324)"
+                class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+                ลองในโรงงาน
+              </button>
+              <button type="button" onclick="toggleSingleAnswer('sum-ans-1')"
+                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition">
+                ตรวจเฉลย
+              </button>
+            </div>
+          </div>
+          <div id="sum-ans-1" class="sum-ans hidden mt-3 p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-indigo-900">เฉลย: รากที่สองของ $324$ คือ $18$ และ $-18$</strong><br />
+            <strong>วิธีทำ:</strong> แยกตัวประกอบของ $324$:
+            $$324 = 2 \times 2 \times 3 \times 3 \times 3 \times 3 = 2^2 \times 3^2 \times 3^2$$
+            จะได้ $\sqrt{324} = 2 \times 3 \times 3 = 18$ และ $-\sqrt{324} = -18$<br />
+            ดังนั้น รากที่สองของ $324$ มี $2$ ค่า คือ $18$ และ $-18$
+          </div>
+        </div>
+
+        <!-- Sum Q2 -->
+        <div class="rounded-2xl border border-slate-200 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="font-semibold text-slate-900 text-base">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold mr-2">ข้อ 2</span>
+              จงเขียน $\sqrt{98}$ ให้อยู่ในรูปอย่างง่าย
+            </h3>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="jumpToLabNumber(98)"
+                class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+                ลองในโรงงาน
+              </button>
+              <button type="button" onclick="toggleSingleAnswer('sum-ans-2')"
+                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition">
+                ตรวจเฉลย
+              </button>
+            </div>
+          </div>
+          <div id="sum-ans-2" class="sum-ans hidden mt-3 p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-indigo-900">เฉลย: $7\sqrt{2}$</strong><br />
+            <strong>วิธีทำ:</strong>
+            $$\sqrt{98} = \sqrt{2 \times 7 \times 7} = \sqrt{7^2 \times 2} = 7\sqrt{2}$$
+          </div>
+        </div>
+
+        <!-- Sum Q3 -->
+        <div class="rounded-2xl border border-slate-200 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="font-semibold text-slate-900 text-base">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold mr-2">ข้อ 3</span>
+              จงเขียน $\sqrt{450}$ ให้อยู่ในรูปอย่างง่าย
+            </h3>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="jumpToLabNumber(450)"
+                class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+                ลองในโรงงาน
+              </button>
+              <button type="button" onclick="toggleSingleAnswer('sum-ans-3')"
+                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition">
+                ตรวจเฉลย
+              </button>
+            </div>
+          </div>
+          <div id="sum-ans-3" class="sum-ans hidden mt-3 p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-indigo-900">เฉลย: $15\sqrt{2}$</strong><br />
+            <strong>วิธีทำ:</strong>
+            $$\sqrt{450} = \sqrt{2 \times 3 \times 3 \times 5 \times 5} = \sqrt{3^2 \times 5^2 \times 2} = (3 \times 5)\sqrt{2} = 15\sqrt{2}$$
+          </div>
+        </div>
+
+        <!-- Sum Q4 (Interactive Multiple Choice) -->
+        <div class="rounded-2xl border border-slate-200 p-5">
+          <h3 class="font-semibold text-slate-900 text-base mb-3">
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold mr-2">ข้อ 4</span>
+            จำนวนใดต่อไปนี้เป็น<strong>กำลังสองสมบูรณ์</strong>:
+          </h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="mc-q4-options">
+            <button type="button" onclick="checkMcQ4(0)"
+              class="mc-btn p-3.5 rounded-xl border-2 border-slate-200 hover:border-indigo-400 bg-slate-50 hover:bg-white text-center font-mono font-bold text-slate-800 transition">
+              ก. $120$
+            </button>
+            <button type="button" onclick="checkMcQ4(1)"
+              class="mc-btn p-3.5 rounded-xl border-2 border-slate-200 hover:border-indigo-400 bg-slate-50 hover:bg-white text-center font-mono font-bold text-slate-800 transition">
+              ข. $196$
+            </button>
+            <button type="button" onclick="checkMcQ4(2)"
+              class="mc-btn p-3.5 rounded-xl border-2 border-slate-200 hover:border-indigo-400 bg-slate-50 hover:bg-white text-center font-mono font-bold text-slate-800 transition">
+              ค. $250$
+            </button>
+            <button type="button" onclick="checkMcQ4(3)"
+              class="mc-btn p-3.5 rounded-xl border-2 border-slate-200 hover:border-indigo-400 bg-slate-50 hover:bg-white text-center font-mono font-bold text-slate-800 transition">
+              ง. $300$
+            </button>
+          </div>
+          <div id="mc-q4-feedback" class="hidden mt-3 p-4 rounded-xl border text-sm sm:text-base font-sarabun fade-in"></div>
+        </div>
+
+        <!-- Sum Q5 -->
+        <div class="rounded-2xl border border-slate-200 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="font-semibold text-slate-900 text-base">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold mr-2">ข้อ 5</span>
+              ถ้า $\sqrt{180} = a\sqrt{b}$ โดยที่ $b$ เป็นจำนวนเต็มบวกที่น้อยที่สุด จงหาค่าของ $a + b$
+            </h3>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="jumpToLabNumber(180)"
+                class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+                ลองในโรงงาน
+              </button>
+              <button type="button" onclick="toggleSingleAnswer('sum-ans-5')"
+                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition">
+                ตรวจเฉลย
+              </button>
+            </div>
+          </div>
+          <div id="sum-ans-5" class="sum-ans hidden mt-3 p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-slate-800 font-sarabun text-sm sm:text-base fade-in">
+            <strong class="text-indigo-900">เฉลย: $a + b = 11$</strong><br />
+            <strong>วิธีทำ:</strong> แยกตัวประกอบของ $180$:
+            $$\sqrt{180} = \sqrt{2 \times 2 \times 3 \times 3 \times 5} = \sqrt{2^2 \times 3^2 \times 5} = (2 \times 3)\sqrt{5} = 6\sqrt{5}$$
+            จะได้ $a = 6$ และ $b = 5$ ดังนั้น $a + b = 6 + 5 = 11$
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-200 bg-white mt-8">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-slate-500">
+      <span>แผนการจัดการเรียนรู้เชิงรุก • แผนที่ 3: การหารากที่สองของจำนวนเต็มโดยการแยกตัวประกอบ</span>
+      <span>Interactive Math Learning Module</span>
+    </div>
+  </footer>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    function renderMathIn(el) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el || document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    function renderTexToElement(el, texString) {
+      if (!el) return;
+      if (typeof katex !== 'undefined' && typeof katex.render === 'function') {
+        katex.render(texString, el, { throwOnError: false, displayMode: false });
+      } else {
+        el.textContent = texString;
+      }
+    }
+
+    // Prime factorization helper
+    function getPrimeFactors(n) {
+      const factors = [];
+      let d = 2;
+      let temp = n;
+      while (d * d <= temp) {
+        while (temp % d === 0) {
+          factors.push(d);
+          temp = Math.floor(temp / d);
+        }
+        d++;
+      }
+      if (temp > 1) {
+        factors.push(temp);
+      }
+      return factors;
+    }
+
+    // Color theme per prime value for distinctive balls
+    function getBallColorClasses(prime) {
+      const palette = {
+        2: 'from-sky-400 to-blue-600 border-sky-200 text-white shadow-blue-950/50',
+        3: 'from-emerald-400 to-teal-600 border-emerald-200 text-white shadow-emerald-950/50',
+        5: 'from-amber-400 to-orange-600 border-amber-200 text-white shadow-orange-950/50',
+        7: 'from-purple-400 to-indigo-600 border-purple-200 text-white shadow-indigo-950/50',
+        11: 'from-rose-400 to-pink-600 border-rose-200 text-white shadow-rose-950/50',
+        13: 'from-fuchsia-400 to-purple-700 border-fuchsia-200 text-white shadow-purple-950/50',
+      };
+      return palette[prime] || 'from-cyan-400 to-indigo-600 border-cyan-200 text-white shadow-slate-950/50';
+    }
+
+    // State for Prime Factor Pairing Lab
+    let labState = {
+      n: 72,
+      trayBalls: [],      // { id, val }
+      selectedIds: [],    // up to 2 ball IDs selected by click or drag
+      outsideFactors: [], // numbers pulled outside radical
+      insideFactors: [],  // unmatched numbers sent inside radical
+      autoTimer: null,
+    };
+
+    function stopAutoPair() {
+      if (labState.autoTimer) {
+        clearInterval(labState.autoTimer);
+        labState.autoTimer = null;
+      }
+      const btn = document.getElementById('btn-auto-pair');
+      if (btn) {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60', 'cursor-not-allowed');
+      }
+    }
+
+    function loadNumberFromInput() {
+      const inp = document.getElementById('input-number');
+      let val = parseInt(inp.value, 10);
+      if (isNaN(val) || val < 2) val = 2;
+      if (val > 9999) val = 9999;
+      inp.value = val;
+      loadLabNumber(val);
+    }
+
+    function loadLabNumber(n) {
+      stopAutoPair();
+      document.getElementById('input-number').value = n;
+
+      const factors = getPrimeFactors(n);
+      labState = {
+        n,
+        trayBalls: factors.map((val, idx) => ({ id: `ball-${idx}-${val}`, val })),
+        selectedIds: [],
+        outsideFactors: [],
+        insideFactors: [],
+        autoTimer: null,
+      };
+
+      // Render top prime factorization equation
+      const eqEl = document.getElementById('lab-factor-equation');
+      if (factors.length === 1) {
+        renderTexToElement(eqEl, `${n} = ${factors[0]} \\text{ (จำนวนเฉพาะ)}`);
+      } else {
+        renderTexToElement(eqEl, `${n} = ${factors.join(' \\times ')}`);
+      }
+
+      document.getElementById('lab-ball-count-badge').textContent = `ลูกบอลทั้งหมด: ${factors.length} ลูก`;
+      setLabFeedback(
+        factors.length === 1
+          ? `⚠️ ${n} เป็นจำนวนเฉพาะ มีลูกบอลเพียง 1 ลูก จึงไม่สามารถจับคู่ได้เลย`
+          : `💡 แตะหรือคลิกลูกบอลตัวเลขที่เหมือนกัน 2 ลูก (หรือลากไปใส่เครื่องอัด) เพื่อจับคู่`
+      );
+
+      renderLabUI(true);
+    }
+
+    function resetCurrentNumber() {
+      loadLabNumber(labState.n);
+    }
+
+    function jumpToLabNumber(n) {
+      loadLabNumber(n);
+      document.getElementById('sec-lab').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function setLabFeedback(msg, type = 'info') {
+      const el = document.getElementById('lab-feedback-msg');
+      if (!el) return;
+      el.textContent = msg;
+      if (type === 'error') {
+        el.className = 'mt-4 p-3 rounded-xl bg-rose-950/70 border border-rose-500/50 text-xs sm:text-sm text-rose-200 font-sarabun';
+      } else if (type === 'success') {
+        el.className = 'mt-4 p-3 rounded-xl bg-emerald-950/70 border border-emerald-500/50 text-xs sm:text-sm text-emerald-200 font-sarabun';
+      } else {
+        el.className = 'mt-4 p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 text-xs sm:text-sm text-slate-200 font-sarabun';
+      }
+    }
+
+    // Check if there are any remaining pairs in trayBalls
+    function hasAnyPairInTray() {
+      const counts = {};
+      for (const b of labState.trayBalls) {
+        counts[b.val] = (counts[b.val] || 0) + 1;
+        if (counts[b.val] >= 2) return true;
+      }
+      return false;
+    }
+
+    // Click selection logic
+    function toggleSelectBall(ballId) {
+      stopAutoPair();
+      const idx = labState.selectedIds.indexOf(ballId);
+      if (idx !== -1) {
+        labState.selectedIds.splice(idx, 1);
+        renderLabUI(false);
+        return;
+      }
+
+      if (labState.selectedIds.length === 0) {
+        labState.selectedIds.push(ballId);
+        const firstBall = labState.trayBalls.find(b => b.id === ballId);
+        setLabFeedback(`เลือกเลข ${firstBall.val} แล้ว 1 ลูก — เลือกลูกบอลเลข ${firstBall.val} อีก 1 ลูกเพื่อเข้าเครื่องอัด!`);
+        renderLabUI(false);
+        return;
+      }
+
+      if (labState.selectedIds.length === 1) {
+        const firstId = labState.selectedIds[0];
+        const firstBall = labState.trayBalls.find(b => b.id === firstId);
+        const secondBall = labState.trayBalls.find(b => b.id === ballId);
+
+        if (!firstBall || !secondBall) {
+          labState.selectedIds = [];
+          renderLabUI(false);
+          return;
+        }
+
+        if (firstBall.val !== secondBall.val) {
+          setLabFeedback(`❌ จับคู่ไม่ได้! เลข ${firstBall.val} กับเลข ${secondBall.val} ไม่เหมือนกัน (ต้องเป็นตัวประกอบเฉพาะที่เหมือนกัน 2 ตัว)`, 'error');
+          labState.selectedIds = [ballId];
+          renderLabUI(false);
+          return;
+        }
+
+        // Valid pair! Compress them!
+        compressPair(firstBall.id, secondBall.id, firstBall.val);
+      }
+    }
+
+    // Drag & Drop handlers
+    function handleBallDragStart(event, ballId) {
+      event.dataTransfer.setData('text/plain', ballId);
+    }
+
+    function handleCompressorDragOver(event) {
+      event.preventDefault();
+      const zone = document.getElementById('compressor-zone');
+      zone.classList.add('border-emerald-400', 'bg-indigo-900/60');
+    }
+
+    function handleCompressorDragLeave(event) {
+      const zone = document.getElementById('compressor-zone');
+      zone.classList.remove('border-emerald-400', 'bg-indigo-900/60');
+    }
+
+    function handleCompressorDrop(event) {
+      event.preventDefault();
+      handleCompressorDragLeave(event);
+      const droppedId = event.dataTransfer.getData('text/plain');
+      if (!droppedId) return;
+      toggleSelectBall(droppedId);
+    }
+
+    function compressPair(id1, id2, primeVal) {
+      labState.trayBalls = labState.trayBalls.filter(b => b.id !== id1 && b.id !== id2);
+      labState.selectedIds = [];
+      labState.outsideFactors.push(primeVal);
+
+      // Animate compressor
+      const comp = document.getElementById('compressor-zone');
+      if (comp) {
+        comp.classList.remove('compressor-active');
+        void comp.offsetWidth;
+        comp.classList.add('compressor-active');
+      }
+
+      if (!hasAnyPairInTray()) {
+        if (labState.trayBalls.length === 0) {
+          setLabFeedback(`🎉 ยอดเยี่ยม! จับคู่สำเร็จครบทุกคู่ ได้จำนวนเต็ม ${labState.outsideFactors.reduce((a, b) => a * b, 1)} (กำลังสองสมบูรณ์)`, 'success');
+        } else {
+          const leftVals = labState.trayBalls.map(b => b.val).join(', ');
+          setLabFeedback(`✅ จับคู่ ${primeVal} สำเร็จ! ตอนนี้เหลือตัวไร้คู่ (${leftVals}) กดปุ่ม "ส่งตัวที่ไร้คู่เข้าในกรณฑ์" เพื่อสรุปผล`, 'success');
+        }
+      } else {
+        setLabFeedback(`✅ รวมร่าง (${primeVal} × ${primeVal}) สำเร็จ! ดึงเลข ${primeVal} ออกมานอกเครื่องหมายกรณฑ์ได้ 1 ตัว`, 'success');
+      }
+
+      renderLabUI(false);
+    }
+
+    function sendRemainingToInside() {
+      stopAutoPair();
+      if (hasAnyPairInTray()) {
+        setLabFeedback('⚠️ ยังมีลูกบอลที่จับคู่ได้เหลืออยู่ในถาด กรุณาจับคู่ให้หมดก่อนส่งตัวไร้คู่เข้าในกรณฑ์', 'error');
+        return;
+      }
+      if (labState.trayBalls.length === 0) {
+        setLabFeedback('ไม่มีลูกบอลเหลือค้างในถาดแล้ว');
+        return;
+      }
+      labState.trayBalls.forEach(b => labState.insideFactors.push(b.val));
+      labState.trayBalls = [];
+      labState.selectedIds = [];
+      setLabFeedback('✅ ส่งตัวประกอบที่ไร้คู่ทั้งหมดเข้าไปในเครื่องหมายกรณฑ์เรียบร้อยแล้ว!', 'success');
+      renderLabUI(false);
+    }
+
+    function autoPairAnimated() {
+      if (labState.autoTimer) return;
+
+      // Reset first if already finished
+      if (!hasAnyPairInTray() && labState.trayBalls.length === 0) {
+        loadLabNumber(labState.n);
+      }
+
+      const btn = document.getElementById('btn-auto-pair');
+      btn.disabled = true;
+      btn.classList.add('opacity-60', 'cursor-not-allowed');
+
+      const stepAuto = () => {
+        // Find first matching pair in trayBalls
+        let foundPair = null;
+        for (let i = 0; i < labState.trayBalls.length; i++) {
+          for (let j = i + 1; j < labState.trayBalls.length; j++) {
+            if (labState.trayBalls[i].val === labState.trayBalls[j].val) {
+              foundPair = [labState.trayBalls[i], labState.trayBalls[j]];
+              break;
+            }
+          }
+          if (foundPair) break;
+        }
+
+        if (foundPair) {
+          compressPair(foundPair[0].id, foundPair[1].id, foundPair[0].val);
+        } else {
+          // Move remaining singles inside
+          if (labState.trayBalls.length > 0) {
+            labState.trayBalls.forEach(b => labState.insideFactors.push(b.val));
+            labState.trayBalls = [];
+            labState.selectedIds = [];
+            setLabFeedback('✅ จับคู่อัตโนมัติเสร็จสมบูรณ์! ตัวไร้คู่ถูกจัดเก็บไว้ในเครื่องหมายกรณฑ์', 'success');
+            renderLabUI(false);
+          }
+          stopAutoPair();
+        }
+      };
+
+      stepAuto();
+      if (hasAnyPairInTray() || labState.trayBalls.length > 0) {
+        labState.autoTimer = setInterval(stepAuto, 680);
+      } else {
+        stopAutoPair();
+      }
+    }
+
+    function renderLabUI(animateDrop) {
+      const trayEl = document.getElementById('tray-balls');
+      const slot1El = document.getElementById('slot-1');
+      const slot2El = document.getElementById('slot-2');
+      const outsideEl = document.getElementById('outside-zone');
+      const insideEl = document.getElementById('inside-zone');
+      const statusBadge = document.getElementById('lab-status-badge');
+
+      // 1. Render Tray Balls
+      if (labState.trayBalls.length === 0) {
+        trayEl.innerHTML = `<span class="text-xs sm:text-sm text-slate-500 font-sarabun">ถาดวัตถุดิบว่างเปล่า (จัดกลุ่มครบทั้งหมดแล้ว)</span>`;
+      } else {
+        trayEl.innerHTML = labState.trayBalls.map((ball, idx) => {
+          const isSelected = labState.selectedIds.includes(ball.id);
+          const colorCls = getBallColorClasses(ball.val);
+          const ringCls = isSelected ? 'ring-4 ring-yellow-300 scale-110' : 'hover:scale-105';
+          const dropCls = animateDrop ? 'ball-drop' : '';
+          const delayStyle = animateDrop ? `style="animation-delay: ${idx * 65}ms"` : '';
+
+          return `
+            <button type="button"
+              draggable="true"
+              ondragstart="handleBallDragStart(event, '${ball.id}')"
+              onclick="toggleSelectBall('${ball.id}')"
+              ${delayStyle}
+              class="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br ${colorCls} border-2 flex items-center justify-center font-mono text-xl font-bold shadow-lg cursor-pointer transition-transform ${ringCls} ${dropCls}"
+              title="คลิกหรือลากเลข ${ball.val}">
+              ${ball.val}
+            </button>
+          `;
+        }).join('');
+      }
+
+      // 2. Render Compressor Slots
+      const sel1 = labState.selectedIds[0] ? labState.trayBalls.find(b => b.id === labState.selectedIds[0]) : null;
+      const sel2 = labState.selectedIds[1] ? labState.trayBalls.find(b => b.id === labState.selectedIds[1]) : null;
+
+      if (sel1) {
+        slot1El.className = `w-14 h-14 rounded-full bg-gradient-to-br ${getBallColorClasses(sel1.val)} border-2 flex items-center justify-center font-mono text-xl font-bold shadow-md`;
+        slot1El.textContent = sel1.val;
+      } else {
+        slot1El.className = 'w-14 h-14 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex items-center justify-center font-mono text-xl font-bold text-slate-500';
+        slot1El.textContent = '?';
+      }
+
+      if (sel2) {
+        slot2El.className = `w-14 h-14 rounded-full bg-gradient-to-br ${getBallColorClasses(sel2.val)} border-2 flex items-center justify-center font-mono text-xl font-bold shadow-md`;
+        slot2El.textContent = sel2.val;
+      } else {
+        slot2El.className = 'w-14 h-14 rounded-2xl border-2 border-dashed border-slate-600 bg-slate-900/90 flex items-center justify-center font-mono text-xl font-bold text-slate-500';
+        slot2El.textContent = '?';
+      }
+
+      // 3. Render Outside Zone
+      const outsideProd = labState.outsideFactors.reduce((acc, v) => acc * v, 1);
+      document.getElementById('outside-product-badge').textContent = `ผลคูณ = ${outsideProd}`;
+
+      if (labState.outsideFactors.length === 0) {
+        outsideEl.innerHTML = `<span class="text-xs text-slate-500 font-sarabun">ยังไม่มีตัวเลขหลุดออกมา</span>`;
+      } else {
+        outsideEl.innerHTML = labState.outsideFactors.map((val, idx) => `
+          ${idx > 0 ? '<span class="text-emerald-400 font-bold">×</span>' : ''}
+          <span class="w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 font-mono font-bold text-lg flex items-center justify-center shadow pop-out">
+            ${val}
+          </span>
+        `).join('');
+      }
+
+      // 4. Render Inside Zone (show explicitly moved insideFactors + any remaining trayBalls when no pairs left)
+      const effectiveInside = [...labState.insideFactors];
+      const insideProd = effectiveInside.reduce((acc, v) => acc * v, 1);
+      document.getElementById('inside-product-badge').textContent = `ผลคูณ = ${insideProd}`;
+
+      if (effectiveInside.length === 0) {
+        insideEl.innerHTML = `<span class="text-xs text-slate-500 font-sarabun">ตัวเลขที่เหลือไร้คู่จะมาอยู่ตรงนี้</span>`;
+      } else {
+        insideEl.innerHTML = effectiveInside.map((val, idx) => `
+          ${idx > 0 ? '<span class="text-amber-400 font-bold">×</span>' : ''}
+          <span class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-mono font-bold text-lg flex items-center justify-center shadow pop-out">
+            ${val}
+          </span>
+        `).join('');
+      }
+
+      // 5. Update Status Badge & Live Final KaTeX Equation
+      const isDone = labState.trayBalls.length === 0;
+      if (isDone) {
+        statusBadge.className = 'px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-semibold';
+        statusBadge.textContent = 'ลดรูปเสร็จสมบูรณ์';
+      } else if (!hasAnyPairInTray()) {
+        statusBadge.className = 'px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold';
+        statusBadge.textContent = 'จับคู่ครบแล้ว (เหลือตัวไร้คู่)';
+      } else {
+        statusBadge.className = 'px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 font-semibold';
+        statusBadge.textContent = 'กำลังจับคู่ตัวประกอบ';
+      }
+
+      // Build Final KaTeX Equation
+      const finalEl = document.getElementById('lab-final-katex');
+      const previewInsideList = isDone ? labState.insideFactors : [...labState.insideFactors, ...labState.trayBalls.map(b => b.val)];
+      const totalInsideVal = previewInsideList.reduce((a, b) => a * b, 1);
+
+      if (labState.outsideFactors.length === 0 && previewInsideList.length === 1) {
+        renderTexToElement(finalEl, `\\sqrt{${labState.n}} = \\sqrt{${previewInsideList[0]}} \\text{ (รูปอย่างง่ายแล้ว)}`);
+      } else if (totalInsideVal === 1 && labState.outsideFactors.length > 0) {
+        const outExpr = labState.outsideFactors.length > 1 ? `${labState.outsideFactors.join(' \\times ')} = ${outsideProd}` : `${outsideProd}`;
+        renderTexToElement(finalEl, `\\sqrt{${labState.n}} = ${outExpr}`);
+      } else {
+        const outPrefix = labState.outsideFactors.length === 0
+          ? ''
+          : (labState.outsideFactors.length > 1 ? `(${labState.outsideFactors.join(' \\times ')})` : `${outsideProd}`);
+        const inExpr = previewInsideList.length > 1 ? previewInsideList.join(' \\times ') : `${totalInsideVal}`;
+        const finalSimplified = outsideProd === 1 ? `\\sqrt{${totalInsideVal}}` : `${outsideProd}\\sqrt{${totalInsideVal}}`;
+
+        if (labState.outsideFactors.length === 0) {
+          renderTexToElement(finalEl, `\\sqrt{${labState.n}} = \\sqrt{${inExpr}}`);
+        } else {
+          renderTexToElement(finalEl, `\\sqrt{${labState.n}} = ${outPrefix}\\sqrt{${inExpr}} = ${finalSimplified}`);
+        }
+      }
+    }
+
+    // ==========================
+    // QUESTIONS & ANSWERS LOGIC
+    // ==========================
+    function toggleSingleAnswer(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle('hidden');
+      renderMathIn(el);
+    }
+
+    const groupStates = { 'lab-ans': false, 'sum-ans': false };
+    function toggleGroupAnswers(cls) {
+      groupStates[cls] = !groupStates[cls];
+      const open = groupStates[cls];
+      document.querySelectorAll(`.${cls}`).forEach(el => {
+        if (open) {
+          el.classList.remove('hidden');
+          renderMathIn(el);
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+      if (cls === 'sum-ans' && open) {
+        checkMcQ4(1);
+      }
+    }
+
+    function checkMcQ4(selectedIdx) {
+      const buttons = document.querySelectorAll('.mc-btn');
+      const feedback = document.getElementById('mc-q4-feedback');
+
+      buttons.forEach((btn, idx) => {
+        btn.className = 'mc-btn p-3.5 rounded-xl border-2 text-center font-mono font-bold transition ';
+        if (idx === 1) {
+          btn.className += 'border-emerald-500 bg-emerald-50 text-emerald-900';
+        } else if (idx === selectedIdx) {
+          btn.className += 'border-rose-400 bg-rose-50 text-rose-900';
+        } else {
+          btn.className += 'border-slate-200 bg-slate-50 text-slate-600';
+        }
+      });
+
+      feedback.classList.remove('hidden');
+      if (selectedIdx === 1) {
+        feedback.className = 'mt-3 p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-slate-800 text-sm sm:text-base font-sarabun fade-in';
+        feedback.innerHTML = `
+          <strong class="text-emerald-800">ถูกต้อง! ตอบข้อ ข. $196$</strong><br />
+          <strong>เหตุผล:</strong> เมื่อแยกตัวประกอบของ $196$ จะได้ $196 = 2 \\times 2 \\times 7 \\times 7 = 2^2 \\times 7^2 = (2 \\times 7)^2 = 14^2$ จับคู่ตัวประกอบได้ครบทุกคู่พอดี จึงเป็นกำลังสองสมบูรณ์ (ส่วน $120 = 2^3 \\times 3 \\times 5$, $250 = 2 \\times 5^3$, $300 = 2^2 \\times 3 \\times 5^2$ ล้วนมีตัวประกอบเหลือเศษไร้คู่)
+        `;
+      } else {
+        feedback.className = 'mt-3 p-4 rounded-xl border border-rose-200 bg-rose-50 text-slate-800 text-sm sm:text-base font-sarabun fade-in';
+        feedback.innerHTML = `
+          <strong class="text-rose-800">ยังไม่ถูกต้อง ลองแยกตัวประกอบดูอีกครั้ง!</strong><br />
+          จำนวนที่เป็นกำลังสองสมบูรณ์ต้องแยกตัวประกอบเฉพาะแล้วจับคู่ได้ครบทุกตัวโดยไม่มีเศษเหลือ คำตอบที่ถูกต้องคือ <strong>ข้อ ข. $196$</strong> เพราะ $196 = 14^2$
+        `;
+      }
+      renderMathIn(feedback);
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('input-number').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') loadNumberFromInput();
+      });
+
+      const waitKatex = setInterval(() => {
+        if (typeof katex !== 'undefined' && typeof renderMathInElement === 'function') {
+          clearInterval(waitKatex);
+          renderMathIn(document.body);
+          loadLabNumber(72);
+        }
+      }, 40);
+    });
+  </script>
+</body>
+</html>

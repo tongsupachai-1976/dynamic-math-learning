@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เรื่องที่ 5: ลักษณะและส่วนประกอบของทรงกระบอก</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Prompt & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- KaTeX for mathematical notation -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Three.js & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+            cylBase: '#06b6d4',     // Cyan for circular bases
+            cylLateral: '#6366f1',  // Indigo for curved/unrolled lateral face
+            cylDim: '#f59e0b',      // Amber for dimensions (radius, height)
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      scroll-behavior: smooth;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .katex { font-size: 1.05em; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Sticky Navigation Bar -->
+  <header class="bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-indigo-500/20">
+          <i data-lucide="cylinder" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="text-xs uppercase font-semibold text-indigo-600 tracking-wider">คณิตศาสตร์ เรขาคณิต 3 มิติ</span>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">ลักษณะและส่วนประกอบของทรงกระบอก</h1>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-600">
+        <a href="#objectives" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-indigo-600 transition">วัตถุประสงค์</a>
+        <a href="#theory" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-indigo-600 transition">เนื้อหาหลัก</a>
+        <a href="#simulator" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-indigo-600 transition">แบบจำลอง 3D</a>
+        <a href="#inquiry" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-indigo-600 transition">คำถามค้นพบ</a>
+        <a href="#exercises" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition font-semibold">แบบฝึกหัด</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Strict Fixed-Width Main Container -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10 flex-1">
+
+    <!-- Hero Banner -->
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-800 via-indigo-700 to-cyan-700 text-white p-6 sm:p-10 shadow-xl shadow-indigo-950/10">
+      <div class="relative z-10 max-w-2xl">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur-sm border border-white/20 mb-3">
+          <i data-lucide="shapes" class="w-3.5 h-3.5"></i> เรื่องที่ 5
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3">
+          ลักษณะและส่วนประกอบของ<br>
+          <span class="text-cyan-300">ทรงกระบอก (Cylinder)</span>
+        </h2>
+        <p class="text-indigo-100 text-sm sm:text-base leading-relaxed mb-6 font-light">
+          สำรวจความลับของรูปทรงกระบอก เชื่อมโยง <strong>วงกลม 2 ฐาน</strong> กับ <strong>ผิวโค้งด้านข้าง</strong> ที่คลี่ออกเป็นรูปสี่เหลี่ยมผืนผ้า พร้อมแบบจำลอง 3D คลี่คลายผิวทรงกระบอกแบบเรียลไทม์
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="#simulator" class="px-5 py-2.5 rounded-xl bg-white text-indigo-800 font-semibold shadow hover:bg-indigo-50 transition flex items-center gap-2 text-sm">
+            <i data-lucide="play" class="w-4 h-4 text-indigo-600"></i> ทดลองคลี่ผิวข้าง 3D
+          </a>
+          <a href="#exercises" class="px-5 py-2.5 rounded-xl bg-indigo-900/60 hover:bg-indigo-900 border border-white/20 text-white font-semibold transition flex items-center gap-2 text-sm">
+            <i data-lucide="edit-3" class="w-4 h-4"></i> ทำแบบฝึกหัด 4 ข้อ
+          </a>
+        </div>
+      </div>
+      <!-- Background decorative glow -->
+      <div class="absolute -right-10 -bottom-10 w-72 h-72 rounded-full bg-cyan-400/20 blur-3xl pointer-events-none"></div>
+      <div class="absolute right-1/4 -top-16 w-60 h-60 rounded-full bg-indigo-400/20 blur-2xl pointer-events-none"></div>
+    </div>
+
+    <!-- 1. วัตถุประสงค์การเรียนรู้ -->
+    <section id="objectives" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg">
+          <i data-lucide="target" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">1. วัตถุประสงค์การเรียนรู้</h2>
+          <p class="text-xs sm:text-sm text-slate-500">สิ่งที่นักเรียนจะได้รับหลังจากศึกษาบทเรียนนี้</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-indigo-200 transition">
+          <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
+            1
+          </div>
+          <div>
+            <h3 class="font-semibold text-slate-800 mb-1">อธิบายลักษณะของทรงกระบอก</h3>
+            <p class="text-sm text-slate-600">สามารถบอกความหมายและลักษณะสำคัญของรูปเรขาคณิตสามมิติที่มีฐานเป็นวงกลมขนานกันได้อย่างถูกต้อง</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-cyan-200 transition">
+          <div class="w-8 h-8 rounded-lg bg-cyan-100 text-cyan-700 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
+            2
+          </div>
+          <div>
+            <h3 class="font-semibold text-slate-800 mb-1">ระบุส่วนประกอบต่าง ๆ</h3>
+            <p class="text-sm text-slate-600">ชี้และระบุฐานวงกลม, ผิวข้าง, แกนความสูง, รัศมี ($r$) และเส้นผ่านศูนย์กลาง ($d = 2r$) ได้อย่างแม่นยำ</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-amber-200 transition">
+          <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
+            3
+          </div>
+          <div>
+            <h3 class="font-semibold text-slate-800 mb-1">เชื่อมโยงรูป 2D กับภาพคลี่</h3>
+            <p class="text-sm text-slate-600">อธิบายความสัมพันธ์ระหว่างเส้นรอบวงของฐาน ($2\pi r$) กับความยาวด้านของสี่เหลี่ยมผืนผ้าของผิวข้างได้</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. เนื้อหาหลัก -->
+    <section id="theory" class="space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center text-lg">
+          <i data-lucide="book-open" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">2. เนื้อหาหลัก (Core Concepts)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">ความหมาย ส่วนประกอบสำคัญ และความเชื่อมโยงกับภาพคลี่</p>
+        </div>
+      </div>
+
+      <!-- Definition & Key Characteristics -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Definition Card -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-6 bg-indigo-600 rounded-full"></span>
+            <h3 class="text-lg font-bold text-slate-900">ความหมายและลักษณะของทรงกระบอก</h3>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            <strong>ทรงกระบอก (Cylinder)</strong> คือ รูปเรขาคณิตสามมิติที่มีฐานสองฐานเป็น <strong>รูปวงกลมที่เท่ากันทุกประการ</strong> และอยู่บนระนาบที่ <strong>ขนานกัน</strong> โดยมีผิวข้างเป็นผิวโค้งเรียบเชื่อมระหว่างฐานทั้งสอง
+          </p>
+          <div class="p-3.5 bg-indigo-50/70 rounded-xl border border-indigo-200 text-xs text-indigo-950 space-y-2">
+            <p class="font-semibold flex items-center gap-1.5 text-indigo-800">
+              <i data-lucide="info" class="w-4 h-4"></i> ทรงกระบอกตรง (Right Cylinder):
+            </p>
+            <p class="leading-relaxed">
+              คือทรงกระบอกที่แกนเชื่อมจุดศูนย์กลางของฐานทั้งสองตั้งฉากกับระนาบของฐาน ทำให้ความยาวของแกนเท่ากับ <strong>ความสูง (\(h\))</strong> ของทรงกระบอกพอดี
+            </p>
+          </div>
+        </div>
+
+        <!-- Formula Relationships Card -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-6 bg-cyan-600 rounded-full"></span>
+            <h3 class="text-lg font-bold text-slate-900">สูตรความสัมพันธ์ทางเรขาคณิต</h3>
+          </div>
+          
+          <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-4 rounded-xl font-mono text-center shadow-inner space-y-3">
+            <div>
+              <span class="text-xs text-slate-300 font-sans block mb-1">ความสัมพันธ์ระหว่างรัศมี ($r$) กับเส้นผ่านศูนย์กลาง ($d$)</span>
+              <div class="text-xl font-bold text-cyan-300">
+                \[ d = 2r \quad \Longleftrightarrow \quad r = \frac{d}{2} \]
+              </div>
+            </div>
+
+            <div class="border-t border-slate-700 pt-2">
+              <span class="text-xs text-slate-300 font-sans block mb-1">ความยาวเส้นรอบวงของฐานวงกลม ($C$)</span>
+              <div class="text-xl font-bold text-amber-300">
+                \[ C = 2\pi r = \pi d \]
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-400 font-sans text-left">
+              * \(\pi\) (พาย) มีค่าประมาณ \(\frac{22}{7}\) หรือ \(3.14159...\)
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 5 Main Components Grid -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="puzzle" class="w-4 h-4 text-indigo-600"></i> 5 ส่วนประกอบหลักของทรงกระบอก
+        </h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="p-3.5 bg-cyan-50/70 rounded-xl border border-cyan-200 text-xs">
+            <span class="font-bold text-cyan-950 block mb-1 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-cyan-500"></span> 1. ฐาน (Bases)
+            </span>
+            <p class="text-slate-600 leading-relaxed">
+              รูปวงกลม 2 วงที่เท่ากันทุกประการ อยู่ตรงข้ามและขนานกัน
+            </p>
+          </div>
+
+          <div class="p-3.5 bg-indigo-50/70 rounded-xl border border-indigo-200 text-xs">
+            <span class="font-bold text-indigo-950 block mb-1 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-indigo-500"></span> 2. ผิวข้าง (Curved Face)
+            </span>
+            <p class="text-slate-600 leading-relaxed">
+              พื้นผิวโค้งเรียบที่โอบล้อมรอบด้าน เชื่อมระหว่างฐานทั้งสอง
+            </p>
+          </div>
+
+          <div class="p-3.5 bg-amber-50/70 rounded-xl border border-amber-200 text-xs">
+            <span class="font-bold text-amber-950 block mb-1 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span> 3. รัศมี (\(r\))
+            </span>
+            <p class="text-slate-600 leading-relaxed">
+              ระยะจากจุดศูนย์กลางไปยังเส้นรอบวงของฐานวงกลม
+            </p>
+          </div>
+
+          <div class="p-3.5 bg-emerald-50/70 rounded-xl border border-emerald-200 text-xs">
+            <span class="font-bold text-emerald-950 block mb-1 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span> 4. เส้นผ่านศูนย์กลาง (\(d\))
+            </span>
+            <p class="text-slate-600 leading-relaxed">
+              ส่วนของเส้นตรงที่ลากผ่านจุดศูนย์กลาง มีขนาดยาวเป็น \(2r\)
+            </p>
+          </div>
+
+          <div class="p-3.5 bg-purple-50/70 rounded-xl border border-purple-200 text-xs">
+            <span class="font-bold text-purple-950 block mb-1 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-purple-500"></span> 5. ความสูง (\(h\))
+            </span>
+            <p class="text-slate-600 leading-relaxed">
+              ระยะห่างในแนวตั้งฉากระหว่างระนาบฐานวงกลมทั้งสอง
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Net Decomposition Infographic -->
+      <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-6 sm:p-8 shadow-sm">
+        <div class="max-w-3xl mb-4">
+          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-500/30 text-cyan-300 border border-cyan-400/30">
+            Net of Cylinder
+          </span>
+          <h3 class="text-xl sm:text-2xl font-bold text-white mt-2 mb-1">ภาพคลี่ของทรงกระบอก (จาก 3 มิติ สู่ 2 มิติ)</h3>
+          <p class="text-slate-300 text-xs sm:text-sm">
+            เมื่อตัดตามแนวความสูงแล้วคลี่ออก ผิวโค้งจะกางออกกลายเป็น "รูปสี่เหลี่ยมผืนผ้า" ที่แนบสนิทกับเส้นรอบวง
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-7 bg-white/5 p-4 rounded-xl border border-white/10 flex flex-col items-center justify-center">
+            <!-- Net Graphic SVG -->
+            <svg class="w-full max-w-sm h-52" viewBox="0 0 320 200">
+              <!-- Top Circle Base -->
+              <circle cx="160" cy="30" r="22" fill="#06b6d4" stroke="#e0f2fe" stroke-width="2"/>
+              <line x1="160" y1="30" x2="182" y2="30" stroke="#fef08a" stroke-width="2"/>
+              <text x="171" y="24" font-size="10" font-weight="bold" fill="#fef08a" text-anchor="middle">r</text>
+              <text x="160" y="34" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">ฐานบน</text>
+
+              <!-- Lateral Rectangle -->
+              <rect x="40" y="60" width="240" height="80" rx="4" fill="#4f46e5" stroke="#a5b4fc" stroke-width="2"/>
+              
+              <!-- Bottom Circle Base -->
+              <circle cx="160" cy="170" r="22" fill="#06b6d4" stroke="#e0f2fe" stroke-width="2"/>
+              <line x1="160" y1="170" x2="182" y2="170" stroke="#fef08a" stroke-width="2"/>
+              <text x="171" y="164" font-size="10" font-weight="bold" fill="#fef08a" text-anchor="middle">r</text>
+              <text x="160" y="174" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">ฐานล่าง</text>
+
+              <!-- Dimension Annotations -->
+              <!-- Height (Width of rectangle) -->
+              <line x1="25" y1="60" x2="25" y2="140" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 3"/>
+              <line x1="20" y1="60" x2="30" y2="60" stroke="#38bdf8" stroke-width="1.5"/>
+              <line x1="20" y1="140" x2="30" y2="140" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="14" y="104" font-size="11" font-weight="bold" fill="#38bdf8" text-anchor="middle">h</text>
+
+              <!-- Length (Circumference of Circle) -->
+              <line x1="40" y1="148" x2="280" y2="148" stroke="#facc15" stroke-width="1.5" stroke-dasharray="3 3"/>
+              <line x1="40" y1="144" x2="40" y2="152" stroke="#facc15" stroke-width="1.5"/>
+              <line x1="280" y1="144" x2="280" y2="152" stroke="#facc15" stroke-width="1.5"/>
+              <text x="160" y="162" font-size="11" font-weight="bold" fill="#facc15" text-anchor="middle">ความยาวด้าน = เส้นรอบวงฐาน (2πr)</text>
+            </svg>
+          </div>
+
+          <div class="md:col-span-5 space-y-3 text-xs leading-relaxed">
+            <div class="p-3 bg-white/10 rounded-xl border border-white/10">
+              <strong class="text-cyan-300 block mb-1">1. ฐานวงกลม 2 วง:</strong>
+              วงกลมด้านบนและด้านล่าง แต่ละวงมีพื้นที่เท่ากับ \(\pi r^2\)
+            </div>
+            <div class="p-3 bg-white/10 rounded-xl border border-white/10">
+              <strong class="text-amber-300 block mb-1">2. ผิวข้างรูปสี่เหลี่ยมผืนผ้า:</strong>
+              • ความกว้าง = <strong>ความสูง (\(h\))</strong><br>
+              • ความยาว = <strong>ความยาวรอบรูปวงกลม (\(2\pi r\))</strong>
+            </div>
+            <div class="p-2.5 bg-indigo-500/20 rounded-xl border border-indigo-400/30 text-indigo-200">
+              <strong>ข้อสรุป:</strong> พื้นที่ผิวข้าง = \(\text{กว้าง} \times \text{ยาว} = h \times 2\pi r = 2\pi rh\)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. แบบจำลองโต้ตอบ 3 มิติ (Three.js Interactive 3D Simulator) -->
+    <section id="simulator" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg">
+            <i data-lucide="cylinder" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">3. แบบจำลองทรงกระบอก 3D โต้ตอบ</h2>
+            <p class="text-xs sm:text-sm text-slate-500">หมุน ซูม ปรับรัศมี ความสูง และเลื่อนคลี่ผิวข้างออกเป็นแผ่นเรียบ 2 มิติ</p>
+          </div>
+        </div>
+
+        <!-- Quick Reset & Action -->
+        <button onclick="resetCylCamera()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center gap-1.5 self-start sm:self-auto">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> รีเซ็ตมุมมองกล้อง
+        </button>
+      </div>
+
+      <!-- Simulator Layout (7 Cols Canvas, 5 Cols Controls) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Three.js Canvas Container (7 Cols) -->
+        <div class="lg:col-span-7 flex flex-col">
+          <div class="relative w-full h-[390px] sm:h-[460px] rounded-2xl overflow-hidden bg-gradient-to-b from-slate-950 to-slate-900 border border-slate-700 shadow-inner">
+            <div id="three-cyl-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+            <!-- Viewport Overlay Hints -->
+            <div class="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg text-white text-xs flex items-center gap-2 pointer-events-none border border-white/10">
+              <i data-lucide="pointer" class="w-3.5 h-3.5 text-amber-400"></i> คลิกลากหมุน | เลื่อนลูกกลิ้งเพื่อซูม
+            </div>
+
+            <!-- Status Badge -->
+            <div class="absolute bottom-3 left-3">
+              <span id="cylStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white shadow">
+                รูปทรง 3 มิติ (พับสมบูรณ์)
+              </span>
+            </div>
+
+            <!-- Toggle Labels Button -->
+            <button onclick="toggleLabelGuide()" class="absolute bottom-3 right-3 bg-white/20 hover:bg-white/30 backdrop-blur-md text-white text-xs px-2.5 py-1.5 rounded-lg border border-white/20 transition flex items-center gap-1">
+              <i data-lucide="tag" class="w-3.5 h-3.5"></i> สลับเส้นระบุมิติ
+            </button>
+          </div>
+
+          <!-- Color Meaning Guide Bar -->
+          <div class="grid grid-cols-3 gap-2 mt-3 text-center text-xs">
+            <div class="p-2 rounded-lg bg-cyan-50 border border-cyan-200 text-cyan-800 flex items-center justify-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-cyan-500 inline-block"></span>
+              ฐานวงกลม (2 ฐาน)
+            </div>
+            <div class="p-2 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 flex items-center justify-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-indigo-500 inline-block"></span>
+              ผิวข้าง (สี่เหลี่ยมผืนผ้า)
+            </div>
+            <div class="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 flex items-center justify-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span>
+              แกนความสูง / รัศมี
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls & Live Math Calculations (5 Cols) -->
+        <div class="lg:col-span-5 space-y-4">
+          
+          <!-- Dimensions Sliders Panel -->
+          <div class="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-3.5">
+            <h4 class="font-bold text-slate-800 text-sm flex items-center justify-between">
+              <span class="flex items-center gap-1.5">
+                <i data-lucide="sliders" class="w-4 h-4 text-indigo-600"></i> ปรับขนาดมิติของทรงกระบอก
+              </span>
+              <span class="text-xs text-indigo-600 font-mono bg-indigo-100 px-2 py-0.5 rounded font-semibold">
+                หน่วย: ซม. (cm)
+              </span>
+            </h4>
+
+            <!-- Unfolding Net Slider (Highlight) -->
+            <div class="p-3.5 bg-white rounded-xl border border-indigo-200 shadow-sm space-y-1.5">
+              <div class="flex justify-between text-xs font-semibold text-slate-700">
+                <span class="flex items-center gap-1.5 text-indigo-700">
+                  <i data-lucide="unfold-horizontal" class="w-4 h-4"></i> คลี่ผิวข้างและฐาน (Unrolling Net)
+                </span>
+                <span id="lblUnrollPercent" class="font-mono font-bold text-indigo-600">0%</span>
+              </div>
+              <input type="range" id="sliderUnroll" min="0" max="100" step="1" value="0" 
+                class="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+              <div class="flex justify-between text-[10px] text-slate-400">
+                <span>ทรงกระบอก 3D</span>
+                <span>แผ่นคลี่ 2D แบนราบ</span>
+              </div>
+            </div>
+
+            <!-- Radius (r) Slider -->
+            <div>
+              <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
+                <span>รัศมีของฐาน ($r$):</span>
+                <span id="valRadius" class="font-bold text-cyan-700 font-mono">2.0 cm</span>
+              </div>
+              <input type="range" id="sliderRadius" min="1.0" max="3.5" step="0.5" value="2.0" 
+                class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-cyan-600">
+            </div>
+
+            <!-- Height (h) Slider -->
+            <div>
+              <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
+                <span>ความสูงทรงกระบอก ($h$):</span>
+                <span id="valHeight" class="font-bold text-indigo-700 font-mono">4.0 cm</span>
+              </div>
+              <input type="range" id="sliderHeight" min="2.0" max="6.0" step="0.5" value="4.0" 
+                class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+            </div>
+          </div>
+
+          <!-- Live Math & Metric Relationships Display -->
+          <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-4 sm:p-5 rounded-2xl shadow space-y-3">
+            
+            <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+              <span class="text-xs uppercase font-bold text-cyan-300 tracking-wider flex items-center gap-1.5">
+                <i data-lucide="calculator" class="w-3.5 h-3.5"></i> คำนวณมิติและพื้นที่แบบสด (Live Math)
+              </span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono">π ≈ 3.1416</span>
+            </div>
+
+            <!-- Metric Rows -->
+            <div class="space-y-1.5 text-xs">
+              <div class="flex justify-between items-center text-slate-300">
+                <span>1. เส้นผ่านศูนย์กลาง (\(d = 2r\)):</span>
+                <span id="statDiameter" class="font-mono font-bold text-cyan-300">4.00 cm</span>
+              </div>
+              <div class="flex justify-between items-center text-slate-300">
+                <span>2. ความยาวรอบวงฐาน (\(C = 2\pi r\)):</span>
+                <span id="statCircumference" class="font-mono font-bold text-amber-300">12.57 cm</span>
+              </div>
+              <div class="flex justify-between items-center text-slate-300">
+                <span>3. ขนาดแผ่นสี่เหลี่ยมผืนผ้า (ผิวข้าง):</span>
+                <span id="statRectDim" class="font-mono font-bold text-indigo-300">12.57 × 4.00 cm</span>
+              </div>
+            </div>
+
+            <!-- Visual Surface Area Calculation Box -->
+            <div class="p-3 rounded-xl bg-white/10 border border-white/10 space-y-1.5 text-xs">
+              <div class="flex justify-between items-center text-slate-200">
+                <span>พื้นที่ผิวข้าง (\(2\pi rh\)):</span>
+                <span id="statLateralArea" class="font-mono font-bold text-indigo-300">50.27 cm²</span>
+              </div>
+              <div class="flex justify-between items-center text-slate-200">
+                <span>พื้นที่ฐาน 2 ฐาน (\(2 \times \pi r^2\)):</span>
+                <span id="statBaseArea" class="font-mono font-bold text-cyan-300">25.13 cm²</span>
+              </div>
+              <div class="border-t border-slate-700 pt-1 flex justify-between items-center text-amber-300 font-bold">
+                <span>พื้นที่ผิวทั้งหมด:</span>
+                <span id="statTotalArea" class="font-mono text-sm">75.40 cm²</span>
+              </div>
+            </div>
+
+            <div class="text-[11px] text-slate-400 leading-relaxed bg-black/30 p-2 rounded-lg border border-slate-700">
+              <i data-lucide="check" class="w-3.5 h-3.5 inline text-emerald-400 mr-1"></i>
+              <strong>ข้อสังเกต:</strong> ความยาวด้านยาวของสี่เหลี่ยมผืนผ้าผิวข้าง เท่ากับความยาวเส้นรอบวงของฐานวงกลมเสมอ!
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. คำถามนำเพื่อค้นพบ (Guided Discovery Questions) -->
+    <section id="inquiry" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">4. คำถามนำเพื่อค้นพบ (Guided Discovery)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">ทบทวนและสร้างความเข้าใจเชิงลึกด้วยการคิดวิเคราะห์</p>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        
+        <!-- Question 1 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
+          <div class="p-4 sm:p-5 flex items-start justify-between gap-4 cursor-pointer" onclick="toggleDiscovery('discCyl1')">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <div>
+                <h3 class="font-semibold text-slate-800 text-base">ทรงกระบอกมีฐานกี่ฐาน และมีลักษณะอย่างไร?</h3>
+                <p class="text-xs text-slate-500 mt-1">คลิกเพื่อดูแนวคิด</p>
+              </div>
+            </div>
+            <span id="icon-discCyl1" class="text-slate-400 transform transition-transform"><i data-lucide="chevron-down" class="w-4 h-4"></i></span>
+          </div>
+          <div id="discCyl1" class="hidden px-5 pb-5 pt-1 text-sm text-slate-700 border-t border-slate-200 bg-white">
+            <div class="p-3 bg-indigo-50/60 rounded-lg border border-indigo-100 space-y-2">
+              <p><strong>คำตอบ: ทรงกระบอกมีฐาน 2 ฐานเสมอ</strong></p>
+              <p class="leading-relaxed">
+                ฐานทั้งสองมีลักษณะเป็น <strong>รูปวงกลมที่เท่ากันทุกประการ</strong> (มีรัศมีและพื้นที่เท่ากัน) และวางอยู่บนระนาบที่ <strong>ขนานกัน</strong> ตรงข้ามกันอย่างสมบูรณ์
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
+          <div class="p-4 sm:p-5 flex items-start justify-between gap-4 cursor-pointer" onclick="toggleDiscovery('discCyl2')">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <div>
+                <h3 class="font-semibold text-slate-800 text-base">เมื่อคลี่ผิวข้างของทรงกระบอกออก จะได้รูปเรขาคณิตสองมิติชนิดใด?</h3>
+                <p class="text-xs text-slate-500 mt-1">คลิกเพื่อดูการวิเคราะห์</p>
+              </div>
+            </div>
+            <span id="icon-discCyl2" class="text-slate-400 transform transition-transform"><i data-lucide="chevron-down" class="w-4 h-4"></i></span>
+          </div>
+          <div id="discCyl2" class="hidden px-5 pb-5 pt-1 text-sm text-slate-700 border-t border-slate-200 bg-white">
+            <div class="p-3 bg-cyan-50/60 rounded-lg border border-cyan-100 space-y-2">
+              <p><strong>คำตอบ: จะได้ "รูปสี่เหลี่ยมผืนผ้า" (Rectangle) เสมอ</strong> (หรือรูปสี่เหลี่ยมจัตุรัส ในกรณีพิเศษที่ความสูงเท่ากับความยาวรอบวงของฐาน)</p>
+              <p class="leading-relaxed">
+                เนื่องจากทรงกระบอกมีความสูงสม่ำเสมอในทุกจุดรอบแนววงกลม เมื่อเราตัดตามแนวความสูงในแนวตั้งฉากแล้วคลี่แผ่ออกบนระนาบ แผ่นโค้งจะคลี่ออกเป็นรูปสี่เหลี่ยมมุมฉากโดยไม่มีรอยย่นหรือฉีกขาด
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
+          <div class="p-4 sm:p-5 flex items-start justify-between gap-4 cursor-pointer" onclick="toggleDiscovery('discCyl3')">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <div>
+                <h3 class="font-semibold text-slate-800 text-base">ความยาวด้านของสี่เหลี่ยมผืนผ้าที่ได้จากการคลี่ผิวข้างสัมพันธ์กับส่วนใดของฐาน?</h3>
+                <p class="text-xs text-slate-500 mt-1">คลิกเพื่อดูบทพิสูจน์</p>
+              </div>
+            </div>
+            <span id="icon-discCyl3" class="text-slate-400 transform transition-transform"><i data-lucide="chevron-down" class="w-4 h-4"></i></span>
+          </div>
+          <div id="discCyl3" class="hidden px-5 pb-5 pt-1 text-sm text-slate-700 border-t border-slate-200 bg-white">
+            <div class="p-3 bg-amber-50/60 rounded-lg border border-amber-100 space-y-2">
+              <p><strong>ความสัมพันธ์สำคัญ:</strong></p>
+              <ul class="list-disc list-inside space-y-1 text-slate-700">
+                <li><strong>ด้านยาวของสี่เหลี่ยมผืนผ้า:</strong> สัมพันธ์โดยตรงกับ <strong>ความยาวของเส้นรอบวงของฐานวงกลม (\(C = 2\pi r\))</strong> เพราะเป็นขอบที่โอบรอบวงกลมพอดี</li>
+                <li><strong>ด้านกว้างของสี่เหลี่ยมผืนผ้า:</strong> สัมพันธ์กับ <strong>ความสูง (\(h\))</strong> ของทรงกระบอก</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. แบบฝึกหัดสำหรับนักเรียน (Student Exercises with Auto Grading) -->
+    <section id="exercises" class="space-y-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg">
+            <i data-lucide="pen-tool" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">5. แบบฝึกหัดสำหรับนักเรียน</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ทดสอบความเข้าใจ 4 ข้อ ตรวจคำตอบอัตโนมัติพร้อมเฉลยวิธีทำละเอียด</p>
+          </div>
+        </div>
+        <div id="exerciseScoreSummary" class="hidden px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-sm">
+          คะแนนของคุณ: 4/4
+        </div>
+      </div>
+
+      <!-- Question 1: Matching Components -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold">ข้อที่ 1</span>
+            <h3 class="font-bold text-slate-800 text-base">ระบุส่วนประกอบของทรงกระบอก</h3>
+          </div>
+          <span id="grade-badge-1" class="text-xs font-bold px-2 py-0.5 rounded hidden"></span>
+        </div>
+        
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          จับคู่หมายเลข (ก, ข, ค) กับชื่อส่วนประกอบของทรงกระบอกให้ถูกต้อง:
+        </p>
+
+        <!-- Diagram SVG with labels -->
+        <div class="flex justify-center p-3 bg-slate-50 rounded-xl border border-slate-200 my-2">
+          <svg class="w-64 h-40" viewBox="0 0 260 160">
+            <!-- Cylinder Top Ellipse -->
+            <ellipse cx="130" cy="30" rx="60" ry="18" fill="#cffafe" stroke="#0891b2" stroke-width="2"/>
+            <!-- Cylinder Body -->
+            <path d="M 70 30 L 70 120 A 60 18 0 0 0 190 120 L 190 30" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+            <!-- Cylinder Bottom Ellipse front curve -->
+            <path d="M 70 120 A 60 18 0 0 0 190 120" fill="none" stroke="#0891b2" stroke-width="2"/>
+            <path d="M 70 120 A 60 18 0 0 1 190 120" fill="none" stroke="#0891b2" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+            <!-- Center line & radius on top -->
+            <line x1="130" y1="30" x2="190" y2="30" stroke="#f59e0b" stroke-width="2"/>
+            <circle cx="130" cy="30" r="3" fill="#f59e0b"/>
+
+            <!-- Indicator lines and text -->
+            <!-- Indicator ก (Base) -->
+            <line x1="130" y1="18" x2="130" y2="6" stroke="#0891b2" stroke-width="1.5"/>
+            <rect x="118" y="2" width="24" height="16" rx="4" fill="#0891b2"/>
+            <text x="130" y="14" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">ก</text>
+
+            <!-- Indicator ข (Radius) -->
+            <line x1="160" y1="30" x2="160" y2="48" stroke="#f59e0b" stroke-width="1.5"/>
+            <rect x="148" y="48" width="24" height="16" rx="4" fill="#f59e0b"/>
+            <text x="160" y="60" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">ข</text>
+
+            <!-- Indicator ค (Height) -->
+            <line x1="190" y1="75" x2="215" y2="75" stroke="#4f46e5" stroke-width="1.5"/>
+            <rect x="215" y="67" width="24" height="16" rx="4" fill="#4f46e5"/>
+            <text x="227" y="79" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">ค</text>
+          </svg>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <div>
+            <label class="text-xs font-semibold text-slate-700 block mb-1">ตำแหน่ง (ก) คือ:</label>
+            <select id="ansQ1_A" class="w-full p-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-500">
+              <option value="">เลือกคำตอบ</option>
+              <option value="base">ฐานวงกลม</option>
+              <option value="radius">รัศมี</option>
+              <option value="height">ความสูง</option>
+              <option value="lateral">ผิวข้าง</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-700 block mb-1">ตำแหน่ง (ข) คือ:</label>
+            <select id="ansQ1_B" class="w-full p-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-500">
+              <option value="">เลือกคำตอบ</option>
+              <option value="base">ฐานวงกลม</option>
+              <option value="radius">รัศมี</option>
+              <option value="height">ความสูง</option>
+              <option value="diameter">เส้นผ่านศูนย์กลาง</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-700 block mb-1">ตำแหน่ง (ค) คือ:</label>
+            <select id="ansQ1_C" class="w-full p-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-500">
+              <option value="">เลือกคำตอบ</option>
+              <option value="height">ความสูง / แกน</option>
+              <option value="radius">รัศมี</option>
+              <option value="base">ฐานวงกลม</option>
+              <option value="perimeter">เส้นรอบวง</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-2">
+          <button onclick="checkQuestion1()" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs transition">
+            ตรวจข้อ 1
+          </button>
+          <button onclick="toggleSolution('solQ1')" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs transition">
+            ดูเฉลย
+          </button>
+        </div>
+
+        <div id="solQ1" class="hidden mt-3 p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs text-indigo-950 space-y-1 font-mono">
+          <p class="font-sans font-bold text-indigo-900">เฉลยส่วนประกอบ:</p>
+          <p>• (ก) = <strong>ฐานวงกลม</strong> (ระนาบวงกลมด้านบน)</p>
+          <p>• (ข) = <strong>รัศมี (\(r\))</strong> (ลากจากจุดศูนย์กลางไปยังขอบ)</p>
+          <p>• (ค) = <strong>ความสูง (\(h\))</strong> (ระยะห่างระหว่างสองฐาน)</p>
+        </div>
+      </div>
+
+      <!-- Question 2: Diameter & Radius Calculation -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold">ข้อที่ 2</span>
+            <h3 class="font-bold text-slate-800 text-base">คำนวณเส้นผ่านศูนย์กลางและรัศมี (\(d = 2r\))</h3>
+          </div>
+          <span id="grade-badge-2" class="text-xs font-bold px-2 py-0.5 rounded hidden"></span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          จงเติมคำตอบตัวเลขลงในช่องว่างต่อไปนี้:<br>
+          ก) ถ้าฐานของทรงกระบอกมีรัศมี \(r = 7\) เซนติเมตร เส้นผ่านศูนย์กลาง \(d\) จะยาวกี่เซนติเมตร?<br>
+          ข) ถ้ากระป๋องทรงกระบอกมีเส้นผ่านศูนย์กลางปากกระป๋อง \(d = 18\) เซนติเมตร รัศมี \(r\) จะยาวกี่เซนติเมตร?
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center pt-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-slate-700">ก) เส้นผ่านศูนย์กลาง:</span>
+            <input type="number" id="ansQ2_A" placeholder="ตัวเลข" 
+              class="w-28 p-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-indigo-500 font-mono">
+            <span class="text-xs text-slate-500 font-medium">cm</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-slate-700">ข) รัศมี:</span>
+            <input type="number" id="ansQ2_B" placeholder="ตัวเลข" 
+              class="w-28 p-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-indigo-500 font-mono">
+            <span class="text-xs text-slate-500 font-medium">cm</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-2">
+          <button onclick="checkQuestion2()" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs transition">
+            ตรวจข้อ 2
+          </button>
+          <button onclick="toggleSolution('solQ2')" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs transition">
+            ดูวิธีคิด
+          </button>
+        </div>
+
+        <div id="solQ2" class="hidden mt-3 p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs text-indigo-950 space-y-1.5 font-mono">
+          <p class="font-sans font-bold text-indigo-900">วิธีคิดละเอียด:</p>
+          <p>• ก) \(d = 2r = 2 \times 7 = \mathbf{14}\text{ cm}\)</p>
+          <p>• ข) \(r = \frac{d}{2} = \frac{18}{2} = \mathbf{9}\text{ cm}\)</p>
+        </div>
+      </div>
+
+      <!-- Question 3: Net Concept & Rectangle Dimensions -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold">ข้อที่ 3</span>
+            <h3 class="font-bold text-slate-800 text-base">ภาพคลี่ของทรงกระบอกและความยาวด้าน</h3>
+          </div>
+          <span id="grade-badge-3" class="text-xs font-bold px-2 py-0.5 rounded hidden"></span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          นำกระป๋องทรงกระบอกที่มี <strong>ความสูง 10 เซนติเมตร</strong> และมี <strong>ความยาวรอบวงของฐาน 31.4 เซนติเมตร</strong> มาคลี่ออกเป็นภาพคลี่ 2 มิติ ถามว่า <strong>แผ่นสี่เหลี่ยมผืนผ้าของผิวข้างจะมีขนาดความกว้างและความยาวเท่าใด?</strong>
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center pt-2">
+          <div>
+            <select id="ansQ3Choice" class="w-full p-2.5 rounded-lg border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-indigo-500">
+              <option value="">-- เลือกคำตอบที่ถูกต้อง --</option>
+              <option value="A">กว้าง 10 cm และ ยาว 10 cm</option>
+              <option value="B">กว้าง 10 cm และ ยาว 31.4 cm</option>
+              <option value="C">กว้าง 31.4 cm และ ยาว 31.4 cm</option>
+              <option value="D">กว้าง 5 cm และ ยาว 15.7 cm</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="checkQuestion3()" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs transition">
+              ตรวจข้อ 3
+            </button>
+            <button onclick="toggleSolution('solQ3')" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs transition">
+              ดูวิธีคิด
+            </button>
+          </div>
+        </div>
+
+        <div id="solQ3" class="hidden mt-3 p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs text-indigo-950 space-y-1.5 font-mono">
+          <p class="font-sans font-bold text-indigo-900">วิธีทำละเอียด:</p>
+          <p>• เมื่อคลี่ผิวข้างทรงกระบอกออกเป็นรูปสี่เหลี่ยมผืนผ้า:</p>
+          <p>  1. ด้านกว้างจะเท่ากับความสูงของทรงกระบอก = <strong>10 cm</strong></p>
+          <p>  2. ด้านยาวจะเท่ากับความยาวเส้นรอบวงของฐาน = <strong>31.4 cm</strong></p>
+          <p class="font-bold text-indigo-800">• คำตอบที่ถูกต้องคือ: กว้าง 10 cm และ ยาว 31.4 cm (ข้อ B)</p>
+        </div>
+      </div>
+
+      <!-- Question 4: Circumference Calculation with Pi -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold">ข้อที่ 4</span>
+            <h3 class="font-bold text-slate-800 text-base">หาความยาวรอบวงของฐาน (\(C = 2\pi r\))</h3>
+          </div>
+          <span id="grade-badge-4" class="text-xs font-bold px-2 py-0.5 rounded hidden"></span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          ทรงกระบอกอันหนึ่งมีฐานวงกลมรัศมี \(r = 14\) เซนติเมตร จงหาความยาวของเส้นรอบวงของฐานนี้ (กำหนดให้ใช้ค่าประมาณ \(\pi \approx \frac{22}{7}\))
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center pt-2">
+          <div class="flex items-center gap-2">
+            <input type="number" id="ansQ4" placeholder="คำตอบตัวเลข" 
+              class="w-full sm:w-48 p-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-indigo-500 font-mono">
+            <span class="text-xs text-slate-500 font-medium">เซนติเมตร (cm)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="checkQuestion4()" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs transition">
+              ตรวจข้อ 4
+            </button>
+            <button onclick="toggleSolution('solQ4')" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs transition">
+              ดูวิธีคิด
+            </button>
+          </div>
+        </div>
+
+        <div id="solQ4" class="hidden mt-3 p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs text-indigo-950 space-y-1.5 font-mono">
+          <p class="font-sans font-bold text-indigo-900">วิธีทำละเอียด:</p>
+          <p>1. จากสูตรเส้นรอบวง: \(C = 2\pi r\)</p>
+          <p>2. แทนค่า: \(C \approx 2 \times \frac{22}{7} \times 14\)</p>
+          <p>3. ตัดทอน 7 กับ 14 ได้ 2: \(C \approx 2 \times 22 \times 2 = \mathbf{88}\text{ cm}\)</p>
+          <p class="font-bold text-indigo-800">สรุป: ความยาวรอบวงของฐานเท่ากับ 88 เซนติเมตร</p>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p>© บทเรียนคณิตศาสตร์ เรื่องที่ 5: ลักษณะและส่วนประกอบของทรงกระบอก</p>
+      <div class="flex items-center gap-4 text-slate-400">
+        <span><i data-lucide="cylinder" class="w-3.5 h-3.5 text-indigo-500 inline mr-1"></i> Interactive 3D Unrolling Net Simulator</span>
+        <span>Three.js + Tailwind CSS + KaTeX</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Simulation & Application Logic -->
+  <script>
+    /* =========================================================================
+       1. Three.js Cylinder Scene Setup
+       ========================================================================= */
+    let scene, camera, renderer, controls;
+    const simContainer = document.getElementById('three-cyl-container');
+
+    // Cylinder State
+    let cylRadius = 2.0;
+    let cylHeight = 4.0;
+    let unrollPercent = 0.0; // 0 (3D Cylinder) to 1.0 (Flat 2D Net)
+    let showGuides = true;
+
+    let cylModelGroup = null;
+
+    function initCylSimulator() {
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x090d16); // deep dark slate
+
+      const aspect = simContainer.clientWidth / simContainer.clientHeight;
+      camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 1000);
+      camera.position.set(7, 6, 9);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(simContainer.clientWidth, simContainer.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      simContainer.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      controls.maxDistance = 25;
+      controls.minDistance = 2.5;
+
+      // Lights
+      const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+      scene.add(ambient);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+      dirLight.position.set(10, 15, 10);
+      scene.add(dirLight);
+
+      const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+      fillLight.position.set(-10, -5, -8);
+      scene.add(fillLight);
+
+      // Floor grid
+      const grid = new THREE.GridHelper(18, 18, 0x1e293b, 0x0f172a);
+      grid.position.y = -3.2;
+      scene.add(grid);
+
+      buildCylModel();
+      window.addEventListener('resize', onCylResize);
+    }
+
+    function onCylResize() {
+      if (!simContainer || !renderer || !camera) return;
+      const w = simContainer.clientWidth;
+      const h = simContainer.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    function resetCylCamera() {
+      if (!camera || !controls) return;
+      camera.position.set(7, 6, 9);
+      controls.target.set(0, 0, 0);
+      controls.update();
+    }
+
+    function toggleLabelGuide() {
+      showGuides = !showGuides;
+      buildCylModel();
+    }
+
+    function clearCylModel() {
+      if (cylModelGroup) {
+        scene.remove(cylModelGroup);
+        cylModelGroup.traverse(child => {
+          if (child.geometry) child.geometry.dispose();
+          if (child.material) {
+            if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+            else child.material.dispose();
+          }
+        });
+        cylModelGroup = null;
+      }
+    }
+
+    /* =========================================================================
+       2. Dynamic 3D Cylinder & Net Unrolling Transition
+       ========================================================================= */
+    function buildCylModel() {
+      clearCylModel();
+      cylModelGroup = new THREE.Group();
+
+      const r = cylRadius;
+      const h = cylHeight;
+      const t = unrollPercent; // 0 = 3D cylinder, 1 = Flat 2D Net
+
+      const baseColor = 0x06b6d4;      // Cyan for 2 circular bases
+      const lateralColor = 0x6366f1;   // Indigo for curved/unrolled surface
+      const edgeColor = 0xa5b4fc;
+      const guideColor = 0xf59e0b;     // Amber for height line and radius
+
+      const segments = 48;
+      const circumference = 2 * Math.PI * r;
+
+      if (t === 0) {
+        // --- Mode A: Perfect 3D Cylinder ---
+        const cylGeom = new THREE.CylinderGeometry(r, r, h, segments);
+        
+        // Materials: sides (indigo), top (cyan), bottom (cyan)
+        const sideMat = new THREE.MeshStandardMaterial({
+          color: lateralColor,
+          roughness: 0.35,
+          side: THREE.DoubleSide
+        });
+        const capMat = new THREE.MeshStandardMaterial({
+          color: baseColor,
+          roughness: 0.35,
+          side: THREE.DoubleSide
+        });
+
+        const cylinderMesh = new THREE.Mesh(cylGeom, [sideMat, capMat, capMat]);
+        cylModelGroup.add(cylinderMesh);
+
+        // Highlight circular rim edges
+        const edgeGeom = new THREE.EdgesGeometry(cylGeom, 30);
+        const rimLines = new THREE.LineSegments(edgeGeom, new THREE.LineBasicMaterial({ color: 0xffffff, linewidth: 1.5 }));
+        cylModelGroup.add(rimLines);
+
+        // Optional Dimension Guides (Radius & Height)
+        if (showGuides) {
+          // Top Base Radius Vector Line
+          const radGeom = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(0, h / 2 + 0.02, 0),
+            new THREE.Vector3(r, h / 2 + 0.02, 0)
+          ]);
+          const radLine = new THREE.Line(radGeom, new THREE.LineBasicMaterial({ color: guideColor, linewidth: 3 }));
+          cylModelGroup.add(radLine);
+
+          // Center point dot
+          const dotGeom = new THREE.SphereGeometry(0.08, 12, 12);
+          const dotMesh = new THREE.Mesh(dotGeom, new THREE.MeshBasicMaterial({ color: guideColor }));
+          dotMesh.position.set(0, h / 2 + 0.02, 0);
+          cylModelGroup.add(dotMesh);
+
+          // Vertical Height Line on Outer Rim
+          const hLineGeom = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(-r - 0.15, -h / 2, 0),
+            new THREE.Vector3(-r - 0.15, h / 2, 0)
+          ]);
+          const hLine = new THREE.Line(hLineGeom, new THREE.LineBasicMaterial({ color: 0x38bdf8, linewidth: 2 }));
+          cylModelGroup.add(hLine);
+        }
+
+      } else {
+        // --- Mode B: Net Unrolling Animation (From Arc into Flat Ribbon) ---
+        // As t goes from 0 -> 1:
+        // Angle spans from 2*PI down to 0, current radius goes to infinity or arc flattens into line of length (2*PI*r)
+        const unrollGroup = new THREE.Group();
+
+        // 1. Generate Parametric Unrolling Surface
+        // We create an indexed buffer geometry with segments columns
+        const geom = new THREE.BufferGeometry();
+        const positions = [];
+        const indices = [];
+
+        // Effective curvature angle: theta goes from 2*PI to 0
+        const currentAngle = (1 - t) * 2 * Math.PI;
+
+        for (let j = 0; j <= 1; j++) {
+          const yPos = (j === 0) ? -h / 2 : h / 2;
+          for (let i = 0; i <= segments; i++) {
+            const frac = i / segments; // 0 to 1 along circumference
+            
+            let x, z;
+            if (t > 0.98) {
+              // Completely flat line along X axis
+              x = (frac - 0.5) * circumference;
+              z = 0;
+            } else {
+              // Intermediate coiled / unrolling arc
+              const effectiveRadius = r / (1 - t);
+              const angle = (frac - 0.5) * currentAngle;
+              x = effectiveRadius * Math.sin(angle);
+              z = effectiveRadius * Math.cos(angle) - effectiveRadius;
+            }
+            positions.push(x, yPos, z);
+          }
+        }
+
+        const stride = segments + 1;
+        for (let i = 0; i < segments; i++) {
+          const p1 = i;
+          const p2 = i + 1;
+          const p3 = i + stride;
+          const p4 = i + stride + 1;
+          // Two triangles for quad
+          indices.push(p1, p2, p3);
+          indices.push(p2, p4, p3);
+        }
+
+        geom.setIndex(indices);
+        geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geom.computeVertexNormals();
+
+        const unrolledMesh = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({
+          color: lateralColor,
+          roughness: 0.35,
+          side: THREE.DoubleSide
+        }));
+        unrollGroup.add(unrolledMesh);
+
+        // Border line around unrolling face
+        const wireEdge = new THREE.LineSegments(
+          new THREE.WireframeGeometry(geom),
+          new THREE.LineBasicMaterial({ color: edgeColor, transparent: true, opacity: 0.4 })
+        );
+        unrollGroup.add(wireEdge);
+
+        // 2. Circular Bases (Attached to middle top & bottom and fold flat)
+        const circleGeom = new THREE.CircleGeometry(r, 36);
+        const baseMat = new THREE.MeshStandardMaterial({
+          color: baseColor,
+          roughness: 0.35,
+          side: THREE.DoubleSide
+        });
+
+        // Top Lid: pivots backward by t * 90 degrees
+        const topHinge = new THREE.Group();
+        topHinge.position.set(0, h / 2, 0);
+        const topCircle = new THREE.Mesh(circleGeom, baseMat);
+        topCircle.position.set(0, r, 0); // offset so edge touches hinge
+        topHinge.add(topCircle);
+        // Angle rotates from 90 deg (horizontal cap) to 0 deg (flat net on XY plane)
+        topHinge.rotation.x = - (1 - t) * (Math.PI / 2);
+        unrollGroup.add(topHinge);
+
+        // Bottom Lid: pivots forward by t * 90 degrees
+        const botHinge = new THREE.Group();
+        botHinge.position.set(0, -h / 2, 0);
+        const botCircle = new THREE.Mesh(circleGeom, baseMat);
+        botCircle.position.set(0, -r, 0);
+        botHinge.add(botCircle);
+        botHinge.rotation.x = (1 - t) * (Math.PI / 2);
+        unrollGroup.add(botHinge);
+
+        cylModelGroup.add(unrollGroup);
+      }
+
+      scene.add(cylModelGroup);
+    }
+
+    function animateCyl() {
+      requestAnimationFrame(animateCyl);
+      if (controls) controls.update();
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    /* =========================================================================
+       3. Dynamic Calculations & Sliders Sync
+       ========================================================================= */
+    function updateCylCalculations() {
+      cylRadius = parseFloat(document.getElementById('sliderRadius').value);
+      cylHeight = parseFloat(document.getElementById('sliderHeight').value);
+
+      document.getElementById('valRadius').innerText = `${cylRadius.toFixed(1)} cm`;
+      document.getElementById('valHeight').innerText = `${cylHeight.toFixed(1)} cm`;
+
+      const diameter = 2 * cylRadius;
+      const circumference = 2 * Math.PI * cylRadius;
+      const lateralArea = circumference * cylHeight;
+      const singleBaseArea = Math.PI * cylRadius * cylRadius;
+      const totalBaseArea = 2 * singleBaseArea;
+      const totalSurfaceArea = lateralArea + totalBaseArea;
+
+      // Update stat labels
+      document.getElementById('statDiameter').innerText = `${diameter.toFixed(2)} cm`;
+      document.getElementById('statCircumference').innerText = `${circumference.toFixed(2)} cm`;
+      document.getElementById('statRectDim').innerText = `${circumference.toFixed(2)} × ${cylHeight.toFixed(2)} cm`;
+      document.getElementById('statLateralArea').innerText = `${lateralArea.toFixed(2)} cm²`;
+      document.getElementById('statBaseArea').innerText = `${totalBaseArea.toFixed(2)} cm² (2×${singleBaseArea.toFixed(2)})`;
+      document.getElementById('statTotalArea').innerText = `${totalSurfaceArea.toFixed(2)} cm²`;
+
+      buildCylModel();
+    }
+
+    // Slider Unroll Listener
+    document.getElementById('sliderUnroll').addEventListener('input', (e) => {
+      const v = parseInt(e.target.value);
+      unrollPercent = v / 100;
+      document.getElementById('lblUnrollPercent').innerText = `${v}%`;
+      const badge = document.getElementById('cylStatusBadge');
+
+      if (v === 0) {
+        badge.innerText = "รูปทรง 3 มิติ (พับสมบูรณ์)";
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white shadow";
+      } else if (v === 100) {
+        badge.innerText = "ภาพคลี่ 2 มิติ (Net แบนราบสมบูรณ์)";
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white shadow";
+      } else {
+        badge.innerText = `กำลังคลี่ผิวข้าง ${v}%`;
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-cyan-600 text-white shadow";
+      }
+
+      buildCylModel();
+    });
+
+    document.getElementById('sliderRadius').addEventListener('input', updateCylCalculations);
+    document.getElementById('sliderHeight').addEventListener('input', updateCylCalculations);
+
+    /* =========================================================================
+       4. Guided Discovery Accordion Toggle
+       ========================================================================= */
+    function toggleDiscovery(id) {
+      const el = document.getElementById(id);
+      const icon = document.getElementById(`icon-${id}`);
+      if (el.classList.contains('hidden')) {
+        el.classList.remove('hidden');
+        if (icon) icon.classList.add('rotate-180');
+      } else {
+        el.classList.add('hidden');
+        if (icon) icon.classList.remove('rotate-180');
+      }
+    }
+
+    /* =========================================================================
+       5. Student Exercises & Automated Grading
+       ========================================================================= */
+    const userGrades = { 1: false, 2: false, 3: false, 4: false };
+
+    function toggleSolution(id) {
+      document.getElementById(id).classList.toggle('hidden');
+    }
+
+    function updateScoreSummary() {
+      let count = 0;
+      for (let i = 1; i <= 4; i++) {
+        if (userGrades[i]) count++;
+      }
+      const summary = document.getElementById('exerciseScoreSummary');
+      summary.classList.remove('hidden');
+      summary.innerText = `คะแนนของคุณ: ${count}/4 ข้อ`;
+    }
+
+    // Question 1: Matching
+    function checkQuestion1() {
+      const a = document.getElementById('ansQ1_A').value;
+      const b = document.getElementById('ansQ1_B').value;
+      const c = document.getElementById('ansQ1_C').value;
+      const badge = document.getElementById('grade-badge-1');
+      badge.classList.remove('hidden');
+
+      if (a === 'base' && b === 'radius' && c === 'height') {
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
+        badge.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5 inline mr-1"></i> ถูกต้องครบทั้ง 3 ตำแหน่ง';
+        userGrades[1] = true;
+      } else {
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800";
+        badge.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5 inline mr-1"></i> ยังไม่ถูกต้อง ลองตรวจสอบอีกครั้ง';
+        userGrades[1] = false;
+      }
+      lucide.createIcons();
+      updateScoreSummary();
+    }
+
+    // Question 2: d=14, r=9
+    function checkQuestion2() {
+      const a = parseInt(document.getElementById('ansQ2_A').value);
+      const b = parseInt(document.getElementById('ansQ2_B').value);
+      const badge = document.getElementById('grade-badge-2');
+      badge.classList.remove('hidden');
+
+      if (a === 14 && b === 9) {
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
+        badge.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5 inline mr-1"></i> ถูกต้อง (d=14, r=9)';
+        userGrades[2] = true;
+      } else {
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800";
+        badge.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5 inline mr-1"></i> ยังไม่ถูกต้อง ลองคิดใหม่';
+        userGrades[2] = false;
+      }
+      lucide.createIcons();
+      updateScoreSummary();
+    }
+
+    // Question 3: Multiple choice B (10 cm x 31.4 cm)
+    function checkQuestion3() {
+      const choice = document.getElementById('ansQ3Choice').value;
+      const badge = document.getElementById('grade-badge-3');
+      badge.classList.remove('hidden');
+
+      if (choice === 'B') {
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
+        badge.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5 inline mr-1"></i> ถูกต้อง (กว้าง 10 cm, ยาว 31.4 cm)';
+        userGrades[3] = true;
+      } else {
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800";
+        badge.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5 inline mr-1"></i> ยังไม่ถูกต้อง ลองพิจารณาด้านยาว';
+        userGrades[3] = false;
+      }
+      lucide.createIcons();
+      updateScoreSummary();
+    }
+
+    // Question 4: C = 2 * (22/7) * 14 = 88
+    function checkQuestion4() {
+      const val = parseInt(document.getElementById('ansQ4').value);
+      const badge = document.getElementById('grade-badge-4');
+      badge.classList.remove('hidden');
+
+      if (val === 88) {
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
+        badge.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5 inline mr-1"></i> ถูกต้อง (88 cm)';
+        userGrades[4] = true;
+      } else {
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800";
+        badge.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5 inline mr-1"></i> ยังไม่ถูกต้อง (ใช้ 2×(22/7)×14)';
+        userGrades[4] = false;
+      }
+      lucide.createIcons();
+      updateScoreSummary();
+    }
+
+    // Window Onload Initialization
+    window.onload = function() {
+      lucide.createIcons();
+      initCylSimulator();
+      animateCyl();
+      updateCylCalculations();
+
+      // Render KaTeX Math
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    };
+  </script>
+</body>
+</html>

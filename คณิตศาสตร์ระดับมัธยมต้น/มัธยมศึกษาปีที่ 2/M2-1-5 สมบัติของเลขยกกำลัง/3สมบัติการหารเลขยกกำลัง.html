@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 3: สมบัติการหารเลขยกกำลัง | Interactive Math Lab</title>
+
+    <!-- Google Fonts: Prompt, Sarabun & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- KaTeX for 100% Accurate Mathematical Typesetting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        body: ['Sarabun', 'Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        /* Subtle background grid pattern */
+        .bg-grid-pattern {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        .bg-dark-grid {
+            background-color: #0b1120;
+            background-image: 
+                linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        /* Neon Glows for Laser Lab */
+        .neon-cyan {
+            box-shadow: 0 0 15px rgba(34, 211, 238, 0.45), inset 0 0 8px rgba(34, 211, 238, 0.25);
+        }
+        .neon-amber {
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.45), inset 0 0 8px rgba(251, 191, 36, 0.25);
+        }
+        .neon-rose {
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.65);
+        }
+
+        /* Factor Token Styling */
+        .factor-chip {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, opacity 0.25s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        .factor-chip:hover:not(.cancelled) {
+            transform: translateY(-2px) scale(1.06);
+        }
+        .factor-chip.selected {
+            ring: 3px;
+            transform: scale(1.1);
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.85);
+        }
+        .factor-chip.cancelled {
+            opacity: 0.32;
+            transform: scale(0.92);
+            filter: grayscale(0.4);
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        .animate-shake {
+            animation: shakeError 0.4s ease-in-out;
+        }
+
+        @keyframes pulseLaser {
+            0%, 100% { opacity: 0.9; }
+            50% { opacity: 0.5; }
+        }
+        .laser-beam-active {
+            animation: pulseLaser 1.6s infinite ease-in-out;
+        }
+
+        /* KaTeX Font sizing adjustment */
+        .katex {
+            font-size: 1.08em;
+        }
+    </style>
+</head>
+<body class="bg-grid-pattern antialiased selection:bg-cyan-500 selection:text-white">
+
+    <!-- Sticky Compact Top Navigation -->
+    <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white font-bold shadow-sm">
+                    <span class="font-mono text-sm">aⁿ</span>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-cyan-600 block">Interactive Math</span>
+                    <span class="text-sm font-bold text-slate-800">แผนที่ 3: สมบัติการหารเลขยกกำลัง</span>
+                </div>
+            </div>
+            <div class="hidden md:flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                <a href="#objectives" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">จุดประสงค์</a>
+                <a href="#concept" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">สรุปเนื้อหา</a>
+                <a href="#laser-lab" class="px-3 py-1.5 rounded-lg bg-cyan-50 text-cyan-700 font-semibold hover:bg-cyan-100 transition">เลเซอร์ตัดทอน</a>
+                <a href="#experiment-questions" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">คำถามหลังทดลอง</a>
+                <a href="#summary-quiz" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">คำถามสรุป</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 0: HEADER / HERO                                              -->
+    <!-- ===================================================================== -->
+    <header class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-850 to-indigo-950 text-white p-6 sm:p-10 shadow-xl border border-slate-800">
+            <!-- Decorative ambient orbs -->
+            <div class="absolute -top-24 -right-24 w-72 h-72 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="space-y-3 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs sm:text-sm font-medium">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                        <span>บทเรียนคณิตศาสตร์เชิงโต้ตอบ • เลขยกกำลัง (Exponents)</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-bold tracking-tight leading-tight text-white">
+                        แผนที่ 3: สมบัติการหารเลขยกกำลัง
+                    </h1>
+                    <p class="text-cyan-200/90 font-medium text-base sm:text-lg">
+                        Division Property of Exponents
+                    </p>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed font-body">
+                        สำรวจที่มาของกฎการหารเลขยกกำลังที่มีฐานเดียวกันผ่านการกระจายตัวประกอบ และทดลองยิงลำแสงเลเซอร์ตัดทอนตัวเศษและตัวส่วนด้วยตัวคุณเอง
+                    </p>
+                </div>
+
+                <!-- Hero Formula Preview Card -->
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 sm:p-6 text-center shrink-0 shadow-lg">
+                    <div class="text-xs uppercase tracking-wider text-cyan-300 font-semibold mb-2">หัวใจสำคัญของบทเรียน</div>
+                    <div class="text-2xl sm:text-3xl font-bold text-white py-2 px-4 bg-slate-950/50 rounded-xl border border-cyan-500/30">
+                        $$\frac{a^m}{a^n} = a^{m-n}$$
+                    </div>
+                    <div class="text-xs text-slate-300 mt-2.5">
+                        เมื่อ $a \neq 0$ และ $m, n$ เป็นจำนวนเต็ม
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: จุดประสงค์การเรียนรู้ (LEARNING OBJECTIVES)                -->
+    <!-- ===================================================================== -->
+    <section id="objectives" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/90">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+                    <p class="text-sm text-slate-500">เป้าหมายที่คุณจะทำได้สำเร็จเมื่อจบบทเรียนนี้</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                <!-- Objective 1 -->
+                <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5 flex items-start gap-4 hover:border-emerald-300 hover:bg-emerald-50/30 transition">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-sm shadow-sm">
+                        1
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-medium">
+                        ค้นพบและอธิบายสมบัติการหารเลขยกกำลังที่มีฐานเดียวกันได้
+                    </p>
+                </div>
+
+                <!-- Objective 2 -->
+                <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5 flex items-start gap-4 hover:border-emerald-300 hover:bg-emerald-50/30 transition">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-sm shadow-sm">
+                        2
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-medium">
+                        หาผลหารของเลขยกกำลังที่มีฐานเดียวกันในกรณีที่เลขชี้กำลังของตัวตั้งมากกว่าตัวหารได้
+                    </p>
+                </div>
+
+                <!-- Objective 3 -->
+                <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5 flex items-start gap-4 hover:border-emerald-300 hover:bg-emerald-50/30 transition">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-sm shadow-sm">
+                        3
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-medium">
+                        ใช้สมบัติการหารร่วมกับสมบัติการคูณเพื่อลดทอนนิพจน์เลขยกกำลังได้
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: สรุปเนื้อหา (CORE CONCEPT & FORMULA)                      -->
+    <!-- ===================================================================== -->
+    <section id="concept" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/90">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหา: สมบัติการหารเลขยกกำลัง</h2>
+                    <p class="text-sm text-slate-500">ทำความเข้าใจที่มาของการตัดทอนตัวประกอบและสูตรลัด</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Left: Prominent Formula Box -->
+                <div class="lg:col-span-5 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white p-6 flex flex-col justify-between shadow-md">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide mb-3">
+                            สมบัติการหารเลขยกกำลัง
+                        </span>
+                        <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                            เมื่อ $a$ แทนจำนวนใดๆ ที่ไม่เท่ากับศูนย์ ($a \neq 0$) และ $m, n$ แทนจำนวนเต็ม จะได้ว่า
+                        </p>
+                    </div>
+
+                    <div class="my-5 py-4 px-5 rounded-2xl bg-slate-950/35 border border-white/20 text-center">
+                        <div class="text-2xl sm:text-3xl font-bold tracking-wide">
+                            $$\frac{a^m}{a^n} = a^{m-n}$$
+                        </div>
+                    </div>
+
+                    <div class="bg-white/10 rounded-xl p-3.5 text-xs sm:text-sm text-indigo-50 flex items-center gap-2.5">
+                        <span class="text-lg">💡</span>
+                        <span><strong>จำง่ายๆ:</strong> “ฐานเหมือนกันหารกัน ให้นำเลขชี้กำลังมาลบกัน” (ตัวตั้ง ลบ ตัวหาร)</span>
+                    </div>
+                </div>
+
+                <!-- Right: Conceptual Explanation & Visual Example -->
+                <div class="lg:col-span-7 rounded-2xl bg-slate-50 border border-slate-200 p-6 flex flex-col justify-between space-y-4">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-800 mb-2 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                            แนวคิดพื้นฐานมาจากไหน?
+                        </h3>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-body">
+                            แนวคิดพื้นฐานมาจากการเขียนกระจาย <strong>ตัวตั้ง (ตัวเศษ)</strong> และ <strong>ตัวหาร (ตัวส่วน)</strong> ในรูปการคูณตามบทนิยามของเลขยกกำลัง แล้วทำการ <strong>ตัดทอนตัวประกอบที่เหมือนกันออก</strong> (เนื่องจากจำนวนที่เท่ากันหารกันย่อมได้ $1$ เช่น $\frac{a}{a} = 1$)
+                        </p>
+                    </div>
+
+                    <!-- Worked Example Box -->
+                    <div class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 space-y-3">
+                        <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">ตัวอย่างการพิจารณา: หาผลหารของ $\frac{5^6}{5^2}$</div>
+                        <div class="overflow-x-auto pb-1">
+                            <div class="text-sm sm:text-base text-slate-800 leading-loose">
+                                $$\frac{5^6}{5^2} = \frac{\cancel{5} \times \cancel{5} \times 5 \times 5 \times 5 \times 5}{\cancel{5} \times \cancel{5}} = 5 \times 5 \times 5 \times 5 = 5^4$$
+                            </div>
+                        </div>
+                        <div class="text-xs sm:text-sm text-slate-600 bg-indigo-50/70 border border-indigo-100 rounded-xl p-3">
+                            สังเกตว่าตัวเศษมี $5$ คูณกัน $6$ ตัว ถูกตัดทอนออกกับตัวส่วนที่มี $5$ คูณกัน $2$ ตัว จึงเหลือ $5$ คูณกันอยู่ที่ตัวเศษ $6 - 2 = 4$ ตัว ซึ่งตรงกับสูตร $5^{6-2} = 5^4$ พอดี!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: INTERACTIVE MODEL "เลเซอร์ตัดทอนเศษส่วน"                   -->
+    <!-- ===================================================================== -->
+    <section id="laser-lab" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="rounded-3xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden text-white">
+            
+            <!-- Lab Top Header -->
+            <div class="p-6 sm:p-8 border-b border-slate-800 bg-gradient-to-r from-slate-900 via-slate-850 to-slate-900">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-semibold mb-2">
+                            <span>⚡ INTERACTIVE SIMULATION LAB</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+                            <span>โมเดล: “เลเซอร์ตัดทอนเศษส่วน”</span>
+                            <span class="text-sm font-normal text-slate-400 hidden sm:inline">(Fraction Cancellation Laser)</span>
+                        </h2>
+                        <p class="text-slate-300 text-sm mt-1">
+                            <strong>วิธีเล่น:</strong> ลากนิ้วหรือเมาส์จากตัวเลขด้านบนลงมาหาตัวเลขที่ <span class="text-cyan-300 font-semibold">ฐานเหมือนกัน</span> ด้านล่าง (หรือแตะเลือกทีละตัว) เพื่อยิงเลเซอร์ตัดทอน!
+                        </p>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                        <button id="btn-auto-cut" type="button" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow-lg shadow-cyan-500/20 flex items-center gap-1.5 cursor-pointer">
+                            <span>⚡ ยิงเลเซอร์ตัดอัตโนมัติ</span>
+                        </button>
+                        <button id="btn-reset-lab" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs sm:text-sm transition flex items-center gap-1.5 cursor-pointer">
+                            <span>↺ รีเซ็ตโจทย์นี้</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preset Problem Selector Pills -->
+                <div class="mt-6">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">เลือกโจทย์ทดลองสำเร็จรูป หรือกำหนดโจทย์เอง:</div>
+                    <div class="flex flex-wrap gap-2" id="preset-buttons">
+                        <button data-preset="0" class="preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-cyan-500/20 border-cyan-400 text-cyan-200">
+                            1) $\frac{5^6}{5^2}$
+                        </button>
+                        <button data-preset="1" class="preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-slate-800/80 border-slate-700 text-slate-300 hover:border-slate-500">
+                            2) $\frac{10^7}{10^7}$ (ตัดหมดพอดี)
+                        </button>
+                        <button data-preset="2" class="preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-slate-800/80 border-slate-700 text-slate-300 hover:border-slate-500">
+                            3) $\frac{2^8}{2^5}$
+                        </button>
+                        <button data-preset="3" class="preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-slate-800/80 border-slate-700 text-slate-300 hover:border-slate-500">
+                            4) $\frac{(-3)^6}{(-3)^2}$ (ฐานติดลบ)
+                        </button>
+                        <button data-preset="4" class="preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-slate-800/80 border-slate-700 text-slate-300 hover:border-slate-500">
+                            5) $\frac{2^4 \times 3^5}{2^2 \times 3^2}$ (หลายฐานปนกัน)
+                        </button>
+                        <button data-preset="custom" class="preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-indigo-500/20 border-indigo-400/50 text-indigo-200 hover:bg-indigo-500/30">
+                            ⚙️ กำหนดโจทย์เอง (Custom)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Custom Mode Controls (Hidden by default) -->
+                <div id="custom-controls" class="hidden mt-4 p-4 rounded-2xl bg-slate-800/90 border border-indigo-500/40">
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">ฐาน ($a$) เช่น $2, 7, -4, x$</label>
+                            <input id="custom-base" type="text" value="7" maxlength="4" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-sm focus:outline-none focus:border-cyan-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">เลขชี้กำลังตัวเศษ ($m$: 1-10)</label>
+                            <input id="custom-m" type="number" min="1" max="10" value="6" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-sm focus:outline-none focus:border-cyan-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">เลขชี้กำลังตัวส่วน ($n$: 1-10)</label>
+                            <input id="custom-n" type="number" min="1" max="10" value="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-sm focus:outline-none focus:border-cyan-400">
+                        </div>
+                        <button id="btn-apply-custom" type="button" class="w-full px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-sm transition cursor-pointer">
+                            สร้างโจทย์นี้
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Laser Arena -->
+            <div class="p-4 sm:p-8 bg-dark-grid relative">
+                <!-- Status / Feedback Banner -->
+                <div id="laser-feedback" class="mb-5 px-4 py-3 rounded-2xl bg-slate-800/90 border border-slate-700/80 text-xs sm:text-sm text-cyan-200 flex items-center justify-between gap-3 transition-all">
+                    <div class="flex items-center gap-2.5">
+                        <span id="feedback-icon" class="text-base">🎯</span>
+                        <span id="feedback-text">พร้อมยิงเลเซอร์! ลากเส้นเชื่อมระหว่างตัวเศษด้านบนกับตัวส่วนด้านล่างที่มีฐานเหมือนกัน</span>
+                    </div>
+                    <span id="pair-counter-badge" class="px-2.5 py-1 rounded-lg bg-slate-900 text-cyan-300 font-mono text-xs shrink-0 border border-slate-700">
+                        ตัดแล้ว 0 คู่
+                    </span>
+                </div>
+
+                <!-- Main Arena Box with SVG Overlay -->
+                <div id="laser-arena" class="relative rounded-2xl bg-slate-950/85 border border-slate-800 p-4 sm:p-8 select-none overflow-hidden">
+                    <!-- SVG Overlay for Permanent Laser Cuts & Active Aiming Beam -->
+                    <svg id="laser-svg" class="absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+
+                    <!-- Numerator Zone (ตัวเศษ) -->
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                                ตัวตั้ง / ตัวเศษ (Numerator)
+                            </span>
+                            <span id="num-remaining-label" class="text-xs text-slate-400 font-mono"></span>
+                        </div>
+                        <div id="numerator-row" class="min-h-[68px] flex flex-wrap items-center justify-center gap-2 sm:gap-3 p-3 rounded-2xl bg-slate-900/70 border border-slate-800/90">
+                            <!-- Factor chips rendered dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Fraction Vinculum Bar (เส้นคั่นเศษส่วน) -->
+                    <div class="relative z-10 my-5 sm:my-6 flex items-center gap-4">
+                        <div class="h-1 flex-1 rounded-full bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_12px_rgba(34,211,238,0.8)]"></div>
+                        <span class="text-[11px] font-mono uppercase tracking-widest text-slate-400 px-2 py-0.5 rounded bg-slate-900 border border-slate-800">
+                            หารด้วย (Divided By)
+                        </span>
+                        <div class="h-1 flex-1 rounded-full bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_12px_rgba(34,211,238,0.8)]"></div>
+                    </div>
+
+                    <!-- Denominator Zone (ตัวส่วน) -->
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                                ตัวหาร / ตัวส่วน (Denominator)
+                            </span>
+                            <span id="den-remaining-label" class="text-xs text-slate-400 font-mono"></span>
+                        </div>
+                        <div id="denominator-row" class="min-h-[68px] flex flex-wrap items-center justify-center gap-2 sm:gap-3 p-3 rounded-2xl bg-slate-900/70 border border-slate-800/90">
+                            <!-- Factor chips rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-Time Mathematical Summary Panel -->
+                <div class="mt-6 rounded-2xl bg-slate-900/95 border border-slate-800 p-5 sm:p-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                        <!-- Stats -->
+                        <div class="lg:col-span-5 grid grid-cols-3 gap-2.5 text-center">
+                            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                                <div class="text-[11px] text-slate-400">คู่ที่เลเซอร์ตัด</div>
+                                <div id="stat-cut" class="text-xl sm:text-2xl font-bold text-rose-400 font-mono mt-0.5">0</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                                <div class="text-[11px] text-slate-400">เหลือในตัวเศษ</div>
+                                <div id="stat-num-left" class="text-xl sm:text-2xl font-bold text-cyan-400 font-mono mt-0.5">6</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                                <div class="text-[11px] text-slate-400">เหลือในตัวส่วน</div>
+                                <div id="stat-den-left" class="text-xl sm:text-2xl font-bold text-amber-400 font-mono mt-0.5">2</div>
+                            </div>
+                        </div>
+
+                        <!-- Live Formula Derivation -->
+                        <div class="lg:col-span-7 rounded-xl bg-slate-950/90 border border-cyan-500/25 p-4">
+                            <div class="text-xs font-semibold text-cyan-300 mb-1.5 flex items-center justify-between">
+                                <span>ความเชื่อมโยงสู่สูตร $\frac{a^m}{a^n} = a^{m-n}$</span>
+                                <span id="completion-tag" class="hidden px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[11px]">✓ ตัดทอนครบสมบูรณ์แล้ว!</span>
+                            </div>
+                            <div id="live-formula-output" class="text-base sm:text-lg text-white overflow-x-auto py-1">
+                                <!-- KaTeX rendered dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: คำถามหลังการทดลอง (5 ข้อ)                                  -->
+    <!-- ===================================================================== -->
+    <section id="experiment-questions" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/90">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                        <p class="text-sm text-slate-500">วิเคราะห์ผลลัพธ์จากการยิงเลเซอร์ แล้วกดปุ่มเพื่อตรวจสอบแนวคำตอบทีละขั้น</p>
+                    </div>
+                </div>
+                <button id="btn-toggle-all-exp" type="button" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                    เปิด/ปิดเฉลยทั้งหมด
+                </button>
+            </div>
+
+            <div class="space-y-4" id="experiment-list">
+                <!-- Question 1 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/60 overflow-hidden">
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                                จากโจทย์ $\frac{5^6}{5^2}$ เมื่อใช้เลเซอร์ตัดคู่ที่เหมือนกันออก จะเหลือเลข $5$ คูณกันอยู่กี่ตัว และอยู่ตำแหน่งตัวเศษหรือตัวส่วน?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleExpSolution(1)" class="self-end sm:self-center shrink-0 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-amber-400 hover:text-amber-700 text-slate-700 text-xs sm:text-sm font-semibold transition shadow-2xs cursor-pointer">
+                            <span id="exp-btn-text-1">ดูเฉลยทีละขั้น</span>
+                        </button>
+                    </div>
+                    <div id="exp-sol-1" class="hidden border-t border-amber-200/70 bg-amber-50/60 p-4 sm:p-5 text-sm text-slate-700 space-y-2">
+                        <div class="font-bold text-amber-800">แนวคำตอบและคำอธิบายทีละขั้น:</div>
+                        <p>• <strong>ขั้นที่ 1:</strong> ตัวเศษคือ $5^6$ (มี $5$ คูณกัน $6$ ตัว) และตัวส่วนคือ $5^2$ (มี $5$ คูณกัน $2$ ตัว)</p>
+                        <p>• <strong>ขั้นที่ 2:</strong> ยิงเลเซอร์ตัดทอนคู่ที่เหมือนกันบน-ล่างได้ทั้งหมด $2$ คู่ ($\frac{5 \times 5}{5 \times 5} = 1$)</p>
+                        <p>• <strong>สรุปคำตอบ:</strong> จะเหลือเลข $5$ คูณกันอยู่ <strong>$4$ ตัว</strong> และอยู่ที่ตำแหน่ง <strong>ตัวเศษ</strong> เขียนในรูปเลขยกกำลังได้เป็น <strong>$5^4$</strong></p>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/60 overflow-hidden">
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                                การตัดทอนตัวเลขที่เหมือนกันบนและล่าง สอดคล้องกับการดำเนินการทางคณิตศาสตร์ใดของเลขชี้กำลัง?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleExpSolution(2)" class="self-end sm:self-center shrink-0 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-amber-400 hover:text-amber-700 text-slate-700 text-xs sm:text-sm font-semibold transition shadow-2xs cursor-pointer">
+                            <span id="exp-btn-text-2">ดูเฉลยทีละขั้น</span>
+                        </button>
+                    </div>
+                    <div id="exp-sol-2" class="hidden border-t border-amber-200/70 bg-amber-50/60 p-4 sm:p-5 text-sm text-slate-700 space-y-2">
+                        <div class="font-bold text-amber-800">แนวคำตอบและคำอธิบายทีละขั้น:</div>
+                        <p>• <strong>ขั้นที่ 1:</strong> จำนวนตัวประกอบที่ถูกตัดออกไปเท่ากับจำนวนตัวประกอบทั้งหมดในตัวหาร (ตัวส่วน)</p>
+                        <p>• <strong>ขั้นที่ 2:</strong> จำนวนตัวที่เหลืออยู่จึงหาได้จากการนำจำนวนตัวตั้งลบด้วยจำนวนตัวหาร</p>
+                        <p>• <strong>สรุปคำตอบ:</strong> สอดคล้องกับ <strong>“การลบ”</strong> เลขชี้กำลัง โดยนำเลขชี้กำลังของตัวตั้งลบด้วยเลขชี้กำลังของตัวหาร หรือเขียนเป็นสัญลักษณ์ได้ว่า <strong>$m - n$</strong> (จาก $\frac{a^m}{a^n} = a^{m-n}$)</p>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/60 overflow-hidden">
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                                เมื่อทดลองกับโจทย์ $\frac{10^7}{10^7}$ เลเซอร์ตัดทอนจนหมดพอดี ผลลัพธ์ที่ได้มีค่าเท่ากับเท่าใด?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleExpSolution(3)" class="self-end sm:self-center shrink-0 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-amber-400 hover:text-amber-700 text-slate-700 text-xs sm:text-sm font-semibold transition shadow-2xs cursor-pointer">
+                            <span id="exp-btn-text-3">ดูเฉลยทีละขั้น</span>
+                        </button>
+                    </div>
+                    <div id="exp-sol-3" class="hidden border-t border-amber-200/70 bg-amber-50/60 p-4 sm:p-5 text-sm text-slate-700 space-y-2">
+                        <div class="font-bold text-amber-800">แนวคำตอบและคำอธิบายทีละขั้น:</div>
+                        <p>• <strong>ขั้นที่ 1:</strong> ตัวตั้งและตัวหารเป็นจำนวนเดียวกันทุกประการ คือ $10^7$ เมื่อตัดทอนทั้ง $7$ คู่ ทุกคู่จะกลายเป็น $1 \times 1 \times \dots \times 1$</p>
+                        <p>• <strong>ขั้นที่ 2:</strong> หากใช้สมบัติการหารเลขยกกำลังจะได้ $\frac{10^7}{10^7} = 10^{7-7} = 10^0$</p>
+                        <p>• <strong>สรุปคำตอบ:</strong> ผลลัพธ์ที่ได้มีค่าเท่ากับ <strong>$1$</strong> (ซึ่งเป็นไปตามบทนิยามที่ว่า $a^0 = 1$ เมื่อ $a \neq 0$)</p>
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/60 overflow-hidden">
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                                หากตัวตั้งคือ $2^8$ และต้องการให้หลังตัดทอนเหลือผลลัพธ์เป็น $2^3$ ตัวหารต้องมีเลขชี้กำลังเป็นเท่าใด?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleExpSolution(4)" class="self-end sm:self-center shrink-0 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-amber-400 hover:text-amber-700 text-slate-700 text-xs sm:text-sm font-semibold transition shadow-2xs cursor-pointer">
+                            <span id="exp-btn-text-4">ดูเฉลยทีละขั้น</span>
+                        </button>
+                    </div>
+                    <div id="exp-sol-4" class="hidden border-t border-amber-200/70 bg-amber-50/60 p-4 sm:p-5 text-sm text-slate-700 space-y-2">
+                        <div class="font-bold text-amber-800">แนวคำตอบและคำอธิบายทีละขั้น:</div>
+                        <p>• <strong>ขั้นที่ 1:</strong> ตั้งสมการจากสมบัติการหารเลขยกกำลัง: $\frac{2^8}{2^n} = 2^{8-n} = 2^3$</p>
+                        <p>• <strong>ขั้นที่ 2:</strong> เปรียบเทียบเลขชี้กำลังจะได้ $8 - n = 3 \Rightarrow n = 8 - 3 = 5$</p>
+                        <p>• <strong>สรุปคำตอบ:</strong> ตัวหารต้องมีเลขชี้กำลังเป็น <strong>$5$</strong> (นั่นคือตัวหารคือ $2^5$ เพื่อตัดทอนเลข $2$ ออกไป $5$ คู่)</p>
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/60 overflow-hidden">
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                                เมื่อทดลองกับโจทย์ที่มีหลายฐานปนกัน เช่น $\frac{2^4 \times 3^5}{2^2 \times 3^2}$ เลเซอร์สามารถตัดทอนข้ามฐานระหว่าง $2$ กับ $3$ ได้หรือไม่ เพราะเหตุใด?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleExpSolution(5)" class="self-end sm:self-center shrink-0 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-amber-400 hover:text-amber-700 text-slate-700 text-xs sm:text-sm font-semibold transition shadow-2xs cursor-pointer">
+                            <span id="exp-btn-text-5">ดูเฉลยทีละขั้น</span>
+                        </button>
+                    </div>
+                    <div id="exp-sol-5" class="hidden border-t border-amber-200/70 bg-amber-50/60 p-4 sm:p-5 text-sm text-slate-700 space-y-2">
+                        <div class="font-bold text-amber-800">แนวคำตอบและคำอธิบายทีละขั้น:</div>
+                        <p>• <strong>ขั้นที่ 1:</strong> การตัดทอนเศษส่วนให้เป็น $1$ เกิดขึ้นได้เฉพาะตัวประกอบที่เท่ากันเท่านั้น แต่ $\frac{2}{3} \neq 1$ และ $\frac{3}{2} \neq 1$</p>
+                        <p>• <strong>ขั้นที่ 2:</strong> ดังนั้นต้องแยกตัดทอนตามฐานของใครของมัน: $\frac{2^4}{2^2} \times \frac{3^5}{3^2} = 2^{4-2} \times 3^{5-2} = 2^2 \times 3^3$</p>
+                        <p>• <strong>สรุปคำตอบ:</strong> <strong>ไม่ได้</strong> เพราะ $2$ และ $3$ เป็นตัวประกอบคนละจำนวนกัน สมบัติการหารเลขยกกำลัง $\frac{a^m}{a^n} = a^{m-n}$ ใช้ได้เฉพาะกรณีที่เลขยกกำลังมี <strong>ฐานเดียวกัน</strong> เท่านั้น</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: คำถามสรุป (5 ข้อ INTERACTIVE QUIZ)                        -->
+    <!-- ===================================================================== -->
+    <section id="summary-quiz" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/90">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-cyan-100 text-cyan-700 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุป (5 ข้อ)</h2>
+                        <p class="text-sm text-slate-500">เลือกคำตอบที่ถูกต้องที่สุดในแต่ละข้อ ระบบจะตรวจและแสดงวิธีทำอย่างละเอียดทันที</p>
+                    </div>
+                </div>
+
+                <!-- Score Pill -->
+                <div class="inline-flex items-center gap-3 px-4 py-2 rounded-2xl bg-slate-900 text-white text-sm font-semibold self-start sm:self-auto">
+                    <span>คะแนนของคุณ:</span>
+                    <span id="quiz-score" class="text-cyan-400 font-mono text-base font-bold">0 / 5</span>
+                    <button id="btn-reset-quiz" type="button" class="ml-1 text-xs px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 transition cursor-pointer">
+                        ทำใหม่
+                    </button>
+                </div>
+            </div>
+
+            <div id="quiz-container" class="space-y-6">
+                <!-- Quiz items generated via JS to ensure clean state & KaTeX rendering -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="rounded-2xl bg-slate-900 text-slate-400 px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm border border-slate-800">
+            <div class="flex items-center gap-2 text-slate-200 font-medium">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                <span>แผนที่ 3: สมบัติการหารเลขยกกำลัง (Division Property of Exponents)</span>
+            </div>
+            <div>
+                สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • ออกแบบเพื่อการเรียนรู้ที่เข้าใจแก่นแท้
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC                                                      -->
+    <!-- ===================================================================== -->
+    <script>
+        // =========================================================================
+        // 1. KATEX HELPER FUNCTION
+        // =========================================================================
+        function renderMathIn(element) {
+            if (typeof renderMathInElement === 'function' && element) {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // =========================================================================
+        // 2. INTERACTIVE LASER SIMULATION ENGINE
+        // =========================================================================
+        const PRESETS = [
+            {
+                id: 0,
+                label: '\\frac{5^6}{5^2}',
+                num: [
+                    { base: '5' }, { base: '5' }, { base: '5' },
+                    { base: '5' }, { base: '5' }, { base: '5' }
+                ],
+                den: [
+                    { base: '5' }, { base: '5' }
+                ]
+            },
+            {
+                id: 1,
+                label: '\\frac{10^7}{10^7}',
+                num: Array(7).fill(null).map(() => ({ base: '10' })),
+                den: Array(7).fill(null).map(() => ({ base: '10' }))
+            },
+            {
+                id: 2,
+                label: '\\frac{2^8}{2^5}',
+                num: Array(8).fill(null).map(() => ({ base: '2' })),
+                den: Array(5).fill(null).map(() => ({ base: '2' }))
+            },
+            {
+                id: 3,
+                label: '\\frac{(-3)^6}{(-3)^2}',
+                num: Array(6).fill(null).map(() => ({ base: '(-3)' })),
+                den: Array(2).fill(null).map(() => ({ base: '(-3)' }))
+            },
+            {
+                id: 4,
+                label: '\\frac{2^4 \\times 3^5}{2^2 \\times 3^2}',
+                num: [
+                    { base: '2' }, { base: '2' }, { base: '2' }, { base: '2' },
+                    { base: '3' }, { base: '3' }, { base: '3' }, { base: '3' }, { base: '3' }
+                ],
+                den: [
+                    { base: '2' }, { base: '2' },
+                    { base: '3' }, { base: '3' }
+                ]
+            }
+        ];
+
+        let currentProblem = null;
+        let numTokens = [];
+        let denTokens = [];
+        let cancelledPairs = []; // [{ numIdx, denIdx, base }]
+        let selectedToken = null; // { side: 'num'|'den', idx: number }
+        let isDragging = false;
+        let dragStartToken = null;
+        let pointerPos = { x: 0, y: 0 };
+
+        const arenaEl = document.getElementById('laser-arena');
+        const svgEl = document.getElementById('laser-svg');
+        const numRowEl = document.getElementById('numerator-row');
+        const denRowEl = document.getElementById('denominator-row');
+
+        function getBaseColorClasses(base) {
+            // Distinct vibrant styling per base so multi-base problems are crystal clear
+            if (base === '3') {
+                return 'bg-fuchsia-950/90 border-fuchsia-400/70 text-fuchsia-200 shadow-[0_0_12px_rgba(232,121,249,0.25)]';
+            }
+            if (base === '(-3)') {
+                return 'bg-violet-950/90 border-violet-400/70 text-violet-200 shadow-[0_0_12px_rgba(167,139,250,0.25)]';
+            }
+            if (base === '10') {
+                return 'bg-emerald-950/90 border-emerald-400/70 text-emerald-200 shadow-[0_0_12px_rgba(52,211,153,0.25)]';
+            }
+            return 'bg-cyan-950/90 border-cyan-400/70 text-cyan-200 shadow-[0_0_12px_rgba(34,211,238,0.25)]';
+        }
+
+        function loadProblem(problemObj) {
+            currentProblem = problemObj;
+            numTokens = problemObj.num.map((item, idx) => ({
+                id: idx,
+                base: item.base,
+                cancelled: false
+            }));
+            denTokens = problemObj.den.map((item, idx) => ({
+                id: idx,
+                base: item.base,
+                cancelled: false
+            }));
+            cancelledPairs = [];
+            selectedToken = null;
+            isDragging = false;
+            dragStartToken = null;
+
+            setFeedback('🎯', 'พร้อมยิงเลเซอร์! ลากเส้นเชื่อมระหว่างตัวเศษด้านบนกับตัวส่วนด้านล่างที่มีฐานเหมือนกัน', 'neutral');
+            renderTokens();
+            updateMathSummary();
+            requestAnimationFrame(drawLasers);
+        }
+
+        function setFeedback(icon, text, type = 'neutral') {
+            const box = document.getElementById('laser-feedback');
+            const iconEl = document.getElementById('feedback-icon');
+            const textEl = document.getElementById('feedback-text');
+
+            iconEl.textContent = icon;
+            textEl.textContent = text;
+
+            box.classList.remove('border-slate-700/80', 'border-emerald-500/60', 'border-rose-500/70', 'bg-rose-950/50', 'bg-emerald-950/40', 'bg-slate-800/90', 'animate-shake');
+            if (type === 'success') {
+                box.classList.add('border-emerald-500/60', 'bg-emerald-950/40');
+            } else if (type === 'error') {
+                box.classList.add('border-rose-500/70', 'bg-rose-950/50');
+                void box.offsetWidth; // trigger reflow
+                box.classList.add('animate-shake');
+            } else {
+                box.classList.add('border-slate-700/80', 'bg-slate-800/90');
+            }
+        }
+
+        function renderTokens() {
+            // Render Numerator
+            numRowEl.innerHTML = '';
+            numTokens.forEach((tok, idx) => {
+                if (idx > 0) {
+                    const mult = document.createElement('span');
+                    mult.className = 'text-slate-500 font-bold text-sm sm:text-base select-none';
+                    mult.textContent = '×';
+                    numRowEl.appendChild(mult);
+                }
+                const btn = createTokenElement(tok, 'num', idx);
+                numRowEl.appendChild(btn);
+            });
+
+            // Render Denominator
+            denRowEl.innerHTML = '';
+            denTokens.forEach((tok, idx) => {
+                if (idx > 0) {
+                    const mult = document.createElement('span');
+                    mult.className = 'text-slate-500 font-bold text-sm sm:text-base select-none';
+                    mult.textContent = '×';
+                    denRowEl.appendChild(mult);
+                }
+                const btn = createTokenElement(tok, 'den', idx);
+                denRowEl.appendChild(btn);
+            });
+        }
+
+        function createTokenElement(tok, side, idx) {
+            const el = document.createElement('button');
+            el.type = 'button';
+            el.dataset.side = side;
+            el.dataset.idx = idx;
+
+            const isSelected = selectedToken && selectedToken.side === side && selectedToken.idx === idx;
+            const colorCls = getBaseColorClasses(tok.base);
+
+            el.className = `factor-chip relative w-11 h-11 sm:w-13 sm:h-13 px-2.5 py-2 rounded-xl border-2 font-mono font-bold text-sm sm:text-base flex items-center justify-center cursor-pointer ${colorCls} ${tok.cancelled ? 'cancelled' : ''} ${isSelected ? 'selected ring-2 ring-white' : ''}`;
+            el.textContent = tok.base;
+
+            // Pointer Down: Start drag or click select
+            el.addEventListener('pointerdown', (e) => {
+                if (tok.cancelled) return;
+                e.preventDefault();
+                isDragging = true;
+                dragStartToken = { side, idx };
+                const rect = arenaEl.getBoundingClientRect();
+                pointerPos = {
+                    x: e.clientX - rect.left,
+                    y: e.clientY - rect.top
+                };
+                drawLasers();
+            });
+
+            // Click / Tap fallback for accessibility & effortless mobile tapping
+            el.addEventListener('click', (e) => {
+                if (tok.cancelled) return;
+                handleTokenClick(side, idx);
+            });
+
+            return el;
+        }
+
+        function handleTokenClick(side, idx) {
+            if (!selectedToken) {
+                selectedToken = { side, idx };
+                renderTokens();
+                requestAnimationFrame(drawLasers);
+                const tok = side === 'num' ? numTokens[idx] : denTokens[idx];
+                setFeedback('✨', `เลือกตัวประกอบ "${tok.base}" ฝั่ง${side === 'num' ? 'ตัวเศษ' : 'ตัวส่วน'}แล้ว — แตะตัวประกอบฐานเดียวกันอีกฝั่งเพื่อยิงเลเซอร์!`, 'neutral');
+                return;
+            }
+
+            if (selectedToken.side === side && selectedToken.idx === idx) {
+                selectedToken = null;
+                renderTokens();
+                requestAnimationFrame(drawLasers);
+                return;
+            }
+
+            if (selectedToken.side === side) {
+                // Switch selection on same side
+                selectedToken = { side, idx };
+                renderTokens();
+                requestAnimationFrame(drawLasers);
+                return;
+            }
+
+            // Attempt match between selectedToken and (side, idx)
+            const numIdx = side === 'num' ? idx : selectedToken.idx;
+            const denIdx = side === 'den' ? idx : selectedToken.idx;
+            selectedToken = null;
+            attemptCancellation(numIdx, denIdx);
+        }
+
+        // Global pointermove and pointerup for smooth laser dragging across tokens
+        window.addEventListener('pointermove', (e) => {
+            if (!isDragging || !dragStartToken) return;
+            const rect = arenaEl.getBoundingClientRect();
+            pointerPos = {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+            drawLasers();
+        });
+
+        window.addEventListener('pointerup', (e) => {
+            if (!isDragging || !dragStartToken) return;
+            isDragging = false;
+
+            // Detect element under pointer release
+            const targetEl = document.elementFromPoint(e.clientX, e.clientY);
+            const chipEl = targetEl ? targetEl.closest('.factor-chip') : null;
+
+            if (chipEl) {
+                const targetSide = chipEl.dataset.side;
+                const targetIdx = parseInt(chipEl.dataset.idx, 10);
+
+                if (targetSide && targetSide !== dragStartToken.side) {
+                    const numIdx = targetSide === 'num' ? targetIdx : dragStartToken.idx;
+                    const denIdx = targetSide === 'den' ? targetIdx : dragStartToken.idx;
+                    selectedToken = null;
+                    dragStartToken = null;
+                    attemptCancellation(numIdx, denIdx);
+                    return;
+                }
+            }
+
+            dragStartToken = null;
+            drawLasers();
+        });
+
+        function attemptCancellation(numIdx, denIdx) {
+            const nTok = numTokens[numIdx];
+            const dTok = denTokens[denIdx];
+
+            if (!nTok || !dTok || nTok.cancelled || dTok.cancelled) {
+                renderTokens();
+                drawLasers();
+                return;
+            }
+
+            if (nTok.base === dTok.base) {
+                // Valid Cancellation!
+                nTok.cancelled = true;
+                dTok.cancelled = true;
+                cancelledPairs.push({ numIdx, denIdx, base: nTok.base });
+
+                renderTokens();
+                updateMathSummary();
+                requestAnimationFrame(() => {
+                    drawLasers();
+                    spawnSparkEffect(numIdx, denIdx);
+                });
+
+                const canCutMore = hasRemainingValidPairs();
+                if (canCutMore) {
+                    setFeedback('⚡', `เยี่ยมมาก! เลเซอร์ตัดทอนคู่ ${nTok.base} ÷ ${dTok.base} = 1 สำเร็จ!`, 'success');
+                } else {
+                    setFeedback('🎉', 'ยอดเยี่ยม! คุณยิงเลเซอร์ตัดทอนตัวประกอบที่เหมือนกันจนครบทุกคู่แล้ว!', 'success');
+                }
+            } else {
+                // Invalid Cross-Base Attempt!
+                renderTokens();
+                requestAnimationFrame(() => {
+                    drawLasers();
+                    drawDeflectedLaser(numIdx, denIdx);
+                });
+                setFeedback(
+                    '🛡️',
+                    `เลเซอร์สะท้อนกลับ! ไม่สามารถตัดทอนข้ามฐานระหว่าง ${nTok.base} กับ ${dTok.base} ได้ (เพราะ ${nTok.base}/${dTok.base} ≠ 1 ต้องตัดทอนเฉพาะฐานเดียวกันเท่านั้น)`,
+                    'error'
+                );
+            }
+        }
+
+        function hasRemainingValidPairs() {
+            const activeNumBases = new Set(numTokens.filter(t => !t.cancelled).map(t => t.base));
+            return denTokens.some(t => !t.cancelled && activeNumBases.has(t.base));
+        }
+
+        function getChipCenter(side, idx) {
+            const container = side === 'num' ? numRowEl : denRowEl;
+            const chip = container.querySelector(`.factor-chip[data-idx="${idx}"]`);
+            if (!chip) return null;
+            const arenaRect = arenaEl.getBoundingClientRect();
+            const chipRect = chip.getBoundingClientRect();
+            return {
+                x: chipRect.left - arenaRect.left + chipRect.width / 2,
+                y: chipRect.top - arenaRect.top + chipRect.height / 2
+            };
+        }
+
+        function drawLasers() {
+            svgEl.innerHTML = '';
+
+            // SVG Defs for glow filters
+            const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+            defs.innerHTML = `
+                <filter id="laserGlow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="3.5" result="blur" />
+                    <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                </filter>
+            `;
+            svgEl.appendChild(defs);
+
+            // 1. Draw all completed cancellation laser beams
+            cancelledPairs.forEach((pair) => {
+                const p1 = getChipCenter('num', pair.numIdx);
+                const p2 = getChipCenter('den', pair.denIdx);
+                if (!p1 || !p2) return;
+
+                const strokeColor = pair.base === '3' ? '#e879f9' : (pair.base === '(-3)' ? '#a78bfa' : '#22d3ee');
+
+                // Outer glow beam
+                const glowLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                glowLine.setAttribute('x1', p1.x);
+                glowLine.setAttribute('y1', p1.y);
+                glowLine.setAttribute('x2', p2.x);
+                glowLine.setAttribute('y2', p2.y);
+                glowLine.setAttribute('stroke', strokeColor);
+                glowLine.setAttribute('stroke-width', '5');
+                glowLine.setAttribute('stroke-opacity', '0.55');
+                glowLine.setAttribute('stroke-linecap', 'round');
+                glowLine.setAttribute('filter', 'url(#laserGlow)');
+                svgEl.appendChild(glowLine);
+
+                // Core white-hot beam
+                const coreLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                coreLine.setAttribute('x1', p1.x);
+                coreLine.setAttribute('y1', p1.y);
+                coreLine.setAttribute('x2', p2.x);
+                coreLine.setAttribute('y2', p2.y);
+                coreLine.setAttribute('stroke', '#ffffff');
+                coreLine.setAttribute('stroke-width', '2');
+                coreLine.setAttribute('stroke-linecap', 'round');
+                coreLine.classList.add('laser-beam-active');
+                svgEl.appendChild(coreLine);
+
+                // Slash marks on both chips
+                [p1, p2].forEach(pt => {
+                    const slash = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    slash.setAttribute('x1', pt.x - 12);
+                    slash.setAttribute('y1', pt.y + 12);
+                    slash.setAttribute('x2', pt.x + 12);
+                    slash.setAttribute('y2', pt.y - 12);
+                    slash.setAttribute('stroke', '#fb7185');
+                    slash.setAttribute('stroke-width', '3');
+                    slash.setAttribute('stroke-linecap', 'round');
+                    svgEl.appendChild(slash);
+                });
+            });
+
+            // 2. Draw active aiming beam while dragging
+            if (isDragging && dragStartToken) {
+                const startPt = getChipCenter(dragStartToken.side, dragStartToken.idx);
+                if (startPt) {
+                    const aimLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    aimLine.setAttribute('x1', startPt.x);
+                    aimLine.setAttribute('y1', startPt.y);
+                    aimLine.setAttribute('x2', pointerPos.x);
+                    aimLine.setAttribute('y2', pointerPos.y);
+                    aimLine.setAttribute('stroke', '#38bdf8');
+                    aimLine.setAttribute('stroke-width', '3.5');
+                    aimLine.setAttribute('stroke-dasharray', '6 4');
+                    aimLine.setAttribute('stroke-linecap', 'round');
+                    svgEl.appendChild(aimLine);
+
+                    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    dot.setAttribute('cx', pointerPos.x);
+                    dot.setAttribute('cy', pointerPos.y);
+                    dot.setAttribute('r', '5');
+                    dot.setAttribute('fill', '#38bdf8');
+                    svgEl.appendChild(dot);
+                }
+            }
+        }
+
+        function drawDeflectedLaser(numIdx, denIdx) {
+            const p1 = getChipCenter('num', numIdx);
+            const p2 = getChipCenter('den', denIdx);
+            if (!p1 || !p2) return;
+
+            const midX = (p1.x + p2.x) / 2;
+            const midY = (p1.y + p2.y) / 2;
+
+            const errLine = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+            errLine.setAttribute('points', `${p1.x},${p1.y} ${midX},${midY} ${midX + 35},${midY - 18}`);
+            errLine.setAttribute('fill', 'none');
+            errLine.setAttribute('stroke', '#f43f5e');
+            errLine.setAttribute('stroke-width', '3.5');
+            errLine.setAttribute('stroke-linecap', 'round');
+            svgEl.appendChild(errLine);
+
+            setTimeout(() => {
+                drawLasers();
+            }, 650);
+        }
+
+        function spawnSparkEffect(numIdx, denIdx) {
+            [getChipCenter('num', numIdx), getChipCenter('den', denIdx)].forEach(pt => {
+                if (!pt) return;
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', pt.x);
+                circle.setAttribute('cy', pt.y);
+                circle.setAttribute('r', '18');
+                circle.setAttribute('fill', 'none');
+                circle.setAttribute('stroke', '#fde047');
+                circle.setAttribute('stroke-width', '3');
+                svgEl.appendChild(circle);
+                setTimeout(() => {
+                    if (circle.parentNode) circle.parentNode.removeChild(circle);
+                }, 320);
+            });
+        }
+
+        function updateMathSummary() {
+            const cutCount = cancelledPairs.length;
+            const numLeftTokens = numTokens.filter(t => !t.cancelled);
+            const denLeftTokens = denTokens.filter(t => !t.cancelled);
+
+            document.getElementById('stat-cut').textContent = cutCount;
+            document.getElementById('stat-num-left').textContent = numLeftTokens.length;
+            document.getElementById('stat-den-left').textContent = denLeftTokens.length;
+            document.getElementById('pair-counter-badge').textContent = `ตัดแล้ว ${cutCount} คู่`;
+            document.getElementById('num-remaining-label').textContent = `เหลือ ${numLeftTokens.length} / ${numTokens.length} ตัว`;
+            document.getElementById('den-remaining-label').textContent = `เหลือ ${denLeftTokens.length} / ${denTokens.length} ตัว`;
+
+            const doneAll = !hasRemainingValidPairs();
+            const badge = document.getElementById('completion-tag');
+            if (doneAll) {
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            // Build dynamic KaTeX formula explanation per unique base
+            const bases = [...new Set([...numTokens.map(t => t.base), ...denTokens.map(t => t.base)])];
+            const formulaOut = document.getElementById('live-formula-output');
+
+            const parts = bases.map(b => {
+                const totalM = numTokens.filter(t => t.base === b).length;
+                const totalN = denTokens.filter(t => t.base === b).length;
+                const cutB = cancelledPairs.filter(p => p.base === b).length;
+                const remM = totalM - cutB;
+                const remN = totalN - cutB;
+
+                const fmtBase = (b.startsWith('(') || b.length === 1) ? b : `(${b})`;
+                if (remN === 0) {
+                    if (remM === 0) {
+                        return `${fmtBase}^{${totalM}-${totalN}} = ${fmtBase}^0 = 1`;
+                    }
+                    return `${fmtBase}^{${totalM}-${cutB}} = ${fmtBase}^{${remM}}`;
+                } else {
+                    return `\\frac{${fmtBase}^{${remM}}}{${fmtBase}^{${remN}}}`;
+                }
+            });
+
+            let texString = '';
+            if (bases.length === 1) {
+                const b = bases[0];
+                const totalM = numTokens.length;
+                const totalN = denTokens.length;
+                const fmtBase = (b.startsWith('(') || b.length === 1) ? b : `(${b})`;
+                texString = `$$\\frac{${fmtBase}^{${totalM}}}{${fmtBase}^{${totalN}}} \\;\\longrightarrow\\; ${parts[0]}$$`;
+            } else {
+                texString = `$$${currentProblem.label} \\;\\longrightarrow\\; ${parts.join(' \\times ')}$$`;
+            }
+
+            formulaOut.innerHTML = texString;
+            renderMathIn(formulaOut);
+        }
+
+        // Auto-cut button
+        document.getElementById('btn-auto-cut').addEventListener('click', () => {
+            let delay = 0;
+            let matchedAny = false;
+
+            numTokens.forEach((nTok, nIdx) => {
+                if (nTok.cancelled) return;
+                const dIdx = denTokens.findIndex(dTok => !dTok.cancelled && dTok.base === nTok.base);
+                if (dIdx !== -1) {
+                    matchedAny = true;
+                    // Reserve immediately so loop doesn't double-pair
+                    nTok.cancelled = true;
+                    denTokens[dIdx].cancelled = true;
+                    cancelledPairs.push({ numIdx: nIdx, denIdx: dIdx, base: nTok.base });
+                }
+            });
+
+            if (matchedAny) {
+                renderTokens();
+                updateMathSummary();
+                requestAnimationFrame(drawLasers);
+                setFeedback('⚡', 'ยิงเลเซอร์ตัดทอนคู่ที่เหมือนกันทั้งหมดเรียบร้อยแล้ว!', 'success');
+            }
+        });
+
+        // Reset button
+        document.getElementById('btn-reset-lab').addEventListener('click', () => {
+            loadProblem(currentProblem);
+        });
+
+        // Preset buttons
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.preset-btn').forEach(b => {
+                    b.classList.remove('bg-cyan-500/20', 'border-cyan-400', 'text-cyan-200');
+                    if (b.dataset.preset !== 'custom') {
+                        b.classList.add('bg-slate-800/80', 'border-slate-700', 'text-slate-300');
+                    }
+                });
+
+                const val = btn.dataset.preset;
+                const customPanel = document.getElementById('custom-controls');
+
+                if (val === 'custom') {
+                    customPanel.classList.remove('hidden');
+                    btn.classList.add('bg-cyan-500/20', 'border-cyan-400', 'text-cyan-200');
+                } else {
+                    customPanel.classList.add('hidden');
+                    btn.classList.remove('bg-slate-800/80', 'border-slate-700', 'text-slate-300');
+                    btn.classList.add('bg-cyan-500/20', 'border-cyan-400', 'text-cyan-200');
+                    loadProblem(PRESETS[parseInt(val, 10)]);
+                }
+            });
+        });
+
+        // Custom mode apply
+        document.getElementById('btn-apply-custom').addEventListener('click', () => {
+            let rawBase = document.getElementById('custom-base').value.trim() || '7';
+            if (rawBase.startsWith('-') && !rawBase.startsWith('(')) {
+                rawBase = `(${rawBase})`;
+            }
+            const m = Math.min(10, Math.max(1, parseInt(document.getElementById('custom-m').value, 10) || 5));
+            const n = Math.min(10, Math.max(1, parseInt(document.getElementById('custom-n').value, 10) || 2));
+
+            document.getElementById('custom-m').value = m;
+            document.getElementById('custom-n').value = n;
+
+            loadProblem({
+                id: 'custom',
+                label: `\\frac{${rawBase}^{${m}}}{${rawBase}^{${n}}}`,
+                num: Array(m).fill(null).map(() => ({ base: rawBase })),
+                den: Array(n).fill(null).map(() => ({ base: rawBase }))
+            });
+        });
+
+        // Redraw laser SVG lines on window resize
+        window.addEventListener('resize', () => {
+            requestAnimationFrame(drawLasers);
+        });
+
+        // =========================================================================
+        // 3. EXPERIMENT REFLECTION QUESTIONS TOGGLES
+        // =========================================================================
+        function toggleExpSolution(index) {
+            const solEl = document.getElementById(`exp-sol-${index}`);
+            const btnTextEl = document.getElementById(`exp-btn-text-${index}`);
+            const isHidden = solEl.classList.contains('hidden');
+            if (isHidden) {
+                solEl.classList.remove('hidden');
+                btnTextEl.textContent = 'ซ่อนเฉลย';
+                renderMathIn(solEl);
+            } else {
+                solEl.classList.add('hidden');
+                btnTextEl.textContent = 'ดูเฉลยทีละขั้น';
+            }
+        }
+
+        let allExpOpen = false;
+        document.getElementById('btn-toggle-all-exp').addEventListener('click', () => {
+            allExpOpen = !allExpOpen;
+            for (let i = 1; i <= 5; i++) {
+                const solEl = document.getElementById(`exp-sol-${i}`);
+                const btnTextEl = document.getElementById(`exp-btn-text-${i}`);
+                if (allExpOpen) {
+                    solEl.classList.remove('hidden');
+                    btnTextEl.textContent = 'ซ่อนเฉลย';
+                    renderMathIn(solEl);
+                } else {
+                    solEl.classList.add('hidden');
+                    btnTextEl.textContent = 'ดูเฉลยทีละขั้น';
+                }
+            }
+        });
+
+        // =========================================================================
+        // 4. INTERACTIVE SUMMARY QUIZ (5 QUESTIONS)
+        // =========================================================================
+        const QUIZ_DATA = [
+            {
+                id: 1,
+                question: 'จงหาผลหารของ $\\frac{11^9}{11^4}$ ในรูปเลขยกกำลัง',
+                options: [
+                    '$11^5$',
+                    '$11^{13}$',
+                    '$1^5$',
+                    '$11^{36}$'
+                ],
+                correctIndex: 0,
+                explanation: 'ใช้สมบัติการหารเลขยกกำลังที่มีฐานเดียวกัน $\\frac{a^m}{a^n} = a^{m-n}$ จะได้ $\\frac{11^9}{11^4} = 11^{9-4} = 11^5$'
+            },
+            {
+                id: 2,
+                question: 'จงหาผลลัพธ์ของ $\\frac{64}{2^3}$ ในรูปเลขยกกำลังฐาน $2$',
+                options: [
+                    '$2^2$',
+                    '$2^3$',
+                    '$2^4$',
+                    '$2^5$'
+                ],
+                correctIndex: 1,
+                explanation: 'เปลี่ยน $64$ ให้อยู่ในรูปเลขยกกำลังฐาน $2$ ก่อน จะได้ $64 = 2^6$ จากนั้นใช้สมบัติการหาร: $\\frac{64}{2^3} = \\frac{2^6}{2^3} = 2^{6-3} = 2^3$'
+            },
+            {
+                id: 3,
+                question: 'จงทำให้อยู่ในรูปอย่างง่าย: $\\frac{5^7 \\times 5^3}{5^6}$',
+                options: [
+                    '$5^2$',
+                    '$5^3$',
+                    '$5^4$',
+                    '$5^{16}$'
+                ],
+                correctIndex: 2,
+                explanation: 'ขั้นแรกใช้สมบัติการคูณเลขยกกำลังกับตัวเศษ: $5^7 \\times 5^3 = 5^{7+3} = 5^{10}$ จากนั้นใช้สมบัติการหาร: $\\frac{5^{10}}{5^6} = 5^{10-6} = 5^4$'
+            },
+            {
+                id: 4,
+                question: 'จงหาค่าของ $\\frac{(-3)^8}{(-3)^5}$',
+                options: [
+                    '$27$',
+                    '$-27$',
+                    '$9$',
+                    '$-9$'
+                ],
+                correctIndex: 1,
+                explanation: 'ใช้สมบัติการหารเลขยกกำลัง: $\\frac{(-3)^8}{(-3)^5} = (-3)^{8-5} = (-3)^3 = (-3) \\times (-3) \\times (-3) = -27$'
+            },
+            {
+                id: 5,
+                question: 'กำหนดให้ $\\frac{x^9}{x^y} = x^4$ (เมื่อ $x \\neq 0$) จงหาค่าของ $y$',
+                options: [
+                    '$3$',
+                    '$4$',
+                    '$5$',
+                    '$13$'
+                ],
+                correctIndex: 2,
+                explanation: 'จากสมบัติการหารเลขยกกำลัง $\\frac{x^9}{x^y} = x^{9-y} = x^4$ เปรียบเทียบเลขชี้กำลังจะได้ $9 - y = 4 \\Rightarrow y = 9 - 4 = 5$'
+            }
+        ];
+
+        let userAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            QUIZ_DATA.forEach((q, qIdx) => {
+                const answeredIdx = userAnswers[q.id];
+                const isAnswered = answeredIdx !== undefined;
+                const isCorrect = isAnswered && answeredIdx === q.correctIndex;
+
+                const card = document.createElement('div');
+                card.className = `rounded-2xl border p-5 sm:p-6 transition ${
+                    !isAnswered
+                        ? 'border-slate-200 bg-slate-50/50'
+                        : isCorrect
+                            ? 'border-emerald-300 bg-emerald-50/30'
+                            : 'border-rose-300 bg-rose-50/30'
+                }`;
+
+                const optionsHtml = q.options.map((opt, optIdx) => {
+                    let btnClass = 'border-slate-200 bg-white hover:border-cyan-400 hover:bg-cyan-50/40 text-slate-800';
+                    let badge = String.fromCharCode(65 + optIdx);
+
+                    if (isAnswered) {
+                        if (optIdx === q.correctIndex) {
+                            btnClass = 'border-emerald-500 bg-emerald-500 text-white font-semibold shadow-sm';
+                            badge = '✓';
+                        } else if (optIdx === answeredIdx) {
+                            btnClass = 'border-rose-500 bg-rose-500 text-white font-semibold';
+                            badge = '✕';
+                        } else {
+                            btnClass = 'border-slate-200 bg-white/60 text-slate-400 opacity-70';
+                        }
+                    }
+
+                    return `
+                        <button type="button"
+                            ${isAnswered ? 'disabled' : ''}
+                            onclick="selectQuizOption(${q.id}, ${optIdx})"
+                            class="w-full text-left px-4 py-3 rounded-xl border-2 transition flex items-center gap-3 ${btnClass} ${isAnswered ? 'cursor-default' : 'cursor-pointer'}">
+                            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
+                                isAnswered && (optIdx === q.correctIndex || optIdx === answeredIdx)
+                                    ? 'bg-white/20 text-white'
+                                    : 'bg-slate-100 text-slate-600'
+                            }">${badge}</span>
+                            <span class="text-sm sm:text-base">${opt}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-3.5 mb-4">
+                        <span class="w-8 h-8 rounded-xl bg-cyan-600 text-white font-bold text-sm flex items-center justify-center shrink-0">
+                            ${q.id}
+                        </span>
+                        <div class="text-slate-900 font-semibold text-base sm:text-lg pt-0.5">
+                            ${q.question}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${optionsHtml}
+                    </div>
+                    ${isAnswered ? `
+                        <div class="mt-4 p-4 rounded-xl border ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'} text-sm space-y-1">
+                            <div class="font-bold">
+                                ${isCorrect ? '🎉 ถูกต้อง!' : '💡 ยังไม่ถูก ลองดูวิธีคิดนะ:'}
+                            </div>
+                            <p class="leading-relaxed">${q.explanation}</p>
+                        </div>
+                    ` : ''}
+                `;
+
+                container.appendChild(card);
+            });
+
+            updateQuizScore();
+            renderMathIn(container);
+        }
+
+        function selectQuizOption(questionId, optionIndex) {
+            if (userAnswers[questionId] !== undefined) return;
+            userAnswers[questionId] = optionIndex;
+            renderQuiz();
+        }
+
+        function updateQuizScore() {
+            let score = 0;
+            QUIZ_DATA.forEach(q => {
+                if (userAnswers[q.id] === q.correctIndex) {
+                    score++;
+                }
+            });
+            document.getElementById('quiz-score').textContent = `${score} / ${QUIZ_DATA.length}`;
+        }
+
+        document.getElementById('btn-reset-quiz').addEventListener('click', () => {
+            userAnswers = {};
+            renderQuiz();
+        });
+
+        // =========================================================================
+        // 5. INITIALIZATION ON WINDOW LOAD
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMathIn(document.body);
+            loadProblem(PRESETS[0]);
+            renderQuiz();
+        });
+
+        window.addEventListener('load', () => {
+            renderMathIn(document.body);
+            requestAnimationFrame(drawLasers);
+        });
+    </script>
+</body>
+</html>
