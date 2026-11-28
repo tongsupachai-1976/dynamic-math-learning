@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ประวัติการพัฒนาระบบ: Dynamic Math Sheets</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-mid: #2563eb;
+            --accent: #0d9488;
+            --accent-amber: #d97706;
+            --bg-page: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --border-color: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg-page);
+            background-image: radial-gradient(#cbd5e1 0.85px, transparent 0.85px);
+            background-size: 24px 24px;
+            color: var(--text-main);
+            line-height: 1.65;
+            font-size: 16px;
+            padding: 1.5rem 1.25rem 2.5rem;
+        }
+
+        h1, h2, h3, .badge, .step-pill {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* Main 1200px Outer Frame */
+        .page-frame {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 20px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.12), 0 0 0 5px rgba(255, 255, 255, 0.7);
+            overflow: hidden;
+        }
+
+        /* Left-Aligned Hero Header */
+        .hero {
+            background: linear-gradient(125deg, #0f172a 0%, #1e3a8a 55%, #0f766e 100%);
+            color: #ffffff;
+            padding: 2.75rem 2.75rem;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 4px solid #14b8a6;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 32px 32px;
+            pointer-events: none;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            right: -60px;
+            top: -60px;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(20, 184, 166, 0.25) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            max-width: 960px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 0.3rem 0.95rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            letter-spacing: 0.4px;
+            margin-bottom: 0.85rem;
+            color: #99f6e4;
+        }
+
+        .badge::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #2dd4bf;
+            box-shadow: 0 0 8px #2dd4bf;
+        }
+
+        .hero h1 {
+            font-size: clamp(1.75rem, 3vw, 2.4rem);
+            font-weight: 700;
+            line-height: 1.25;
+            margin-bottom: 0.65rem;
+            letter-spacing: -0.01em;
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 1.6vw, 1.12rem);
+            color: #e2e8f0;
+            font-weight: 300;
+            max-width: 860px;
+            margin: 0;
+            padding-left: 0.85rem;
+            border-left: 3px solid #2dd4bf;
+        }
+
+        /* Content Area inside 1200px Frame - Tighter & Balanced Spacing */
+        .content-body {
+            padding: 2rem 2.5rem 2.25rem;
+            background: linear-gradient(180deg, #f8fafc 0%, #ffffff 15%);
+        }
+
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.1rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            padding: 1.35rem 1.75rem;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid var(--primary-mid);
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+        }
+
+        .card.accent-teal {
+            border-left-color: #0d9488;
+        }
+
+        .card.accent-indigo {
+            border-left-color: #4f46e5;
+        }
+
+        .card.accent-amber {
+            border-left-color: #d97706;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.55rem;
+            border-bottom: 1px solid #f1f5f9;
+            text-align: left;
+        }
+
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: #ffffff;
+            font-family: 'Prompt', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+            box-shadow: 0 3px 8px rgba(37, 99, 235, 0.22);
+        }
+
+        .card.accent-teal .step-num {
+            background: linear-gradient(135deg, #0f766e, #14b8a6);
+            box-shadow: 0 3px 8px rgba(20, 184, 166, 0.22);
+        }
+
+        .card.accent-indigo .step-num {
+            background: linear-gradient(135deg, #3730a3, #6366f1);
+            box-shadow: 0 3px 8px rgba(99, 102, 241, 0.22);
+        }
+
+        .card.accent-amber .step-num {
+            background: linear-gradient(135deg, #b45309, #f59e0b);
+            box-shadow: 0 3px 8px rgba(245, 158, 11, 0.22);
+        }
+
+        .section-header h2 {
+            font-size: 1.22rem;
+            font-weight: 600;
+            color: #0f172a;
+            line-height: 1.3;
+        }
+
+        p {
+            margin-bottom: 0.65rem;
+            color: var(--text-main);
+        }
+
+        p:last-child {
+            margin-bottom: 0;
+        }
+
+        ul, ol {
+            margin: 0.45rem 0 0.75rem 1.35rem;
+        }
+
+        ul:last-child, ol:last-child {
+            margin-bottom: 0;
+        }
+
+        li {
+            margin-bottom: 0.4rem;
+            padding-left: 0.2rem;
+        }
+
+        li:last-child {
+            margin-bottom: 0;
+        }
+
+        li strong {
+            color: #0f172a;
+        }
+
+        .highlight-quote {
+            background: linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%);
+            border: 1px solid #bae6fd;
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.35rem;
+            border-radius: 10px;
+            margin-top: 0.85rem;
+            font-size: 0.98rem;
+            line-height: 1.65;
+            color: #0f172a;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        .highlight-quote strong {
+            color: var(--primary);
+        }
+
+        footer {
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 1.15rem 2.75rem;
+            font-size: 0.88rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            border-top: 1px solid #1e293b;
+        }
+
+        footer span strong {
+            color: #e2e8f0;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem 0.75rem 2rem;
+            }
+            .hero {
+                padding: 2rem 1.5rem;
+            }
+            .content-body {
+                padding: 1.35rem 1.25rem 1.75rem;
+            }
+            .card {
+                padding: 1.15rem 1.25rem;
+            }
+            footer {
+                padding: 1rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-frame">
+        <header class="hero">
+            <div class="hero-content">
+                <span class="badge">Developer's Note &amp; Philosophy</span>
+                <h1>ประวัติการพัฒนาระบบ: Dynamic Math Sheets</h1>
+                <p>เริ่มต้นพัฒนาขึ้นเพื่อเป็นแหล่งเรียนรู้และฝึกทักษะคณิตศาสตร์แบบโต้ตอบได้สำหรับนักเรียนและครูผู้สอน</p>
+            </div>
+        </header>
+
+        <main class="content-body">
+            <div class="timeline-grid">
+
+                <!-- Section 1 -->
+                <section class="card">
+                    <div class="section-header">
+                        <span class="step-num">1</span>
+                        <h2>จุดเริ่มต้นจากปัญหาในห้องเรียน และข้อจำกัดของเครื่องมือสำเร็จรูป</h2>
+                    </div>
+                    <p>จุดกำเนิดของ <strong>Dynamic Math Sheets</strong> ไม่ได้เริ่มจากความตั้งใจที่จะสร้างซอฟต์แวร์ขนาดใหญ่ แต่เกิดจากหัวใจของคนเป็นครูที่ต้องการแก้ปัญหาการเรียนรู้ในห้องเรียนคณิตศาสตร์อย่างจริงจัง</p>
+                    <ul>
+                        <li><strong>ก้าวแรกในตารางคำนวณ (Excel):</strong> ย้อนกลับไปในการสอนรายวิชา <strong>พีชคณิตเชิงเส้น (Linear Algebra)</strong> เรื่องการหาอินเวิร์สเมทริกซ์ขนาด $3 \times 3$ ซึ่งมีขั้นตอนที่ยาวและซับซ้อน ตั้งแต่การตรวจสอบค่าดีเทอร์มิแนนต์ ($\det$) การหาไมเนอร์ โคแฟกเตอร์ ไปจนถึงเมทริกซ์ผูกพัน ($\text{adj}$) ผู้พัฒนาจึงเริ่มสร้างฟอร์มใน Excel ผูกสูตรคำนวณทีละเซลล์และใช้ฟังก์ชันสุ่มตัวเลขเพื่อสร้างโจทย์พร้อมเฉลยให้นักเรียนฝึกฝน ก่อนจะเกิดคำถามต่อยอดสำคัญว่า <em>"แล้วเนื้อหาเรื่องอื่นๆ ล่ะ จะขยายแนวคิดนี้ได้อย่างไร?"</em></li>
+                        <li><strong>การชนเพดานของโปรแกรมเฉพาะทาง (GeoGebra):</strong> ต่อมาในการสอนรายวิชา <strong>ทฤษฎีสมการ (Theory of Equations)</strong> ผู้พัฒนาได้นำโปรแกรมทางคณิตศาสตร์อย่าง GeoGebra มาประยุกต์ใช้สร้างสื่อการสอน แต่กลับพบความจริงสำคัญว่า <strong>"โปรแกรมคณิตศาสตร์สำเร็จรูปที่มีอยู่ ไม่สามารถตอบสนองความต้องการในการสร้างสื่อการสอนทั้งหมดของครูคณิตศาสตร์ได้"</strong> เนื่องจากแต่ละโปรแกรมล้วนมีขอบเขตและข้อจำกัดเฉพาะตัว</li>
+                    </ul>
+                </section>
+
+                <!-- Section 2 -->
+                <section class="card accent-teal">
+                    <div class="section-header">
+                        <span class="step-num">2</span>
+                        <h2>การก้าวข้ามขีดจำกัดด้วย AI และจุดเปลี่ยนในภาคเรียนที่ 1/2569</h2>
+                    </div>
+                    <p>เมื่อมองเห็นข้อจำกัดของเครื่องมือเดิม ประกอบกับประสบการณ์ที่ผู้พัฒนาได้เรียนรู้และใช้งานเทคโนโลยี AI อย่างเป็นลำดับขั้น—ตั้งแต่การเริ่มต้น <strong>"ถาม-ตอบ"</strong> ในปี 2024 ขยับมาสู่การเป็นคู่คิดช่วย <strong>"กลั่นกรองความคิด จัดระเบียบข้อมูล และออกแบบสื่อ"</strong> ในปี 2025—จึงเกิดการตัดสินใจพูดคุยและร่วมมือกับ AI เพื่อสร้างเครื่องมือการเรียนรู้ในแบบที่ครูคณิตศาสตร์ต้องการขึ้นมาเอง</p>
+                    <p>ระบบนี้เริ่มต้นใช้งานจริงครั้งแรกใน <strong>ภาคเรียนที่ 1/2569</strong> กับรายวิชา <strong>แคลคูลัส 1 (Calculus 1)</strong> โดยเริ่มจาก 2 เป้าหมายหลัก คือ:</p>
+                    <ol>
+                        <li><strong>ระบบสุ่มโจทย์พร้อมเฉลยแบบทันที</strong> สำหรับใช้ประกอบการสอนสดร่วมกับผู้เรียนในชั้นเรียน</li>
+                        <li><strong>ระบบสร้างชุดแบบฝึกหัด (5, 10 หรือ 15 ข้อ) พร้อมเฉลย</strong> เพื่อให้นักเรียนได้ฝึกทักษะอย่างเป็นระบบ</li>
+                    </ol>
+                </section>
+
+                <!-- Section 3 -->
+                <section class="card accent-indigo">
+                    <div class="section-header">
+                        <span class="step-num">3</span>
+                        <h2>การหลอมรวมศาสตร์การสอน และกรอบแนวคิด TPACK</h2>
+                    </div>
+                    <p>ระหว่างการสอนจริงในช่วงปลายภาคเรียนที่ 1/2569 ต่อเนื่องจนถึงการเข้าร่วมรับฟังแนวนโยบายการนำ AI มาพัฒนาการเรียนรู้ในศาสตร์เฉพาะทาง ระบบนี้จึงถูกยกระดับจากการเป็นเพียง "เครื่องมือสร้างโจทย์" สู่ <strong>"ระบบนิเวศการเรียนรู้เชิงโต้ตอบ"</strong> โดยผสานประสบการณ์ตรงของผู้พัฒนาเข้าไว้ด้วยกัน:</p>
+                    <ul>
+                        <li><strong>อุดช่องว่าง TPACK ในมิติของ TC (Technological Content Knowledge):</strong> ผู้พัฒนาเล็งเห็นว่าในการนำ AI มาประยุกต์ใช้กับคณิตศาสตร์ ยังมีความคลาดเคลื่อนในด้านการเชื่อมโยงเทคโนโลยีเข้ากับเนื้อหา จึงออกแบบสื่อ <strong>Interactive</strong> เพื่อให้ผู้เรียนมองเห็นแนวคิดทางคณิตศาสตร์ที่เคยเป็นนามธรรมให้กลายเป็นรูปธรรมที่จับต้องได้ชัดเจนยิ่งขึ้น</li>
+                        <li><strong>แนวคิดจากโครงการพัฒนาผลสอบ PISA:</strong> เปลี่ยนรูปแบบการเรียนรู้จากการท่องจำสูตร มาเป็นการเปิดโอกาสให้ผู้เรียน <strong>"ได้ลงมือเล่น ทดลองปรับเปลี่ยนค่า และสังเกตผลลัพธ์ด้วยตัวเองก่อน แล้วจึงค่อยตั้งคำถาม"</strong> ควบคู่ไปกับการมีส่วนสรุปเนื้อหาประจำบทที่กระชับเข้าใจง่าย</li>
+                        <li><strong>แนวคิดจากโครงการครูผู้อำนวยการเรียนรู้:</strong> เพิ่มส่วน <strong>"คำถามประจำบท"</strong> เพื่อให้ครูมีประเด็นสำหรับใช้พูดคุยแลกเปลี่ยนกับผู้เรียนในชั้นเรียน</li>
+                    </ul>
+                </section>
+
+                <!-- Section 4 -->
+                <section class="card">
+                    <div class="section-header">
+                        <span class="step-num">4</span>
+                        <h2>วิสัยทัศน์ต่อการเปลี่ยนแปลงทางการศึกษาในยุคอุปกรณ์อัจฉริยะและ AI</h2>
+                    </div>
+                    <p>จากการพูดคุยแลกเปลี่ยนกับผู้บริหารด้านการศึกษาระดับมัธยมศึกษาและการสังเกตพฤติกรรมของนักศึกษาในระดับมหาวิทยาลัย ผู้พัฒนามองเห็นความท้าทายสำคัญของวงการศึกษาในปัจจุบัน 2 ประการ:</p>
+                    <ol>
+                        <li><strong>อุปกรณ์การเรียนรู้ล้ำหน้าสื่อการสอน (Hardware นำหน้า Content):</strong> ปัจจุบันนักเรียนและนักศึกษาเปลี่ยนมาใช้อุปกรณ์พกพาอย่างแท็บเล็ตและ iPad แทนหนังสือกระดาษอย่างแพร่หลาย แต่สื่อคณิตศาสตร์ที่มีอยู่ในระบบส่วนใหญ่กลับเป็นเพียง <strong>"การนำไฟล์ PDF ไปวางไว้บนระบบออนไลน์"</strong> ซึ่งยังไม่ดึงศักยภาพของอุปกรณ์สมัยใหม่ออกมาใช้อย่างแท้จริง</li>
+                        <li><strong>ความย้อนแย้งในห้องเรียนยุค AI (The AI Paradox):</strong> เกิดภาพความขัดแย้งที่ผู้สอนใช้ AI สร้างโจทย์และคำถามได้อย่างอิสระ แต่กลับห้ามไม่ให้ผู้เรียนใช้ AI ในการหาคำตอบ</li>
+                    </ol>
+                    <p><strong>Dynamic Math Sheets</strong> จึงถูกออกแบบมาเพื่อทลายความย้อนแย้งนี้โดยตรง เพราะในขณะที่ AI แชตบอตทั่วไปถนัดเพียงการถาม-ตอบแบบนิ่งๆ ทีละคำถาม แต่โจทย์และสื่อในระบบนี้ <strong>สามารถเปลี่ยนแปลงค่าและสถานการณ์ได้ตลอดเวลาอย่างพลวัต (Dynamic &amp; Interactive)</strong> ทำให้นักเรียนไม่สามารถคัดลอกโจทย์ไปถาม AI เพื่อเอาคำตอบสำเร็จรูปได้</p>
+                    <div class="highlight-quote">
+                        <strong>หัวใจสำคัญของระบบนี้ไม่ใช่การนำเทคโนโลยีมาแทนที่ครู แต่คือการคืนพื้นที่ให้ "ครู" ได้ใช้ประสบการณ์และความเชี่ยวชาญมาพูดคุย แลกเปลี่ยน และตั้งคำถามร่วมกับนักเรียน</strong> แม้ในบางจังหวะเนื้อหาหรือคำตอบที่เกิดจากการทำงานร่วมกับ AI อาจมีความคลาดเคลื่อนอยู่บ้างเล็กน้อย แต่นั่นกลับกลายเป็นพื้นที่แห่งการคิดวิเคราะห์ ที่เปิดโอกาสให้ครูและผู้เรียนได้ร่วมกันตรวจสอบความสมเหตุสมผลและเรียนรู้ไปด้วยกันอย่างมีความหมาย
+                    </div>
+                </section>
+
+                <!-- Section 5 -->
+                <section class="card accent-amber">
+                    <div class="section-header">
+                        <span class="step-num">5</span>
+                        <h2>ฝากถึงผู้เรียนและผู้ที่สนใจพัฒนาต่อยอด</h2>
+                    </div>
+                    <p>เทคโนโลยีเป็นเพียงเครื่องมือที่เปลี่ยนแปลงไปตามยุคสมัย แต่ <strong>"ความเข้าใจในธรรมชาติของเนื้อหา และความตั้งใจที่จะแก้ปัญหาให้ผู้ใช้งานอย่างแท้จริง"</strong> คือต้นทุนที่มีค่าที่สุด สำหรับน้องๆ นักเรียน นักศึกษา หรือผู้ที่สนใจพัฒนาต่อยอด อย่าปล่อยให้ข้อจำกัดของเครื่องมือสำเร็จรูปมาปิดกั้นจินตนาการ หากเราเริ่มต้นจากการสังเกตปัญหาใกล้ตัวและกล้าที่จะลงมือทดลอง เทคโนโลยีในยุคนี้พร้อมที่จะช่วยเปลี่ยนไอเดียในหัวให้กลายเป็นนวัตกรรมที่สร้างการเปลี่ยนแปลงได้จริงเสมอ</p>
+                </section>
+
+            </div>
+        </main>
+
+        <footer>
+            <span><strong>Dynamic Math Sheets</strong> &bull; Developer's Note &amp; System Philosophy</span>
+            <span>พัฒนาขึ้นเพื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ</span>
+        </footer>
+    </div>
+
+</body>
+</html>
