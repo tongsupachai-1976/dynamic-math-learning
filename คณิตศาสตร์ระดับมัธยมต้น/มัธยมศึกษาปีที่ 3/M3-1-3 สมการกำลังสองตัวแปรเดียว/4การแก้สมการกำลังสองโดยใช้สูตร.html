@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 4: การแก้สมการกำลังสองโดยใช้สูตร</title>
+    
+    <!-- Google Fonts: Prompt & Sarabun สำหรับภาษาไทย และ JetBrains Mono สำหรับตัวเลข -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- KaTeX สำหรับเรนเดอร์สมการคณิตศาสตร์ที่คมชัดและแม่นยำ 100% -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* สไตล์เสริมสำหรับตัวแปรคณิตศาสตร์และเศษส่วนใน HTML แบบไดนามิก */
+        .math-var {
+            font-family: 'Times New Roman', Times, serif;
+            font-style: italic;
+            font-weight: 700;
+        }
+        .math-expr {
+            font-family: 'Times New Roman', Times, serif;
+            letter-spacing: 0.02em;
+        }
+        .math-expr i {
+            font-style: italic;
+        }
+        .math-expr sup {
+            font-size: 0.72em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            top: -0.45em;
+        }
+
+        /* โครงสร้างเศษส่วนคณิตศาสตร์ที่คมชัด */
+        .frac-box {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 0.25rem;
+        }
+        .frac-num {
+            padding: 0 0.45rem 0.2rem 0.45rem;
+            border-bottom: 2px solid currentColor;
+            text-align: center;
+            line-height: 1.3;
+        }
+        .frac-den {
+            padding: 0.2rem 0.45rem 0 0.45rem;
+            text-align: center;
+            line-height: 1.25;
+        }
+
+        /* เครื่องหมายรากที่สองที่เส้นบนคลุมพอดีกับตัวเลขด้านใน */
+        .sqrt-wrap {
+            display: inline-flex;
+            align-items: stretch;
+            vertical-align: middle;
+        }
+        .sqrt-radicand {
+            border-top: 2px solid currentColor;
+            padding: 0.05rem 0.3rem 0 0.2rem;
+            margin-left: -1px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* แอนิเมชันต่างๆ */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* เส้นเชื่อมท่อสมการ */
+        .pipe-connector {
+            position: relative;
+        }
+        .pipe-connector::after {
+            content: '';
+            position: absolute;
+            left: 1.35rem;
+            bottom: -1.1rem;
+            width: 2px;
+            height: 1.1rem;
+            background: linear-gradient(to bottom, #6366f1, #10b981);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- แถบแจ้งเตือนแบบ Toast (ไม่ใช้ alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- HEADER: ความกว้างคงที่ max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+    <!-- ===================================================================== -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border-b border-indigo-800/50 shadow-lg">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-medium mb-3">
+                <i class="fa-solid fa-square-root-variable text-emerald-400"></i>
+                <span>บทเรียนคณิตศาสตร์ ม.3 • หน่วยการเรียนรู้สมการกำลังสองตัวแปรเดียว</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+                แผนที่ 4: การแก้สมการกำลังสองโดยใช้สูตร
+            </h1>
+            <p class="mt-2 text-lg sm:text-xl text-indigo-200 font-medium">
+                สูตรสมการกำลังสอง: <span class="bg-white/10 px-3 py-1 rounded-lg border border-white/15 text-emerald-300 inline-block mt-1 sm:mt-0">$x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$</span>
+            </p>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN CONTENT: ความกว้างคงที่ max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 และ space-y-5 -->
+    <!-- ===================================================================== -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5">
+
+        <!-- ================================================================= -->
+        <!-- ส่วนที่ 1: จุดประสงค์การเรียนรู้ (Learning Objectives) -->
+        <!-- ================================================================= -->
+        <section aria-labelledby="sec-objectives" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg shrink-0">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ส่วนที่ 1 • เป้าหมายการเรียนรู้</span>
+                    <h2 id="sec-objectives" class="text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- ข้อที่ 1 -->
+                <div class="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200/70 hover:border-indigo-300 transition-colors">
+                    <div class="w-8 h-8 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        1
+                    </div>
+                    <p class="text-slate-700 leading-relaxed">
+                        นักเรียน<strong class="text-indigo-900 font-semibold">เข้าใจที่มาของสูตร</strong>การหาคำตอบของสมการกำลังสองตัวแปรเดียว (จากการทำเป็นกำลังสองสมบูรณ์ในรูปทั่วไป)
+                    </p>
+                </div>
+
+                <!-- ข้อที่ 2 -->
+                <div class="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200/70 hover:border-emerald-300 transition-colors">
+                    <div class="w-8 h-8 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        2
+                    </div>
+                    <p class="text-slate-700 leading-relaxed">
+                        นักเรียนสามารถ<strong class="text-emerald-900 font-semibold">ใช้สูตร $x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$</strong> ในการหาคำตอบของสมการกำลังสองตัวแปรเดียวได้อย่างแม่นยำ
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ส่วนที่ 2: สรุปเนื้อหาสำคัญ (Concept Summary) -->
+        <!-- ================================================================= -->
+        <section aria-labelledby="sec-summary" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600">ส่วนที่ 2 • ทบทวนหลักการ</span>
+                        <h2 id="sec-summary" class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหาสำคัญ</h2>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleDerivationBox()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs sm:text-sm border border-indigo-200 transition-colors flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>ดูที่มาของการพิสูจน์สูตร</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <!-- การ์ดซ้าย: สูตรสมการกำลังสอง (5 คอลัมน์) -->
+                <div class="lg:col-span-5 bg-gradient-to-br from-indigo-600 to-indigo-900 text-white rounded-2xl shadow-md p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-lg bg-white/15 text-indigo-100 text-xs font-semibold mb-3">
+                            สูตรสมการกำลังสอง (Quadratic Formula)
+                        </span>
+                        <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                            สำหรับสมการในรูปทั่วไป <strong class="text-white">$ax^2 + bx + c = 0$</strong> เมื่อ <strong class="text-amber-300">$a \neq 0$</strong> คำตอบของสมการคือ
+                        </p>
+                        <div class="bg-slate-950/40 border border-white/15 rounded-xl py-3.5 px-4 text-center my-3.5 overflow-x-auto">
+                            <span class="text-xl sm:text-2xl font-bold text-emerald-300">
+                                $$x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$
+                            </span>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-white/15 text-xs text-indigo-200 leading-relaxed">
+                        <i class="fa-solid fa-circle-info text-amber-300 mr-1"></i>
+                        <strong>ที่มาของสูตร:</strong> ได้มาจากการนำสมการรูปทั่วไป $ax^2 + bx + c = 0$ มาแก้สมการด้วยวิธี<strong>ทำเป็นกำลังสองสมบูรณ์</strong>
+                    </div>
+                </div>
+
+                <!-- การ์ดขวา: ข้อควรระวังในการแทนค่า 3 ข้อ (7 คอลัมน์) -->
+                <div class="lg:col-span-7 bg-slate-50/70 rounded-2xl border border-slate-200/80 p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-semibold mb-3">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> ข้อควรระวังในการแทนค่า (3 จุดสำคัญ)
+                        </span>
+                        <div class="space-y-3 mt-1">
+                            <!-- ข้อควรระวังที่ 1 -->
+                            <div class="flex items-start gap-3.5 p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-sm">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                <div class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                                    <strong class="text-slate-900">จัดรูปทั่วไป ($= 0$) ก่อนเสมอ:</strong> ต้องย้ายพจน์ทั้งหมดมาไว้ข้างเดียวกันก่อน เพื่อไม่ให้เครื่องหมายบวก/ลบของ $a, b, c$ ผิดพลาด
+                                </div>
+                            </div>
+                            <!-- ข้อควรระวังที่ 2 -->
+                            <div class="flex items-start gap-3.5 p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-sm">
+                                <span class="w-7 h-7 rounded-lg bg-rose-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                <div class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                                    <strong class="text-slate-900">ระวังเครื่องหมายลบหน้า $b$:</strong> ควรใส่วงเล็บทุกครั้งที่แทนค่า เช่น หาก $b = -5$ จะได้ $-b = -(-5) = 5$
+                                </div>
+                            </div>
+                            <!-- ข้อควรระวังที่ 3 -->
+                            <div class="flex items-start gap-3.5 p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-sm">
+                                <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                <div class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                                    <strong class="text-slate-900">ตัวส่วน $2a$ หารตลอดทั้งเศษ:</strong> ต้องหารทั้งพจน์ $-b$ และพจน์ $\pm \sqrt{b^2 - 4ac}$ พร้อมกัน ห้ามตัดทอนเพียงตัวเดียว
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- กล่องพับได้: แสดงที่มาของการพิสูจน์สูตรจากการทำเป็นกำลังสองสมบูรณ์ -->
+            <div id="derivation-box" class="hidden rounded-2xl bg-indigo-50/80 border border-indigo-200 p-5 text-sm text-slate-800 space-y-2 animate-pop">
+                <div class="font-bold text-indigo-900 flex items-center gap-2">
+                    <i class="fa-solid fa-graduation-cap text-indigo-600"></i>
+                    <span>ที่มาของสูตรกำลังสอง (พิสูจน์จากการทำเป็นกำลังสองสมบูรณ์):</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                    <div class="bg-white p-3.5 rounded-xl border border-indigo-100 space-y-1.5">
+                        <div><b>ขั้นที่ 1:</b> เริ่มจาก $ax^2 + bx + c = 0$ นำ $a$ หารตลอดและย้าย $\frac{c}{a}$ ไปฝั่งขวา: $$x^2 + \frac{b}{a}x = -\frac{c}{a}$$</div>
+                        <div><b>ขั้นที่ 2:</b> บวก $\left(\frac{b}{2a}\right)^2 = \frac{b^2}{4a^2}$ เข้าทั้งสองข้าง: $$x^2 + \frac{b}{a}x + \frac{b^2}{4a^2} = \frac{b^2}{4a^2} - \frac{c}{a}$$</div>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-indigo-100 space-y-1.5">
+                        <div><b>ขั้นที่ 3:</b> ยุบฝั่งซ้ายเป็นกำลังสองสมบูรณ์ และรวมส่วนฝั่งขวา: $$\left(x + \frac{b}{2a}\right)^2 = \frac{b^2 - 4ac}{4a^2}$$</div>
+                        <div><b>ขั้นที่ 4:</b> ถอดรากที่สองทั้งสองข้างแล้วย้าย $\frac{b}{2a}$ ไปลบ: $$x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ส่วนที่ 3: โมเดลอินเทอร์แรกทีฟ "เครื่องคำนวณและแสดงขั้นตอนสูตรกำลังสอง" -->
+        <!-- ================================================================= -->
+        <section aria-labelledby="sec-interactive" class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+            <!-- หัวข้อโมเดล -->
+            <div class="bg-slate-900 text-white p-5 sm:p-6 border-b border-slate-800">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1">
+                            <i class="fa-solid fa-gears"></i> ส่วนที่ 3 • เครื่องจักรคำนวณทีละขั้นตอน
+                        </span>
+                        <h2 id="sec-interactive" class="text-xl sm:text-2xl font-bold">
+                            เครื่องคำนวณและแสดงขั้นตอนสูตรกำลังสอง (Quadratic Formula Step-by-Step Machine)
+                        </h2>
+                        <p class="text-slate-300 text-sm mt-1">
+                            ป้อนค่า $a, b, c$ หรือเลือกโจทย์ตัวอย่าง แล้วดูตัวเลขไหลเข้าสู่ท่อสมการทีละขั้นพร้อมระบบแจ้งเตือนจุดเสี่ยงสีแดง
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-5">
+                <!-- แถบเลือกโจทย์ตัวอย่างด่วน -->
+                <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                            <i class="fa-solid fa-bolt text-amber-500 mr-1"></i> โจทย์ตัวอย่างด่วน (คลิกเพื่อทดลองป้อนค่าเข้าเครื่อง):
+                        </span>
+                        <span id="preset-hint-badge" class="text-xs text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-full font-medium">
+                            เลือกโจทย์ด้านล่างหรือพิมพ์ค่า a, b, c เองได้ทันที
+                        </span>
+                    </div>
+                    <div id="preset-buttons-container" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- แผงป้อนค่า a, b, c และสมการที่สร้างขึ้น -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                    <!-- ซ้าย: ช่องป้อนค่า a, b, c (5 คอลัมน์) -->
+                    <div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl p-5 border border-slate-800 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+                                    1. ป้อนสัมประสิทธิ์ (รูปทั่วไป $= 0$)
+                                </span>
+                                <span id="raw-problem-tag" class="hidden text-[11px] bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-md font-medium">
+                                    โจทย์ตั้งต้น: x² = 3x + 4
+                                </span>
+                            </div>
+
+                            <!-- แสดงสมการรูปทั่วไปปัจจุบัน -->
+                            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-center mb-4">
+                                <div class="text-[11px] text-slate-400 mb-1">สมการในรูปทั่วไป $ax^2 + bx + c = 0$:</div>
+                                <div id="machine-eq-preview" class="math-expr text-xl sm:text-2xl font-bold text-emerald-300">
+                                    <i>x</i><sup>2</sup> - 5<i>x</i> + 6 = 0
+                                </div>
+                            </div>
+
+                            <!-- ช่องป้อนค่า 3 ช่อง -->
+                            <div class="grid grid-cols-3 gap-3">
+                                <div class="bg-slate-800/80 p-3 rounded-xl border border-indigo-500/40 text-center">
+                                    <label for="coef-a" class="block text-xs font-bold text-indigo-300 mb-1">
+                                        ค่า <span class="math-var text-sm">a</span> (หน้า <span class="math-expr"><i>x</i><sup>2</sup></span>)
+                                    </label>
+                                    <input type="number" id="coef-a" value="1" step="any" oninput="runFormulaMachine()" class="w-full px-2 py-2 rounded-lg bg-slate-950 border border-slate-700 focus:border-indigo-400 text-white font-mono text-lg text-center outline-none">
+                                </div>
+
+                                <div class="bg-slate-800/80 p-3 rounded-xl border border-emerald-500/40 text-center">
+                                    <label for="coef-b" class="block text-xs font-bold text-emerald-300 mb-1">
+                                        ค่า <span class="math-var text-sm">b</span> (หน้า <span class="math-expr"><i>x</i></span>)
+                                    </label>
+                                    <input type="number" id="coef-b" value="-5" step="any" oninput="runFormulaMachine()" class="w-full px-2 py-2 rounded-lg bg-slate-950 border border-slate-700 focus:border-emerald-400 text-white font-mono text-lg text-center outline-none">
+                                </div>
+
+                                <div class="bg-slate-800/80 p-3 rounded-xl border border-amber-500/40 text-center">
+                                    <label for="coef-c" class="block text-xs font-bold text-amber-300 mb-1">
+                                        ค่า <span class="math-var text-sm">c</span> (ค่าคงตัว)
+                                    </label>
+                                    <input type="number" id="coef-c" value="6" step="any" oninput="runFormulaMachine()" class="w-full px-2 py-2 rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-400 text-white font-mono text-lg text-center outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- กล่องจุดแจ้งเตือนสีแดงอัจฉริยะ (Red Alert Box) -->
+                        <div id="red-alert-container" class="space-y-2">
+                            <!-- แจ้งเตือนสีแดงถูกสร้างโดย JS -->
+                        </div>
+                    </div>
+
+                    <!-- ขวา: ท่อสมการไหลทีละขั้น 4 ขั้นตอน (7 คอลัมน์) -->
+                    <div class="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                            <div>
+                                <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">2. ท่อสมการไหลทีละขั้นตอน</span>
+                                <h3 class="text-base sm:text-lg font-bold text-slate-900">การแทนค่าและคำนวณตามสูตรกำลังสอง</h3>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="revealNextPipelineStep()" id="btn-next-step" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors flex items-center gap-1">
+                                    <i class="fa-solid fa-forward-step"></i>
+                                    <span>ทีละขั้น</span>
+                                </button>
+                                <button type="button" onclick="revealAllPipelineSteps()" id="btn-all-steps" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-300 transition-colors">
+                                    แสดงครบ 4 ขั้น
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- พื้นที่แสดงท่อสมการ 4 ขั้นตอน -->
+                        <div id="pipeline-steps-wrapper" class="space-y-4">
+                            <!-- ขั้นที่ 1: แทนค่าลงในวงเล็บ -->
+                            <div id="pipe-step-1" class="pipe-connector bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+                                <div class="flex items-center gap-2.5 mb-2">
+                                    <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                                    <span class="text-xs sm:text-sm font-bold text-slate-800">แทนค่า <span class="text-indigo-600">a</span>, <span class="text-emerald-600">b</span>, <span class="text-amber-600">c</span> ลงในวงเล็บของสูตร</span>
+                                </div>
+                                <div id="pipe-content-1" class="math-expr text-base sm:text-lg text-slate-900 pl-8 overflow-x-auto py-1"></div>
+                            </div>
+
+                            <!-- ขั้นที่ 2: คำนวณค่าในรากที่สอง -->
+                            <div id="pipe-step-2" class="pipe-connector bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+                                <div class="flex items-center gap-2.5 mb-2">
+                                    <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                                    <span class="text-xs sm:text-sm font-bold text-slate-800">คำนวณค่าในเครื่องหมายราก ($b^2 - 4ac$) และตัวส่วน ($2a$)</span>
+                                </div>
+                                <div id="pipe-content-2" class="math-expr text-base sm:text-lg text-slate-900 pl-8 overflow-x-auto py-1"></div>
+                            </div>
+
+                            <!-- ขั้นที่ 3: แยกเครื่องหมาย + และ - -->
+                            <div id="pipe-step-3" class="pipe-connector bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+                                <div class="flex items-center gap-2.5 mb-2">
+                                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                                    <span class="text-xs sm:text-sm font-bold text-slate-800">แยกเครื่องหมาย $+$ และ $-$ ออกเป็น 2 กรณี</span>
+                                </div>
+                                <div id="pipe-content-3" class="math-expr text-base sm:text-lg text-slate-900 pl-8 overflow-x-auto py-1"></div>
+                            </div>
+
+                            <!-- ขั้นที่ 4: ตัดทอนเป็นเศษส่วนอย่างต่ำ / รูปอย่างง่าย -->
+                            <div id="pipe-step-4" class="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl border-2 border-emerald-300 p-4 shadow-sm">
+                                <div class="flex items-center gap-2.5 mb-2">
+                                    <span class="w-6 h-6 rounded-full bg-amber-500 text-white text-xs font-bold flex items-center justify-center shrink-0">4</span>
+                                    <span class="text-xs sm:text-sm font-bold text-emerald-950">ตัดทอนเป็นเศษส่วนอย่างต่ำ / รูปอย่างง่าย (คำตอบสุดท้าย)</span>
+                                </div>
+                                <div id="pipe-content-4" class="math-expr text-lg sm:text-xl font-bold text-emerald-950 pl-8 overflow-x-auto py-1"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ส่วนที่ 4: คำถามหลังการทดลอง 5 ข้อ (Interactive Multiple Choice) -->
+        <!-- ================================================================= -->
+        <section aria-labelledby="sec-post-lab" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-clipboard-question"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-amber-600">ส่วนที่ 4 • ตรวจสอบความเข้าใจจากการทดลอง</span>
+                        <h2 id="sec-post-lab" class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                    </div>
+                </div>
+
+                <button onclick="toggleAllPostLabExplanations()" id="btn-toggle-all-exp" class="self-start sm:self-center px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs sm:text-sm border border-indigo-200 transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-eye"></i>
+                    <span>แสดงเฉลยละเอียดทั้งหมด</span>
+                </button>
+            </div>
+
+            <!-- รายการคำถาม 5 ข้อ -->
+            <div id="post-lab-quiz-container" class="space-y-4 mt-5"></div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ส่วนที่ 5: คำถามสรุป 5 ข้อ (Summary Questions & Model Answers) -->
+        <!-- ================================================================= -->
+        <section aria-labelledby="sec-conclusion" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-feather-pointed"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ส่วนที่ 5 • สรุปองค์ความรู้</span>
+                        <h2 id="sec-conclusion" class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุปบทเรียน (5 ข้อ)</h2>
+                    </div>
+                </div>
+                <button onclick="toggleAllSummaryAnswers()" id="btn-toggle-all-sum" class="self-start sm:self-center px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs sm:text-sm border border-emerald-200 transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-book-open-reader"></i>
+                    <span>เปิด/ปิด แนวคำตอบทั้งหมด</span>
+                </button>
+            </div>
+
+            <div id="summary-questions-container" class="space-y-4 mt-5"></div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER: ความกว้างคงที่ max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+    <!-- ===================================================================== -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-6">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+                <div class="flex items-center gap-2.5 text-slate-200 font-medium">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    <span>แผนที่ 4: การแก้สมการกำลังสองโดยใช้สูตร ($x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$)</span>
+                </div>
+                <p class="text-xs text-slate-400 text-center sm:text-right">
+                    สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • ออกแบบเพื่อความแม่นยำในการแทนค่าและคำนวณ
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC -->
+    <!-- ===================================================================== -->
+    <script>
+        // ---------------------------------------------------------------------
+        // 1. ข้อมูลโจทย์ตัวอย่างด่วนสำหรับเครื่องคำนวณสูตรกำลังสอง
+        // ---------------------------------------------------------------------
+        const presetEquations = [
+            {
+                id: 'ex1',
+                labelHtml: '<i>x</i><sup>2</sup> - 5<i>x</i> + 6 = 0',
+                a: 1, b: -5, c: 6,
+                rawNote: ''
+            },
+            {
+                id: 'ex2',
+                labelHtml: '2<i>x</i><sup>2</sup> + 3<i>x</i> - 2 = 0',
+                a: 2, b: 3, c: -2,
+                rawNote: ''
+            },
+            {
+                id: 'ex3',
+                labelHtml: '<i>x</i><sup>2</sup> = 3<i>x</i> + 4 (จัดรูป)',
+                a: 1, b: -3, c: -4,
+                rawNote: 'โจทย์ตั้งต้น: x² = 3x + 4 → ย้ายข้างเป็น x² - 3x - 4 = 0'
+            },
+            {
+                id: 'ex4',
+                labelHtml: '2<i>x</i><sup>2</sup> - 7<i>x</i> + 3 = 0',
+                a: 2, b: -7, c: 3,
+                rawNote: ''
+            },
+            {
+                id: 'ex5',
+                labelHtml: '<i>x</i><sup>2</sup> + 2<i>x</i> - 4 = 0',
+                a: 1, b: 2, c: -4,
+                rawNote: ''
+            },
+            {
+                id: 'ex6',
+                labelHtml: '<i>x</i><sup>2</sup> - 4<i>x</i> + 4 = 0',
+                a: 1, b: -4, c: 4,
+                rawNote: ''
+            },
+            {
+                id: 'ex7',
+                labelHtml: '<i>x</i><sup>2</sup> + 2<i>x</i> + 5 = 0',
+                a: 1, b: 2, c: 5,
+                rawNote: ''
+            }
+        ];
+
+        let visibleStepsCount = 4;
+        let allPostLabShown = false;
+        let allSummaryShown = false;
+
+        // ---------------------------------------------------------------------
+        // 2. ระบบแจ้งเตือน Toast (ไม่ใช้ alert)
+        // ---------------------------------------------------------------------
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                error: 'bg-rose-600 text-white border-rose-500',
+                info: 'bg-slate-800 text-white border-slate-700'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium animate-pop ${styles[type] || styles.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+
+        function toggleDerivationBox() {
+            const box = document.getElementById('derivation-box');
+            box.classList.toggle('hidden');
+        }
+
+        // ---------------------------------------------------------------------
+        // 3. ฟังก์ชันช่วยเหลือทางคณิตศาสตร์สำหรับเศษส่วนและรากที่สอง
+        // ---------------------------------------------------------------------
+        function gcd(x, y) {
+            x = Math.abs(Math.round(x));
+            y = Math.abs(Math.round(y));
+            while (y) {
+                const t = y;
+                y = x % y;
+                x = t;
+            }
+            return x || 1;
+        }
+
+        function simplifyRadical(n) {
+            // คืนค่า { outside, inside } เช่น 20 -> { outside: 2, inside: 5 }
+            if (n <= 0) return { outside: 0, inside: n };
+            let outside = 1;
+            let inside = n;
+            for (let i = 2; i * i <= inside; i++) {
+                while (inside % (i * i) === 0) {
+                    outside *= i;
+                    inside /= (i * i);
+                }
+            }
+            return { outside, inside };
+        }
+
+        function formatFractionHTML(num, den) {
+            if (den < 0) {
+                num = -num;
+                den = -den;
+            }
+            if (num === 0) return '0';
+            const divisor = gcd(num, den);
+            const sNum = num / divisor;
+            const sDen = den / divisor;
+            if (sDen === 1) return `${sNum}`;
+            if (sNum < 0) {
+                return `-<span class="frac-box"><span class="frac-num">${Math.abs(sNum)}</span><span class="frac-den">${sDen}</span></span>`;
+            }
+            return `<span class="frac-box"><span class="frac-num">${sNum}</span><span class="frac-den">${sDen}</span></span>`;
+        }
+
+        function formatRadicalTermHTML(coeff, radInside) {
+            if (radInside === 1) return `${coeff}`;
+            const absC = Math.abs(coeff);
+            const sign = coeff < 0 ? '-' : '';
+            const coeffStr = absC === 1 ? '' : `${absC}`;
+            return `${sign}${coeffStr}<span class="sqrt-wrap">&radic;<span class="sqrt-radicand">${radInside}</span></span>`;
+        }
+
+        function formatSimplifiedPlusMinus(negB, radCoeff, radInside, twoA) {
+            // จัดรูป (-b ± radCoeff*sqrt(radInside)) / 2a ให้อย่างต่ำ
+            if (twoA < 0) {
+                negB = -negB;
+                twoA = -twoA;
+            }
+            const commonDiv = gcd(gcd(negB, radCoeff), twoA);
+            const sNegB = negB / commonDiv;
+            const sRadC = radCoeff / commonDiv;
+            const sDen = twoA / commonDiv;
+
+            const radPart = formatRadicalTermHTML(sRadC, radInside);
+            const numeratorStr = sNegB === 0 ? `&plusmn;${radPart}` : `${sNegB} &plusmn; ${radPart}`;
+
+            if (sDen === 1) {
+                return numeratorStr;
+            }
+            return `<span class="frac-box"><span class="frac-num">${numeratorStr}</span><span class="frac-den">${sDen}</span></span>`;
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. ระบบเครื่องคำนวณและแสดงขั้นตอนสูตรกำลังสอง (Step-by-Step Machine)
+        // ---------------------------------------------------------------------
+        function renderPresetButtons() {
+            const container = document.getElementById('preset-buttons-container');
+            container.innerHTML = '';
+            presetEquations.forEach(item => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'math-expr px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-600 hover:text-white text-slate-800 border border-slate-300 font-semibold text-xs sm:text-sm shadow-sm transition-all';
+                btn.innerHTML = item.labelHtml;
+                btn.onclick = () => applyPreset(item);
+                container.appendChild(btn);
+            });
+        }
+
+        function applyPreset(item) {
+            document.getElementById('coef-a').value = item.a;
+            document.getElementById('coef-b').value = item.b;
+            document.getElementById('coef-c').value = item.c;
+
+            const rawTag = document.getElementById('raw-problem-tag');
+            if (item.rawNote) {
+                rawTag.classList.remove('hidden');
+                rawTag.textContent = item.rawNote;
+            } else {
+                rawTag.classList.add('hidden');
+            }
+
+            visibleStepsCount = 4;
+            runFormulaMachine();
+            showToast('โหลดสมการเข้าสู่เครื่องคำนวณแล้ว', 'info');
+        }
+
+        function updatePipelineVisibility() {
+            for (let i = 1; i <= 4; i++) {
+                const el = document.getElementById(`pipe-step-${i}`);
+                if (i <= visibleStepsCount) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            }
+            const nextBtn = document.getElementById('btn-next-step');
+            if (visibleStepsCount >= 4) {
+                nextBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                nextBtn.disabled = true;
+            } else {
+                nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                nextBtn.disabled = false;
+            }
+        }
+
+        function revealNextPipelineStep() {
+            if (visibleStepsCount < 4) {
+                visibleStepsCount++;
+                updatePipelineVisibility();
+            }
+        }
+
+        function revealAllPipelineSteps() {
+            visibleStepsCount = 4;
+            updatePipelineVisibility();
+        }
+
+        function buildEquationPreviewHTML(a, b, c) {
+            let parts = [];
+            if (a !== 0) {
+                const aStr = a === 1 ? '' : (a === -1 ? '-' : a);
+                parts.push(`${aStr}<i>x</i><sup>2</sup>`);
+            }
+            if (b !== 0) {
+                const absB = Math.abs(b);
+                const bNum = absB === 1 ? '' : absB;
+                const sign = b < 0 ? (parts.length ? ' - ' : '-') : (parts.length ? ' + ' : '');
+                parts.push(`${sign}${bNum}<i>x</i>`);
+            }
+            if (c !== 0 || parts.length === 0) {
+                const absC = Math.abs(c);
+                const sign = c < 0 ? (parts.length ? ' - ' : '-') : (parts.length ? ' + ' : '');
+                parts.push(`${sign}${absC}`);
+            }
+            return `${parts.join('')} = 0`;
+        }
+
+        function runFormulaMachine() {
+            const rawA = document.getElementById('coef-a').value;
+            const rawB = document.getElementById('coef-b').value;
+            const rawC = document.getElementById('coef-c').value;
+
+            const a = parseFloat(rawA);
+            const b = parseFloat(rawB);
+            const c = parseFloat(rawC);
+
+            const alertContainer = document.getElementById('red-alert-container');
+            alertContainer.innerHTML = '';
+
+            if (isNaN(a) || isNaN(b) || isNaN(c)) {
+                document.getElementById('machine-eq-preview').textContent = 'กรุณาป้อนตัวเลขให้ครบทั้ง 3 ช่อง';
+                return;
+            }
+
+            document.getElementById('machine-eq-preview').innerHTML = buildEquationPreviewHTML(a, b, c);
+
+            // ตรวจสอบเงื่อนไข a = 0
+            if (a === 0) {
+                alertContainer.innerHTML = `
+                    <div class="p-3 rounded-xl bg-rose-950/90 border border-rose-500 text-rose-200 text-xs leading-relaxed animate-shake">
+                        <div class="font-bold text-rose-400 flex items-center gap-1.5 mb-0.5">
+                            <i class="fa-solid fa-circle-exclamation"></i> จุดแจ้งเตือนสีแดง: ค่า a ต้องไม่เท่ากับ 0!
+                        </div>
+                        <div>หาก $a = 0$ ตัวส่วน $2a$ จะกลายเป็น $0$ (ไม่สามารถหารด้วยศูนย์ได้) และสมการจะไม่ใช่สมการกำลังสอง</div>
+                    </div>
+                `;
+                document.getElementById('pipe-content-1').innerHTML = '<span class="text-rose-600 text-sm font-sans">ไม่สามารถใช้สูตรได้เนื่องจาก $a = 0$</span>';
+                document.getElementById('pipe-content-2').innerHTML = '-';
+                document.getElementById('pipe-content-3').innerHTML = '-';
+                document.getElementById('pipe-content-4').innerHTML = '-';
+                return;
+            }
+
+            // สร้างจุดแจ้งเตือนสีแดงอัจฉริยะ (Sign Alerts) สำหรับค่า b และ c
+            let alertsHtml = '';
+            if (b < 0) {
+                alertsHtml += `
+                    <div class="p-3 rounded-xl bg-rose-950/80 border border-rose-500/80 text-rose-100 text-xs leading-relaxed">
+                        <div class="font-bold text-rose-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-triangle-exclamation"></i> จุดระวังเครื่องหมายลบหน้า b:
+                        </div>
+                        <div>เนื่องจาก $b = ${b}$ (ติดลบ) เมื่อแทนใน $-b$ จะได้ $-({${b}}) = +${Math.abs(b)}$</div>
+                    </div>
+                `;
+            }
+            if (a * c < 0) {
+                alertsHtml += `
+                    <div class="p-3 rounded-xl bg-rose-950/80 border border-rose-500/80 text-rose-100 text-xs leading-relaxed">
+                        <div class="font-bold text-rose-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-triangle-exclamation"></i> จุดระวังเครื่องหมายในพจน์ -4ac:
+                        </div>
+                        <div>เนื่องจาก $a = ${a}$ และ $c = ${c}$ มีเครื่องหมายต่างกัน ผลคูณ $-4(${a})(${c})$ จะเปลี่ยนเป็น <b>+${Math.abs(-4 * a * c)}</b></div>
+                    </div>
+                `;
+            }
+            alertContainer.innerHTML = alertsHtml;
+
+            // คำนวณค่าต่างๆ
+            const negB = -b;
+            const bSquared = b * b;
+            const minus4ac = -4 * a * c;
+            const discriminant = bSquared + minus4ac; // b^2 - 4ac
+            const twoA = 2 * a;
+
+            // ไฮไลต์สีตัวแปร a (indigo), b (emerald), c (amber)
+            const aTag = `<span class="text-indigo-700 font-bold">(${a})</span>`;
+            const bTag = `<span class="text-emerald-700 font-bold">(${b})</span>`;
+            const cTag = `<span class="text-amber-700 font-bold">(${c})</span>`;
+
+            // -----------------------------------------------------------------
+            // ขั้นที่ 1: แทนค่าลงในวงเล็บ
+            // -----------------------------------------------------------------
+            document.getElementById('pipe-content-1').innerHTML = `
+                <i>x</i> = 
+                <span class="frac-box">
+                    <span class="frac-num">
+                        -${bTag} &plusmn; 
+                        <span class="sqrt-wrap">&radic;<span class="sqrt-radicand">${bTag}<sup>2</sup> - 4${aTag}${cTag}</span></span>
+                    </span>
+                    <span class="frac-den">2${aTag}</span>
+                </span>
+            `;
+
+            // -----------------------------------------------------------------
+            // ขั้นที่ 2: คำนวณค่าในรากและตัวส่วน
+            // -----------------------------------------------------------------
+            const minus4acStr = minus4ac >= 0 ? `+ ${minus4ac}` : `- ${Math.abs(minus4ac)}`;
+            const discColorClass = discriminant < 0 ? 'text-rose-600 font-bold' : (discriminant === 0 ? 'text-amber-700 font-bold' : 'text-emerald-700 font-bold');
+
+            document.getElementById('pipe-content-2').innerHTML = `
+                <i>x</i> = 
+                <span class="frac-box">
+                    <span class="frac-num">
+                        ${negB} &plusmn; 
+                        <span class="sqrt-wrap">&radic;<span class="sqrt-radicand">${bSquared} ${minus4acStr}</span></span>
+                    </span>
+                    <span class="frac-den">${twoA}</span>
+                </span>
+                &nbsp;=&nbsp;
+                <span class="frac-box">
+                    <span class="frac-num">
+                        ${negB} &plusmn; 
+                        <span class="sqrt-wrap">&radic;<span class="sqrt-radicand ${discColorClass}">${discriminant}</span></span>
+                    </span>
+                    <span class="frac-den">${twoA}</span>
+                </span>
+            `;
+
+            // -----------------------------------------------------------------
+            // ขั้นที่ 3 & ขั้นที่ 4: พิจารณาค่าในราก (Discriminant)
+            // -----------------------------------------------------------------
+            if (discriminant < 0) {
+                alertContainer.innerHTML += `
+                    <div class="p-3 rounded-xl bg-rose-950 border border-rose-500 text-rose-200 text-xs leading-relaxed animate-shake">
+                        <div class="font-bold text-rose-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-ban"></i> ค่าในรากติดลบ ($b^2 - 4ac = ${discriminant} < 0$):
+                        </div>
+                        <div>ไม่สามารถถอดรากที่สองในระบบจำนวนจริงได้ สมการนี้จึง<b>ไม่มีคำตอบเป็นจำนวนจริง</b></div>
+                    </div>
+                `;
+                document.getElementById('pipe-content-3').innerHTML = `
+                    <span class="text-rose-600 text-sm font-sans font-semibold">
+                        เนื่องจากค่าในรากคือ ${discriminant} (&lt; 0) จึงไม่สามารถแยกหาคำตอบที่เป็นจำนวนจริงได้
+                    </span>
+                `;
+                document.getElementById('pipe-content-4').innerHTML = `
+                    <span class="text-rose-700 text-base font-sans">ไม่มีคำตอบในระบบจำนวนจริง</span>
+                `;
+            } else if (discriminant === 0) {
+                document.getElementById('pipe-content-3').innerHTML = `
+                    <div>
+                        กรณีบวก (+): <i>x</i> = 
+                        <span class="frac-box"><span class="frac-num">${negB} + 0</span><span class="frac-den">${twoA}</span></span>
+                        &nbsp;|&nbsp;
+                        กรณีลบ (-): <i>x</i> = 
+                        <span class="frac-box"><span class="frac-num">${negB} - 0</span><span class="frac-den">${twoA}</span></span>
+                    </div>
+                    <div class="text-xs font-sans text-amber-700 mt-1">
+                        * เนื่องจาก $\\sqrt{0} = 0$ ทั้งกรณีบวกและกรณีลบจึงได้ค่าเท่ากัน (มี 1 คำตอบซ้ำ)
+                    </div>
+                `;
+                const finalFrac = formatFractionHTML(negB, twoA);
+                document.getElementById('pipe-content-4').innerHTML = `
+                    <i>x</i> = ${finalFrac} <span class="text-xs font-sans font-normal text-slate-600 ml-2">(มีคำตอบเดียว)</span>
+                `;
+            } else {
+                // กรณี discriminant > 0
+                const { outside, inside } = simplifyRadical(discriminant);
+
+                if (inside === 1) {
+                    // ถอดรากลงตัวเป็นจำนวนเต็ม (เช่น sqrt(1) = 1, sqrt(25) = 5)
+                    const sqrtVal = outside;
+                    const num1 = negB + sqrtVal;
+                    const num2 = negB - sqrtVal;
+
+                    document.getElementById('pipe-content-3').innerHTML = `
+                        <div class="flex flex-wrap items-center gap-4">
+                            <div>
+                                <span class="text-xs font-sans font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded mr-1">กรณี (+):</span>
+                                <i>x</i><sub>1</sub> = <span class="frac-box"><span class="frac-num">${negB} + ${sqrtVal}</span><span class="frac-den">${twoA}</span></span>
+                                = <span class="frac-box"><span class="frac-num">${num1}</span><span class="frac-den">${twoA}</span></span>
+                            </div>
+                            <div>
+                                <span class="text-xs font-sans font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded mr-1">กรณี (-):</span>
+                                <i>x</i><sub>2</sub> = <span class="frac-box"><span class="frac-num">${negB} - ${sqrtVal}</span><span class="frac-den">${twoA}</span></span>
+                                = <span class="frac-box"><span class="frac-num">${num2}</span><span class="frac-den">${twoA}</span></span>
+                            </div>
+                        </div>
+                    `;
+
+                    const ans1 = formatFractionHTML(num1, twoA);
+                    const ans2 = formatFractionHTML(num2, twoA);
+                    document.getElementById('pipe-content-4').innerHTML = `
+                        <i>x</i> = ${ans1} &nbsp;<span class="font-sans text-sm font-normal text-slate-600">หรือ</span>&nbsp; <i>x</i> = ${ans2}
+                    `;
+                } else {
+                    // ถอดรากไม่ลงตัว (ติดรากที่สอง เช่น sqrt(20) = 2*sqrt(5))
+                    const radStr = formatRadicalTermHTML(outside, inside);
+                    document.getElementById('pipe-content-3').innerHTML = `
+                        <div class="flex flex-wrap items-center gap-4">
+                            <div>
+                                <span class="text-xs font-sans font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded mr-1">กรณี (+):</span>
+                                <i>x</i><sub>1</sub> = <span class="frac-box"><span class="frac-num">${negB} + ${radStr}</span><span class="frac-den">${twoA}</span></span>
+                            </div>
+                            <div>
+                                <span class="text-xs font-sans font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded mr-1">กรณี (-):</span>
+                                <i>x</i><sub>2</sub> = <span class="frac-box"><span class="frac-num">${negB} - ${radStr}</span><span class="frac-den">${twoA}</span></span>
+                            </div>
+                        </div>
+                    `;
+
+                    const simplifiedBoth = formatSimplifiedPlusMinus(negB, outside, inside, twoA);
+                    document.getElementById('pipe-content-4').innerHTML = `
+                        <i>x</i> = ${simplifiedBoth}
+                    `;
+                }
+            }
+
+            updatePipelineVisibility();
+            // สั่ง KaTeX เรนเดอร์สัญลักษณ์ในกล่องแจ้งเตือนที่เพิ่งสร้างใหม่
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(alertContainer, {
+                    delimiters: [{left: '$', right: '$', display: false}],
+                    throwOnError: false
+                });
+                renderMathInElement(document.getElementById('pipe-step-3'), {
+                    delimiters: [{left: '$', right: '$', display: false}],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. คำถามหลังการทดลอง 5 ข้อ (Interactive Quiz)
+        // ---------------------------------------------------------------------
+        const postLabQuestions = [
+            {
+                q: 'เมื่อป้อน $a = 1, b = -5, c = 6$ ลงในเครื่องคำนวณ ค่าของ $-b$ ในขั้นตอนแรกจะเปลี่ยนเป็นเลขใด?',
+                options: [
+                    '$-5$',
+                    '$5$ (เพราะ $-(-5) = 5$)',
+                    '$25$',
+                    '$-25$'
+                ],
+                correct: 1,
+                explanation: 'ในสูตรมีเครื่องหมายลบอยู่หน้า $b$ อยู่แล้ว เมื่อ $b = -5$ แทนค่าลงในวงเล็บจะได้ $-b = -(-5) = $ <b>$5$</b> ซึ่งเป็นจุดที่นักเรียนมักพลาดบ่อยที่สุดหากไม่ใส่วงเล็บ'
+            },
+            {
+                q: 'หากป้อนค่า $c$ เป็นจำนวนลบ (เช่น $a = 2, b = 3, c = -2$) ค่าของ $-4ac$ ภายในเครื่องหมายรากจะเป็นบวกหรือลบ?',
+                options: [
+                    'เป็นบวกเสมอ (ในตัวอย่างนี้ $-4(2)(-2) = +16$)',
+                    'เป็นลบเสมอ (ในตัวอย่างนี้ $-4(2)(-2) = -16$)',
+                    'เป็นศูนย์เสมอ',
+                    'ขึ้นอยู่กับค่าของ $b$ เท่านั้น'
+                ],
+                correct: 0,
+                explanation: 'เมื่อ $a$ เป็นบวก ($a > 0$) และ $c$ เป็นลบ ($c < 0$) พจน์ $-4ac$ จะเป็นการนำจำนวนลบคูณกับจำนวนลบ เช่น $-4(2)(-2) = +16$ ซึ่งจะได้ผลลัพธ์ <b>เป็นบวก</b> เสมอ'
+            },
+            {
+                q: 'ทำไมเครื่องคำนวณจึงบังคับให้เราป้อนค่าในรูป $ax^2 + bx + c = 0$ ก่อนเสมอ หากโจทย์ให้มาเป็น $x^2 = 3x + 4$ เราควรป้อน $b$ และ $c$ เป็นเท่าใด?',
+                options: [
+                    '$b = 3$ และ $c = 4$',
+                    '$b = -3$ และ $c = 4$',
+                    '$b = -3$ และ $c = -4$',
+                    '$b = 3$ และ $c = -4$'
+                ],
+                correct: 2,
+                explanation: 'สูตรสมการกำลังสองสร้างขึ้นจากรูปมาตรฐาน $ax^2 + bx + c = 0$ ดังนั้นต้องย้าย $3x$ และ $4$ มาไว้ฝั่งซ้ายก่อน จะได้ $x^2 - 3x - 4 = 0$ จึงต้องป้อน <b>$b = -3$ และ $c = -4$</b>'
+            },
+            {
+                q: 'ในขั้นตอนการแยกเครื่องหมาย $\\pm$ หากค่าในราก $\\sqrt{b^2 - 4ac}$ เท่ากับ $0$ คำตอบที่ได้จากการบวกและการลบจะต่างกันอย่างไร?',
+                options: [
+                    'ได้คำตอบที่เป็นจำนวนตรงข้ามกัน (เช่น $2$ กับ $-2$)',
+                    'ไม่ต่างกัน ได้คำตอบเท่ากันทั้งสองกรณี ทำให้สมการมีเพียง $1$ คำตอบ (คำตอบซ้ำ)',
+                    'กรณีบวกหาค่าได้ แต่กรณีลบหาค่าไม่ได้',
+                    'สมการนี้ไม่มีคำตอบที่เป็นจำนวนจริง'
+                ],
+                correct: 1,
+                explanation: 'เนื่องจาก $\\sqrt{0} = 0$ การนำ $-b$ ไปบวกด้วย $0$ หรือลบด้วย $0$ จะได้ผลลัพธ์เท่ากันคือ $\\frac{-b}{2a}$ ทั้งคู่ ทำให้สมการมีเพียง <b>$1$ คำตอบซ้ำกัน</b>'
+            },
+            {
+                q: 'หากได้คำตอบในขั้นที่ 3 เป็น $x = \\frac{4 \\pm 2\\sqrt{3}}{2}$ เราสามารถตัดทอน $2$ กับ $4$ เพียงตัวเดียวได้หรือไม่ เพราะเหตุใด?',
+                options: [
+                    'ได้ เพราะ $2$ หาร $4$ ลงตัว ได้เป็น $2 \\pm 2\\sqrt{3}$',
+                    'ไม่ได้ เพราะตัวส่วน $2$ หารทั้งพจน์หน้าและพจน์หลัง ต้องดึงตัวร่วม $2$ ออกก่อนจึงจะได้ $2 \\pm \\sqrt{3}$',
+                    'ไม่ได้ เพราะตัวเลขหน้าเครื่องหมายรากห้ามตัดทอนเด็ดขาด',
+                    'ได้ แต่ต้องเปลี่ยนเครื่องหมาย $\\pm$ เป็นเครื่องหมายบวกเท่านั้น'
+                ],
+                correct: 1,
+                explanation: '<b>ไม่ได้</b> เพราะเครื่องหมายเศษส่วนคลุมทั้งตัวเศษ การตัดทอนต้องหารตลอดทั้งสองพจน์พร้อมกัน คือ $\\frac{4 \\pm 2\\sqrt{3}}{2} = \\frac{2(2 \\pm \\sqrt{3})}{2} = 2 \\pm \\sqrt{3}$'
+            }
+        ];
+
+        function renderPostLabQuiz() {
+            const container = document.getElementById('post-lab-quiz-container');
+            container.innerHTML = '';
+
+            postLabQuestions.forEach((item, qIdx) => {
+                const card = document.createElement('div');
+                card.className = 'p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/90 space-y-3';
+                
+                const optionsHtml = item.options.map((opt, oIdx) => `
+                    <button type="button" 
+                            onclick="selectPostLabOption(${qIdx}, ${oIdx})"
+                            id="q${qIdx}-opt${oIdx}"
+                            class="w-full text-left p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 transition-all flex items-center gap-3 text-sm sm:text-base">
+                        <span class="w-7 h-7 rounded-full border border-slate-300 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">
+                            ${['ก', 'ข', 'ค', 'ง'][oIdx]}
+                        </span>
+                        <span class="flex-1">${opt}</span>
+                    </button>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <h3 class="font-bold text-slate-900 text-base sm:text-lg leading-snug">
+                            <span class="text-indigo-600 mr-1">ข้อที่ ${qIdx + 1}.</span> ${item.q}
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
+                        ${optionsHtml}
+                    </div>
+                    <div id="q${qIdx}-exp" class="hidden mt-3 p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-sm leading-relaxed">
+                        <div class="font-bold text-indigo-800 mb-1"><i class="fa-solid fa-circle-info mr-1"></i> คำอธิบายเฉลย:</div>
+                        <div>${item.explanation}</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectPostLabOption(qIdx, selectedIdx) {
+            const item = postLabQuestions[qIdx];
+            const expBox = document.getElementById(`q${qIdx}-exp`);
+            expBox.classList.remove('hidden');
+
+            item.options.forEach((_, oIdx) => {
+                const btn = document.getElementById(`q${qIdx}-opt${oIdx}`);
+                btn.className = 'w-full text-left p-3 rounded-xl border transition-all flex items-center gap-3 text-sm sm:text-base';
+                
+                if (oIdx === item.correct) {
+                    btn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-950', 'font-semibold');
+                    btn.querySelector('span:first-child').className = 'w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0';
+                } else if (oIdx === selectedIdx && selectedIdx !== item.correct) {
+                    btn.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-950');
+                    btn.querySelector('span:first-child').className = 'w-7 h-7 rounded-full bg-rose-600 text-white font-bold text-xs flex items-center justify-center shrink-0';
+                } else {
+                    btn.classList.add('bg-white', 'border-slate-200', 'opacity-70');
+                }
+            });
+
+            if (selectedIdx === item.correct) {
+                showToast(`ข้อที่ ${qIdx + 1} ถูกต้อง!`, 'success');
+            } else {
+                showToast(`ข้อที่ ${qIdx + 1} ยังไม่ถูก ดูคำอธิบายด้านล่างได้เลย`, 'error');
+            }
+        }
+
+        function toggleAllPostLabExplanations() {
+            allPostLabShown = !allPostLabShown;
+            const btn = document.getElementById('btn-toggle-all-exp');
+            btn.innerHTML = allPostLabShown 
+                ? '<i class="fa-solid fa-eye-slash"></i><span>ซ่อนเฉลยละเอียดทั้งหมด</span>'
+                : '<i class="fa-solid fa-eye"></i><span>แสดงเฉลยละเอียดทั้งหมด</span>';
+
+            postLabQuestions.forEach((item, qIdx) => {
+                const expBox = document.getElementById(`q${qIdx}-exp`);
+                if (allPostLabShown) {
+                    expBox.classList.remove('hidden');
+                    const correctBtn = document.getElementById(`q${qIdx}-opt${item.correct}`);
+                    correctBtn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-950', 'font-semibold');
+                } else {
+                    expBox.classList.add('hidden');
+                }
+            });
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. คำถามสรุป 5 ข้อ (Summary Questions & Model Answers)
+        // ---------------------------------------------------------------------
+        const summaryQuestions = [
+            {
+                q: 'จงเขียนสูตรสำเร็จที่ใช้หาคำตอบของสมการกำลังสองตัวแปรเดียว $ax^2 + bx + c = 0$',
+                placeholder: 'พิมพ์สูตรสมการกำลังสองและเงื่อนไขของค่า a...',
+                answer: 'สูตรคือ <b>$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$</b> เมื่อ $a, b, c$ เป็นค่าคงตัว และ <b>$a \\neq 0$</b>'
+            },
+            {
+                q: 'สูตรสมการกำลังสองมีที่มามาจากการแก้สมการด้วยวิธีใด?',
+                placeholder: 'พิมพ์ชื่อวิธีการแก้สมการที่เป็นที่มาของสูตร...',
+                answer: 'มีที่มามาจากการแก้สมการรูปทั่วไป $ax^2 + bx + c = 0$ ด้วยวิธี <b>ทำเป็นกำลังสองสมบูรณ์ (Completing the Square)</b>'
+            },
+            {
+                q: 'จงใช้สูตรหาคำตอบของสมการ $2x^2 - 7x + 3 = 0$',
+                placeholder: 'พิมพ์ค่า a, b, c การแทนค่าในสูตร และคำตอบ...',
+                answer: 'ระบุค่า $a = 2, b = -7, c = 3$<br>แทนค่าในสูตร: $x = \\frac{-(-7) \\pm \\sqrt{(-7)^2 - 4(2)(3)}}{2(2)} = \\frac{7 \\pm \\sqrt{49 - 24}}{4} = \\frac{7 \\pm \\sqrt{25}}{4} = \\frac{7 \\pm 5}{4}$<br>แยกคำตอบได้เป็น $x = \\frac{7 + 5}{4} = \\frac{12}{4} = 3$ หรือ $x = \\frac{7 - 5}{4} = \\frac{2}{4} = \\frac{1}{2}$<br>ดังนั้น คำตอบของสมการคือ <b>$x = 3$ หรือ $x = \\frac{1}{2}$</b>'
+            },
+            {
+                q: 'จงใช้สูตรหาคำตอบของสมการ $x^2 + 2x - 4 = 0$',
+                placeholder: 'พิมพ์ค่า a, b, c การแทนค่าในสูตร และคำตอบ...',
+                answer: 'ระบุค่า $a = 1, b = 2, c = -4$<br>แทนค่าในสูตร: $x = \\frac{-2 \\pm \\sqrt{2^2 - 4(1)(-4)}}{2(1)} = \\frac{-2 \\pm \\sqrt{4 + 16}}{2} = \\frac{-2 \\pm \\sqrt{20}}{2}$<br>ถอดรากอย่างง่าย $\\sqrt{20} = 2\\sqrt{5}$ จะได้ $x = \\frac{-2 \\pm 2\\sqrt{5}}{2} = -1 \\pm \\sqrt{5}$<br>ดังนั้น คำตอบของสมการคือ <b>$x = -1 + \\sqrt{5}$ หรือ $x = -1 - \\sqrt{5}$</b>'
+            },
+            {
+                q: 'จงบอกจุดที่มักเกิดข้อผิดพลาดบ่อยที่สุดในการแทนค่าลงในสูตรสมการกำลังสองมา 2 ข้อ',
+                placeholder: 'พิมพ์ข้อควรระวังในการใช้สูตร 2 ข้อ...',
+                answer: '<b>ตัวอย่างคำตอบ (2 ข้อ):</b><br>1. <b>ลืมจัดสมการให้อยู่ในรูปทั่วไป ($= 0$)</b> ก่อนดึงค่า $a, b, c$ ทำให้เครื่องหมายของพจน์ที่ย้ายข้างผิด<br>2. <b>สับสนเครื่องหมายลบหน้า $b$ หรือในพจน์ $-4ac$</b> (เช่น เมื่อ $b$ ติดลบแล้วลืมเปลี่ยน $-b$ เป็นบวก) รวมถึงการตัดทอนตัวส่วน $2a$ เพียงพจน์เดียวโดยไม่หารตลอดทั้งตัวเศษ'
+            }
+        ];
+
+        function renderSummaryQuestions() {
+            const container = document.getElementById('summary-questions-container');
+            container.innerHTML = '';
+
+            summaryQuestions.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <h3 class="font-bold text-slate-900 text-base sm:text-lg leading-snug">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-indigo-600 text-white text-xs mr-1.5">${idx + 1}</span>
+                            ${item.q}
+                        </h3>
+                    </div>
+                    <div>
+                        <textarea rows="2" placeholder="${item.placeholder}" class="w-full p-3 rounded-xl bg-white border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm text-slate-700 transition-all"></textarea>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <button type="button" onclick="toggleSingleSummary(${idx})" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors shadow-sm">
+                            <i class="fa-solid fa-key"></i>
+                            <span>ดูแนวคำตอบ / เฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-${idx}" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-sm leading-relaxed animate-pop">
+                        <div class="font-bold text-emerald-800 mb-1"><i class="fa-solid fa-check-circle mr-1"></i> แนวคำตอบ:</div>
+                        <div>${item.answer}</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleSingleSummary(idx) {
+            const box = document.getElementById(`sum-ans-${idx}`);
+            box.classList.toggle('hidden');
+        }
+
+        function toggleAllSummaryAnswers() {
+            allSummaryShown = !allSummaryShown;
+            summaryQuestions.forEach((_, idx) => {
+                const box = document.getElementById(`sum-ans-${idx}`);
+                if (allSummaryShown) {
+                    box.classList.remove('hidden');
+                } else {
+                    box.classList.add('hidden');
+                }
+            });
+        }
+
+        // ---------------------------------------------------------------------
+        // 7. เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        // ---------------------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            renderPresetButtons();
+            runFormulaMachine();
+            renderPostLabQuiz();
+            renderSummaryQuestions();
+
+            // เรนเดอร์ KaTeX ทั้งหมดบนหน้าเว็บอย่างถูกต้อง 100%
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 3: การแก้สมการกำลังสองโดยวิธีทำเป็นกำลังสองสมบูรณ์</title>
+    
+    <!-- Google Fonts: Prompt & Sarabun สำหรับภาษาไทย และ JetBrains Mono สำหรับตัวเลข -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- KaTeX สำหรับเรนเดอร์สมการคณิตศาสตร์ที่คมชัดและแม่นยำ 100% -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* สไตล์เสริมสำหรับตัวแปรคณิตศาสตร์ใน HTML แบบไดนามิก */
+        .math-var {
+            font-family: 'Times New Roman', Times, serif;
+            font-style: italic;
+            font-weight: 700;
+        }
+        .math-expr {
+            font-family: 'Times New Roman', Times, serif;
+            letter-spacing: 0.02em;
+        }
+        .math-expr i {
+            font-style: italic;
+        }
+        .math-expr sup {
+            font-size: 0.72em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            top: -0.45em;
+        }
+
+        /* แอนิเมชันต่างๆ */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.45); }
+            50% { box-shadow: 0 0 0 8px rgba(251, 191, 36, 0); }
+        }
+        .pulse-hint {
+            animation: pulseGlow 1.8s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .geom-block {
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- แถบแจ้งเตือนแบบ Toast (ไม่ใช้ alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- HEADER: ความกว้างคงที่ max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+    <!-- ===================================================================== -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border-b border-indigo-800/50 shadow-lg">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-medium mb-3">
+                <i class="fa-solid fa-vector-square text-emerald-400"></i>
+                <span>บทเรียนคณิตศาสตร์ ม.3 • หน่วยการเรียนรู้สมการกำลังสองตัวแปรเดียว</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+                แผนที่ 3: การแก้สมการกำลังสองโดยวิธีทำเป็นกำลังสองสมบูรณ์
+            </h1>
+            <p class="mt-2 text-lg sm:text-xl text-indigo-200 font-medium">
+                รูปแบบกำลังสองสมบูรณ์: <span class="bg-white/10 px-3 py-1 rounded-lg border border-white/15 text-emerald-300 inline-block mt-1 sm:mt-0">$(x + k)^2 = d$</span>
+            </p>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN CONTENT: ความกว้างคงที่ max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 และ space-y-5 -->
+    <!-- ===================================================================== -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5">
+
+        <!-- ================================================================= -->
+        <!-- ส่วนที่ 1: จุดประสงค์การเรียนรู้ (Learning Objectives) -->
+        <!-- ================================================================= -->
+        <section aria-labelledby="sec-objectives" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg shrink-0">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ส่วนที่ 1 • เป้าหมายการเรียนรู้</span>
+                    <h2 id="sec-objectives" class="text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- ข้อที่ 1 -->
+                <div class="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200/70 hover:border-indigo-300 transition-colors">
+                    <div class="w-8 h-8 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        1
+                    </div>
+                    <p class="text-slate-700 leading-relaxed">
+                        นักเรียนสามารถ<strong class="text-indigo-900 font-semibold">จัดรูปพหุนามกำลังสอง</strong>ให้อยู่ในรูปกำลังสองสมบูรณ์ $(x + k)^2 = d$ ได้
+                    </p>
+                </div>
+
+                <!-- ข้อที่ 2 -->
+                <div class="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200/70 hover:border-emerald-300 transition-colors">
+                    <div class="w-8 h-8 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        2
+                    </div>
+                    <p class="text-slate-700 leading-relaxed">
+                        นักเรียนสามารถ<strong class="text-emerald-900 font-semibold">แก้สมการกำลังสองตัวแปรเดียว</strong>ที่ไม่สามารถแยกตัวประกอบเป็นจำนวนเต็มได้ โดยใช้วิธีทำเป็นกำลังสองสมบูรณ์
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ส่วนที่ 2: สรุปเนื้อหาสำคัญ (Concept Summary) -->
+        <!-- ================================================================= -->
+        <section aria-labelledby="sec-summary" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg shrink-0">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600">ส่วนที่ 2 • ทบทวนหลักการ</span>
+                    <h2 id="sec-summary" class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหาสำคัญ</h2>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <!-- การ์ดซ้าย: ที่มาและรูปแบบกำลังสองสมบูรณ์ (5 คอลัมน์) -->
+                <div class="lg:col-span-5 bg-gradient-to-br from-indigo-600 to-indigo-900 text-white rounded-2xl shadow-md p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-lg bg-white/15 text-indigo-100 text-xs font-semibold mb-3">
+                            ที่มาและรูปแบบกำลังสองสมบูรณ์
+                        </span>
+                        <h3 class="text-lg sm:text-xl font-bold text-white mb-2">
+                            ทำไมต้องทำเป็นกำลังสองสมบูรณ์?
+                        </h3>
+                        <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                            <strong class="text-amber-300">ที่มา:</strong> ใช้สำหรับสมการที่แยกตัวประกอบในระบบจำนวนเต็มได้ยากหรือไม่ได้ (เช่น คำตอบติดรากที่สอง)
+                        </p>
+                        <div class="bg-slate-950/40 border border-white/15 rounded-xl py-3 px-3 text-center my-3.5 overflow-x-auto">
+                            <span class="text-base sm:text-lg font-bold text-emerald-300">
+                                $$\left(x + \frac{b}{2}\right)^2 = x^2 + bx + \left(\frac{b}{2}\right)^2$$
+                            </span>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-white/15 text-xs text-indigo-200 leading-relaxed">
+                        <i class="fa-solid fa-key text-amber-300 mr-1"></i>
+                        <strong>หัวใจสำคัญ:</strong> พจน์ที่ต้องเติมให้เป็นกำลังสองสมบูรณ์คือ <strong>กำลังสองของครึ่งหนึ่งของสัมประสิทธิ์หน้า $x$</strong> หรือ $\left(\frac{b}{2}\right)^2$
+                    </div>
+                </div>
+
+                <!-- การ์ดขวา: ขั้นตอนการแก้สมการ 4 ขั้นตอน (7 คอลัมน์) -->
+                <div class="lg:col-span-7 bg-slate-50/70 rounded-2xl border border-slate-200/80 p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-semibold mb-3">
+                            ขั้นตอนการแก้สมการโดยวิธีทำเป็นกำลังสองสมบูรณ์ (4 ขั้นตอน)
+                        </span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1">
+                            <!-- ขั้นที่ 1 -->
+                            <div class="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-sm">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                <div class="text-sm text-slate-700 leading-relaxed">
+                                    <strong class="text-slate-900 block mb-0.5">ปรับสัมประสิทธิ์ $x^2$ เป็น $1$</strong>
+                                    นำค่าคงตัว $a$ หารตลอดทั้งสมการ (กรณี $a \neq 1$)
+                                </div>
+                            </div>
+                            <!-- ขั้นที่ 2 -->
+                            <div class="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-sm">
+                                <span class="w-7 h-7 rounded-lg bg-sky-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                <div class="text-sm text-slate-700 leading-relaxed">
+                                    <strong class="text-slate-900 block mb-0.5">ย้ายพจน์ค่าคงตัวไปฝั่งขวา</strong>
+                                    จัดให้อยู่ในรูป $x^2 + bx = c$
+                                </div>
+                            </div>
+                            <!-- ขั้นที่ 3 -->
+                            <div class="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-sm">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                <div class="text-sm text-slate-700 leading-relaxed">
+                                    <strong class="text-slate-900 block mb-0.5">บวก $\left(\frac{\text{สัมประสิทธิ์ของ } x}{2}\right)^2$</strong>
+                                    บวกค่านี้เข้าทั้งสองข้างของสมการเพื่อให้สมดุล
+                                </div>
+                            </div>
+                            <!-- ขั้นที่ 4 -->
+                            <div class="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-sm">
+                                <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                                <div class="text-sm text-slate-700 leading-relaxed">
+                                    <strong class="text-slate-900 block mb-0.5">ยุบเป็น $(x + k)^2$ แล้วถอดราก</strong>
+                                    ถอดรากที่สองทั้งสองข้าง <span class="text-rose-600 font-semibold">(อย่าลืมเครื่องหมาย $\pm$)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ส่วนที่ 3: โมเดลอินเทอร์แรกทีฟ "เติมเต็มจัตุรัสให้สมบูรณ์" -->
+        <!-- ================================================================= -->
+        <section aria-labelledby="sec-interactive" class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+            <!-- หัวข้อโมเดล -->
+            <div class="bg-slate-900 text-white p-5 sm:p-6 border-b border-slate-800">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1">
+                            <i class="fa-solid fa-border-all"></i> ส่วนที่ 3 • ห้องปฏิบัติการเรขาคณิตพีชคณิต
+                        </span>
+                        <h2 id="sec-interactive" class="text-xl sm:text-2xl font-bold">
+                            เติมเต็มจัตุรัสให้สมบูรณ์ (Completing the Square Visualizer)
+                        </h2>
+                        <p class="text-slate-300 text-sm mt-1">
+                            ผ่าครึ่งแท่ง $bx$ ลากหรือคลิกย้ายไปประกบจัตุรัส $x^2$ แล้วคำนวณพื้นที่ช่องว่างมุมขวาล่างเติมลงทั้งสองข้างของสมการ
+                        </p>
+                    </div>
+                    
+                    <!-- ตัวเลือกโจทย์สมการ -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs text-slate-400 mr-1">เลือกโจทย์:</span>
+                        <div id="problem-selector" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-5">
+                <!-- แถบแสดงสมการปัจจุบันแบบสมดุลซ้าย-ขวา -->
+                <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs text-indigo-300 uppercase tracking-wider font-semibold">สมการปัจจุบันที่กำลังจัดรูป:</span>
+                        <div id="live-equation-banner" class="math-expr text-2xl sm:text-3xl font-bold text-white mt-1">
+                            <i>x</i><sup>2</sup> + 6<i>x</i> = 7
+                        </div>
+                    </div>
+                    
+                    <!-- ตัวบ่งชี้ความคืบหน้า 3 ขั้นของโมเดล -->
+                    <div class="flex items-center gap-2 text-xs sm:text-sm">
+                        <span id="step-pill-1" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-semibold">1. ผ่าครึ่ง bx</span>
+                        <i class="fa-solid fa-chevron-right text-slate-600 text-xs"></i>
+                        <span id="step-pill-2" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 font-semibold">2. ประกบด้านข้าง/ล่าง</span>
+                        <i class="fa-solid fa-chevron-right text-slate-600 text-xs"></i>
+                        <span id="step-pill-3" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 font-semibold">3. เติมมุมขวาล่าง</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                    
+                    <!-- คอลัมน์ซ้าย: พื้นที่จำลองเรขาคณิต (7 คอลัมน์) -->
+                    <div class="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-5 flex flex-col justify-between space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">
+                                <i class="fa-solid fa-shapes text-indigo-600 mr-1"></i> กระดานจำลองพื้นที่เรขาคณิต
+                            </span>
+                            <button onclick="resetVisualizer()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-300 transition-colors flex items-center gap-1.5">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>เริ่มใหม่</span>
+                            </button>
+                        </div>
+
+                        <!-- เวทีเรขาคณิต (Geometric Stage) -->
+                        <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 flex flex-col items-center justify-center min-h-[340px] relative overflow-x-auto">
+                            
+                            <!-- สถานะที่ 1: ก่อนผ่าครึ่ง (x^2 ต่อติดกับ bx) -->
+                            <div id="stage-initial" class="flex flex-col items-center">
+                                <div class="flex items-end gap-2">
+                                    <!-- จัตุรัส x * x -->
+                                    <div class="flex flex-col items-center">
+                                        <span class="math-expr text-xs font-bold text-indigo-700 mb-1"><i>x</i></span>
+                                        <div class="flex items-center">
+                                            <span class="math-expr text-xs font-bold text-indigo-700 mr-1.5"><i>x</i></span>
+                                            <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-xl bg-indigo-600 text-white flex flex-col items-center justify-center shadow-md border-2 border-indigo-700">
+                                                <span class="math-expr text-2xl sm:text-3xl font-bold"><i>x</i><sup>2</sup></span>
+                                                <span class="text-[11px] text-indigo-200 mt-1">พื้นที่ = <span class="math-expr"><i>x</i><sup>2</sup></span></span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- แท่งผืนผ้า bx -->
+                                    <div class="flex flex-col items-center">
+                                        <span id="init-b-label" class="math-expr text-xs font-bold text-emerald-700 mb-1">6</span>
+                                        <div class="w-24 sm:w-28 h-36 sm:h-44 rounded-xl bg-emerald-500 text-white flex flex-col items-center justify-center shadow-md border-2 border-emerald-600 relative">
+                                            <span id="init-bx-label" class="math-expr text-xl sm:text-2xl font-bold">6<i>x</i></span>
+                                            <span class="text-[11px] text-emerald-100 mt-1">พื้นที่ = <span id="init-bx-sub" class="math-expr">6<i>x</i></span></span>
+                                            <!-- เส้นประแสดงแนวผ่าครึ่ง -->
+                                            <div class="absolute inset-y-2 left-1/2 border-l-2 border-dashed border-white/70"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-4 text-center">
+                                    กดปุ่ม <strong class="text-indigo-700">"ผ่าครึ่งแท่ง bx"</strong> ด้านขวา เพื่อแบ่งแท่งสีเขียวออกเป็น 2 ส่วนเท่าๆ กัน
+                                </p>
+                            </div>
+
+                            <!-- สถานะที่ 2 & 3: หลังผ่าครึ่ง (แสดงโครงสร้างจัตุรัสสมบูรณ์ที่มีช่องว่างมุมขวาล่าง) -->
+                            <div id="stage-split" class="hidden flex-col items-center animate-pop">
+                                <!-- ป้ายความยาวด้านบนรวม (x + b/2) -->
+                                <div class="mb-2 flex items-center gap-1.5">
+                                    <span class="text-xs text-slate-500 font-semibold">ความยาวด้านบน:</span>
+                                    <span id="top-total-dim" class="math-expr px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-800 font-bold text-sm border border-indigo-200">
+                                        <i>x</i> + 3
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <!-- ป้ายความสูงด้านซ้ายรวม (x + b/2) -->
+                                    <div class="flex flex-col items-end">
+                                        <span class="text-[11px] text-slate-500 font-semibold">ด้านซ้าย:</span>
+                                        <span id="left-total-dim" class="math-expr px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 font-bold text-sm border border-indigo-200">
+                                            <i>x</i> + 3
+                                        </span>
+                                    </div>
+
+                                    <!-- ตารางประกอบจัตุรัส 2x2 -->
+                                    <div class="grid grid-cols-[144px_76px] sm:grid-cols-[164px_86px] grid-rows-[144px_76px] sm:grid-rows-[164px_86px] gap-2 p-2.5 rounded-2xl bg-slate-100 border border-slate-300">
+                                        
+                                        <!-- ช่องบนซ้าย: จัตุรัส x^2 -->
+                                        <div class="rounded-xl bg-indigo-600 text-white flex flex-col items-center justify-center shadow-sm border-2 border-indigo-700">
+                                            <span class="math-expr text-2xl sm:text-3xl font-bold"><i>x</i><sup>2</sup></span>
+                                            <span class="text-[11px] text-indigo-200 mt-0.5"><span class="math-expr"><i>x</i> &times; <i>x</i></span></span>
+                                        </div>
+
+                                        <!-- ช่องบนขวา: ครึ่งแท่งขวา (b/2 * x) -->
+                                        <div id="slot-right"
+                                             ondragover="allowDrop(event)"
+                                             ondrop="dropPiece(event, 'right')"
+                                             onclick="placePieceByClick('right')"
+                                             class="geom-block cursor-pointer rounded-xl border-2 border-dashed border-emerald-400 bg-emerald-50/70 flex flex-col items-center justify-center text-center p-1 hover:bg-emerald-100/70">
+                                            <span class="text-[11px] font-bold text-emerald-700">วางชิ้นที่ 1 ที่นี่</span>
+                                            <span class="text-[10px] text-emerald-600">(คลิกหรือลากมาวาง)</span>
+                                        </div>
+
+                                        <!-- ช่องล่างซ้าย: ครึ่งแท่งล่าง (x * b/2) -->
+                                        <div id="slot-bottom"
+                                             ondragover="allowDrop(event)"
+                                             ondrop="dropPiece(event, 'bottom')"
+                                             onclick="placePieceByClick('bottom')"
+                                             class="geom-block cursor-pointer rounded-xl border-2 border-dashed border-emerald-400 bg-emerald-50/70 flex flex-col items-center justify-center text-center p-1 hover:bg-emerald-100/70">
+                                            <span class="text-[11px] font-bold text-emerald-700">วางชิ้นที่ 2 ที่นี่</span>
+                                            <span class="text-[10px] text-emerald-600">(คลิกหรือลากมาวาง)</span>
+                                        </div>
+
+                                        <!-- ช่องล่างขวา: ช่องว่างมุมขวาล่าง (b/2)^2 -->
+                                        <div id="slot-corner" class="geom-block rounded-xl border-2 border-dashed border-amber-400 bg-amber-50/80 flex flex-col items-center justify-center text-center p-1">
+                                            <span id="corner-dim-text" class="text-[11px] font-bold text-amber-800">3 &times; 3</span>
+                                            <span id="corner-area-text" class="text-xs font-extrabold text-amber-600 mt-0.5">พื้นที่ = ?</span>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ถาดชิ้นส่วนที่ถูกผ่าครึ่ง (แสดงเมื่อกดผ่าครึ่งแล้ว แต่ยังวางไม่ครบ) -->
+                        <div id="split-tray" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 animate-pop">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-emerald-900">
+                                    <i class="fa-solid fa-scissors mr-1"></i> ชิ้นส่วนที่ผ่าครึ่งแล้ว (ลากไปวาง หรือคลิกที่ชิ้นส่วนเพื่อประกบอัตโนมัติ):
+                                </span>
+                                <div id="tray-pieces" class="flex items-center gap-2">
+                                    <!-- ชิ้นส่วนถูกสร้างโดย JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- คอลัมน์ขวา: แผงควบคุมทีละขั้นตอน & สมการสมดุล (5 คอลัมน์) -->
+                    <div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl p-5 border border-slate-800 flex flex-col justify-between space-y-4">
+                        <div class="space-y-4">
+                            <div>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 text-xs font-semibold mb-1.5">
+                                    <i class="fa-solid fa-sliders"></i> แผงปฏิบัติการทีละขั้นตอน
+                                </span>
+                                <h3 class="text-lg font-bold text-white">สร้างรูปสี่เหลี่ยมจัตุรัสสมบูรณ์</h3>
+                            </div>
+
+                            <!-- ขั้นที่ 1: ปุ่มผ่าครึ่ง -->
+                            <div id="control-step-1" class="p-4 rounded-xl bg-slate-800/80 border border-slate-700 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-emerald-400">ขั้นที่ 1: แบ่งครึ่งสัมประสิทธิ์หน้า $x$</span>
+                                    <span id="half-b-badge" class="font-mono text-xs bg-slate-950 px-2 py-0.5 rounded text-slate-300">b = 6 → b/2 = 3</span>
+                                </div>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    ผ่าครึ่งแท่งสี่เหลี่ยมผืนผ้า <span id="ctrl-bx-text" class="math-expr font-bold text-emerald-300">6<i>x</i></span> ออกเป็นสองแท่งเท่าๆ กัน เพื่อนำไปประกบด้านขวาและด้านล่างของจัตุรัส <span class="math-expr"><i>x</i><sup>2</sup></span>
+                                </p>
+                                <button id="btn-split" onclick="splitBxBar()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-scissors"></i>
+                                    <span id="btn-split-label">ผ่าครึ่งแท่ง 6x ออกเป็นสองส่วน</span>
+                                </button>
+                            </div>
+
+                            <!-- ขั้นที่ 2: ประกบชิ้นส่วน -->
+                            <div id="control-step-2" class="hidden p-4 rounded-xl bg-slate-800/80 border border-slate-700 space-y-2.5 animate-pop">
+                                <div class="text-xs font-bold text-sky-400">ขั้นที่ 2: นำชิ้นส่วนประกบด้านข้างและด้านล่าง</div>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    ลากชิ้นส่วน <span id="ctrl-half-text" class="math-expr font-bold text-emerald-300">3<i>x</i></span> ทั้งสองชิ้นไปวางในช่องประด้านขวาและด้านล่างของจัตุรัส <span class="math-expr"><i>x</i><sup>2</sup></span> (หรือกดปุ่มด้านล่าง)
+                                </p>
+                                <button id="btn-auto-dock" onclick="autoDockBothPieces()" class="w-full py-2 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-magnet"></i>
+                                    <span>ประกบชิ้นส่วนทั้งสองเข้าที่</span>
+                                </button>
+                            </div>
+
+                            <!-- ขั้นที่ 3: คำนวณและเติมช่องว่างมุมขวาล่าง -->
+                            <div id="control-step-3" class="hidden p-4 rounded-xl bg-amber-500/10 border border-amber-400/40 space-y-3 animate-pop">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-amber-300">ขั้นที่ 3: เติมเต็มช่องว่างมุมขวาล่าง</span>
+                                    <span id="corner-formula-hint" class="font-mono text-xs text-amber-200">(b/2)² = 3²</span>
+                                </div>
+                                <p class="text-xs text-slate-200 leading-relaxed">
+                                    ช่องว่างมุมขวาล่างเป็นรูปสี่เหลี่ยมจัตุรัสขนาด <span id="ctrl-corner-dim" class="font-bold text-amber-300">3 &times; 3</span> มีพื้นที่เท่าใด? ป้อนตัวเลขเพื่อบวกเข้าทั้งสองข้างของสมการ:
+                                </p>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" id="input-corner-area" placeholder="พื้นที่ = ?" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-amber-400/60 text-white font-mono text-center text-base focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                    <button onclick="submitCornerArea()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm whitespace-nowrap transition-colors">
+                                        เติมทั้ง 2 ข้าง
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- กล่องสรุปคำตอบเมื่อเติมเต็มจัตุรัสสำเร็จ -->
+                            <div id="final-solution-box" class="hidden p-4 rounded-xl bg-emerald-950/80 border border-emerald-500/50 space-y-2 text-xs sm:text-sm animate-pop">
+                                <div class="font-bold text-emerald-300 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <span>จัตุรัสสมบูรณ์แล้ว! สรุปขั้นตอนการแก้สมการ:</span>
+                                </div>
+                                <div id="final-solution-steps" class="text-slate-200 space-y-1.5 leading-relaxed pt-1 border-t border-emerald-500/20">
+                                    <!-- แสดงรายละเอียดคำตอบ -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- แถบสมดุลตาชั่งสมการ -->
+                        <div class="pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex items-center gap-2">
+                            <i class="fa-solid fa-scale-balanced text-indigo-400"></i>
+                            <span>หลักสมดุล: เมื่อเติมพื้นที่ลงฝั่งซ้าย ต้องบวกค่าเท่ากันที่ฝั่งขวาเสมอ</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ส่วนที่ 4: คำถามหลังการทดลอง 5 ข้อ (Interactive Multiple Choice) -->
+        <!-- ================================================================= -->
+        <section aria-labelledby="sec-post-lab" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-clipboard-question"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-amber-600">ส่วนที่ 4 • ตรวจสอบความเข้าใจจากการทดลอง</span>
+                        <h2 id="sec-post-lab" class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                    </div>
+                </div>
+
+                <button onclick="toggleAllPostLabExplanations()" id="btn-toggle-all-exp" class="self-start sm:self-center px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs sm:text-sm border border-indigo-200 transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-eye"></i>
+                    <span>แสดงเฉลยละเอียดทั้งหมด</span>
+                </button>
+            </div>
+
+            <!-- รายการคำถาม 5 ข้อ -->
+            <div id="post-lab-quiz-container" class="space-y-4 mt-5"></div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ส่วนที่ 5: คำถามสรุป 5 ข้อ (Summary Questions & Model Answers) -->
+        <!-- ================================================================= -->
+        <section aria-labelledby="sec-conclusion" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-feather-pointed"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ส่วนที่ 5 • สรุปองค์ความรู้</span>
+                        <h2 id="sec-conclusion" class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุปบทเรียน (5 ข้อ)</h2>
+                    </div>
+                </div>
+                <button onclick="toggleAllSummaryAnswers()" id="btn-toggle-all-sum" class="self-start sm:self-center px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs sm:text-sm border border-emerald-200 transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-book-open-reader"></i>
+                    <span>เปิด/ปิด แนวคำตอบทั้งหมด</span>
+                </button>
+            </div>
+
+            <div id="summary-questions-container" class="space-y-4 mt-5"></div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER: ความกว้างคงที่ max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+    <!-- ===================================================================== -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-6">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+                <div class="flex items-center gap-2.5 text-slate-200 font-medium">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    <span>แผนที่ 3: การแก้สมการกำลังสองโดยวิธีทำเป็นกำลังสองสมบูรณ์ ($(x + k)^2 = d$)</span>
+                </div>
+                <p class="text-xs text-slate-400 text-center sm:text-right">
+                    สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • เชื่อมโยงพื้นที่เรขาคณิตสู่การแก้สมการอย่างเป็นระบบ
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC -->
+    <!-- ===================================================================== -->
+    <script>
+        // ---------------------------------------------------------------------
+        // 1. ข้อมูลโจทย์สำหรับโมเดล "เติมเต็มจัตุรัสให้สมบูรณ์"
+        // ---------------------------------------------------------------------
+        const squareProblems = [
+            {
+                id: 'sq1',
+                labelHtml: '<i>x</i><sup>2</sup> + 6<i>x</i> = 7',
+                b: 6,
+                rhs: 7,
+                halfB: 3,
+                cornerArea: 9,
+                finalRhs: 16, // 7 + 9 = 16
+                exactRootsHtml: '<i>x</i> = 1 หรือ <i>x</i> = -7',
+                stepsHtml: `
+                    <div>1) บวก <b>9</b> เข้าทั้งสองข้าง: <span class="math-expr"><i>x</i><sup>2</sup> + 6<i>x</i> + 9 = 7 + 9</span></div>
+                    <div>2) ยุบเป็นกำลังสองสมบูรณ์: <span class="math-expr">(<i>x</i> + 3)<sup>2</sup> = 16</span></div>
+                    <div>3) ถอดรากที่สอง: <span class="math-expr"><i>x</i> + 3 = &plusmn;4</span></div>
+                    <div>4) คำตอบคือ <span class="math-expr text-amber-300 font-bold"><i>x</i> = 1</span> หรือ <span class="math-expr text-amber-300 font-bold"><i>x</i> = -7</span></div>
+                `
+            },
+            {
+                id: 'sq2',
+                labelHtml: '<i>x</i><sup>2</sup> + 4<i>x</i> = 1',
+                b: 4,
+                rhs: 1,
+                halfB: 2,
+                cornerArea: 4,
+                finalRhs: 5, // 1 + 4 = 5 (ไม่สามารถแยกตัวประกอบเป็นจำนวนเต็มได้)
+                exactRootsHtml: '<i>x</i> = -2 + &radic;5 หรือ <i>x</i> = -2 - &radic;5',
+                stepsHtml: `
+                    <div>1) บวก <b>4</b> เข้าทั้งสองข้าง: <span class="math-expr"><i>x</i><sup>2</sup> + 4<i>x</i> + 4 = 1 + 4</span></div>
+                    <div>2) ยุบเป็นกำลังสองสมบูรณ์: <span class="math-expr">(<i>x</i> + 2)<sup>2</sup> = 5</span></div>
+                    <div>3) ถอดรากที่สอง: <span class="math-expr"><i>x</i> + 2 = &plusmn;&radic;5</span></div>
+                    <div>4) คำตอบคือ <span class="math-expr text-amber-300 font-bold"><i>x</i> = -2 + &radic;5</span> หรือ <span class="math-expr text-amber-300 font-bold"><i>x</i> = -2 - &radic;5</span></div>
+                `
+            },
+            {
+                id: 'sq3',
+                labelHtml: '<i>x</i><sup>2</sup> + 8<i>x</i> = 9',
+                b: 8,
+                rhs: 9,
+                halfB: 4,
+                cornerArea: 16,
+                finalRhs: 25, // 9 + 16 = 25
+                exactRootsHtml: '<i>x</i> = 1 หรือ <i>x</i> = -9',
+                stepsHtml: `
+                    <div>1) บวก <b>16</b> เข้าทั้งสองข้าง: <span class="math-expr"><i>x</i><sup>2</sup> + 8<i>x</i> + 16 = 9 + 16</span></div>
+                    <div>2) ยุบเป็นกำลังสองสมบูรณ์: <span class="math-expr">(<i>x</i> + 4)<sup>2</sup> = 25</span></div>
+                    <div>3) ถอดรากที่สอง: <span class="math-expr"><i>x</i> + 4 = &plusmn;5</span></div>
+                    <div>4) คำตอบคือ <span class="math-expr text-amber-300 font-bold"><i>x</i> = 1</span> หรือ <span class="math-expr text-amber-300 font-bold"><i>x</i> = -9</span></div>
+                `
+            },
+            {
+                id: 'sq4',
+                labelHtml: '<i>x</i><sup>2</sup> + 10<i>x</i> = -18',
+                b: 10,
+                rhs: -18,
+                halfB: 5,
+                cornerArea: 25,
+                finalRhs: 7, // -18 + 25 = 7
+                exactRootsHtml: '<i>x</i> = -5 + &radic;7 หรือ <i>x</i> = -5 - &radic;7',
+                stepsHtml: `
+                    <div>1) บวก <b>25</b> เข้าทั้งสองข้าง: <span class="math-expr"><i>x</i><sup>2</sup> + 10<i>x</i> + 25 = -18 + 25</span></div>
+                    <div>2) ยุบเป็นกำลังสองสมบูรณ์: <span class="math-expr">(<i>x</i> + 5)<sup>2</sup> = 7</span></div>
+                    <div>3) ถอดรากที่สอง: <span class="math-expr"><i>x</i> + 5 = &plusmn;&radic;7</span></div>
+                    <div>4) คำตอบคือ <span class="math-expr text-amber-300 font-bold"><i>x</i> = -5 + &radic;7</span> หรือ <span class="math-expr text-amber-300 font-bold"><i>x</i> = -5 - &radic;7</span></div>
+                `
+            }
+        ];
+
+        let currentProb = squareProblems[0];
+        let isSplitDone = false;
+        let dockedRight = false;
+        let dockedBottom = false;
+        let isCornerFilled = false;
+        let allPostLabShown = false;
+        let allSummaryShown = false;
+
+        // ---------------------------------------------------------------------
+        // 2. ระบบแจ้งเตือน Toast (ไม่ใช้ alert)
+        // ---------------------------------------------------------------------
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                error: 'bg-rose-600 text-white border-rose-500',
+                info: 'bg-slate-800 text-white border-slate-700'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium animate-pop ${styles[type] || styles.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+
+        // ---------------------------------------------------------------------
+        // 3. ระบบโมเดลเรขาคณิต "เติมเต็มจัตุรัสให้สมบูรณ์"
+        // ---------------------------------------------------------------------
+        function renderProblemSelector() {
+            const selector = document.getElementById('problem-selector');
+            selector.innerHTML = '';
+            squareProblems.forEach(p => {
+                const isActive = p.id === currentProb.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = isActive
+                    ? 'math-expr px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs sm:text-sm shadow-sm transition-all'
+                    : 'math-expr px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs sm:text-sm border border-slate-700 transition-all';
+                btn.innerHTML = p.labelHtml;
+                btn.onclick = () => selectProblem(p.id);
+                selector.appendChild(btn);
+            });
+        }
+
+        function selectProblem(probId) {
+            const found = squareProblems.find(p => p.id === probId);
+            if (!found) return;
+            currentProb = found;
+            resetVisualizer(false);
+            renderProblemSelector();
+        }
+
+        function resetVisualizer(notify = true) {
+            isSplitDone = false;
+            dockedRight = false;
+            dockedBottom = false;
+            isCornerFilled = false;
+
+            // อัปเดตป้ายสมการเริ่มต้น
+            document.getElementById('live-equation-banner').innerHTML = `<i>x</i><sup>2</sup> + ${currentProb.b}<i>x</i> = ${currentProb.rhs}`;
+            document.getElementById('init-b-label').textContent = currentProb.b;
+            document.getElementById('init-bx-label').innerHTML = `${currentProb.b}<i>x</i>`;
+            document.getElementById('init-bx-sub').innerHTML = `${currentProb.b}<i>x</i>`;
+
+            document.getElementById('half-b-badge').textContent = `b = ${currentProb.b} → b/2 = ${currentProb.halfB}`;
+            document.getElementById('ctrl-bx-text').innerHTML = `${currentProb.b}<i>x</i>`;
+            document.getElementById('btn-split-label').textContent = `ผ่าครึ่งแท่ง ${currentProb.b}x ออกเป็นสองส่วน`;
+
+            document.getElementById('top-total-dim').innerHTML = `<i>x</i> + ${currentProb.halfB}`;
+            document.getElementById('left-total-dim').innerHTML = `<i>x</i> + ${currentProb.halfB}`;
+            document.getElementById('ctrl-half-text').innerHTML = `${currentProb.halfB}<i>x</i>`;
+            document.getElementById('corner-formula-hint').textContent = `(b/2)² = ${currentProb.halfB}²`;
+            document.getElementById('ctrl-corner-dim').innerHTML = `${currentProb.halfB} &times; ${currentProb.halfB}`;
+            document.getElementById('corner-dim-text').innerHTML = `${currentProb.halfB} &times; ${currentProb.halfB}`;
+            document.getElementById('corner-area-text').textContent = 'พื้นที่ = ?';
+            document.getElementById('input-corner-area').value = '';
+
+            // สลับการแสดงผลเวที
+            document.getElementById('stage-initial').classList.remove('hidden');
+            document.getElementById('stage-split').classList.add('hidden');
+            document.getElementById('split-tray').classList.add('hidden');
+
+            // รีเซ็ตแผงควบคุมด้านขวา
+            document.getElementById('btn-split').disabled = false;
+            document.getElementById('btn-split').classList.remove('opacity-50', 'cursor-not-allowed');
+            document.getElementById('control-step-2').classList.add('hidden');
+            document.getElementById('control-step-3').classList.add('hidden');
+            document.getElementById('final-solution-box').classList.add('hidden');
+
+            // รีเซ็ตช่องสล็อต
+            resetSlotUI('right', 'วางชิ้นที่ 1 ที่นี่');
+            resetSlotUI('bottom', 'วางชิ้นที่ 2 ที่นี่');
+            const cornerSlot = document.getElementById('slot-corner');
+            cornerSlot.className = 'geom-block rounded-xl border-2 border-dashed border-amber-400 bg-amber-50/80 flex flex-col items-center justify-center text-center p-1';
+
+            updateStepPills(1);
+            if (notify) showToast('รีเซ็ตกระดานจำลองเรียบร้อยแล้ว', 'info');
+        }
+
+        function resetSlotUI(side, placeholderText) {
+            const slot = document.getElementById(`slot-${side}`);
+            slot.className = 'geom-block cursor-pointer rounded-xl border-2 border-dashed border-emerald-400 bg-emerald-50/70 flex flex-col items-center justify-center text-center p-1 hover:bg-emerald-100/70';
+            slot.innerHTML = `
+                <span class="text-[11px] font-bold text-emerald-700">${placeholderText}</span>
+                <span class="text-[10px] text-emerald-600">(คลิกหรือลากมาวาง)</span>
+            `;
+        }
+
+        function updateStepPills(activeStep) {
+            for (let i = 1; i <= 3; i++) {
+                const pill = document.getElementById(`step-pill-${i}`);
+                if (i < activeStep) {
+                    pill.className = 'px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-semibold';
+                } else if (i === activeStep) {
+                    pill.className = 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-semibold ring-2 ring-indigo-400';
+                } else {
+                    pill.className = 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 font-semibold';
+                }
+            }
+        }
+
+        function splitBxBar() {
+            if (isSplitDone) return;
+            isSplitDone = true;
+
+            document.getElementById('stage-initial').classList.add('hidden');
+            document.getElementById('stage-split').classList.remove('hidden');
+            document.getElementById('stage-split').classList.add('flex');
+
+            document.getElementById('btn-split').disabled = true;
+            document.getElementById('btn-split').classList.add('opacity-50', 'cursor-not-allowed');
+            document.getElementById('control-step-2').classList.remove('hidden');
+
+            renderTrayPieces();
+            updateStepPills(2);
+            showToast(`ผ่าครึ่ง ${currentProb.b}x ออกเป็น ${currentProb.halfB}x สองชิ้นเรียบร้อย!`, 'info');
+        }
+
+        function renderTrayPieces() {
+            const tray = document.getElementById('split-tray');
+            const trayPieces = document.getElementById('tray-pieces');
+            trayPieces.innerHTML = '';
+
+            if (dockedRight && dockedBottom) {
+                tray.classList.add('hidden');
+                return;
+            }
+
+            tray.classList.remove('hidden');
+
+            if (!dockedRight) {
+                const p1 = document.createElement('button');
+                p1.type = 'button';
+                p1.draggable = true;
+                p1.ondragstart = (e) => e.dataTransfer.setData('text/plain', 'piece1');
+                p1.onclick = () => placePieceByClick('right');
+                p1.className = 'math-expr px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-sm cursor-grab active:cursor-grabbing flex items-center gap-1.5';
+                p1.innerHTML = `<span>ชิ้นที่ 1: ${currentProb.halfB}<i>x</i></span><i class="fa-solid fa-arrow-right text-[10px]"></i>`;
+                trayPieces.appendChild(p1);
+            }
+
+            if (!dockedBottom) {
+                const p2 = document.createElement('button');
+                p2.type = 'button';
+                p2.draggable = true;
+                p2.ondragstart = (e) => e.dataTransfer.setData('text/plain', 'piece2');
+                p2.onclick = () => placePieceByClick('bottom');
+                p2.className = 'math-expr px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-sm cursor-grab active:cursor-grabbing flex items-center gap-1.5';
+                p2.innerHTML = `<span>ชิ้นที่ 2: ${currentProb.halfB}<i>x</i></span><i class="fa-solid fa-arrow-down text-[10px]"></i>`;
+                trayPieces.appendChild(p2);
+            }
+        }
+
+        function allowDrop(e) {
+            e.preventDefault();
+        }
+
+        function dropPiece(e, targetSide) {
+            e.preventDefault();
+            placePieceByClick(targetSide);
+        }
+
+        function placePieceByClick(targetSide) {
+            if (!isSplitDone) return;
+            if (targetSide === 'right' && !dockedRight) {
+                dockedRight = true;
+                fillSideSlot('right');
+            } else if (targetSide === 'bottom' && !dockedBottom) {
+                dockedBottom = true;
+                fillSideSlot('bottom');
+            }
+            renderTrayPieces();
+            checkBothPiecesDocked();
+        }
+
+        function autoDockBothPieces() {
+            if (!isSplitDone) return;
+            if (!dockedRight) {
+                dockedRight = true;
+                fillSideSlot('right');
+            }
+            if (!dockedBottom) {
+                dockedBottom = true;
+                fillSideSlot('bottom');
+            }
+            renderTrayPieces();
+            checkBothPiecesDocked();
+        }
+
+        function fillSideSlot(side) {
+            const slot = document.getElementById(`slot-${side}`);
+            slot.className = 'geom-block rounded-xl bg-emerald-500 text-white flex flex-col items-center justify-center shadow-sm border-2 border-emerald-600 animate-pop';
+            slot.innerHTML = `
+                <span class="math-expr text-lg sm:text-xl font-bold">${currentProb.halfB}<i>x</i></span>
+                <span class="text-[10px] text-emerald-100">${side === 'right' ? `${currentProb.halfB} &times; <i>x</i>` : `<i>x</i> &times; ${currentProb.halfB}`}</span>
+            `;
+        }
+
+        function checkBothPiecesDocked() {
+            if (dockedRight && dockedBottom) {
+                document.getElementById('control-step-2').classList.add('hidden');
+                document.getElementById('control-step-3').classList.remove('hidden');
+                document.getElementById('slot-corner').classList.add('pulse-hint');
+                updateStepPills(3);
+                showToast('ประกบครบ 2 ด้านแล้ว! คำนวณพื้นที่ช่องว่างมุมขวาล่างต่อได้เลย', 'info');
+            }
+        }
+
+        function submitCornerArea() {
+            if (!dockedRight || !dockedBottom) return;
+            const userVal = parseFloat(document.getElementById('input-corner-area').value);
+            const cornerSlot = document.getElementById('slot-corner');
+
+            if (userVal === currentProb.cornerArea) {
+                isCornerFilled = true;
+                cornerSlot.classList.remove('pulse-hint', 'border-dashed', 'border-amber-400', 'bg-amber-50/80');
+                cornerSlot.className = 'geom-block rounded-xl bg-amber-400 text-amber-950 flex flex-col items-center justify-center shadow-md border-2 border-amber-500 animate-pop';
+                cornerSlot.innerHTML = `
+                    <span class="font-mono text-xl sm:text-2xl font-extrabold">+${currentProb.cornerArea}</span>
+                    <span class="text-[10px] font-semibold">${currentProb.halfB} &times; ${currentProb.halfB}</span>
+                `;
+
+                // อัปเดตสมการด้านบนให้เห็นการบวกเข้าทั้งสองข้างและรูปกำลังสองสมบูรณ์
+                document.getElementById('live-equation-banner').innerHTML = `
+                    <i>x</i><sup>2</sup> + ${currentProb.b}<i>x</i> + <span class="text-amber-300">${currentProb.cornerArea}</span> = ${currentProb.rhs} + <span class="text-amber-300">${currentProb.cornerArea}</span>
+                    <span class="text-emerald-300 text-xl sm:text-2xl ml-2">&rArr; (<i>x</i> + ${currentProb.halfB})<sup>2</sup> = ${currentProb.finalRhs}</span>
+                `;
+
+                document.getElementById('control-step-3').classList.add('hidden');
+                const finalBox = document.getElementById('final-solution-box');
+                finalBox.classList.remove('hidden');
+                document.getElementById('final-solution-steps').innerHTML = currentProb.stepsHtml;
+
+                // เปลี่ยนสถานะป้ายครบทั้ง 3 ขั้นเป็นสีเขียว
+                for (let i = 1; i <= 3; i++) {
+                    document.getElementById(`step-pill-${i}`).className = 'px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-semibold';
+                }
+
+                showToast('ยอดเยี่ยม! เติมเต็มจัตุรัสสมบูรณ์และแก้สมการสำเร็จ!', 'success');
+            } else {
+                cornerSlot.classList.remove('animate-shake');
+                void cornerSlot.offsetWidth;
+                cornerSlot.classList.add('animate-shake');
+                showToast(`ยังไม่ถูกต้อง ลองคำนวณพื้นที่สี่เหลี่ยมจัตุรัสขนาด ${currentProb.halfB} × ${currentProb.halfB} อีกครั้ง`, 'error');
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. คำถามหลังการทดลอง 5 ข้อ (Interactive Multiple Choice)
+        // ---------------------------------------------------------------------
+        const postLabQuestions = [
+            {
+                q: 'เมื่อผ่าครึ่งพจน์ $6x$ ออกเป็นสองส่วนเท่าๆ กัน ช่องว่างมุมขวาล่างที่ต้องเติมให้เป็นสี่เหลี่ยมจัตุรัสสมบูรณ์มีพื้นที่เท่าใด?',
+                options: [
+                    '$3$ ตารางหน่วย',
+                    '$6$ ตารางหน่วย',
+                    '$9$ ตารางหน่วย',
+                    '$36$ ตารางหน่วย'
+                ],
+                correct: 2,
+                explanation: 'เมื่อผ่าครึ่ง $6x$ จะได้แท่งขนาด $3 \\times x$ สองแท่ง นำไปประกบด้านขวาและด้านล่าง ทำให้เกิดช่องว่างมุมขวาล่างเป็นรูปสี่เหลี่ยมจัตุรัสขนาด $3 \\times 3$ ซึ่งมีพื้นที่เท่ากับ $\\left(\\frac{6}{2}\\right)^2 = 3^2 = $ <b>$9$ ตารางหน่วย</b>'
+            },
+            {
+                q: 'เมื่อเติมพื้นที่ลงในฝั่งซ้ายของสมการแล้ว เหตุใดโมเดลจึงบังคับให้เราต้องบวกค่าเดียวกันนั้นเข้าที่ฝั่งขวาด้วย?',
+                options: [
+                    'เพื่อให้ฝั่งขวาเป็นเลขคู่เสมอ',
+                    'เพื่อรักษาสมบัติการเท่ากันของสมการให้ทั้งสองข้างสมดุลกัน',
+                    'เพื่อให้สัมประสิทธิ์หน้า $x^2$ เปลี่ยนเป็น $0$',
+                    'เพื่อให้สามารถตัดตัวแปร $x$ ทิ้งได้'
+                ],
+                correct: 1,
+                explanation: 'ตาม <b>สมบัติการเท่ากันของการบวก</b> เมื่อเราเพิ่มพื้นที่ $\\left(\\frac{b}{2}\\right)^2$ เข้าไปที่ฝั่งซ้ายของสมการ เราจำเป็นต้องบวกค่าเดียวกันเข้าที่ฝั่งขวาของสมการด้วย เพื่อให้ค่าของสมการทั้งสองข้างยังคงเท่ากัน (สมดุล)'
+            },
+            {
+                q: 'จากสมการ $(x + 3)^2 = 16$ เมื่อถอดรากที่สองทั้งสองข้าง จะได้สมการเชิงเส้นสองสมการคืออะไรบ้าง?',
+                options: [
+                    '$x + 3 = 16$ และ $x + 3 = -16$',
+                    '$x + 3 = 4$ และ $x - 3 = 4$',
+                    '$x + 3 = 4$ และ $x + 3 = -4$',
+                    '$x = 4$ และ $x = -4$'
+                ],
+                correct: 2,
+                explanation: 'จำนวนจริงที่ยกกำลังสองแล้วได้ $16$ มีสองจำนวนคือ $4$ และ $-4$ ดังนั้นเมื่อถอดรากที่สองทั้งสองข้างจะได้ $x + 3 = \\pm 4$ ซึ่งแยกออกเป็นสมการเชิงเส้น $2$ สมการคือ <b>$x + 3 = 4$ และ $x + 3 = -4$</b>'
+            },
+            {
+                q: 'หากฝั่งขวาหลังจากจัดรูปกำลังสองสมบูรณ์แล้วมีค่าติดลบ เช่น $(x - 2)^2 = -5$ นักเรียนคาดว่าจะเกิดอะไรขึ้นเมื่อถอดรากที่สอง?',
+                options: [
+                    'สมการนี้มีคำตอบเป็นจำนวนจริงบวกสองคำตอบ',
+                    'สมการนี้ไม่มีคำตอบในระบบจำนวนจริง เพราะกำลังสองของจำนวนจริงใดๆ ต้องมากกว่าหรือเท่ากับศูนย์เสมอ',
+                    'สามารถถอดรากที่สองได้เป็น $x - 2 = -\\sqrt{5}$',
+                    'ต้องนำ $-1$ คูณตลอดเพื่อให้ฝั่งซ้ายติดลบแทน'
+                ],
+                correct: 1,
+                explanation: 'สำหรับจำนวนจริง $x$ ใดๆ ค่าของ $(x - 2)^2 \\ge 0$ เสมอ จึงไม่มีจำนวนจริงใดที่ยกกำลังสองแล้วได้ $-5$ ดังนั้นสมการนี้จึง <b>ไม่มีคำตอบในระบบจำนวนจริง</b>'
+            },
+            {
+                q: 'หากสัมประสิทธิ์หน้า $x^2$ ไม่ใช่ $1$ เช่น $2x^2 + 8x - 10 = 0$ ขั้นตอนแรกสุดก่อนใช้โมเดลนี้ควรทำอย่างไร?',
+                options: [
+                    'นำ $2$ หารตลอดทั้งสมการ เพื่อให้สัมประสิทธิ์หน้า $x^2$ เป็น $1$ จะได้ $x^2 + 4x - 5 = 0$',
+                    'ผ่าครึ่ง $8x$ เป็น $4x$ แล้วบวก $16$ เข้าทั้งสองข้างทันที',
+                    'ย้าย $2x^2$ ไปไว้ฝั่งขวาของสมการ',
+                    'นำ $8$ หารตลอดทั้งสมการ'
+                ],
+                correct: 0,
+                explanation: 'รูปแบบกำลังสองสมบูรณ์ในโมเดลเริ่มต้นจากจัตุรัสขนาด $1x^2$ ดังนั้นหากสัมประสิทธิ์หน้า $x^2$ เป็น $a \\neq 1$ ขั้นตอนแรกสุดคือ <b>นำ $a$ (ในที่นี้คือ $2$) หารตลอดทั้งสมการ</b> ก่อนเสมอ'
+            }
+        ];
+
+        function renderPostLabQuiz() {
+            const container = document.getElementById('post-lab-quiz-container');
+            container.innerHTML = '';
+
+            postLabQuestions.forEach((item, qIdx) => {
+                const card = document.createElement('div');
+                card.className = 'p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/90 space-y-3';
+                
+                const optionsHtml = item.options.map((opt, oIdx) => `
+                    <button type="button" 
+                            onclick="selectPostLabOption(${qIdx}, ${oIdx})"
+                            id="q${qIdx}-opt${oIdx}"
+                            class="w-full text-left p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 transition-all flex items-center gap-3 text-sm sm:text-base">
+                        <span class="w-7 h-7 rounded-full border border-slate-300 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">
+                            ${['ก', 'ข', 'ค', 'ง'][oIdx]}
+                        </span>
+                        <span class="flex-1">${opt}</span>
+                    </button>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <h3 class="font-bold text-slate-900 text-base sm:text-lg leading-snug">
+                            <span class="text-indigo-600 mr-1">ข้อที่ ${qIdx + 1}.</span> ${item.q}
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
+                        ${optionsHtml}
+                    </div>
+                    <div id="q${qIdx}-exp" class="hidden mt-3 p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-sm leading-relaxed">
+                        <div class="font-bold text-indigo-800 mb-1"><i class="fa-solid fa-circle-info mr-1"></i> คำอธิบายเฉลย:</div>
+                        <div>${item.explanation}</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectPostLabOption(qIdx, selectedIdx) {
+            const item = postLabQuestions[qIdx];
+            const expBox = document.getElementById(`q${qIdx}-exp`);
+            expBox.classList.remove('hidden');
+
+            item.options.forEach((_, oIdx) => {
+                const btn = document.getElementById(`q${qIdx}-opt${oIdx}`);
+                btn.className = 'w-full text-left p-3 rounded-xl border transition-all flex items-center gap-3 text-sm sm:text-base';
+                
+                if (oIdx === item.correct) {
+                    btn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-950', 'font-semibold');
+                    btn.querySelector('span:first-child').className = 'w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0';
+                } else if (oIdx === selectedIdx && selectedIdx !== item.correct) {
+                    btn.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-950');
+                    btn.querySelector('span:first-child').className = 'w-7 h-7 rounded-full bg-rose-600 text-white font-bold text-xs flex items-center justify-center shrink-0';
+                } else {
+                    btn.classList.add('bg-white', 'border-slate-200', 'opacity-70');
+                }
+            });
+
+            if (selectedIdx === item.correct) {
+                showToast(`ข้อที่ ${qIdx + 1} ถูกต้อง!`, 'success');
+            } else {
+                showToast(`ข้อที่ ${qIdx + 1} ยังไม่ถูก ดูคำอธิบายด้านล่างได้เลย`, 'error');
+            }
+        }
+
+        function toggleAllPostLabExplanations() {
+            allPostLabShown = !allPostLabShown;
+            const btn = document.getElementById('btn-toggle-all-exp');
+            btn.innerHTML = allPostLabShown 
+                ? '<i class="fa-solid fa-eye-slash"></i><span>ซ่อนเฉลยละเอียดทั้งหมด</span>'
+                : '<i class="fa-solid fa-eye"></i><span>แสดงเฉลยละเอียดทั้งหมด</span>';
+
+            postLabQuestions.forEach((item, qIdx) => {
+                const expBox = document.getElementById(`q${qIdx}-exp`);
+                if (allPostLabShown) {
+                    expBox.classList.remove('hidden');
+                    const correctBtn = document.getElementById(`q${qIdx}-opt${item.correct}`);
+                    correctBtn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-950', 'font-semibold');
+                } else {
+                    expBox.classList.add('hidden');
+                }
+            });
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. คำถามสรุป 5 ข้อ (Summary Questions & Model Answers)
+        // ---------------------------------------------------------------------
+        const summaryQuestions = [
+            {
+                q: 'พจน์ที่ต้องบวกเพิ่มเข้าทั้งสองข้างของสมการ $x^2 + bx = c$ เพื่อให้ฝั่งซ้ายเป็นกำลังสองสมบูรณ์ คือพจน์ใด?',
+                placeholder: 'พิมพ์พจน์ที่ต้องบวกเพิ่มเข้าทั้งสองข้าง...',
+                answer: 'พจน์ที่ต้องบวกเพิ่มคือ <b>$\\left(\\frac{b}{2}\\right)^2$</b> (กำลังสองของครึ่งหนึ่งของสัมประสิทธิ์หน้า $x$) ซึ่งจะทำให้ฝั่งซ้ายยุบเป็น $\\left(x + \\frac{b}{2}\\right)^2$'
+            },
+            {
+                q: 'จงเติมพจน์ที่หายไปเพื่อให้เป็นกำลังสองสมบูรณ์: $x^2 - 10x + \\text{\\_\\_\\_} = (x - \\text{\\_\\_\\_})^2$',
+                placeholder: 'พิมพ์ตัวเลขที่เติมในช่องว่างทั้งสอง...',
+                answer: 'ครึ่งหนึ่งของ $-10$ คือ $-5$ และ $(-5)^2 = 25$<br>ดังนั้นเติม <b>$25$</b> และ <b>$5$</b> ตามลำดับ จะได้ <b>$x^2 - 10x + 25 = (x - 5)^2$</b>'
+            },
+            {
+                q: 'จงแก้สมการ $x^2 + 4x - 1 = 0$ โดยวิธีทำเป็นกำลังสองสมบูรณ์',
+                placeholder: 'พิมพ์ขั้นตอนการทำเป็นกำลังสองสมบูรณ์และคำตอบ...',
+                answer: '1) ย้าย $-1$ ไปฝั่งขวา: $x^2 + 4x = 1$<br>2) บวก $\\left(\\frac{4}{2}\\right)^2 = 4$ ทั้งสองข้าง: $x^2 + 4x + 4 = 1 + 4$<br>3) จัดรูปกำลังสองสมบูรณ์: $(x + 2)^2 = 5 \\Rightarrow x + 2 = \\pm\\sqrt{5}$<br>4) คำตอบของสมการคือ <b>$x = -2 + \\sqrt{5}$ หรือ $x = -2 - \\sqrt{5}$</b>'
+            },
+            {
+                q: 'จงแก้สมการ $x^2 - 6x + 2 = 0$ โดยวิธีทำเป็นกำลังสองสมบูรณ์',
+                placeholder: 'พิมพ์ขั้นตอนการทำเป็นกำลังสองสมบูรณ์และคำตอบ...',
+                answer: '1) ย้าย $2$ ไปฝั่งขวา: $x^2 - 6x = -2$<br>2) บวก $\\left(\\frac{-6}{2}\\right)^2 = 9$ ทั้งสองข้าง: $x^2 - 6x + 9 = -2 + 9$<br>3) จัดรูปกำลังสองสมบูรณ์: $(x - 3)^2 = 7 \\Rightarrow x - 3 = \\pm\\sqrt{7}$<br>4) คำตอบของสมการคือ <b>$x = 3 + \\sqrt{7}$ หรือ $x = 3 - \\sqrt{7}$</b>'
+            },
+            {
+                q: 'ข้อดีของการแก้สมการด้วยวิธีทำเป็นกำลังสองสมบูรณ์เมื่อเทียบกับการแยกตัวประกอบคืออะไร?',
+                placeholder: 'พิมพ์ข้อดีหรือความสำคัญของวิธีนี้...',
+                answer: '<b>ข้อดีสำคัญ:</b> สามารถใช้หาคำตอบของสมการกำลังสองตัวแปรเดียวได้<b>ทุกสมการที่มีคำตอบเป็นจำนวนจริง</b> แม้ว่าพหุนามนั้นจะไม่สามารถแยกตัวประกอบเป็นจำนวนเต็มได้ (เช่น คำตอบติดรากที่สองหรือเป็นทศนิยมไม่รู้จบ) นอกจากนี้ยังเป็นพื้นฐานสำคัญในการพิสูจน์ที่มาของ<b>สูตรกำลังสอง (Quadratic Formula)</b> ด้วย'
+            }
+        ];
+
+        function renderSummaryQuestions() {
+            const container = document.getElementById('summary-questions-container');
+            container.innerHTML = '';
+
+            summaryQuestions.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <h3 class="font-bold text-slate-900 text-base sm:text-lg leading-snug">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-indigo-600 text-white text-xs mr-1.5">${idx + 1}</span>
+                            ${item.q}
+                        </h3>
+                    </div>
+                    <div>
+                        <textarea rows="2" placeholder="${item.placeholder}" class="w-full p-3 rounded-xl bg-white border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm text-slate-700 transition-all"></textarea>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <button type="button" onclick="toggleSingleSummary(${idx})" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors shadow-sm">
+                            <i class="fa-solid fa-key"></i>
+                            <span>ดูแนวคำตอบ / เฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-${idx}" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-sm leading-relaxed animate-pop">
+                        <div class="font-bold text-emerald-800 mb-1"><i class="fa-solid fa-check-circle mr-1"></i> แนวคำตอบ:</div>
+                        <div>${item.answer}</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleSingleSummary(idx) {
+            const box = document.getElementById(`sum-ans-${idx}`);
+            box.classList.toggle('hidden');
+        }
+
+        function toggleAllSummaryAnswers() {
+            allSummaryShown = !allSummaryShown;
+            summaryQuestions.forEach((_, idx) => {
+                const box = document.getElementById(`sum-ans-${idx}`);
+                if (allSummaryShown) {
+                    box.classList.remove('hidden');
+                } else {
+                    box.classList.add('hidden');
+                }
+            });
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        // ---------------------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            renderProblemSelector();
+            resetVisualizer(false);
+            renderPostLabQuiz();
+            renderSummaryQuestions();
+
+            // เรนเดอร์ KaTeX ทั้งหมดบนหน้าเว็บอย่างถูกต้อง 100%
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        });
+    </script>
+</body>
+</html>

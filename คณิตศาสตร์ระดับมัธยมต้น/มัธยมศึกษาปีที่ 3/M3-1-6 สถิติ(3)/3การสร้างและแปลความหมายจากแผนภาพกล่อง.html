@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 3: การสร้างและแปลความหมายจากแผนภาพกล่อง</title>
+
+    <!-- Google Fonts: Prompt, Sarabun, and JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- KaTeX for accurate mathematical typesetting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+        onload="renderAllMath();"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        .katex {
+            font-size: 1.05em;
+        }
+        #builder-svg {
+            touch-action: none;
+            user-select: none;
+        }
+        .drag-handle {
+            cursor: ew-resize;
+            transition: r 0.12s ease;
+        }
+        .drag-handle:hover {
+            r: 10;
+        }
+        @keyframes popSort {
+            0% { transform: scale(0.92) translateY(4px); opacity: 0.5; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .sort-animate {
+            animation: popSort 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Header Section -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs sm:text-sm font-heading font-semibold mb-2">
+                        <i class="fa-solid fa-compass-drafting text-indigo-600"></i>
+                        <span>แผนที่การเรียนรู้ที่ 3 • สถิติและการวิเคราะห์ข้อมูล</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 tracking-tight">
+                        แผนที่ 3: การสร้างและแปลความหมายจากแผนภาพกล่อง
+                    </h1>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1.5">
+                        ฝึกคำนวณตำแหน่งควอร์ไทล์ สร้างแผนภาพกล่องบนเส้นจำนวนมาตรฐาน และวิเคราะห์การกระจายตัวพร้อมค่านอกเกณฑ์
+                    </p>
+                </div>
+                <nav class="flex flex-wrap gap-2 text-xs sm:text-sm font-heading shrink-0">
+                    <a href="#objectives" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-800 font-medium transition">1. จุดประสงค์</a>
+                    <a href="#summary" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-800 font-medium transition">2. สรุปเนื้อหา</a>
+                    <a href="#interactive-builder" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium shadow-sm transition">3. สตูดิโอสร้างกราฟ</a>
+                    <a href="#lab-questions" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-800 font-medium transition">4. คำถามหลังทดลอง</a>
+                    <a href="#summary-quiz" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-800 font-medium transition">5. คำถามสรุป</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 sm:space-y-10">
+
+        <!-- Toast Notification Box (Replaces alert) -->
+        <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-lg border border-slate-700 flex items-center gap-3 text-sm font-heading">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-indigo-400 text-base"></i>
+            <span id="toast-msg">ข้อความแจ้งเตือน</span>
+        </div>
+
+        <!-- Section 1: จุดประสงค์การเรียนรู้ -->
+        <section id="objectives" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 scroll-mt-32">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-bold shrink-0">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">1. จุดประสงค์การเรียนรู้</h2>
+                    <p class="text-slate-500 text-sm">เป้าหมายทักษะการคำนวณ การลงจุดบนสเกลมาตรฐาน และการแปลความหมายการกระจายข้อมูล</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3.5 hover:border-indigo-300 transition">
+                    <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                    <p class="text-slate-700 text-base leading-relaxed">
+                        คำนวณหาตำแหน่งและค่าของ<strong>ควอร์ไทล์</strong> ($Q_1, Q_2, Q_3$) จากชุดข้อมูลที่กำหนดให้ได้
+                    </p>
+                </div>
+                <div class="p-5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3.5 hover:border-emerald-300 transition">
+                    <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                    <p class="text-slate-700 text-base leading-relaxed">
+                        สร้าง<strong>แผนภาพกล่อง</strong>บนเส้นจำนวนที่มีมาตราส่วนถูกต้องได้
+                    </p>
+                </div>
+                <div class="p-5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3.5 hover:border-amber-300 transition">
+                    <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                    <p class="text-slate-700 text-base leading-relaxed">
+                        แปลความหมายลักษณะการกระจายของข้อมูล (<strong>สมมาตร เบ้ขวา เบ้ซ้าย</strong>) และตรวจสอบ<strong>ค่านอกเกณฑ์ (Outlier)</strong> เบื้องต้นได้
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: สรุปเนื้อหา -->
+        <section id="summary" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 scroll-mt-32">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg font-bold shrink-0">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">2. สรุปเนื้อหา</h2>
+                    <p class="text-slate-500 text-sm">ขั้นตอนการคำนวณสร้างแผนภาพกล่อง การแปลความหมายการกระจาย และเกณฑ์ค่านอกเกณฑ์</p>
+                </div>
+            </div>
+
+            <!-- 3-Step Creation Process -->
+            <div class="bg-gradient-to-r from-indigo-50/80 via-slate-50 to-emerald-50/50 border border-indigo-100 rounded-2xl p-5 sm:p-6 mb-6 space-y-4">
+                <h3 class="text-base sm:text-lg font-heading font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-stairs text-indigo-600"></i>
+                    <span>ขั้นตอนการสร้างแผนภาพกล่องจากข้อมูล $n$ ตัว:</span>
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-heading font-bold mb-2">
+                            ขั้นตอนที่ 1
+                        </div>
+                        <h4 class="font-heading font-bold text-slate-900 text-base mb-1">เรียงข้อมูลจากน้อยไปมาก</h4>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            จัดเรียงข้อมูลทั้งหมด $n$ ตัวจากค่าน้อยที่สุดไปหาค่ามากที่สุดเสมอ เพื่อกำหนดลำดับตำแหน่งที่ $1, 2, 3, \dots, n$
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-heading font-bold mb-2">
+                            ขั้นตอนที่ 2
+                        </div>
+                        <h4 class="font-heading font-bold text-slate-900 text-base mb-1">หาตำแหน่งของควอร์ไทล์ที่ $k$ ($k = 1, 2, 3$)</h4>
+                        <div class="text-sm font-bold text-indigo-900 bg-indigo-50/70 rounded-lg px-2.5 py-1.5 my-1.5 text-center">
+                            $$\text{ตำแหน่ง } Q_k = \frac{k(n + 1)}{4}$$
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            หากตำแหน่งเป็นทศนิยม ให้เทียบสัดส่วนระหว่างข้อมูลสองตัวที่อยู่ติดกัน: $x_i + d(x_{i+1} - x_i)$
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-heading font-bold mb-2">
+                            ขั้นตอนที่ 3
+                        </div>
+                        <h4 class="font-heading font-bold text-slate-900 text-base mb-1">ลงจุดบนเส้นจำนวนสเกลสม่ำเสมอ</h4>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            ระบุค่าทั้ง 5 ($\text{Min}, Q_1, Q_2, Q_3, \text{Max}$) แล้วเขียนลงบนเส้นจำนวนที่มี<strong>สเกลสม่ำเสมอ</strong> (ช่องห่างเท่ากันทุกหน่วย)
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interpretation & Outlier Rules Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left 7 cols: Distribution Shapes -->
+                <div class="lg:col-span-7 space-y-3">
+                    <h3 class="text-base font-heading font-semibold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-area text-emerald-600"></i>
+                        <span>การแปลความหมายลักษณะการกระจายของข้อมูล</span>
+                    </h3>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        <strong>การแปลความหมาย:</strong> หากกล่องและหนวดแมวซ้าย-ขวาสมดุลกัน แสดงว่าข้อมูลกระจาย<strong>สมมาตร</strong> หากฝั่งขวายาวกว่าฝั่งซ้ายมาก แสดงว่าข้อมูลกระจาย<strong>เบ้ขวา</strong> (มีค่าสูงโดด ๆ)
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                        <!-- Symmetric -->
+                        <div class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/40 space-y-2">
+                            <div class="text-xs font-heading font-bold text-emerald-800">1. การกระจายสมมาตร</div>
+                            <svg viewBox="0 0 140 36" class="w-full h-8">
+                                <line x1="12" y1="18" x2="42" y2="18" stroke="#059669" stroke-width="2"/>
+                                <line x1="98" y1="18" x2="128" y2="18" stroke="#059669" stroke-width="2"/>
+                                <rect x="42" y="7" width="56" height="22" fill="#a7f3d0" stroke="#047857" stroke-width="2"/>
+                                <line x1="70" y1="7" x2="70" y2="29" stroke="#064e3b" stroke-width="2.5"/>
+                            </svg>
+                            <p class="text-xs text-slate-600">กล่องซ้าย-ขวาและหนวดแมวทั้งสองข้างยาวใกล้เคียงกัน</p>
+                        </div>
+                        <!-- Right Skewed -->
+                        <div class="p-3.5 rounded-xl border border-rose-200 bg-rose-50/40 space-y-2">
+                            <div class="text-xs font-heading font-bold text-rose-800">2. การกระจายเบ้ขวา</div>
+                            <svg viewBox="0 0 140 36" class="w-full h-8">
+                                <line x1="10" y1="18" x2="22" y2="18" stroke="#e11d48" stroke-width="2"/>
+                                <line x1="66" y1="18" x2="132" y2="18" stroke="#e11d48" stroke-width="2"/>
+                                <rect x="22" y="7" width="44" height="22" fill="#fecdd3" stroke="#be123c" stroke-width="2"/>
+                                <line x1="36" y1="7" x2="36" y2="29" stroke="#881337" stroke-width="2.5"/>
+                            </svg>
+                            <p class="text-xs text-slate-600">ฝั่งขวายาวกว่าฝั่งซ้าย ข้อมูลส่วนใหญ่กระจุกฝั่งค่าน้อยและมีค่าสูงโดด ๆ</p>
+                        </div>
+                        <!-- Left Skewed -->
+                        <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/40 space-y-2">
+                            <div class="text-xs font-heading font-bold text-amber-800">3. การกระจายเบ้ซ้าย</div>
+                            <svg viewBox="0 0 140 36" class="w-full h-8">
+                                <line x1="8" y1="18" x2="74" y2="18" stroke="#d97706" stroke-width="2"/>
+                                <line x1="118" y1="18" x2="130" y2="18" stroke="#d97706" stroke-width="2"/>
+                                <rect x="74" y="7" width="44" height="22" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
+                                <line x1="104" y1="7" x2="104" y2="29" stroke="#78350f" stroke-width="2.5"/>
+                            </svg>
+                            <p class="text-xs text-slate-600">ฝั่งซ้ายยาวกว่าฝั่งขวา ข้อมูลส่วนใหญ่กระจุกฝั่งค่ามากและมีค่าต่ำโดด ๆ</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right 5 cols: Outlier Criterion -->
+                <div class="lg:col-span-5 space-y-3">
+                    <h3 class="text-base font-heading font-semibold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+                        <span>เกณฑ์ตรวจสอบค่านอกเกณฑ์ (Outlier) เบื้องต้น</span>
+                    </h3>
+                    <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/50 space-y-2.5">
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                            ค่านอกเกณฑ์คือข้อมูลที่มีค่าต่ำหรือสูงผิดปกติมาก ๆ เมื่อเทียบกับกลุ่มส่วนใหญ่ โดยใช้เกณฑ์ $1.5 \times IQR$ (เมื่อ $IQR = Q_3 - Q_1$):
+                        </p>
+                        <div class="grid grid-cols-1 gap-2 font-mono text-xs sm:text-sm">
+                            <div class="bg-white px-3 py-2 rounded-lg border border-amber-200 text-slate-800">
+                                <span class="font-heading font-bold text-amber-800">ขอบเขตล่าง:</span> $x < Q_1 - 1.5(IQR)$
+                            </div>
+                            <div class="bg-white px-3 py-2 rounded-lg border border-amber-200 text-slate-800">
+                                <span class="font-heading font-bold text-amber-800">ขอบเขตบน:</span> $x > Q_3 + 1.5(IQR)$
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-600">
+                            เมื่อแยกค่านอกเกณฑ์ออกเป็นจุดเดี่ยว ปลายหนวดแมวจะหดเข้ามาหยุดที่ข้อมูลต่ำสุดและสูงสุดที่ไม่ใช่ค่านอกเกณฑ์
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: โมเดลอินเทอร์แอกทีฟ -->
+        <section id="interactive-builder" class="bg-white rounded-2xl border-2 border-indigo-200 shadow-md overflow-hidden scroll-mt-32">
+            <!-- Studio Header -->
+            <div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-indigo-900 text-white p-6 sm:p-8">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/25 border border-indigo-400/30 text-indigo-200 text-xs font-heading font-medium mb-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
+                            <span>3. โมเดลอินเทอร์แอกทีฟ (Interactive Studio)</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">
+                            สตูดิโอสร้างแผนภาพกล่องทีละขั้น (Step-by-Step Box Plot Builder)
+                        </h2>
+                        <p class="text-indigo-200 text-sm mt-1">
+                            ฝึกสร้างแผนภาพกล่องด้วยตนเองตั้งแต่เรียงลำดับข้อมูล เลือกตำแหน่งควอร์ไทล์ จนถึงลากจุดทั้ง 5 ลงบนเส้นจำนวน
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 bg-white/10 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-white/15 shrink-0">
+                        <div class="text-right">
+                            <div class="text-[11px] text-indigo-200">จำนวนข้อมูล ($n$)</div>
+                            <div class="font-mono text-lg font-bold text-white"><span id="studio-n">9</span> ตัว</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-6">
+                <!-- Step 0: Dataset Selection / Custom Input -->
+                <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs sm:text-sm font-heading font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs flex items-center justify-center">0</span>
+                            <span>เลือกชุดข้อมูลทดลอง หรือป้อนชุดข้อมูลดิบของคุณเอง:</span>
+                        </span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" data-preset="quiz1" class="studio-preset-btn px-3 py-1.5 rounded-lg bg-indigo-600 text-white border border-indigo-600 text-xs font-heading font-semibold shadow-sm transition">
+                                ชุดโจทย์ข้อ 1 (9 ตัว)
+                            </button>
+                            <button type="button" data-preset="eleven" class="studio-preset-btn px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-50 text-slate-700 border border-slate-300 text-xs font-heading font-medium transition">
+                                ชุดข้อมูล 11 ตัว (ตำแหน่งลงตัว)
+                            </button>
+                            <button type="button" data-preset="outlierRight" class="studio-preset-btn px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-slate-700 border border-slate-300 text-xs font-heading font-medium transition">
+                                ชุดเบ้ขวา + ค่านอกเกณฑ์ (Outlier)
+                            </button>
+                            <button type="button" data-preset="symmetric" class="studio-preset-btn px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 text-xs font-heading font-medium transition">
+                                ชุดข้อมูลสมมาตร (9 ตัว)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="studio-raw-input" value="14, 8, 22, 19, 10, 25, 16, 12, 20"
+                            class="flex-1 font-mono text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            placeholder="ป้อนจำนวนเต็ม 5 ถึง 15 ตัว (ช่วง 0–40) คั่นด้วยจุลภาค เช่น 14, 8, 22, 19, 10, 25, 16, 12, 20">
+                        <button type="button" id="studio-load-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-heading font-medium text-xs sm:text-sm transition shrink-0">
+                            <i class="fa-solid fa-play mr-1.5"></i>เริ่มสร้างใหม่
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 1: Sort Data Interactive Bar -->
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0">1</span>
+                            <div>
+                                <h3 class="text-base font-heading font-bold text-slate-900">ขั้นที่ 1: เรียงลำดับข้อมูลจากน้อยไปมาก</h3>
+                                <p class="text-xs text-slate-500" id="step1-status-text">ข้อมูลด้านล่างยังไม่ได้เรียงลำดับ กดปุ่มเพื่อจัดเรียงและแสดงเลขตำแหน่งที่ $1$ ถึง $n$</p>
+                            </div>
+                        </div>
+                        <button type="button" id="btn-sort-data" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold text-xs sm:text-sm shadow-sm transition flex items-center gap-2 self-start sm:self-auto">
+                            <i class="fa-solid fa-arrow-down-1-9"></i>
+                            <span>เรียงข้อมูลจากน้อยไปมาก</span>
+                        </button>
+                    </div>
+
+                    <!-- Data Tiles Container -->
+                    <div id="data-tiles-container" class="flex flex-wrap items-center gap-2.5 pt-1">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Step 2: Select Quartile Positions on Sorted Row -->
+                <div id="step2-panel" class="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 transition-opacity">
+                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0">2</span>
+                            <div>
+                                <h3 class="text-base font-heading font-bold text-slate-900">ขั้นที่ 2: คลิกเลือกตำแหน่งของ $Q_1, Q_2, Q_3$ บนแถวตัวเลขที่เรียงแล้ว</h3>
+                                <p class="text-xs text-slate-500">เลือกปุ่มควอร์ไทล์ด้านขวา แล้วคลิกที่การ์ดตัวเลขในขั้นที่ 1 (หากตำแหน่งลงท้ายด้วย $.5$ ระบบจะจับคู่ตัวเลขติดกันให้อัตโนมัติ)</p>
+                            </div>
+                        </div>
+
+                        <!-- Active Quartile Selector Tabs -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" data-qtarget="q1" class="q-target-btn px-3 py-1.5 rounded-lg bg-cyan-600 text-white font-heading font-bold text-xs shadow-sm transition">
+                                เลือกตำแหน่ง $Q_1$
+                            </button>
+                            <button type="button" data-qtarget="q2" class="q-target-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 border border-slate-300 font-heading font-bold text-xs transition">
+                                เลือกตำแหน่ง $Q_2$
+                            </button>
+                            <button type="button" data-qtarget="q3" class="q-target-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-violet-50 text-slate-700 border border-slate-300 font-heading font-bold text-xs transition">
+                                เลือกตำแหน่ง $Q_3$
+                            </button>
+                            <button type="button" id="btn-auto-quartiles" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-heading font-semibold text-xs transition">
+                                <i class="fa-solid fa-bolt mr-1"></i>เฉลยตำแหน่งอัตโนมัติ
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quartile Formula & Live Calculation Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                        <!-- Q1 Card -->
+                        <div id="q1-calc-card" class="p-4 rounded-xl border-2 border-cyan-300 bg-cyan-50/40 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-heading font-bold text-cyan-800">ควอร์ไทล์ที่ 1 ($Q_1$)</span>
+                                <span id="q1-badge" class="px-2 py-0.5 rounded bg-white border border-cyan-200 font-mono text-[11px] font-bold text-cyan-700">ยังไม่เลือก</span>
+                            </div>
+                            <div id="q1-formula-text" class="text-xs text-slate-700 font-mono">
+                                ตำแหน่ง Q₁ = 1(n+1)/4
+                            </div>
+                            <div id="q1-value-text" class="text-sm font-heading font-bold text-slate-900">
+                                ค่าที่เลือก: —
+                            </div>
+                        </div>
+
+                        <!-- Q2 Card -->
+                        <div id="q2-calc-card" class="p-4 rounded-xl border border-slate-200 bg-indigo-50/30 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-heading font-bold text-indigo-800">ควอร์ไทล์ที่ 2 ($Q_2$)</span>
+                                <span id="q2-badge" class="px-2 py-0.5 rounded bg-white border border-indigo-200 font-mono text-[11px] font-bold text-indigo-700">ยังไม่เลือก</span>
+                            </div>
+                            <div id="q2-formula-text" class="text-xs text-slate-700 font-mono">
+                                ตำแหน่ง Q₂ = 2(n+1)/4
+                            </div>
+                            <div id="q2-value-text" class="text-sm font-heading font-bold text-slate-900">
+                                ค่าที่เลือก: —
+                            </div>
+                        </div>
+
+                        <!-- Q3 Card -->
+                        <div id="q3-calc-card" class="p-4 rounded-xl border border-slate-200 bg-violet-50/30 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-heading font-bold text-violet-800">ควอร์ไทล์ที่ 3 ($Q_3$)</span>
+                                <span id="q3-badge" class="px-2 py-0.5 rounded bg-white border border-violet-200 font-mono text-[11px] font-bold text-violet-700">ยังไม่เลือก</span>
+                            </div>
+                            <div id="q3-formula-text" class="text-xs text-slate-700 font-mono">
+                                ตำแหน่ง Q₃ = 3(n+1)/4
+                            </div>
+                            <div id="q3-value-text" class="text-sm font-heading font-bold text-slate-900">
+                                ค่าที่เลือก: —
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Drag & Drop 5 Points on Scaled Number Line -->
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0">3</span>
+                            <div>
+                                <h3 class="text-base font-heading font-bold text-slate-900">ขั้นที่ 3: ลากจุดทั้ง 5 ลงบนเส้นจำนวนเพื่อวาดแผนภาพกล่อง</h3>
+                                <p class="text-xs text-slate-500">ลากหมุดกลมด้านล่าง ($\text{Min}, Q_1, Q_2, Q_3, \text{Max}$) ไปยังตำแหน่งที่ถูกต้องบนเส้นจำนวน แล้วกด <strong>"ตรวจคำตอบ"</strong></p>
+                            </div>
+                        </div>
+
+                        <!-- Action & Outlier Controls -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <!-- Outlier Toggle Switch -->
+                            <button type="button" id="btn-toggle-outliers" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-700 border border-slate-300 font-heading font-semibold text-xs transition flex items-center gap-2">
+                                <i id="outlier-toggle-icon" class="fa-solid fa-toggle-off text-slate-400 text-base"></i>
+                                <span>โหมดค่านอกเกณฑ์ (Outliers): <strong id="outlier-toggle-label">ปิด</strong></span>
+                            </button>
+
+                            <button type="button" id="btn-check-boxplot" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-check"></i>
+                                <span>ตรวจคำตอบ</span>
+                            </button>
+
+                            <button type="button" id="btn-snap-correct" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-heading font-medium text-xs transition" title="จัดวางหมุดทั้ง 5 ไปยังตำแหน่งที่ถูกต้องทันที">
+                                <i class="fa-solid fa-magnet mr-1"></i>วางจุดเฉลย
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Interactive SVG Number Line & Box Plot Canvas -->
+                    <div class="w-full overflow-x-auto">
+                        <div class="min-w-[700px]">
+                            <svg id="builder-svg" viewBox="0 0 860 280" class="w-full h-auto block rounded-xl bg-slate-50/80 border border-slate-200">
+                                <!-- Background Scale Grid -->
+                                <g id="builder-grid-layer"></g>
+
+                                <!-- Outlier Fence & Points Layer (Shown when Outlier Mode ON) -->
+                                <g id="builder-outlier-layer"></g>
+
+                                <!-- Dynamic Box Plot Drawn from User's 5 Handles -->
+                                <g id="builder-box-layer"></g>
+
+                                <!-- Number Line Axis -->
+                                <g id="builder-axis-layer"></g>
+
+                                <!-- 5 Draggable Handles on Number Line -->
+                                <g id="builder-handles-layer"></g>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Live Feedback & Distribution Diagnosis Banner -->
+                    <div id="builder-feedback-box" class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="text-xs font-heading font-bold text-slate-500 uppercase">ค่าตำแหน่งหมุดของคุณปัจจุบัน:</div>
+                            <div id="user-pins-readout" class="font-mono text-xs sm:text-sm font-semibold text-slate-800">
+                                Min = 5.0 | Q₁ = 10.0 | Q₂ = 15.0 | Q₃ = 20.0 | Max = 25.0
+                            </div>
+                        </div>
+                        <div id="shape-diagnosis-badge" class="px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs sm:text-sm font-heading font-semibold shrink-0">
+                            <i class="fa-solid fa-chart-simple mr-1.5 text-indigo-600"></i>
+                            <span id="shape-diagnosis-text">ลักษณะการกระจาย: รอการตรวจสอบ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: คำถามหลังการทดลอง (5 ข้อ) -->
+        <section id="lab-questions" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 scroll-mt-32">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg font-bold shrink-0">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">4. คำถามหลังการทดลอง (5 ข้อ)</h2>
+                        <p class="text-slate-500 text-sm">ชวนคิดวิเคราะห์ขั้นตอนการสร้างแผนภาพกล่องและการแปลผลค่านอกเกณฑ์ (คลิกปุ่มเพื่อดูแนวคำตอบ)</p>
+                    </div>
+                </div>
+                <button type="button" id="toggle-all-lab-btn" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-heading font-semibold transition">
+                    <i class="fa-solid fa-eye mr-1.5"></i>เปิด/ปิด แนวคำตอบทั้งหมด
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Lab Q1 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="p-4 sm:p-5 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <p class="font-medium text-slate-800 text-base">
+                                ขั้นตอนแรกสุดที่ขาดไม่ได้ก่อนการคำนวณหาตำแหน่งควอร์ไทล์คืออะไร?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleAnswer('lab-ans-1', this)" class="px-3.5 py-2 rounded-lg bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 text-xs font-heading font-semibold shrink-0 transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="lab-ans-1" class="hidden p-4 sm:p-5 bg-amber-50/40 border-t border-amber-100 text-slate-700 text-sm sm:text-base leading-relaxed">
+                        <strong class="text-amber-800">แนวคำตอบ:</strong> <strong>การเรียงลำดับข้อมูลทั้งหมดจากน้อยไปมาก</strong> เพราะควอร์ไทล์เป็นค่าที่บอกตำแหน่งเชิงลำดับ หากไม่เรียงข้อมูลก่อนจะคำนวณได้ค่าที่ผิดพลาดทันที
+                    </div>
+                </div>
+
+                <!-- Lab Q2 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="p-4 sm:p-5 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <p class="font-medium text-slate-800 text-base">
+                                เมื่อมีข้อมูลทั้งหมด $11$ ตัว ตำแหน่งของ $Q_1, Q_2$ และ $Q_3$ อยู่ที่ข้อมูลตัวที่เท่าใดตามลำดับ?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleAnswer('lab-ans-2', this)" class="px-3.5 py-2 rounded-lg bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 text-xs font-heading font-semibold shrink-0 transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="lab-ans-2" class="hidden p-4 sm:p-5 bg-amber-50/40 border-t border-amber-100 text-slate-700 text-sm sm:text-base space-y-1 leading-relaxed">
+                        <strong class="text-amber-800">แนวคำตอบ:</strong> ใช้สูตร $\text{ตำแหน่ง } Q_k = \dfrac{k(11 + 1)}{4} = \dfrac{12k}{4} = 3k$
+                        <p>ดังนั้น ตำแหน่งของ $Q_1, Q_2$ และ $Q_3$ อยู่ที่ <strong>ข้อมูลตัวที่ $3$, ตัวที่ $6$ และตัวที่ $9$</strong> ตามลำดับ</p>
+                    </div>
+                </div>
+
+                <!-- Lab Q3 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="p-4 sm:p-5 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <p class="font-medium text-slate-800 text-base">
+                                หากคำนวณตำแหน่ง $Q_1$ ได้เป็น $3.25$ วิธีการหาค่า $Q_1$ จากข้อมูลตัวที่ $3$ และตัวที่ $4$ ทำอย่างไร?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleAnswer('lab-ans-3', this)" class="px-3.5 py-2 rounded-lg bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 text-xs font-heading font-semibold shrink-0 transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="lab-ans-3" class="hidden p-4 sm:p-5 bg-amber-50/40 border-t border-amber-100 text-slate-700 text-sm sm:text-base leading-relaxed">
+                        <strong class="text-amber-800">แนวคำตอบ:</strong> นำค่าของ<strong>ข้อมูลตัวที่ $3$</strong> บวกกับ <strong>$0.25$ เท่าของผลต่างระหว่างข้อมูลตัวที่ $4$ กับตัวที่ $3$</strong> นั่นคือ:
+                        $$Q_1 = x_3 + 0.25(x_4 - x_3)$$
+                    </div>
+                </div>
+
+                <!-- Lab Q4 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="p-4 sm:p-5 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <p class="font-medium text-slate-800 text-base">
+                                เมื่อเปิดโหมด "ค่านอกเกณฑ์ (Outliers)" ข้อมูลที่มีค่าสูงหรือต่ำผิดปกติมาก ๆ จะถูกแสดงผลบนแผนภาพกล่องอย่างไร?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleAnswer('lab-ans-4', this)" class="px-3.5 py-2 rounded-lg bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 text-xs font-heading font-semibold shrink-0 transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="lab-ans-4" class="hidden p-4 sm:p-5 bg-amber-50/40 border-t border-amber-100 text-slate-700 text-sm sm:text-base leading-relaxed">
+                        <strong class="text-amber-800">แนวคำตอบ:</strong> ข้อมูลที่อยู่นอกช่วง $[Q_1 - 1.5(IQR),\, Q_3 + 1.5(IQR)]$ จะถูกแยกออกมาแสดงเป็น<strong>จุดเดี่ยว (เช่น วงกลมหรือดอกจัน)</strong> อยู่นอกปลายเส้นหนวดแมว ส่วนเส้นหนวดแมวจะลากไปสิ้นสุดแค่ข้อมูลต่ำสุดหรือสูงสุดที่ยังอยู่ในเกณฑ์ปกติเท่านั้น
+                    </div>
+                </div>
+
+                <!-- Lab Q5 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="p-4 sm:p-5 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                            <p class="font-medium text-slate-800 text-base">
+                                ลักษณะของแผนภาพกล่องแบบใดที่บ่งบอกว่าข้อมูลส่วนใหญ่ไปกระจุกตัวอยู่ทางฝั่งค่าน้อย?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleAnswer('lab-ans-5', this)" class="px-3.5 py-2 rounded-lg bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 text-xs font-heading font-semibold shrink-0 transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="lab-ans-5" class="hidden p-4 sm:p-5 bg-amber-50/40 border-t border-amber-100 text-slate-700 text-sm sm:text-base leading-relaxed">
+                        <strong class="text-amber-800">แนวคำตอบ:</strong> แผนภาพกล่องที่มีลักษณะ<strong>เบ้ขวา</strong> กล่าวคือ ส่วนของกล่องฝั่งซ้าย ($Q_1$ ถึง $Q_2$) และหนวดแมวซ้าย<strong>สั้น</strong> (เส้นมัธยฐาน $Q_2$ ค่อนไปทางซ้ายของกล่อง) ในขณะที่ส่วนฝั่งขวายาวเหยียดออกไปทางค่ามาก
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: คำถามสรุป (5 ข้อ) -->
+        <section id="summary-quiz" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 scroll-mt-32">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg font-bold shrink-0">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">5. คำถามสรุป (5 ข้อ)</h2>
+                        <p class="text-slate-500 text-sm">แบบฝึกหัดแสดงวิธีทำหาค่าควอร์ไทล์และแปลความหมายแผนภาพกล่องครบทุกขั้นตอน</p>
+                    </div>
+                </div>
+                <button type="button" id="toggle-all-sum-btn" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-heading font-semibold transition">
+                    <i class="fa-solid fa-eye mr-1.5"></i>เปิด/ปิด เฉลยละเอียดทั้งหมด
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Sum Q1 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="p-4 sm:p-5 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <p class="font-medium text-slate-800 text-base">
+                                จงหาค่า $Q_1, Q_2$ และ $Q_3$ ของชุดข้อมูล: $14, 8, 22, 19, 10, 25, 16, 12, 20$?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleAnswer('sum-ans-1', this)" class="px-3.5 py-2 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 text-xs font-heading font-semibold shrink-0 transition">
+                            แสดงวิธีทำและเฉลย
+                        </button>
+                    </div>
+                    <div id="sum-ans-1" class="hidden p-4 sm:p-5 bg-emerald-50/40 border-t border-emerald-100 text-slate-700 text-sm sm:text-base space-y-1.5 leading-relaxed">
+                        <div class="font-heading font-semibold text-emerald-800">วิธีทำและคำตอบ ($n = 9$):</div>
+                        <p><strong>1. เรียงข้อมูลจากน้อยไปมาก:</strong> $8, 10, 12, 14, 16, 19, 20, 22, 25$</p>
+                        <ul class="list-disc list-inside space-y-1 ml-1">
+                            <li><strong>หา $Q_1$:</strong> ตำแหน่งที่ $\dfrac{1(9 + 1)}{4} = 2.5$ (กึ่งกลางระหว่างตัวที่ $2$ คือ $10$ กับตัวที่ $3$ คือ $12$) $\Rightarrow Q_1 = \dfrac{10 + 12}{2} = \mathbf{11}$</li>
+                            <li><strong>หา $Q_2$:</strong> ตำแหน่งที่ $\dfrac{2(9 + 1)}{4} = 5$ (ตรงกับข้อมูลตัวที่ $5$) $\Rightarrow Q_2 = \mathbf{16}$</li>
+                            <li><strong>หา $Q_3$:</strong> ตำแหน่งที่ $\dfrac{3(9 + 1)}{4} = 7.5$ (กึ่งกลางระหว่างตัวที่ $7$ คือ $20$ กับตัวที่ $8$ คือ $22$) $\Rightarrow Q_3 = \dfrac{20 + 22}{2} = \mathbf{21}$</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Sum Q2 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="p-4 sm:p-5 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <p class="font-medium text-slate-800 text-base">
+                                จากชุดข้อมูลในข้อ 1 จงระบุค่าต่ำสุดและค่าสูงสุด เพื่อใช้ในการวาดแผนภาพกล่อง?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleAnswer('sum-ans-2', this)" class="px-3.5 py-2 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 text-xs font-heading font-semibold shrink-0 transition">
+                            แสดงวิธีทำและเฉลย
+                        </button>
+                    </div>
+                    <div id="sum-ans-2" class="hidden p-4 sm:p-5 bg-emerald-50/40 border-t border-emerald-100 text-slate-700 text-sm sm:text-base leading-relaxed">
+                        <strong class="text-emerald-800">เฉลย:</strong> จากข้อมูลที่เรียงลำดับแล้ว ($8, 10, 12, 14, 16, 19, 20, 22, 25$) จะได้ <strong>ค่าต่ำสุด ($\text{Min}$) $= 8$</strong> และ <strong>ค่าสูงสุด ($\text{Max}$) $= 25$</strong>
+                    </div>
+                </div>
+
+                <!-- Sum Q3 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="p-4 sm:p-5 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <p class="font-medium text-slate-800 text-base">
+                                เหตุใดในการวาดแผนภาพกล่องจึงต้องสร้างเส้นจำนวนที่มีช่องสเกลเท่ากันสม่ำเสมอ?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleAnswer('sum-ans-3', this)" class="px-3.5 py-2 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 text-xs font-heading font-semibold shrink-0 transition">
+                            แสดงวิธีทำและเฉลย
+                        </button>
+                    </div>
+                    <div id="sum-ans-3" class="hidden p-4 sm:p-5 bg-emerald-50/40 border-t border-emerald-100 text-slate-700 text-sm sm:text-base leading-relaxed">
+                        <strong class="text-emerald-800">เฉลย:</strong> เพื่อให้<strong>ความยาวของกล่องและเส้นหนวดแมวสะท้อนระยะห่างของค่าข้อมูลตามความเป็นจริง</strong> หากช่องสเกลไม่เท่ากัน จะทำให้สัดส่วนความยาวผิดเพี้ยนและแปลความหมายการกระจุกตัวหรือความเบ้ของข้อมูลคลาดเคลื่อน
+                    </div>
+                </div>
+
+                <!-- Sum Q4 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="p-4 sm:p-5 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <p class="font-medium text-slate-800 text-base">
+                                แผนภาพกล่องรูปหนึ่งมี $Q_1 = 40, Q_2 = 42, Q_3 = 65$ จงอธิบายลักษณะการกระจายตัวของข้อมูลชุดนี้?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleAnswer('sum-ans-4', this)" class="px-3.5 py-2 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 text-xs font-heading font-semibold shrink-0 transition">
+                            แสดงวิธีทำและเฉลย
+                        </button>
+                    </div>
+                    <div id="sum-ans-4" class="hidden p-4 sm:p-5 bg-emerald-50/40 border-t border-emerald-100 text-slate-700 text-sm sm:text-base leading-relaxed">
+                        <strong class="text-emerald-800">เฉลย:</strong> ข้อมูลชุดนี้มีลักษณะ<strong>การกระจายแบบเบ้ขวา</strong> สังเกตได้จากระยะห่างของกล่องฝั่งซ้าย ($Q_2 - Q_1 = 42 - 40 = 2$ หน่วย) สั้นกว่ากล่องฝั่งขวา ($Q_3 - Q_2 = 65 - 42 = 23$ หน่วย) อย่างมาก แสดงว่าข้อมูลกลุ่มกลางส่วนใหญ่ไปกระจุกตัวหนาแน่นอยู่ช่วงค่าน้อย ($40$–$42$) และกระจายตัวห่างออกไปทางฝั่งค่ามาก
+                    </div>
+                </div>
+
+                <!-- Sum Q5 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="p-4 sm:p-5 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                            <p class="font-medium text-slate-800 text-base">
+                                หากข้อมูลชุดหนึ่งมีจำนวน $15$ ตัว ตำแหน่งของควอร์ไทล์ที่ 3 ($Q_3$) คือข้อมูลตัวที่เท่าใด?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleAnswer('sum-ans-5', this)" class="px-3.5 py-2 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 text-xs font-heading font-semibold shrink-0 transition">
+                            แสดงวิธีทำและเฉลย
+                        </button>
+                    </div>
+                    <div id="sum-ans-5" class="hidden p-4 sm:p-5 bg-emerald-50/40 border-t border-emerald-100 text-slate-700 text-sm sm:text-base leading-relaxed">
+                        <strong class="text-emerald-800">วิธีทำและคำตอบ:</strong> แทนค่า $k = 3$ และ $n = 15$ ลงในสูตรตำแหน่งควอร์ไทล์:
+                        $$\text{ตำแหน่ง } Q_3 = \frac{3(15 + 1)}{4} = \frac{3 \times 16}{4} = \mathbf{12}$$
+                        ดังนั้น ตำแหน่งของ $Q_3$ คือ <strong>ข้อมูลตัวที่ $12$</strong> (เมื่อเรียงข้อมูลจากน้อยไปมากแล้ว)
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Container (Matches max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 identically) -->
+    <footer class="border-t border-slate-200 bg-white mt-8">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+                <div class="flex items-center gap-2 font-heading font-semibold text-slate-700">
+                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                    <span>แผนที่ 3: การสร้างและแปลความหมายจากแผนภาพกล่อง</span>
+                </div>
+                <p class="text-xs sm:text-sm text-center sm:text-right">
+                    สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ (Interactive Mathematics EdTech)
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Step-by-Step Box Plot Builder Logic -->
+    <script>
+        function renderAllMath() {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        (function () {
+            const SVG_NS = 'http://www.w3.org/2000/svg';
+            const AXIS_MIN = 0;
+            const AXIS_MAX = 40;
+            const PAD_L = 45;
+            const PAD_R = 45;
+            const SVG_W = 860;
+            const PLOT_W = SVG_W - PAD_L - PAD_R;
+
+            const PRESETS = {
+                quiz1: [14, 8, 22, 19, 10, 25, 16, 12, 20],
+                eleven: [18, 6, 24, 12, 30, 15, 9, 27, 21, 14, 34],
+                outlierRight: [11, 8, 12, 10, 13, 9, 14, 15, 38],
+                symmetric: [20, 11, 29, 14, 26, 17, 23, 8, 32]
+            };
+
+            let rawDataset = [...PRESETS.quiz1];
+            let isSorted = false;
+            let currentData = [...rawDataset];
+            let activeQTarget = 'q1'; // 'q1' | 'q2' | 'q3'
+            let userSelections = { q1: null, q2: null, q3: null };
+            let showOutliers = false;
+
+            // User's 5 draggable pin values on the number line
+            let userPins = [6, 11, 16, 21, 28];
+            let draggingPinIdx = null;
+
+            const svg = document.getElementById('builder-svg');
+            const gridLayer = document.getElementById('builder-grid-layer');
+            const outlierLayer = document.getElementById('builder-outlier-layer');
+            const boxLayer = document.getElementById('builder-box-layer');
+            const axisLayer = document.getElementById('builder-axis-layer');
+            const handlesLayer = document.getElementById('builder-handles-layer');
+
+            // Toast notification helper
+            let toastTimer = null;
+            function showToast(msg, isError = false) {
+                const box = document.getElementById('toast-box');
+                const text = document.getElementById('toast-msg');
+                const icon = document.getElementById('toast-icon');
+                text.textContent = msg;
+                icon.className = isError
+                    ? 'fa-solid fa-circle-exclamation text-rose-400 text-base'
+                    : 'fa-solid fa-circle-check text-emerald-400 text-base';
+                box.classList.remove('hidden');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => box.classList.add('hidden'), 3400);
+            }
+
+            function formatNum(num) {
+                if (num === null || num === undefined || Number.isNaN(num)) return '—';
+                return Number.isInteger(num) ? String(num) : Number(num.toFixed(2)).toString();
+            }
+
+            function valToX(v) {
+                const clamped = Math.max(AXIS_MIN, Math.min(AXIS_MAX, v));
+                return PAD_L + ((clamped - AXIS_MIN) / (AXIS_MAX - AXIS_MIN)) * PLOT_W;
+            }
+
+            function xToVal(x) {
+                const clamped = Math.max(PAD_L, Math.min(PAD_L + PLOT_W, x));
+                return AXIS_MIN + ((clamped - PAD_L) / PLOT_W) * (AXIS_MAX - AXIS_MIN);
+            }
+
+            function createSvgEl(tag, attrs = {}) {
+                const el = document.createElementNS(SVG_NS, tag);
+                for (const [k, v] of Object.entries(attrs)) {
+                    el.setAttribute(k, v);
+                }
+                return el;
+            }
+
+            // Compute exact quartiles using Position = k(n+1)/4 + Linear Interpolation
+            function computeExactStats(arr) {
+                const sorted = [...arr].sort((a, b) => a - b);
+                const n = sorted.length;
+
+                function getQuartile(k) {
+                    const pos = (k * (n + 1)) / 4;
+                    const lowerIdx = Math.floor(pos) - 1; // 0-based
+                    const upperIdx = Math.ceil(pos) - 1;
+                    const frac = pos - Math.floor(pos);
+                    const val = lowerIdx === upperIdx
+                        ? sorted[lowerIdx]
+                        : sorted[lowerIdx] + frac * (sorted[upperIdx] - sorted[lowerIdx]);
+                    return { k, pos, lowerIdx, upperIdx, frac, val };
+                }
+
+                const q1Obj = getQuartile(1);
+                const q2Obj = getQuartile(2);
+                const q3Obj = getQuartile(3);
+                const iqr = q3Obj.val - q1Obj.val;
+                const lowerFence = q1Obj.val - 1.5 * iqr;
+                const upperFence = q3Obj.val + 1.5 * iqr;
+
+                const outliers = sorted.filter(v => v < lowerFence - 1e-9 || v > upperFence + 1e-9);
+                const nonOutliers = sorted.filter(v => v >= lowerFence - 1e-9 && v <= upperFence + 1e-9);
+
+                const whiskerMin = nonOutliers.length > 0 ? nonOutliers[0] : sorted[0];
+                const whiskerMax = nonOutliers.length > 0 ? nonOutliers[nonOutliers.length - 1] : sorted[n - 1];
+
+                return {
+                    sorted,
+                    n,
+                    min: sorted[0],
+                    max: sorted[n - 1],
+                    q1: q1Obj,
+                    q2: q2Obj,
+                    q3: q3Obj,
+                    iqr,
+                    lowerFence,
+                    upperFence,
+                    outliers,
+                    whiskerMin,
+                    whiskerMax
+                };
+            }
+
+            // Render Step 1 Data Tiles
+            function renderDataTiles() {
+                const container = document.getElementById('data-tiles-container');
+                container.innerHTML = '';
+
+                const stats = computeExactStats(rawDataset);
+                document.getElementById('studio-n').textContent = stats.n;
+
+                currentData.forEach((val, idx) => {
+                    const posNum = idx + 1;
+                    const tile = document.createElement('button');
+                    tile.type = 'button';
+
+                    // Check if tile is selected for Q1, Q2, or Q3
+                    const badges = [];
+                    if (userSelections.q1 && (userSelections.q1.i1 === idx || userSelections.q1.i2 === idx)) {
+                        badges.push({ label: 'Q₁', cls: 'bg-cyan-600 text-white' });
+                    }
+                    if (userSelections.q2 && (userSelections.q2.i1 === idx || userSelections.q2.i2 === idx)) {
+                        badges.push({ label: 'Q₂', cls: 'bg-indigo-600 text-white' });
+                    }
+                    if (userSelections.q3 && (userSelections.q3.i1 === idx || userSelections.q3.i2 === idx)) {
+                        badges.push({ label: 'Q₃', cls: 'bg-violet-600 text-white' });
+                    }
+
+                    const isSelected = badges.length > 0;
+                    tile.className = `sort-animate relative min-w-[54px] px-3 py-2.5 rounded-xl border-2 font-mono text-base font-bold transition flex flex-col items-center ${
+                        !isSorted
+                            ? 'bg-slate-50 border-slate-300 text-slate-700 cursor-not-allowed'
+                            : isSelected
+                                ? 'bg-indigo-50/70 border-indigo-500 text-slate-900 shadow-sm cursor-pointer'
+                                : 'bg-white hover:bg-slate-50 border-slate-200 hover:border-indigo-300 text-slate-800 cursor-pointer'
+                    }`;
+
+                    const posTag = document.createElement('span');
+                    posTag.className = 'text-[10px] font-sans font-semibold text-slate-400 mb-0.5';
+                    posTag.textContent = isSorted ? `ตัวที่ ${posNum}` : 'ดิบ';
+                    tile.appendChild(posTag);
+
+                    const valSpan = document.createElement('span');
+                    valSpan.textContent = val;
+                    tile.appendChild(valSpan);
+
+                    if (badges.length > 0) {
+                        const badgeRow = document.createElement('div');
+                        badgeRow.className = 'flex gap-1 mt-1';
+                        badges.forEach(b => {
+                            const span = document.createElement('span');
+                            span.className = `px-1.5 py-0.2 rounded text-[10px] font-heading font-bold ${b.cls}`;
+                            span.textContent = b.label;
+                            badgeRow.appendChild(span);
+                        });
+                        tile.appendChild(badgeRow);
+                    }
+
+                    tile.addEventListener('click', () => handleTileClick(idx));
+                    container.appendChild(tile);
+                });
+
+                updateQuartileFormulaDisplay(stats);
+            }
+
+            // Handle clicking a sorted tile to select Q1 / Q2 / Q3 position
+            function handleTileClick(idx) {
+                if (!isSorted) {
+                    showToast('กรุณากดปุ่ม "เรียงข้อมูลจากน้อยไปมาก" ในขั้นที่ 1 ก่อนเลือกตำแหน่งควอร์ไทล์', true);
+                    return;
+                }
+
+                const stats = computeExactStats(rawDataset);
+                const targetObj = stats[activeQTarget]; // q1, q2, or q3
+                const pos = targetObj.pos;
+                const isDecimal = !Number.isInteger(pos);
+
+                if (!isDecimal) {
+                    // Integer position: single index
+                    userSelections[activeQTarget] = {
+                        i1: idx,
+                        i2: idx,
+                        posChosen: idx + 1,
+                        val: currentData[idx]
+                    };
+                } else {
+                    // Decimal position (e.g., 2.5 or 3.25): pair idx with idx+1 (or idx-1 if clicked the right neighbor)
+                    let i1 = idx;
+                    let i2 = idx + 1;
+                    if (idx === targetObj.upperIdx && idx > 0) {
+                        i1 = idx - 1;
+                        i2 = idx;
+                    } else if (idx >= currentData.length - 1) {
+                        i1 = idx - 1;
+                        i2 = idx;
+                    }
+                    const frac = pos - Math.floor(pos);
+                    const interpVal = currentData[i1] + frac * (currentData[i2] - currentData[i1]);
+                    userSelections[activeQTarget] = {
+                        i1,
+                        i2,
+                        posChosen: i1 + 1 + frac,
+                        val: interpVal
+                    };
+                }
+
+                renderDataTiles();
+            }
+
+            function updateQuartileFormulaDisplay(stats) {
+                const n = stats.n;
+                ['q1', 'q2', 'q3'].forEach((key, index) => {
+                    const k = index + 1;
+                    const qObj = stats[key];
+                    const sel = userSelections[key];
+
+                    const formulaEl = document.getElementById(`${key}-formula-text`);
+                    const badgeEl = document.getElementById(`${key}-badge`);
+                    const valEl = document.getElementById(`${key}-value-text`);
+
+                    formulaEl.textContent = `ตำแหน่ง Q${k} = ${k}(${n}+1)/4 = ${formatNum(qObj.pos)}`;
+
+                    if (!sel) {
+                        badgeEl.textContent = 'คลิกเลือกบนแถวตัวเลข';
+                        valEl.textContent = 'ค่าที่เลือก: —';
+                    } else {
+                        const isCorrectPos = Math.abs(sel.posChosen - qObj.pos) < 1e-6;
+                        if (sel.i1 === sel.i2) {
+                            badgeEl.textContent = `ตัวที่ ${sel.i1 + 1} ${isCorrectPos ? '✓' : '✗'}`;
+                            valEl.innerHTML = `ค่าที่เลือก: <span class="font-mono ${isCorrectPos ? 'text-emerald-700' : 'text-rose-600'}">${formatNum(sel.val)}</span>`;
+                        } else {
+                            const frac = qObj.pos - Math.floor(qObj.pos);
+                            badgeEl.textContent = `ตัวที่ ${sel.i1 + 1} และ ${sel.i2 + 1} ${isCorrectPos ? '✓' : '✗'}`;
+                            valEl.innerHTML = `ค่าที่เลือก: ${currentData[sel.i1]} + ${formatNum(frac)}(${currentData[sel.i2]}−${currentData[sel.i1]}) = <span class="font-mono ${isCorrectPos ? 'text-emerald-700' : 'text-rose-600'}">${formatNum(sel.val)}</span>`;
+                        }
+                    }
+                });
+            }
+
+            // Build SVG Scale Grid & Bottom Axis
+            function buildBuilderAxis() {
+                gridLayer.innerHTML = '';
+                axisLayer.innerHTML = '';
+
+                const axisY = 215;
+                axisLayer.appendChild(createSvgEl('line', {
+                    x1: PAD_L, y1: axisY, x2: PAD_L + PLOT_W, y2: axisY,
+                    stroke: '#334155', 'stroke-width': 2
+                }));
+
+                for (let v = AXIS_MIN; v <= AXIS_MAX; v++) {
+                    const x = valToX(v);
+                    const isMajor = v % 5 === 0;
+
+                    if (isMajor) {
+                        gridLayer.appendChild(createSvgEl('line', {
+                            x1: x, y1: 24, x2: x, y2: axisY,
+                            stroke: '#e2e8f0', 'stroke-width': 1
+                        }));
+                    }
+
+                    axisLayer.appendChild(createSvgEl('line', {
+                        x1: x, y1: axisY, x2: x, y2: axisY + (isMajor ? 8 : 4),
+                        stroke: isMajor ? '#1e293b' : '#94a3b8',
+                        'stroke-width': isMajor ? 1.5 : 1
+                    }));
+
+                    if (isMajor) {
+                        const lbl = createSvgEl('text', {
+                            x: x, y: axisY + 21,
+                            fill: '#1e293b',
+                            'font-family': 'JetBrains Mono, monospace',
+                            'font-size': '11.5',
+                            'font-weight': '700',
+                            'text-anchor': 'middle'
+                        });
+                        lbl.textContent = v;
+                        axisLayer.appendChild(lbl);
+                    }
+                }
+            }
+
+            // Render Dynamic Box Plot & 5 Draggable Pins on SVG
+            function renderBuilderSvg() {
+                const stats = computeExactStats(rawDataset);
+                outlierLayer.innerHTML = '';
+                boxLayer.innerHTML = '';
+                handlesLayer.innerHTML = '';
+
+                const axisY = 215;
+                const boxMidY = 112;
+                const boxH = 54;
+                const boxTop = boxMidY - boxH / 2;
+                const boxBot = boxMidY + boxH / 2;
+
+                // Determine whisker endpoints (Respect Outlier Mode if ON)
+                const effectiveMin = showOutliers ? stats.whiskerMin : stats.min;
+                const effectiveMax = showOutliers ? stats.whiskerMax : stats.max;
+
+                // Sort user pins visually for clean box rendering while keeping identity
+                const [pMin, pQ1, pQ2, pQ3, pMax] = userPins;
+                const xMin = valToX(pMin);
+                const xQ1 = valToX(pQ1);
+                const xQ2 = valToX(pQ2);
+                const xQ3 = valToX(pQ3);
+                const xMax = valToX(pMax);
+
+                // 1. Outlier Fences & Outlier Dots (when Outlier Mode is active)
+                if (showOutliers) {
+                    const xLowFence = valToX(stats.lowerFence);
+                    const xHighFence = valToX(stats.upperFence);
+
+                    if (stats.lowerFence >= AXIS_MIN) {
+                        outlierLayer.appendChild(createSvgEl('line', {
+                            x1: xLowFence, y1: 28, x2: xLowFence, y2: axisY,
+                            stroke: '#f59e0b', 'stroke-width': 1.5, 'stroke-dasharray': '5 4'
+                        }));
+                    }
+                    if (stats.upperFence <= AXIS_MAX) {
+                        outlierLayer.appendChild(createSvgEl('line', {
+                            x1: xHighFence, y1: 28, x2: xHighFence, y2: axisY,
+                            stroke: '#f59e0b', 'stroke-width': 1.5, 'stroke-dasharray': '5 4'
+                        }));
+                        const fLbl = createSvgEl('text', {
+                            x: Math.min(xHighFence, SVG_W - 65), y: 22,
+                            fill: '#b45309', 'font-family': 'Prompt, sans-serif',
+                            'font-size': '10.5', 'font-weight': '700', 'text-anchor': 'middle'
+                        });
+                        fLbl.textContent = `ขอบเขตบน = ${formatNum(stats.upperFence)}`;
+                        outlierLayer.appendChild(fLbl);
+                    }
+
+                    stats.outliers.forEach(ov => {
+                        const ox = valToX(ov);
+                        outlierLayer.appendChild(createSvgEl('circle', {
+                            cx: ox, cy: boxMidY, r: 6.5,
+                            fill: '#f43f5e', stroke: '#ffffff', 'stroke-width': 2
+                        }));
+                        const oTxt = createSvgEl('text', {
+                            x: ox, y: boxMidY - 12,
+                            fill: '#be123c', 'font-family': 'JetBrains Mono, monospace',
+                            'font-size': '10.5', 'font-weight': '700', 'text-anchor': 'middle'
+                        });
+                        oTxt.textContent = `Outlier (${ov})`;
+                        outlierLayer.appendChild(oTxt);
+                    });
+                }
+
+                // 2. Draw Whiskers (Left & Right)
+                boxLayer.appendChild(createSvgEl('line', {
+                    x1: xMin, y1: boxMidY, x2: xQ1, y2: boxMidY,
+                    stroke: '#334155', 'stroke-width': 2.5
+                }));
+                boxLayer.appendChild(createSvgEl('line', {
+                    x1: xMin, y1: boxMidY - 14, x2: xMin, y2: boxMidY + 14,
+                    stroke: '#1e293b', 'stroke-width': 2.5
+                }));
+
+                boxLayer.appendChild(createSvgEl('line', {
+                    x1: xQ3, y1: boxMidY, x2: xMax, y2: boxMidY,
+                    stroke: '#334155', 'stroke-width': 2.5
+                }));
+                boxLayer.appendChild(createSvgEl('line', {
+                    x1: xMax, y1: boxMidY - 14, x2: xMax, y2: boxMidY + 14,
+                    stroke: '#1e293b', 'stroke-width': 2.5
+                }));
+
+                // 3. Draw Box (Q1 to Q2 and Q2 to Q3)
+                if (xQ2 >= xQ1) {
+                    boxLayer.appendChild(createSvgEl('rect', {
+                        x: xQ1, y: boxTop, width: Math.max(xQ2 - xQ1, 1), height: boxH,
+                        fill: '#cffafe', stroke: '#0f172a', 'stroke-width': 2
+                    }));
+                }
+                if (xQ3 >= xQ2) {
+                    boxLayer.appendChild(createSvgEl('rect', {
+                        x: xQ2, y: boxTop, width: Math.max(xQ3 - xQ2, 1), height: boxH,
+                        fill: '#e0e7ff', stroke: '#0f172a', 'stroke-width': 2
+                    }));
+                }
+
+                // 4. Draw Median Vertical Line (Q2)
+                boxLayer.appendChild(createSvgEl('line', {
+                    x1: xQ2, y1: boxTop - 4, x2: xQ2, y2: boxBot + 4,
+                    stroke: '#4f46e5', 'stroke-width': 3.5
+                }));
+
+                // 5. Draw 5 Draggable Pins on the Number Line + Guide Lines
+                const pinSpecs = [
+                    { name: showOutliers && stats.outliers.length > 0 ? 'Min*' : 'Min', color: '#334155', val: pMin },
+                    { name: 'Q₁', color: '#0891b2', val: pQ1 },
+                    { name: 'Q₂', color: '#4f46e5', val: pQ2 },
+                    { name: 'Q₃', color: '#7c3aed', val: pQ3 },
+                    { name: showOutliers && stats.outliers.length > 0 ? 'Max*' : 'Max', color: '#334155', val: pMax }
+                ];
+
+                pinSpecs.forEach((pin, idx) => {
+                    const px = valToX(pin.val);
+
+                    // Dashed vertical alignment guide from box down to handle
+                    handlesLayer.appendChild(createSvgEl('line', {
+                        x1: px, y1: boxBot + 4, x2: px, y2: axisY,
+                        stroke: pin.color, 'stroke-width': 1, 'stroke-dasharray': '3 3', 'stroke-opacity': 0.5
+                    }));
+
+                    // Draggable circle on axis
+                    const circle = createSvgEl('circle', {
+                        cx: px, cy: axisY, r: 8,
+                        fill: pin.color, stroke: '#ffffff', 'stroke-width': 2.2,
+                        class: 'drag-handle'
+                    });
+
+                    circle.addEventListener('pointerdown', (e) => {
+                        e.stopPropagation();
+                        draggingPinIdx = idx;
+                        svg.setPointerCapture(e.pointerId);
+                    });
+
+                    handlesLayer.appendChild(circle);
+
+                    // Pin label pill above handle
+                    const pillY = idx % 2 === 0 ? axisY - 16 : axisY - 34;
+                    const lbl = createSvgEl('text', {
+                        x: px, y: pillY,
+                        fill: pin.color,
+                        'font-family': 'JetBrains Mono, monospace',
+                        'font-size': '10.5',
+                        'font-weight': '700',
+                        'text-anchor': 'middle'
+                    });
+                    lbl.textContent = `${pin.name}=${formatNum(pin.val)}`;
+                    handlesLayer.appendChild(lbl);
+                });
+
+                // Update Readout Text
+                document.getElementById('user-pins-readout').textContent =
+                    `Min = ${formatNum(pMin)} | Q₁ = ${formatNum(pQ1)} | Q₂ = ${formatNum(pQ2)} | Q₃ = ${formatNum(pQ3)} | Max = ${formatNum(pMax)}`;
+
+                // Update Shape Diagnosis based on actual dataset
+                updateShapeDiagnosis(stats);
+            }
+
+            function updateShapeDiagnosis(stats) {
+                const leftSpan = stats.q2.val - stats.whiskerMin;
+                const rightSpan = stats.whiskerMax - stats.q2.val;
+                const diff = rightSpan - leftSpan;
+                const totalSpan = Math.max(stats.whiskerMax - stats.whiskerMin, 1);
+
+                const textEl = document.getElementById('shape-diagnosis-text');
+                if (Math.abs(diff) <= totalSpan * 0.14) {
+                    textEl.textContent = 'ลักษณะการกระจายของชุดข้อมูลนี้: สมมาตร (Symmetric)';
+                } else if (diff > 0) {
+                    textEl.textContent = 'ลักษณะการกระจายของชุดข้อมูลนี้: เบ้ขวา (Right-Skewed / ฝั่งขวายาวกว่า)';
+                } else {
+                    textEl.textContent = 'ลักษณะการกระจายของชุดข้อมูลนี้: เบ้ซ้าย (Left-Skewed / ฝั่งซ้ายยาวกว่า)';
+                }
+            }
+
+            // SVG Pointer Move / Up for smooth dragging
+            svg.addEventListener('pointermove', (e) => {
+                if (draggingPinIdx === null) return;
+                const rect = svg.getBoundingClientRect();
+                const svgX = ((e.clientX - rect.left) / rect.width) * SVG_W;
+                const rawVal = xToVal(svgX);
+                // Snap to 0.5 increments for exact quartile precision
+                const snapped = Math.round(rawVal * 2) / 2;
+                userPins[draggingPinIdx] = snapped;
+                renderBuilderSvg();
+            });
+
+            svg.addEventListener('pointerup', () => {
+                draggingPinIdx = null;
+            });
+
+            // Step 1: Sort Data Button
+            document.getElementById('btn-sort-data').addEventListener('click', () => {
+                isSorted = true;
+                currentData = [...rawDataset].sort((a, b) => a - b);
+                document.getElementById('step1-status-text').innerHTML =
+                    '<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-check-circle mr-1"></i>เรียงลำดับจากน้อยไปมากเรียบร้อยแล้ว! คลิกเลือกตำแหน่งควอร์ไทล์ในขั้นที่ 2 ได้เลย</span>';
+                renderDataTiles();
+                showToast('เรียงข้อมูลจากน้อยไปมากเรียบร้อยแล้ว');
+            });
+
+            // Step 2: Quartile Target Tabs
+            document.querySelectorAll('.q-target-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeQTarget = btn.getAttribute('data-qtarget');
+                    document.querySelectorAll('.q-target-btn').forEach(b => {
+                        b.className = 'q-target-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-heading font-bold text-xs transition';
+                    });
+                    const colorMap = {
+                        q1: 'bg-cyan-600 text-white border-cyan-600',
+                        q2: 'bg-indigo-600 text-white border-indigo-600',
+                        q3: 'bg-violet-600 text-white border-violet-600'
+                    };
+                    btn.className = `q-target-btn px-3 py-1.5 rounded-lg font-heading font-bold text-xs shadow-sm transition ${colorMap[activeQTarget]}`;
+
+                    ['q1', 'q2', 'q3'].forEach(k => {
+                        const card = document.getElementById(`${k}-calc-card`);
+                        card.classList.toggle('border-2', k === activeQTarget);
+                        card.classList.toggle('border-cyan-400', k === activeQTarget && k === 'q1');
+                        card.classList.toggle('border-indigo-400', k === activeQTarget && k === 'q2');
+                        card.classList.toggle('border-violet-400', k === activeQTarget && k === 'q3');
+                    });
+                });
+            });
+
+            // Auto-select Quartile Positions Button
+            document.getElementById('btn-auto-quartiles').addEventListener('click', () => {
+                if (!isSorted) {
+                    isSorted = true;
+                    currentData = [...rawDataset].sort((a, b) => a - b);
+                    document.getElementById('step1-status-text').innerHTML =
+                        '<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-check-circle mr-1"></i>เรียงลำดับจากน้อยไปมากเรียบร้อยแล้ว!</span>';
+                }
+                const stats = computeExactStats(rawDataset);
+                ['q1', 'q2', 'q3'].forEach(k => {
+                    const qObj = stats[k];
+                    userSelections[k] = {
+                        i1: qObj.lowerIdx,
+                        i2: qObj.upperIdx,
+                        posChosen: qObj.pos,
+                        val: qObj.val
+                    };
+                });
+                renderDataTiles();
+                showToast('คำนวณและเลือกตำแหน่ง Q₁, Q₂, Q₃ ให้อัตโนมัติแล้ว');
+            });
+
+            // Toggle Outliers Mode
+            document.getElementById('btn-toggle-outliers').addEventListener('click', () => {
+                showOutliers = !showOutliers;
+                const icon = document.getElementById('outlier-toggle-icon');
+                const label = document.getElementById('outlier-toggle-label');
+                const btn = document.getElementById('btn-toggle-outliers');
+
+                if (showOutliers) {
+                    icon.className = 'fa-solid fa-toggle-on text-amber-500 text-base';
+                    label.textContent = 'เปิด';
+                    btn.className = 'px-3.5 py-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-300 font-heading font-semibold text-xs transition flex items-center gap-2';
+                    const stats = computeExactStats(rawDataset);
+                    if (stats.outliers.length > 0) {
+                        showToast(`พบค่านอกเกณฑ์ ${stats.outliers.length} ตัวคือ ${stats.outliers.join(', ')}! ปรับปลายหนวดแมวเป็น ${stats.whiskerMin} และ ${stats.whiskerMax}`);
+                    } else {
+                        showToast('เปิดโหมดค่านอกเกณฑ์แล้ว (ชุดข้อมูลนี้ไม่มีค่านอกเกณฑ์)');
+                    }
+                } else {
+                    icon.className = 'fa-solid fa-toggle-off text-slate-400 text-base';
+                    label.textContent = 'ปิด';
+                    btn.className = 'px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-700 border border-slate-300 font-heading font-semibold text-xs transition flex items-center gap-2';
+                }
+                renderBuilderSvg();
+            });
+
+            // Check Answer Button
+            document.getElementById('btn-check-boxplot').addEventListener('click', () => {
+                const stats = computeExactStats(rawDataset);
+                const expectedMin = showOutliers ? stats.whiskerMin : stats.min;
+                const expectedMax = showOutliers ? stats.whiskerMax : stats.max;
+                const expected = [expectedMin, stats.q1.val, stats.q2.val, stats.q3.val, expectedMax];
+                const names = ['Min', 'Q₁', 'Q₂', 'Q₃', 'Max'];
+
+                const wrong = [];
+                expected.forEach((expVal, i) => {
+                    if (Math.abs(userPins[i] - expVal) > 0.25) {
+                        wrong.push(`${names[i]} (ควรเป็น ${formatNum(expVal)})`);
+                    }
+                });
+
+                if (wrong.length === 0) {
+                    showToast('ยอดเยี่ยมมาก! คุณสร้างแผนภาพกล่องได้ถูกต้องแม่นยำทั้ง 5 จุด!');
+                } else {
+                    showToast(`ยังมีจุดที่คลาดเคลื่อน: ${wrong.join(', ')}`, true);
+                }
+            });
+
+            // Snap Pins to Exact Correct Values
+            document.getElementById('btn-snap-correct').addEventListener('click', () => {
+                const stats = computeExactStats(rawDataset);
+                const expectedMin = showOutliers ? stats.whiskerMin : stats.min;
+                const expectedMax = showOutliers ? stats.whiskerMax : stats.max;
+                userPins = [expectedMin, stats.q1.val, stats.q2.val, stats.q3.val, expectedMax];
+                renderBuilderSvg();
+                showToast('จัดวางจุดทั้ง 5 ลงบนตำแหน่งที่ถูกต้องเรียบร้อยแล้ว');
+            });
+
+            // Load Dataset Helper
+            function loadDataset(newArr) {
+                rawDataset = [...newArr];
+                isSorted = false;
+                currentData = [...rawDataset];
+                userSelections = { q1: null, q2: null, q3: null };
+                document.getElementById('step1-status-text').textContent =
+                    'ข้อมูลด้านล่างยังไม่ได้เรียงลำดับ กดปุ่มเพื่อจัดเรียงและแสดงเลขตำแหน่งที่ 1 ถึง n';
+
+                // Place initial draggable pins evenly so learner must drag them
+                userPins = [4, 10, 16, 22, 28];
+                renderDataTiles();
+                renderBuilderSvg();
+            }
+
+            // Preset Dataset Buttons
+            document.querySelectorAll('.studio-preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.getAttribute('data-preset');
+                    if (!PRESETS[key]) return;
+                    document.getElementById('studio-raw-input').value = PRESETS[key].join(', ');
+                    document.querySelectorAll('.studio-preset-btn').forEach(b => {
+                        b.className = 'studio-preset-btn px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-heading font-medium transition';
+                    });
+                    btn.className = 'studio-preset-btn px-3 py-1.5 rounded-lg bg-indigo-600 text-white border border-indigo-600 text-xs font-heading font-semibold shadow-sm transition';
+                    loadDataset(PRESETS[key]);
+                    showToast(`โหลดชุดข้อมูล "${btn.textContent.trim()}" แล้ว`);
+                });
+            });
+
+            // Custom Dataset Input Button
+            function handleCustomDataset() {
+                const raw = document.getElementById('studio-raw-input').value.trim();
+                const tokens = raw.split(/[\s,]+/).filter(Boolean);
+                const parsed = [];
+                for (const t of tokens) {
+                    const num = Number(t);
+                    if (Number.isNaN(num) || !Number.isInteger(num) || num < AXIS_MIN || num > AXIS_MAX) {
+                        showToast(`กรุณาป้อนจำนวนเต็มในช่วง ${AXIS_MIN} ถึง ${AXIS_MAX} เท่านั้น`, true);
+                        return;
+                    }
+                    parsed.push(num);
+                }
+                if (parsed.length < 5 || parsed.length > 15) {
+                    showToast('กรุณาป้อนข้อมูลจำนวน 5 ถึง 15 ตัวเพื่อความชัดเจนในการสร้างแผนภาพกล่อง', true);
+                    return;
+                }
+                loadDataset(parsed);
+                showToast('เริ่มสร้างแผนภาพกล่องจากชุดข้อมูลใหม่เรียบร้อยแล้ว');
+            }
+
+            document.getElementById('studio-load-btn').addEventListener('click', handleCustomDataset);
+            document.getElementById('studio-raw-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') handleCustomDataset();
+            });
+
+            // Initial Render
+            window.addEventListener('DOMContentLoaded', () => {
+                buildBuilderAxis();
+                renderDataTiles();
+                renderBuilderSvg();
+                renderAllMath();
+            });
+        })();
+
+        // Accordion / Toggle Answer Helpers for Sections 4 & 5
+        function toggleAnswer(id, btn) {
+            const el = document.getElementById(id);
+            const isHidden = el.classList.contains('hidden');
+            if (isHidden) {
+                el.classList.remove('hidden');
+                if (btn) btn.textContent = 'ซ่อนคำตอบ';
+                renderAllMath();
+            } else {
+                el.classList.add('hidden');
+                if (btn) btn.textContent = id.startsWith('lab') ? 'ดูแนวคำตอบ' : 'แสดงวิธีทำและเฉลย';
+            }
+        }
+
+        document.getElementById('toggle-all-lab-btn').addEventListener('click', function () {
+            const items = [1, 2, 3, 4, 5].map(i => document.getElementById(`lab-ans-${i}`));
+            const anyHidden = items.some(el => el.classList.contains('hidden'));
+            items.forEach(el => {
+                const btn = el.previousElementSibling.querySelector('button');
+                if (anyHidden) {
+                    el.classList.remove('hidden');
+                    if (btn) btn.textContent = 'ซ่อนคำตอบ';
+                } else {
+                    el.classList.add('hidden');
+                    if (btn) btn.textContent = 'ดูแนวคำตอบ';
+                }
+            });
+            if (anyHidden) renderAllMath();
+        });
+
+        document.getElementById('toggle-all-sum-btn').addEventListener('click', function () {
+            const items = [1, 2, 3, 4, 5].map(i => document.getElementById(`sum-ans-${i}`));
+            const anyHidden = items.some(el => el.classList.contains('hidden'));
+            items.forEach(el => {
+                const btn = el.previousElementSibling.querySelector('button');
+                if (anyHidden) {
+                    el.classList.remove('hidden');
+                    if (btn) btn.textContent = 'ซ่อนคำตอบ';
+                } else {
+                    el.classList.add('hidden');
+                    if (btn) btn.textContent = 'แสดงวิธีทำและเฉลย';
+                }
+            });
+            if (anyHidden) renderAllMath();
+        });
+    </script>
+</body>
+</html>

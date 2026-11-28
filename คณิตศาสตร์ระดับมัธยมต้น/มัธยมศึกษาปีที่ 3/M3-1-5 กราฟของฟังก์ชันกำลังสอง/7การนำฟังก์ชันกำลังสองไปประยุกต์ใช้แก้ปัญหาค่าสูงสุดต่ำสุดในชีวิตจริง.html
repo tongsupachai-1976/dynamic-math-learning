@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แผนที่ 7: การนำฟังก์ชันกำลังสองไปประยุกต์ใช้แก้ปัญหาค่าสูงสุด/ต่ำสุดในชีวิตจริง</title>
+
+  <!-- Google Fonts: Prompt & Sarabun for clean Thai typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- KaTeX CSS & JS for accurate mathematical notation -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Sarabun', 'sans-serif'],
+            body: ['Sarabun', 'Prompt', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom styling for smooth range sliders and KaTeX font harmonization */
+    body {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    .katex {
+      font-size: 1.06em;
+    }
+
+    input[type='range'] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+
+    input[type='range']::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type='range']::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #4338ca;
+    }
+
+    input[type='range']::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.45);
+      cursor: pointer;
+    }
+
+    .canvas-card {
+      background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER SECTION                                                        -->
+  <!-- Strict width class: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+  <!-- ===================================================================== -->
+  <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 text-white border-b border-indigo-800/60 shadow-lg">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="space-y-3">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            แผนการจัดการเรียนรู้ที่ 7 | คณิตศาสตร์เพิ่มเติม (ฟังก์ชันกำลังสอง)
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-snug text-white">
+            แผนที่ 7: การนำฟังก์ชันกำลังสองไปประยุกต์ใช้แก้ปัญหาค่าสูงสุด/ต่ำสุดในชีวิตจริง
+          </h1>
+          <p class="text-indigo-200/90 text-sm sm:text-base max-w-3xl font-light">
+            เรียนรู้การสร้างแบบจำลองทางคณิตศาสตร์รูปพาราโบลา $y = ax^2 + bx + c$ และวิเคราะห์จุดยอด $(h, k)$ เพื่อตัดสินใจหาคำตอบที่ดีที่สุดในสถานการณ์จริง
+          </p>
+        </div>
+
+        <!-- Quick Jump Navigation Pills -->
+        <nav aria-label="เมนูลัด" class="flex flex-wrap gap-2 shrink-0">
+          <a href="#objectives" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium transition">1. จุดประสงค์</a>
+          <a href="#summary" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium transition">2. สรุปเนื้อหา</a>
+          <a href="#simulator" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-semibold shadow transition">3. สนามจำลอง</a>
+          <a href="#post-questions" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium transition">4. คำถามหลังทดลอง</a>
+          <a href="#assessment" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium transition">5. คำถามสรุป</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: จุดประสงค์การเรียนรู้ (Learning Objectives)                -->
+    <!-- Strict width class: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+    <!-- ===================================================================== -->
+    <section id="objectives" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+            1
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+            <p class="text-sm text-slate-500">เป้าหมายสมรรถนะที่ผู้เรียนจะได้รับหลังจบกิจกรรมการเรียนรู้</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Objective 1 -->
+          <div class="rounded-2xl bg-gradient-to-b from-indigo-50/80 to-white border border-indigo-100 p-5 flex flex-col gap-3 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ข้อที่ 1 • สร้างแบบจำลอง</div>
+            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+              สร้างฟังก์ชันกำลังสองเพื่อจำลองสถานการณ์ปัญหาในชีวิตจริง (เช่น การหาพื้นที่มากที่สุด รายได้สูงสุด การเคลื่อนที่วิถีโค้ง) ได้
+            </p>
+          </div>
+
+          <!-- Objective 2 -->
+          <div class="rounded-2xl bg-gradient-to-b from-emerald-50/80 to-white border border-emerald-100 p-5 flex flex-col gap-3 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+              </svg>
+            </div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-emerald-600">ข้อที่ 2 • วิเคราะห์ค่าสุดขีด</div>
+            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+              แก้ปัญหาหาค่าสูงสุดหรือค่าต่ำสุดจากแบบจำลองทางคณิตศาสตร์ที่สร้างขึ้นได้
+            </p>
+          </div>
+
+          <!-- Objective 3 -->
+          <div class="rounded-2xl bg-gradient-to-b from-amber-50/80 to-white border border-amber-100 p-5 flex flex-col gap-3 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-amber-600">ข้อที่ 3 • ตรวจสอบเงื่อนไข</div>
+            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+              ตรวจสอบความสมเหตุสมผลของคำตอบให้สอดคล้องกับเงื่อนไขของสถานการณ์จริงได้
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: สรุปเนื้อหา (Concept Summary)                               -->
+    <!-- Strict width class: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+    <!-- ===================================================================== -->
+    <section id="summary" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+              2
+            </div>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหา: ขั้นตอนการแก้โจทย์ปัญหาประยุกต์ฟังก์ชันกำลังสอง</h2>
+              <p class="text-sm text-slate-500">แนวทาง 3 ขั้นตอนหลักในการแปลงโจทย์ปัญหาให้เป็นกราฟพาราโบลา</p>
+            </div>
+          </div>
+
+          <div class="px-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs sm:text-sm text-slate-700 font-medium">
+            สูตรจุดยอด: $h = -\dfrac{b}{2a}$ และ $k = f(h) = \dfrac{4ac - b^2}{4a}$
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Step 1 -->
+          <div class="relative rounded-2xl border-2 border-slate-200 bg-slate-50/70 p-6 flex flex-col justify-between">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold mb-4">
+                ขั้นที่ 1
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 mb-2">กำหนดตัวแปรและความสัมพันธ์</h3>
+              <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                กำหนดตัวแปร $x$ แทนปริมาณที่ต้องการหาหรือปริมาณต้นเหตุ และเขียนปริมาณอีกตัวในรูปของ $x$
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200/80 text-xs text-slate-500">
+              ตัวอย่าง: ให้ความกว้าง $= x$ ดังนั้น ความยาว $= 20 - x$
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="relative rounded-2xl border-2 border-slate-200 bg-slate-50/70 p-6 flex flex-col justify-between">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold mb-4">
+                ขั้นที่ 2
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 mb-2">สร้างสมการฟังก์ชันกำลังสอง</h3>
+              <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                สร้างสมการฟังก์ชันกำลังสอง $y = ax^2 + bx + c$ แทนเป้าหมายที่ต้องการหาค่าสูงสุด/ต่ำสุด
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200/80 text-xs text-slate-500">
+              หมายเหตุ: ถ้า $a &lt; 0$ กราฟคว่ำ (มีค่าสูงสุด), ถ้า $a &gt; 0$ กราฟหงาย (มีค่าต่ำสุด)
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="relative rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 p-6 flex flex-col justify-between">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold mb-4">
+                ขั้นที่ 3
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 mb-2">หาจุดยอด $(h, k)$ เพื่อสรุปคำตอบ</h3>
+              <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                หาจุดยอด $(h, k)$ เพื่อสรุปคำตอบ (ค่า $h$ คือเงื่อนไขที่ทำให้เกิดผลลัพธ์ดีที่สุด และค่า $k$ คือค่าสูงสุด/ต่ำสุดนั้น)
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-emerald-200/80 text-xs text-emerald-800 font-medium">
+              ตรวจสอบโดเมน: ค่า $x$ และ $y$ ต้องสอดคล้องกับเงื่อนไขในชีวิตจริง
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: โมเดลอินเทอร์แรกทีฟ (Real-World Optimization Simulator)     -->
+    <!-- Strict width class: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+    <!-- ===================================================================== -->
+    <section id="simulator" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <!-- Simulator Top Banner -->
+        <div class="bg-slate-900 text-white p-6 sm:p-8">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-bold text-lg shrink-0">
+                3
+              </div>
+              <div>
+                <span class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">โมเดลอินเทอร์แรกทีฟ (Interactive Model)</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-white">สนามจำลองปัญหาประยุกต์พาราโบลา (Real-World Optimization Simulator)</h2>
+              </div>
+            </div>
+
+            <!-- Scenario Switcher Tabs -->
+            <div role="tablist" aria-label="เลือกสถานการณ์จำลอง" class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-800/90 p-1.5 rounded-2xl border border-slate-700">
+              <button
+                type="button"
+                role="tab"
+                id="tab-fence"
+                aria-selected="true"
+                onclick="switchScenario('fence')"
+                class="scenario-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-indigo-600 text-white shadow"
+              >
+                <span>🏡</span> 1. ล้อมรั้วเลี้ยงสัตว์
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="tab-projectile"
+                aria-selected="false"
+                onclick="switchScenario('projectile')"
+                class="scenario-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-300 hover:text-white hover:bg-slate-700/70"
+              >
+                <span>🎆</span> 2. ยิงลูกบาส/พลุ
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="tab-pricing"
+                aria-selected="false"
+                onclick="switchScenario('pricing')"
+                class="scenario-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-300 hover:text-white hover:bg-slate-700/70"
+              >
+                <span>🏷️</span> 3. ตั้งราคาขายสินค้า
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- SCENARIO 1: ล้อมรั้วเลี้ยงสัตว์ (Fencing 40m)                    -->
+        <!-- =============================================================== -->
+        <div id="panel-fence" class="scenario-panel p-6 sm:p-8 space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 sm:p-5">
+            <div>
+              <h3 class="text-lg font-bold text-indigo-950">สถานการณ์ที่ 1: ล้อมรั้วเลี้ยงสัตว์ด้วยเชือกยาวคงที่ $40\text{ เมตร}$</h3>
+              <p class="text-sm text-slate-700 mt-1">
+                เส้นรอบรูปของสี่เหลี่ยมมุมฉากคือ $2x + 2y = 40 \Rightarrow x + y = 20$ ดังนั้นเมื่อความกว้าง $= x\text{ เมตร}$ จะได้ความยาว $= 20 - x\text{ เมตร}$
+              </p>
+            </div>
+            <div class="shrink-0 bg-white px-4 py-2.5 rounded-xl border border-indigo-200 shadow-sm text-sm font-semibold text-indigo-700">
+              ฟังก์ชันพื้นที่: $A(x) = -x^2 + 20x$
+            </div>
+          </div>
+
+          <!-- Controls & Live Stats -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <label for="fence-width-slider" class="font-semibold text-slate-800 text-sm sm:text-base">
+                  ปรับความกว้างรั้ว ($x$):
+                </label>
+                <span id="fence-width-badge" class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-bold text-sm">
+                  8.0 เมตร
+                </span>
+              </div>
+
+              <input
+                id="fence-width-slider"
+                type="range"
+                min="0"
+                max="20"
+                step="0.5"
+                value="8"
+                class="w-full"
+                oninput="updateFenceSimulation()"
+              />
+
+              <div class="flex justify-between text-xs text-slate-500 font-medium">
+                <span>$0\text{ ม.}$</span>
+                <button type="button" onclick="setFenceWidth(10)" class="text-emerald-700 font-semibold hover:underline">
+                  จุดยอด $(10, 100)$
+                </button>
+                <span>$20\text{ ม.}$</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5 pt-2">
+                <div class="bg-white p-3 rounded-xl border border-slate-200 text-center">
+                  <div class="text-xs text-slate-500">ความกว้าง ($x$)</div>
+                  <div id="stat-fence-w" class="text-base sm:text-lg font-bold text-indigo-600 mt-0.5">8.0 ม.</div>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-slate-200 text-center">
+                  <div class="text-xs text-slate-500">ความยาว ($20-x$)</div>
+                  <div id="stat-fence-l" class="text-base sm:text-lg font-bold text-slate-800 mt-0.5">12.0 ม.</div>
+                </div>
+                <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-center">
+                  <div class="text-xs text-emerald-700 font-medium">พื้นที่ $A(x)$</div>
+                  <div id="stat-fence-area" class="text-base sm:text-lg font-bold text-emerald-700 mt-0.5">96.0 ตร.ม.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dual Canvases: Visual Rectangle + Parabola Graph -->
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="rounded-2xl border border-slate-200 bg-white p-3 flex flex-col">
+                <div class="text-xs font-semibold text-slate-600 mb-2 flex items-center justify-between">
+                  <span>จำลองแปลงรั้วสี่เหลี่ยมมุมฉาก</span>
+                  <span id="fence-shape-tag" class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">สี่เหลี่ยมผืนผ้า</span>
+                </div>
+                <div class="relative w-full h-60 canvas-card rounded-xl border border-slate-100 overflow-hidden">
+                  <canvas id="canvas-fence-rect" class="w-full h-full block"></canvas>
+                </div>
+              </div>
+
+              <div class="rounded-2xl border border-slate-200 bg-white p-3 flex flex-col">
+                <div class="text-xs font-semibold text-slate-600 mb-2 flex items-center justify-between">
+                  <span>กราฟพาราโบลา $A(x) = -x^2 + 20x$</span>
+                  <span class="text-emerald-600 font-semibold">สูงสุด 100 ตร.ม.</span>
+                </div>
+                <div class="relative w-full h-60 canvas-card rounded-xl border border-slate-100 overflow-hidden">
+                  <canvas id="canvas-fence-graph" class="w-full h-full block"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- SCENARIO 2: ยิงลูกบาสเกตบอล/พลุ (Projectile Motion)             -->
+        <!-- =============================================================== -->
+        <div id="panel-projectile" class="scenario-panel hidden p-6 sm:p-8 space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-amber-50/80 border border-amber-200/80 rounded-2xl p-4 sm:p-5">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">สถานการณ์ที่ 2: การเคลื่อนที่วิถีโค้ง (ยิงลูกบาสเกตบอล / ยิงพลุ)</h3>
+              <p class="text-sm text-slate-700 mt-1">
+                ปรับความเร็วต้น $v_0$ และมุมยิง $\theta$ (กำหนด $g = 10\text{ m/s}^2$) เพื่อดูสมการความสูงตามเวลา $h(t) = -\frac{1}{2}gt^2 + (v_0\sin\theta)t$ และวิถีโค้งพาราโบลา
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="applyFireworkPreset()"
+              class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-xs sm:text-sm shadow-sm transition flex items-center gap-2"
+            >
+              <span>✨</span> โหมดพลุตามโจทย์: $h(t) = -5t^2 + 30t$
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Projectile Controls -->
+            <div class="lg:col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-5 space-y-4">
+              <div>
+                <div class="flex justify-between text-sm font-semibold text-slate-800 mb-1.5">
+                  <label for="proj-v0">ความเร็วต้น ($v_0$):</label>
+                  <span id="proj-v0-val" class="text-indigo-600 font-bold">30 m/s</span>
+                </div>
+                <input id="proj-v0" type="range" min="10" max="40" step="1" value="30" class="w-full" oninput="updateProjectileSimulation(true)" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-sm font-semibold text-slate-800 mb-1.5">
+                  <label for="proj-angle">มุมยิง ($\theta$):</label>
+                  <span id="proj-angle-val" class="text-indigo-600 font-bold">60°</span>
+                </div>
+                <input id="proj-angle" type="range" min="15" max="90" step="1" value="60" class="w-full" oninput="updateProjectileSimulation(true)" />
+              </div>
+
+              <div class="flex gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onclick="launchProjectileAnimation()"
+                  class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow transition flex items-center justify-center gap-2"
+                >
+                  <span>🚀</span> ยิง / เริ่มเคลื่อนที่
+                </button>
+                <button
+                  type="button"
+                  onclick="resetProjectileAnimation()"
+                  class="py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-sm transition"
+                >
+                  รีเซ็ต
+                </button>
+              </div>
+
+              <!-- Live Equation & Metrics -->
+              <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2">
+                <div class="text-xs text-slate-500 font-medium">สมการความสูงเทียบเวลา ($g = 10\text{ m/s}^2$):</div>
+                <div id="proj-equation-text" class="text-sm sm:text-base font-bold text-indigo-700 font-mono">
+                  h(t) = -5t² + 25.98t
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center">
+                  <div class="text-[11px] text-emerald-700 font-medium">ระยะสูงสุด ($k$)</div>
+                  <div id="stat-proj-maxh" class="text-sm sm:text-base font-bold text-emerald-800 mt-0.5">33.75 ม.</div>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-center">
+                  <div class="text-[11px] text-slate-500">ระยะตกไกลสุด</div>
+                  <div id="stat-proj-range" class="text-sm sm:text-base font-bold text-slate-800 mt-0.5">77.94 ม.</div>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-center">
+                  <div class="text-[11px] text-slate-500">เวลาทั้งหมด</div>
+                  <div id="stat-proj-time" class="text-sm sm:text-base font-bold text-indigo-600 mt-0.5">5.20 วิ</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Projectile Trajectory Canvas -->
+            <div class="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-3.5 flex flex-col">
+              <div class="text-xs font-semibold text-slate-600 mb-2 flex flex-wrap items-center justify-between gap-2">
+                <span>วิถีโค้งพาราโบลาและการแสดงพิกัดจุดยอด $(h, k)$</span>
+                <span id="proj-mode-label" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">โหมดวิถีโค้งทั่วไป</span>
+              </div>
+              <div class="relative w-full h-72 sm:h-80 rounded-xl overflow-hidden border border-slate-200 bg-slate-950">
+                <canvas id="canvas-projectile" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- SCENARIO 3: ตั้งราคาขายสินค้า (Pricing & Revenue Optimization)   -->
+        <!-- =============================================================== -->
+        <div id="panel-pricing" class="scenario-panel hidden p-6 sm:p-8 space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 sm:p-5">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">สถานการณ์ที่ 3: การตั้งราคาขายสินค้าเพื่อหารายได้รวมสูงสุด</h3>
+              <p class="text-sm text-slate-700 mt-1">
+                ราคาตั้งต้น $200\text{ บาท}$ ขายได้ $100\text{ ชิ้น}$ ทุกๆ การลดราคา $10\text{ บาท}$ ($x$ ครั้ง) จะขายได้เพิ่มขึ้น $20\text{ ชิ้น}$ (หากเพิ่มราคา $x$ จะติดลบ)
+              </p>
+            </div>
+            <div class="shrink-0 bg-white px-4 py-2.5 rounded-xl border border-emerald-200 shadow-sm text-sm font-semibold text-emerald-800">
+              $R(x) = -200x^2 + 3000x + 20000$
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Pricing Controls -->
+            <div class="lg:col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <label for="pricing-x-slider" class="font-semibold text-slate-800 text-sm sm:text-base">
+                  จำนวนครั้งที่ปรับราคา ($x$):
+                </label>
+                <span id="pricing-x-badge" class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-bold text-sm">
+                  x = 0 (ราคาตั้งต้น)
+                </span>
+              </div>
+
+              <input
+                id="pricing-x-slider"
+                type="range"
+                min="-5"
+                max="18"
+                step="0.5"
+                value="0"
+                class="w-full"
+                oninput="updatePricingSimulation()"
+              />
+
+              <div class="flex justify-between text-xs text-slate-500 font-medium">
+                <span>ขึ้นราคา ($x=-5$)</span>
+                <button type="button" onclick="setPricingX(7.5)" class="text-emerald-700 font-semibold hover:underline">
+                  จุดยอด $x = 7.5$ (125 บ.)
+                </button>
+                <span>ลดราคา ($x=18$)</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5 pt-2">
+                <div class="bg-white p-3 rounded-xl border border-slate-200 text-center">
+                  <div class="text-xs text-slate-500">ราคาขาย/ชิ้น</div>
+                  <div id="stat-price-unit" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">200 บ.</div>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-slate-200 text-center">
+                  <div class="text-xs text-slate-500">ยอดขาย (ชิ้น)</div>
+                  <div id="stat-price-qty" class="text-base sm:text-lg font-bold text-indigo-600 mt-0.5">100 ชิ้น</div>
+                </div>
+                <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-center">
+                  <div class="text-xs text-emerald-700 font-medium">รายได้รวม $R(x)$</div>
+                  <div id="stat-price-rev" class="text-base sm:text-lg font-bold text-emerald-700 mt-0.5">20,000 บ.</div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-xl border border-slate-200 p-3 text-xs text-slate-600 leading-relaxed">
+                <strong>สูตรคำนวณ:</strong>
+                $\text{รายได้รวม} = (200 - 10x)(100 + 20x)$
+              </div>
+            </div>
+
+            <!-- Revenue Parabola Canvas -->
+            <div class="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-3.5 flex flex-col">
+              <div class="text-xs font-semibold text-slate-600 mb-2 flex items-center justify-between">
+                <span>กราฟรายได้รวม $R(x) = -200x^2 + 3000x + 20000$</span>
+                <span class="text-emerald-600 font-semibold">รายได้สูงสุด 31,250 บาท</span>
+              </div>
+              <div class="relative w-full h-64 sm:h-72 canvas-card rounded-xl border border-slate-100 overflow-hidden">
+                <canvas id="canvas-pricing" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: คำถามหลังการทดลอง (5 ข้อ)                                  -->
+    <!-- Strict width class: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+    <!-- ===================================================================== -->
+    <section id="post-questions" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+              4
+            </div>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+              <p class="text-sm text-slate-500">วิเคราะห์ผลลัพธ์จากการปรับค่าในสนามจำลองพาราโบลาข้างต้น</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="toggleAllAnswers('post')"
+            class="self-start sm:self-auto px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs sm:text-sm border border-indigo-200 transition"
+          >
+            เปิด/ปิดเฉลยทั้งหมด
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Post Q1 -->
+          <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/40">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex gap-3">
+                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                  ในสถานการณ์ล้อมรั้วสี่เหลี่ยมมุมฉากด้วยเชือกยาว $40\text{ เมตร}$ ต้องปรับความกว้าง $x$ เป็นกี่เมตรจึงจะได้พื้นที่มากที่สุด และพื้นที่นั้นเป็นรูปสี่เหลี่ยมชนิดใด?
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="toggleAnswer('post-ans-1')"
+                class="shrink-0 px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-slate-300 text-xs font-semibold transition"
+              >
+                ดูแนวคำตอบ
+              </button>
+            </div>
+            <div id="post-ans-1" class="post-ans hidden mt-4 pt-3 border-t border-slate-200 text-sm text-slate-700 bg-emerald-50/70 rounded-xl p-4">
+              <strong class="text-emerald-800">แนวคำตอบ:</strong> ต้องปรับความกว้าง $x = 10\text{ เมตร}$ จะได้ความยาว $20 - 10 = 10\text{ เมตร}$ ทำให้เกิดพื้นที่มากที่สุดเท่ากับ $100\text{ ตารางเมตร}$ และพื้นที่นั้นมีลักษณะเป็น <strong>รูปสี่เหลี่ยมจัตุรัส</strong> (ขนาด $10 \times 10\text{ เมตร}$)
+            </div>
+          </div>
+
+          <!-- Post Q2 -->
+          <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/40">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex gap-3">
+                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                  ในสถานการณ์ยิงพลุตามสมการ $h(t) = -5t^2 + 30t$ พลุขึ้นไปได้สูงสุดกี่เมตร และใช้เวลากี่วินาทีจึงจะถึงจุดสูงสุด?
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="toggleAnswer('post-ans-2')"
+                class="shrink-0 px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-slate-300 text-xs font-semibold transition"
+              >
+                ดูแนวคำตอบ
+              </button>
+            </div>
+            <div id="post-ans-2" class="post-ans hidden mt-4 pt-3 border-t border-slate-200 text-sm text-slate-700 bg-emerald-50/70 rounded-xl p-4">
+              <strong class="text-emerald-800">แนวคำตอบ:</strong> จากสมการ $h(t) = -5t^2 + 30t$ ($a = -5, b = 30, c = 0$) หาจุดยอดได้ $t = -\dfrac{30}{2(-5)} = 3\text{ วินาที}$ และความสูงสูงสุด $h(3) = -5(3)^2 + 30(3) = -45 + 90 = 45\text{ เมตร}$ ดังนั้นพลุขึ้นไปได้สูงสุด <strong>$45\text{ เมตร}$</strong> โดยใช้เวลา <strong>$3\text{ วินาที}$</strong>
+            </div>
+          </div>
+
+          <!-- Post Q3 -->
+          <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/40">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex gap-3">
+                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                  จากข้อ 2 พลุใช้เวลาทั้งหมดกี่วินาทีจึงจะตกลงสู่พื้นดิน ($h(t) = 0$)?
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="toggleAnswer('post-ans-3')"
+                class="shrink-0 px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-slate-300 text-xs font-semibold transition"
+              >
+                ดูแนวคำตอบ
+              </button>
+            </div>
+            <div id="post-ans-3" class="post-ans hidden mt-4 pt-3 border-t border-slate-200 text-sm text-slate-700 bg-emerald-50/70 rounded-xl p-4">
+              <strong class="text-emerald-800">แนวคำตอบ:</strong> แทน $h(t) = 0$ จะได้ $-5t^2 + 30t = 0 \Rightarrow -5t(t - 6) = 0$ นั่นคือ $t = 0$ (ขณะเริ่มยิง) หรือ $t = 6$ (ขณะตกถึงพื้น) ดังนั้นพลุใช้เวลาทั้งหมด <strong>$6\text{ วินาที}$</strong> (ซึ่งเป็น $2$ เท่าของเวลาที่ขึ้นถึงจุดสูงสุดตามความสมมาตรของพาราโบลา)
+            </div>
+          </div>
+
+          <!-- Post Q4 -->
+          <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/40">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex gap-3">
+                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+                <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                  ในสถานการณ์ตั้งราคาขายสินค้า เหตุใดการตั้งราคาให้แพงที่สุดจึงไม่ได้ทำให้เกิดรายได้รวมมากที่สุด?
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="toggleAnswer('post-ans-4')"
+                class="shrink-0 px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-slate-300 text-xs font-semibold transition"
+              >
+                ดูแนวคำตอบ
+              </button>
+            </div>
+            <div id="post-ans-4" class="post-ans hidden mt-4 pt-3 border-t border-slate-200 text-sm text-slate-700 bg-emerald-50/70 rounded-xl p-4">
+              <strong class="text-emerald-800">แนวคำตอบ:</strong> เพราะรายได้รวมเกิดจากผลคูณของ <strong>ราคาขายต่อชิ้น $\times$ จำนวนสินค้าที่ขายได้</strong> เมื่อตั้งราคาสูงเกินไป จำนวนลูกค้าและปริมาณที่ขายได้จะลดลงอย่างมาก จนทำให้ผลคูณของรายได้รวมลดต่ำลง จุดที่เหมาะสมที่สุดคือจุดสมดุลระหว่างราคากับปริมาณขายที่จุดยอดของกราฟพาราโบลา
+            </div>
+          </div>
+
+          <!-- Post Q5 -->
+          <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/40">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex gap-3">
+                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">5</span>
+                <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                  ในโจทย์ปัญหาพื้นที่รูปสี่เหลี่ยม หากคำนวณค่า $x$ ที่จุดยอดได้ค่าติดลบ จะสามารถนำมาใช้ตอบได้หรือไม่ เพราะเหตุใด?
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="toggleAnswer('post-ans-5')"
+                class="shrink-0 px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-slate-300 text-xs font-semibold transition"
+              >
+                ดูแนวคำตอบ
+              </button>
+            </div>
+            <div id="post-ans-5" class="post-ans hidden mt-4 pt-3 border-t border-slate-200 text-sm text-slate-700 bg-emerald-50/70 rounded-xl p-4">
+              <strong class="text-emerald-800">แนวคำตอบ:</strong> <strong>ไม่สามารถนำมาใช้ตอบได้</strong> เนื่องจากตัวแปร $x$ แทนความยาวด้านของรูปสี่เหลี่ยม ซึ่งในความเป็นจริงความยาวด้านทางเรขาคณิตต้องเป็นจำนวนจริงบวก ($x &gt; 0$) เสมอ ไม่สามารถติดลบได้
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: คำถามสรุป (5 ข้อ)                                         -->
+    <!-- Strict width class: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+    <!-- ===================================================================== -->
+    <section id="assessment" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+              5
+            </div>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุป (5 ข้อ)</h2>
+              <p class="text-sm text-slate-500">ฝึกแสดงวิธีทำและตรวจสอบคำตอบด้วยตนเองจากโจทย์ประยุกต์หลากหลายรูปแบบ</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="toggleAllAnswers('sum')"
+            class="self-start sm:self-auto px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs sm:text-sm border border-emerald-200 transition"
+          >
+            แสดง/ซ่อนวิธีทำทั้งหมด
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Summary Q1 -->
+          <div class="rounded-2xl border border-slate-200 p-5 bg-white hover:border-indigo-200 transition">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex gap-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                  ชาวสวนมีลวดหนามยาว $100\text{ เมตร}$ ต้องการล้อมที่ดินริมแม่น้ำเป็นรูปสี่เหลี่ยมมุมฉาก (โดยด้านที่ติดแม่น้ำไม่ต้องล้อมลวดหนาม) จะล้อมให้ได้พื้นที่มากที่สุดกี่ตารางเมตร?
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="toggleAnswer('sum-ans-1')"
+                class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 text-xs font-semibold transition"
+              >
+                แสดงวิธีทำ
+              </button>
+            </div>
+            <div id="sum-ans-1" class="sum-ans hidden mt-4 pt-4 border-t border-slate-200 text-sm text-slate-700 bg-slate-50 rounded-xl p-4 space-y-1.5">
+              <p><strong>วิธีทำ:</strong> ให้ด้านกว้างที่ตั้งฉากกับแม่น้ำยาวด้านละ $x\text{ เมตร}$ (มี $2$ ด้าน)</p>
+              <p>จะได้ด้านยาวที่ขนานกับแม่น้ำยาว $100 - 2x\text{ เมตร}$</p>
+              <p>สร้างฟังก์ชันพื้นที่: $A(x) = x(100 - 2x) = -2x^2 + 100x$ (โดย $a = -2, b = 100, c = 0$)</p>
+              <p>หาจุดยอด: $x = -\dfrac{100}{2(-2)} = \dfrac{100}{4} = 25\text{ เมตร}$</p>
+              <p>แทนค่า $x = 25$ จะได้พื้นที่มากที่สุด $A(25) = 25(100 - 2(25)) = 25 \times 50 = 1,250\text{ ตารางเมตร}$</p>
+              <p class="text-emerald-700 font-semibold pt-1">ตอบ: ล้อมให้ได้พื้นที่มากที่สุด $1,250\text{ ตารางเมตร}$</p>
+            </div>
+          </div>
+
+          <!-- Summary Q2 -->
+          <div class="rounded-2xl border border-slate-200 p-5 bg-white hover:border-indigo-200 transition">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex gap-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                  ลูกบอลลูกหนึ่งถูกโยนขึ้นไปในแนวดิ่ง โดยความสูง $h$ (เมตร) เมื่อเวลาผ่านไป $t$ (วินาที) แทนด้วยสมการ $h = -5t^2 + 20t + 2$ ลูกบอลจะขึ้นไปได้สูงสุดกี่เมตร?
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="toggleAnswer('sum-ans-2')"
+                class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 text-xs font-semibold transition"
+              >
+                แสดงวิธีทำ
+              </button>
+            </div>
+            <div id="sum-ans-2" class="sum-ans hidden mt-4 pt-4 border-t border-slate-200 text-sm text-slate-700 bg-slate-50 rounded-xl p-4 space-y-1.5">
+              <p><strong>วิธีทำ:</strong> จากสมการ $h(t) = -5t^2 + 20t + 2$ มีสัมประสิทธิ์ $a = -5, b = 20, c = 2$</p>
+              <p>เนื่องจาก $a &lt; 0$ กราฟพาราโบลาคว่ำ จุดยอด $(t, h)$ จะให้ค่าสูงสุด</p>
+              <p>หาเวลาที่ถึงจุดสูงสุด: $t = -\dfrac{20}{2(-5)} = \dfrac{20}{10} = 2\text{ วินาที}$</p>
+              <p>แทน $t = 2$ ในสมการ: $h(2) = -5(2)^2 + 20(2) + 2 = -20 + 40 + 2 = 22\text{ เมตร}$</p>
+              <p class="text-emerald-700 font-semibold pt-1">ตอบ: ลูกบอลจะขึ้นไปได้สูงสุด $22\text{ เมตร}$</p>
+            </div>
+          </div>
+
+          <!-- Summary Q3 -->
+          <div class="rounded-2xl border border-slate-200 p-5 bg-white hover:border-indigo-200 transition">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex gap-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                  ผลบวกของจำนวนจริงสองจำนวนเท่ากับ $24$ จงหาจำนวนทั้งสองที่ทำให้ผลคูณของจำนวนทั้งสองมีค่ามากที่สุด?
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="toggleAnswer('sum-ans-3')"
+                class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 text-xs font-semibold transition"
+              >
+                แสดงวิธีทำ
+              </button>
+            </div>
+            <div id="sum-ans-3" class="sum-ans hidden mt-4 pt-4 border-t border-slate-200 text-sm text-slate-700 bg-slate-50 rounded-xl p-4 space-y-1.5">
+              <p><strong>วิธีทำ:</strong> ให้จำนวนจริงจำนวนแรกคือ $x$ ดังนั้นอีกจำนวนหนึ่งคือ $24 - x$</p>
+              <p>สร้างฟังก์ชันผลคูณ: $P(x) = x(24 - x) = -x^2 + 24x$ (โดย $a = -1, b = 24, c = 0$)</p>
+              <p>หาจุดยอด: $x = -\dfrac{24}{2(-1)} = 12$</p>
+              <p>จะได้อีกจำนวนคือ $24 - 12 = 12$ (โดยมีผลคูณมากที่สุดคือ $12 \times 12 = 144$)</p>
+              <p class="text-emerald-700 font-semibold pt-1">ตอบ: จำนวนทั้งสองคือ $12$ และ $12$</p>
+            </div>
+          </div>
+
+          <!-- Summary Q4 -->
+          <div class="rounded-2xl border border-slate-200 p-5 bg-white hover:border-indigo-200 transition">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex gap-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+                <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                  ร้านค้าแห่งหนึ่งขายเสื้อราคาตัวละ $200\text{ บาท}$ ขายได้วันละ $100\text{ ตัว}$ หากลดราคาลงตัวละ $10\text{ บาท}$ จะขายได้เพิ่มขึ้นวันละ $20\text{ ตัว}$ ร้านค้าควรตั้งราคาขายตัวละกี่บาทจึงจะมีรายได้ต่อวันมากที่สุด?
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="toggleAnswer('sum-ans-4')"
+                class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 text-xs font-semibold transition"
+              >
+                แสดงวิธีทำ
+              </button>
+            </div>
+            <div id="sum-ans-4" class="sum-ans hidden mt-4 pt-4 border-t border-slate-200 text-sm text-slate-700 bg-slate-50 rounded-xl p-4 space-y-1.5">
+              <p><strong>วิธีทำ:</strong> ให้ร้านค้าลดราคาลง $x$ ครั้ง (ครั้งละ $10\text{ บาท}$)</p>
+              <p>จะได้ราคาขายใหม่ $= 200 - 10x\text{ บาท/ตัว}$ และจำนวนที่ขายได้ $= 100 + 20x\text{ ตัว/วัน}$</p>
+              <p>สร้างฟังก์ชันรายได้: $R(x) = (200 - 10x)(100 + 20x) = -200x^2 + 3000x + 20000$</p>
+              <p>หาจุดยอด: $x = -\dfrac{3000}{2(-200)} = \dfrac{3000}{400} = 7.5\text{ ครั้ง}$</p>
+              <p>คำนวณราคาขายที่เหมาะสม: $200 - 10(7.5) = 200 - 75 = 125\text{ บาท}$ (รายได้สูงสุด $31,250\text{ บาท/วัน}$)</p>
+              <p class="text-emerald-700 font-semibold pt-1">ตอบ: ร้านค้าควรตั้งราคาขายตัวละ $125\text{ บาท}$</p>
+            </div>
+          </div>
+
+          <!-- Summary Q5 -->
+          <div class="rounded-2xl border border-slate-200 p-5 bg-white hover:border-indigo-200 transition">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex gap-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">5</span>
+                <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                  ลวดเส้นหนึ่งยาว $36\text{ เซนติเมตร}$ นำมาดัดเป็นรูปสี่เหลี่ยมมุมฉาก จงหาขนาดของรูปสี่เหลี่ยมมุมฉากที่มีพื้นที่มากที่สุด?
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="toggleAnswer('sum-ans-5')"
+                class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 text-xs font-semibold transition"
+              >
+                แสดงวิธีทำ
+              </button>
+            </div>
+            <div id="sum-ans-5" class="sum-ans hidden mt-4 pt-4 border-t border-slate-200 text-sm text-slate-700 bg-slate-50 rounded-xl p-4 space-y-1.5">
+              <p><strong>วิธีทำ:</strong> ความยาวรอบรูปสี่เหลี่ยมมุมฉากเท่ากับ $36\text{ เซนติเมตร}$ นั่นคือ $2(\text{กว้าง} + \text{ยาว}) = 36 \Rightarrow \text{กว้าง} + \text{ยาว} = 18$</p>
+              <p>ให้ความกว้าง $= x\text{ เซนติเมตร}$ จะได้ความยาว $= 18 - x\text{ เซนติเมตร}$</p>
+              <p>สร้างฟังก์ชันพื้นที่: $A(x) = x(18 - x) = -x^2 + 18x$ (โดย $a = -1, b = 18, c = 0$)</p>
+              <p>หาจุดยอด: $x = -\dfrac{18}{2(-1)} = 9\text{ เซนติเมตร}$ และความยาว $= 18 - 9 = 9\text{ เซนติเมตร}$</p>
+              <p class="text-emerald-700 font-semibold pt-1">ตอบ: รูปสี่เหลี่ยมมุมฉากต้องมีขนาด กว้าง $9\text{ เซนติเมตร}$ และ ยาว $9\text{ เซนติเมตร}$ (พื้นที่มากที่สุด $81\text{ ตารางเซนติเมตร}$)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER SECTION                                                        -->
+  <!-- Strict width class: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+  <!-- ===================================================================== -->
+  <footer class="border-t border-slate-200 bg-white mt-4">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500">
+      <div>
+        สื่อการเรียนรู้คณิตศาสตร์ • แผนที่ 7: การนำฟังก์ชันกำลังสองไปประยุกต์ใช้แก้ปัญหาค่าสูงสุด/ต่ำสุดในชีวิตจริง
+      </div>
+      <div class="font-medium text-indigo-600">
+        $y = ax^2 + bx + c \;\longrightarrow\; \text{จุดยอด } (h, k)$
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC FOR INTERACTIVE SIMULATORS & KATEX RENDERING         -->
+  <!-- ===================================================================== -->
+  <script>
+    // Render all KaTeX expressions cleanly
+    function renderMath() {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    // Toggle individual answer box
+    function toggleAnswer(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.toggle('hidden');
+      }
+    }
+
+    // Toggle all answers in a section ('post' or 'sum')
+    function toggleAllAnswers(prefix) {
+      const boxes = document.querySelectorAll('.' + prefix + '-ans');
+      const anyHidden = Array.from(boxes).some((b) => b.classList.contains('hidden'));
+      boxes.forEach((b) => {
+        if (anyHidden) {
+          b.classList.remove('hidden');
+        } else {
+          b.classList.add('hidden');
+        }
+      });
+    }
+
+    // Active tab management
+    let currentScenario = 'fence';
+
+    function switchScenario(name) {
+      currentScenario = name;
+      const tabs = ['fence', 'projectile', 'pricing'];
+      tabs.forEach((t) => {
+        const btn = document.getElementById('tab-' + t);
+        const panel = document.getElementById('panel-' + t);
+        if (t === name) {
+          btn.setAttribute('aria-selected', 'true');
+          btn.className =
+            'scenario-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-indigo-600 text-white shadow';
+          panel.classList.remove('hidden');
+        } else {
+          btn.setAttribute('aria-selected', 'false');
+          btn.className =
+            'scenario-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-300 hover:text-white hover:bg-slate-700/70';
+          panel.classList.add('hidden');
+        }
+      });
+
+      // Redraw visible canvases immediately after layout settles
+      requestAnimationFrame(() => {
+        if (name === 'fence') updateFenceSimulation();
+        if (name === 'projectile') updateProjectileSimulation(false);
+        if (name === 'pricing') updatePricingSimulation();
+      });
+    }
+
+    // Utility to set high-DPI crisp canvas dimensions
+    function setupCanvas(canvas) {
+      if (!canvas) return null;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(rect.width, 200);
+      const height = Math.max(rect.height, 180);
+      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, width, height };
+    }
+
+    // =========================================================================
+    // SCENARIO 1: FENCING SIMULATION
+    // =========================================================================
+    function setFenceWidth(val) {
+      const slider = document.getElementById('fence-width-slider');
+      slider.value = val;
+      updateFenceSimulation();
+    }
+
+    function updateFenceSimulation() {
+      const x = parseFloat(document.getElementById('fence-width-slider').value);
+      const y = 20 - x;
+      const area = x * y;
+
+      document.getElementById('fence-width-badge').textContent = x.toFixed(1) + ' เมตร';
+      document.getElementById('stat-fence-w').textContent = x.toFixed(1) + ' ม.';
+      document.getElementById('stat-fence-l').textContent = y.toFixed(1) + ' ม.';
+      document.getElementById('stat-fence-area').textContent = area.toFixed(1) + ' ตร.ม.';
+
+      const shapeTag = document.getElementById('fence-shape-tag');
+      if (x === 0 || y === 0) {
+        shapeTag.textContent = 'เส้นตรง (พื้นที่ = 0)';
+        shapeTag.className = 'px-2 py-0.5 rounded bg-rose-100 text-rose-700';
+      } else if (Math.abs(x - y) < 0.01) {
+        shapeTag.textContent = 'สี่เหลี่ยมจัตุรัส (พื้นที่สูงสุด!)';
+        shapeTag.className = 'px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold';
+      } else {
+        shapeTag.textContent = 'สี่เหลี่ยมผืนผ้า';
+        shapeTag.className = 'px-2 py-0.5 rounded bg-slate-100 text-slate-700';
+      }
+
+      drawFenceRectangle(x, y, area);
+      drawFenceGraph(x, area);
+    }
+
+    function drawFenceRectangle(x, y, area) {
+      const setup = setupCanvas(document.getElementById('canvas-fence-rect'));
+      if (!setup) return;
+      const { ctx, width, height } = setup;
+      ctx.clearRect(0, 0, width, height);
+
+      const maxDim = 20;
+      const availW = width - 86;
+      const availH = height - 74;
+      const scale = Math.min(availW / maxDim, availH / maxDim);
+
+      const drawW = Math.max(y * scale, 4); // horizontal length (20 - x)
+      const drawH = Math.max(x * scale, 4); // vertical width (x)
+
+      const startX = (width - drawW) / 2;
+      const startY = (height - drawH) / 2 - 4;
+
+      // Grass fill
+      ctx.fillStyle = area === 100 ? 'rgba(16, 185, 129, 0.25)' : 'rgba(79, 70, 229, 0.14)';
+      ctx.fillRect(startX, startY, drawW, drawH);
+
+      // Fence border
+      ctx.strokeStyle = area === 100 ? '#059669' : '#4f46e5';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6, 3]);
+      ctx.strokeRect(startX, startY, drawW, drawH);
+      ctx.setLineDash([]);
+
+      // Corner fence posts
+      ctx.fillStyle = '#92400e';
+      const corners = [
+        [startX, startY],
+        [startX + drawW, startY],
+        [startX, startY + drawH],
+        [startX + drawW, startY + drawH],
+      ];
+      corners.forEach(([cx, cy]) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Labels
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '600 12px Prompt, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`ยาว = ${y.toFixed(1)} ม.`, startX + drawW / 2, startY + drawH + 18);
+
+      ctx.save();
+      ctx.translate(startX - 12, startY + drawH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(`กว้าง x = ${x.toFixed(1)} ม.`, 0, 0);
+      ctx.restore();
+
+      // Area text in center if big enough
+      if (drawW > 45 && drawH > 26) {
+        ctx.fillStyle = area === 100 ? '#065f46' : '#312e81';
+        ctx.font = '700 13px Prompt, sans-serif';
+        ctx.fillText(`${area.toFixed(1)} ตร.ม.`, startX + drawW / 2, startY + drawH / 2 + 5);
+      }
+    }
+
+    function drawFenceGraph(currentX, currentArea) {
+      const setup = setupCanvas(document.getElementById('canvas-fence-graph'));
+      if (!setup) return;
+      const { ctx, width, height } = setup;
+      ctx.clearRect(0, 0, width, height);
+
+      const padL = 38;
+      const padR = 18;
+      const padT = 24;
+      const padB = 30;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+
+      const toPxX = (xVal) => padL + (xVal / 20) * plotW;
+      const toPxY = (yVal) => padT + plotH - (yVal / 110) * plotH;
+
+      // Axes
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + plotH);
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.stroke();
+
+      // Axis Labels
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px Prompt, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('0', padL, padT + plotH + 15);
+      ctx.fillText('10', toPxX(10), padT + plotH + 15);
+      ctx.fillText('20 (x)', toPxX(20) - 6, padT + plotH + 15);
+
+      ctx.textAlign = 'right';
+      ctx.fillText('100', padL - 6, toPxY(100) + 4);
+      ctx.fillText('50', padL - 6, toPxY(50) + 4);
+
+      // Parabola curve A(x) = -x^2 + 20x
+      ctx.strokeStyle = '#6366f1';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let x = 0; x <= 20; x += 0.25) {
+        const y = -x * x + 20 * x;
+        const px = toPxX(x);
+        const py = toPxY(y);
+        if (x === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Vertex marker (10, 100)
+      const vx = toPxX(10);
+      const vy = toPxY(100);
+      ctx.strokeStyle = '#10b981';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(vx, padT + plotH);
+      ctx.lineTo(vx, vy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.arc(vx, vy, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#065f46';
+      ctx.font = '600 11px Prompt, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('ยอด (10, 100)', vx, vy - 8);
+
+      // Current moving point
+      const cx = toPxX(currentX);
+      const cy = toPxY(currentArea);
+      ctx.fillStyle = '#f59e0b';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // =========================================================================
+    // SCENARIO 2: PROJECTILE / FIREWORK SIMULATION
+    // =========================================================================
+    let projAnimId = null;
+    let projProgressT = null; // null means show full completed arc
+
+    function applyFireworkPreset() {
+      // h(t) = -5t^2 + 30t corresponds to v0 = 30 m/s, angle = 90 deg (vertical launch)
+      document.getElementById('proj-v0').value = 30;
+      document.getElementById('proj-angle').value = 90;
+      updateProjectileSimulation(false);
+      launchProjectileAnimation();
+    }
+
+    function resetProjectileAnimation() {
+      if (projAnimId) {
+        cancelAnimationFrame(projAnimId);
+        projAnimId = null;
+      }
+      projProgressT = null;
+      updateProjectileSimulation(false);
+    }
+
+    function launchProjectileAnimation() {
+      if (projAnimId) cancelAnimationFrame(projAnimId);
+      const { totalTime } = getProjectilePhysics();
+      const startTimestamp = performance.now();
+      const durationMs = Math.min(Math.max(totalTime * 350, 1200), 2600);
+
+      function step(now) {
+        const elapsed = now - startTimestamp;
+        const ratio = Math.min(elapsed / durationMs, 1);
+        projProgressT = ratio * totalTime;
+        drawProjectileCanvas(projProgressT);
+
+        if (ratio < 1) {
+          projAnimId = requestAnimationFrame(step);
+        } else {
+          projAnimId = null;
+          projProgressT = null;
+          drawProjectileCanvas(null);
+        }
+      }
+      projAnimId = requestAnimationFrame(step);
+    }
+
+    function getProjectilePhysics() {
+      const v0 = parseFloat(document.getElementById('proj-v0').value);
+      const angleDeg = parseFloat(document.getElementById('proj-angle').value);
+      const rad = (angleDeg * Math.PI) / 180;
+      const g = 10;
+
+      const vy = v0 * Math.sin(rad);
+      const vx = angleDeg === 90 ? 0 : v0 * Math.cos(rad);
+      const tPeak = vy / g;
+      const maxH = (vy * vy) / (2 * g);
+      const totalTime = 2 * tPeak;
+      const maxRange = vx * totalTime;
+
+      return { v0, angleDeg, vx, vy, g, tPeak, maxH, totalTime, maxRange };
+    }
+
+    function updateProjectileSimulation(stopAnim = true) {
+      if (stopAnim && projAnimId) {
+        cancelAnimationFrame(projAnimId);
+        projAnimId = null;
+        projProgressT = null;
+      }
+
+      const { v0, angleDeg, vy, tPeak, maxH, totalTime, maxRange } = getProjectilePhysics();
+
+      document.getElementById('proj-v0-val').textContent = `${v0} m/s`;
+      document.getElementById('proj-angle-val').textContent = `${angleDeg}°`;
+
+      const vyDisplay = Number.isInteger(vy) ? vy : vy.toFixed(2);
+      document.getElementById('proj-equation-text').textContent = `h(t) = -5t² + ${vyDisplay}t`;
+
+      document.getElementById('stat-proj-maxh').textContent = `${maxH.toFixed(2)} ม.`;
+      document.getElementById('stat-proj-range').textContent = `${maxRange.toFixed(2)} ม.`;
+      document.getElementById('stat-proj-time').textContent = `${totalTime.toFixed(2)} วิ`;
+
+      const modeLabel = document.getElementById('proj-mode-label');
+      if (v0 === 30 && angleDeg === 90) {
+        modeLabel.textContent = 'โหมดพลุตามโจทย์: h(t) = -5t² + 30t';
+        modeLabel.className = 'px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold';
+      } else if (angleDeg === 90) {
+        modeLabel.textContent = 'โยนแนวดิ่ง (กราฟ h เทียบเวลา t)';
+        modeLabel.className = 'px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700';
+      } else {
+        modeLabel.textContent = 'วิถีโค้งโพรเจกไทล์ (2 มิติ)';
+        modeLabel.className = 'px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700';
+      }
+
+      drawProjectileCanvas(projProgressT);
+    }
+
+    function drawProjectileCanvas(currentT) {
+      const setup = setupCanvas(document.getElementById('canvas-projectile'));
+      if (!setup) return;
+      const { ctx, width, height } = setup;
+      ctx.clearRect(0, 0, width, height);
+
+      const { angleDeg, vx, vy, g, tPeak, maxH, totalTime, maxRange } = getProjectilePhysics();
+      const isVertical = angleDeg === 90;
+
+      const padL = 46;
+      const padR = 26;
+      const padT = 34;
+      const padB = 34;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+
+      // Determine horizontal domain: either distance x or time t (if vertical 90 deg)
+      const domainMax = isVertical ? Math.max(totalTime * 1.1, 6) : Math.max(maxRange * 1.1, 20);
+      const heightMax = Math.max(maxH * 1.2, 15);
+
+      const toPxX = (val) => padL + (val / domainMax) * plotW;
+      const toPxY = (hVal) => padT + plotH - (hVal / heightMax) * plotH;
+
+      // Night sky subtle grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 4; i++) {
+        const gy = padT + (plotH * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(padL + plotW, gy);
+        ctx.stroke();
+      }
+
+      // Ground & Y-Axis
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + plotH);
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.stroke();
+
+      // Axis Titles
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px Prompt, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${Math.round(heightMax)} ม.`, padL - 6, padT + 8);
+      ctx.fillText('0', padL - 6, padT + plotH);
+
+      ctx.textAlign = 'right';
+      ctx.fillText(isVertical ? 'เวลา t (วินาที)' : 'ระยะทาง (เมตร)', padL + plotW, padT + plotH + 22);
+
+      // Full Parabola Trajectory
+      const tEnd = currentT !== null ? currentT : totalTime;
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      const steps = 80;
+      for (let i = 0; i <= steps; i++) {
+        const t = (tEnd * i) / steps;
+        const hVal = Math.max(0, vy * t - 0.5 * g * t * t);
+        const xVal = isVertical ? t : vx * t;
+        const px = toPxX(xVal);
+        const py = toPxY(hVal);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Vertex indicator
+      const peakXVal = isVertical ? tPeak : vx * tPeak;
+      const peakPxX = toPxX(peakXVal);
+      const peakPxY = toPxY(maxH);
+
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(peakPxX, padT + plotH);
+      ctx.lineTo(peakPxX, peakPxY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#34d399';
+      ctx.beginPath();
+      ctx.arc(peakPxX, peakPxY, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = '600 11px Prompt, sans-serif';
+      ctx.textAlign = 'center';
+      const vertexLabel = isVertical
+        ? `สูงสุด (${tPeak.toFixed(1)} วิ, ${maxH.toFixed(1)} ม.)`
+        : `สูงสุด ${maxH.toFixed(1)} ม.`;
+      ctx.fillText(vertexLabel, peakPxX, Math.max(peakPxY - 10, 16));
+
+      // Moving Object / Firework Spark
+      const activeT = currentT !== null ? currentT : totalTime;
+      const activeH = Math.max(0, vy * activeT - 0.5 * g * activeT * activeT);
+      const activeX = isVertical ? activeT : vx * activeT;
+      const ballX = toPxX(activeX);
+      const ballY = toPxY(activeH);
+
+      // Glow effect
+      const grad = ctx.createRadialGradient(ballX, ballY, 2, ballX, ballY, 16);
+      grad.addColorStop(0, 'rgba(251, 191, 36, 0.95)');
+      grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(ballX, ballY, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(ballX, ballY, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // =========================================================================
+    // SCENARIO 3: PRICING & REVENUE OPTIMIZATION
+    // =========================================================================
+    function setPricingX(val) {
+      document.getElementById('pricing-x-slider').value = val;
+      updatePricingSimulation();
+    }
+
+    function updatePricingSimulation() {
+      const x = parseFloat(document.getElementById('pricing-x-slider').value);
+      const price = 200 - 10 * x;
+      const qty = 100 + 20 * x;
+      const rev = price * qty;
+
+      const badge = document.getElementById('pricing-x-badge');
+      if (x === 0) badge.textContent = 'x = 0 (ราคาตั้งต้น)';
+      else if (x > 0) badge.textContent = `x = +${x} (ลด ${x * 10} บ.)`;
+      else badge.textContent = `x = ${x} (เพิ่ม ${Math.abs(x) * 10} บ.)`;
+
+      document.getElementById('stat-price-unit').textContent = `${price.toLocaleString()} บ.`;
+      document.getElementById('stat-price-qty').textContent = `${qty.toLocaleString()} ชิ้น`;
+      document.getElementById('stat-price-rev').textContent = `${rev.toLocaleString()} บ.`;
+
+      drawPricingGraph(x, rev);
+    }
+
+    function drawPricingGraph(currentX, currentRev) {
+      const setup = setupCanvas(document.getElementById('canvas-pricing'));
+      if (!setup) return;
+      const { ctx, width, height } = setup;
+      ctx.clearRect(0, 0, width, height);
+
+      const padL = 54;
+      const padR = 20;
+      const padT = 26;
+      const padB = 32;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+
+      // x domain from -5 to 20
+      const minX = -5;
+      const maxX = 20;
+      const maxY = 35000;
+
+      const toPxX = (xVal) => padL + ((xVal - minX) / (maxX - minX)) * plotW;
+      const toPxY = (yVal) => padT + plotH - (yVal / maxY) * plotH;
+
+      // Grid lines
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      [10000, 20000, 30000].forEach((val) => {
+        const gy = toPxY(val);
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(padL + plotW, gy);
+        ctx.stroke();
+      });
+
+      // Axes
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + plotH);
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.stroke();
+
+      // Y axis labels
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px Prompt, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('30,000', padL - 6, toPxY(30000) + 4);
+      ctx.fillText('20,000', padL - 6, toPxY(20000) + 4);
+      ctx.fillText('10,000', padL - 6, toPxY(10000) + 4);
+      ctx.fillText('0', padL - 6, toPxY(0) + 4);
+
+      // X axis labels
+      ctx.textAlign = 'center';
+      [-5, 0, 7.5, 15, 20].forEach((xv) => {
+        ctx.fillText(xv.toString(), toPxX(xv), padT + plotH + 16);
+      });
+
+      // Revenue Parabola R(x) = -200x^2 + 3000x + 20000
+      ctx.strokeStyle = '#4f46e5';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      for (let x = minX; x <= maxX; x += 0.25) {
+        const y = -200 * x * x + 3000 * x + 20000;
+        const px = toPxX(x);
+        const py = toPxY(Math.max(0, y));
+        if (x === minX) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Vertex (7.5, 31250)
+      const vx = toPxX(7.5);
+      const vy = toPxY(31250);
+      ctx.strokeStyle = '#10b981';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(vx, padT + plotH);
+      ctx.lineTo(vx, vy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.arc(vx, vy, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#065f46';
+      ctx.font = '600 11px Prompt, sans-serif';
+      ctx.fillText('สูงสุด (7.5, 31,250)', vx, vy - 10);
+
+      // Current point
+      const cx = toPxX(currentX);
+      const cy = toPxY(Math.max(0, currentRev));
+      ctx.fillStyle = '#f59e0b';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Initialize everything cleanly on window load & resize
+    window.addEventListener('load', () => {
+      renderMath();
+      updateFenceSimulation();
+      updateProjectileSimulation(false);
+      updatePricingSimulation();
+    });
+
+    window.addEventListener('resize', () => {
+      if (currentScenario === 'fence') updateFenceSimulation();
+      if (currentScenario === 'projectile') drawProjectileCanvas(projProgressT);
+      if (currentScenario === 'pricing') updatePricingSimulation();
+    });
+  </script>
+</body>
+</html>

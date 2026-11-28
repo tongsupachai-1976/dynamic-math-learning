@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 7: ข้อสังเกตและการนำเสนอข้อมูลที่อาจทำให้เกิดความคลาดเคลื่อน (Misleading Statistics)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX for accurate Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heading: ['Prompt', 'sans-serif'],
+                        body: ['Sarabun', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #F8FAFC;
+            color: #1E293B;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        .chart-canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: 390px;
+        }
+        @media (max-width: 640px) {
+            .chart-canvas-wrapper {
+                height: 330px;
+            }
+        }
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #10B981 0%, #F59E0B 50%, #F43F5E 100%);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            border: 3px solid #4F46E5;
+            margin-top: -7px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Hero Header Section -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border-b border-indigo-900/50">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="py-3 sm:py-5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-200 text-xs sm:text-sm font-heading mb-4">
+                    <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                    <span>แผนที่การเรียนรู้ที่ 7 (Learning Map 7)</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold font-heading leading-tight text-white mb-3">
+                    แผนที่ 7: ข้อสังเกตและการนำเสนอข้อมูลที่อาจทำให้เกิดความคลาดเคลื่อน (Misleading Statistics)
+                </h1>
+                <p class="text-slate-300 text-base sm:text-lg max-w-3xl leading-relaxed">
+                    เรียนรู้กลยุทธ์ทางภาพและตัวเลขที่มักถูกใช้ชักจูงให้ผู้อ่านเข้าใจผิดแม้ตัวเลขจะถูกต้องตามคณิตศาสตร์ 
+                    พร้อมฝึกตรวจสอบและปรับแก้กราฟให้เป็นกลางตามหลักจริยธรรมทางสถิติ
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Flow -->
+    <main class="divide-y divide-slate-200/80">
+
+        <!-- Section 1: จุดประสงค์การเรียนรู้ -->
+        <section id="objectives" class="bg-white">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-heading font-bold text-lg shrink-0">
+                        1
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold font-heading text-slate-900">จุดประสงค์การเรียนรู้</h2>
+                        <p class="text-sm text-slate-500">ทักษะการคิดวิเคราะห์และรู้เท่าทันข้อมูลที่จะได้รับจากบทเรียนนี้</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                    <!-- Objective 1 -->
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 hover:border-rose-300 hover:bg-rose-50/30 transition-colors">
+                        <div class="w-11 h-11 rounded-xl bg-rose-600 text-white flex items-center justify-center mb-4 shadow-sm">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="font-heading font-semibold text-slate-900 text-base sm:text-lg mb-2">
+                            ระบุเทคนิคกราฟลวงตา
+                        </h3>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            ระบุเทคนิคการสร้างกราฟหรือนำเสนอสถิติที่อาจทำให้เกิดความเข้าใจผิด (Misleading Graphs) ได้
+                        </p>
+                    </div>
+
+                    <!-- Objective 2 -->
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 hover:border-amber-300 hover:bg-amber-50/30 transition-colors">
+                        <div class="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center mb-4 shadow-sm">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="font-heading font-semibold text-slate-900 text-base sm:text-lg mb-2">
+                            วิเคราะห์ผลกระทบของการบิดเบือน
+                        </h3>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            วิเคราะห์ผลกระทบของการตัดแกนตั้ง (Truncated Axis) การปรับสเกลไม่สม่ำเสมอ และการเลือกกลุ่มตัวอย่างที่ลำเอียงได้
+                        </p>
+                    </div>
+
+                    <!-- Objective 3 -->
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 hover:border-emerald-300 hover:bg-emerald-50/30 transition-colors">
+                        <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-4 shadow-sm">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="font-heading font-semibold text-slate-900 text-base sm:text-lg mb-2">
+                            ปรับแก้ให้ถูกต้องตามหลักจริยธรรม
+                        </h3>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            ปรับแก้การนำเสนอข้อมูลให้ถูกต้องตามหลักจริยธรรมทางสถิติและเป็นกลางได้
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: สรุปเนื้อหา -->
+        <section id="concepts" class="bg-slate-50">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-heading font-bold text-lg shrink-0">
+                        2
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold font-heading text-slate-900">สรุปเนื้อหาสำคัญ</h2>
+                        <p class="text-sm text-slate-500">4 กลยุทธ์ที่พบบ่อยในการนำเสนอสถิติให้เกิดความเข้าใจคลาดเคลื่อน</p>
+                    </div>
+                </div>
+
+                <!-- Intro Banner -->
+                <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 mb-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-400 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-heading font-semibold text-base sm:text-lg text-amber-300 mb-1">
+                            หลักสำคัญ: "ตัวเลขไม่โกหก แต่ผู้สร้างกราฟอาจลวงตาได้"
+                        </h3>
+                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                            การนำเสนอสถิติอาจชักจูงให้ผู้อ่านเข้าใจผิดได้แม้ตัวเลขจะถูกต้อง กลยุทธ์ที่พบบ่อย 4 รูปแบบ มีดังนี้:
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 4 Misleading Tactics Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    <!-- Tactic 1 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:border-rose-300 transition">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full text-xs font-heading font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                                กลยุทธ์ที่ 1
+                            </span>
+                            <span class="text-xs font-mono text-slate-400">Y-Axis Manipulation</span>
+                        </div>
+                        <h3 class="font-heading font-bold text-slate-900 text-lg mb-2">
+                            การตัดแกนตั้ง (Truncated Y-Axis)
+                        </h3>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            ไม่เริ่มต้นแกนที่ $0$ ทำให้ผลต่างเพียงเล็กน้อยดูสูงต่างกันมหาศาล เช่น แท่งกราฟค่า $96$ กับ $99$ หากตัดแกนให้เริ่มที่ $95$ ความสูงแท่งกราฟจะต่างกันถึง $4$ เท่า ทั้งที่ความจริงต่างกันเพียง $3$ หน่วย
+                        </p>
+                    </div>
+
+                    <!-- Tactic 2 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:border-amber-300 transition">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full text-xs font-heading font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                                กลยุทธ์ที่ 2
+                            </span>
+                            <span class="text-xs font-mono text-slate-400">Area / Volume Scaling</span>
+                        </div>
+                        <h3 class="font-heading font-bold text-slate-900 text-lg mb-2">
+                            การขยายขนาดภาพ 2 มิติ/3 มิติ (Pictogram Distortion)
+                        </h3>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            ขยายทั้งความกว้างและความสูงของรูปภาพตามสัดส่วน ทำให้พื้นที่ดูใหญ่ขึ้นเป็นกำลังสอง (เช่น ขยายกว้าง $2$ เท่า และสูง $2$ เท่า พื้นที่จะใหญ่ขึ้น $2 \times 2 = 4$ เท่า ทั้งที่ข้อมูลเพิ่มเพียง $2$ เท่า)
+                        </p>
+                    </div>
+
+                    <!-- Tactic 3 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:border-indigo-300 transition">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full text-xs font-heading font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                กลยุทธ์ที่ 3
+                            </span>
+                            <span class="text-xs font-mono text-slate-400">Selective Data</span>
+                        </div>
+                        <h3 class="font-heading font-bold text-slate-900 text-lg mb-2">
+                            การเลือกช่วงเวลาหรือกลุ่มตัวอย่างเฉพาะจุด (Cherry-Picking)
+                        </h3>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            เลือกแสดงข้อมูลเฉพาะช่วงที่สนับสนุนความเห็นของตน และตัดข้อมูลช่วงอื่นที่แสดงแนวโน้มตรงกันข้ามออกไป เพื่อสร้างภาพลวงตาว่าข้อมูลมีแนวโน้มไปในทิศทางเดียวตลอด
+                        </p>
+                    </div>
+
+                    <!-- Tactic 4 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:border-teal-300 transition">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full text-xs font-heading font-semibold bg-teal-50 text-teal-800 border border-teal-200">
+                                กลยุทธ์ที่ 4
+                            </span>
+                            <span class="text-xs font-mono text-slate-400">Small Sample Size</span>
+                        </div>
+                        <h3 class="font-heading font-bold text-slate-900 text-lg mb-2">
+                            การไม่ระบุขนาดกลุ่มตัวอย่าง ($n$)
+                        </h3>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            ใช้ค่าร้อยละสูง ๆ เพื่อสร้างความน่าเชื่อถือโดยปิดบังจำนวนผู้ตอบแบบสอบถามจริง เช่น โฆษณาว่า "ผู้ใช้ $100\%$ พึงพอใจ" แต่เมื่อตรวจสอบกลับพบว่าสำรวจเพียง $n = 2$ คนเท่านั้น
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: โมเดลอินเทอร์แรกทีฟ -->
+        <section id="interactive-lab" class="bg-white">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-heading font-bold text-lg shrink-0">
+                            3
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold font-heading text-slate-900">
+                                โมเดลอินเทอร์แรกทีฟ: ห้องทดลองจับผิดกราฟลวงตา
+                            </h2>
+                            <p class="text-sm text-slate-500">Misleading Graph Detector & Fixer — ทดลองปรับแก้กราฟทั้ง 4 รูปแบบด้วยตัวคุณเอง</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lab Workbench Card -->
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-xl overflow-hidden text-white">
+                    
+                    <!-- Mode Selection Tabs (4 Modes) -->
+                    <div class="bg-slate-800/90 border-b border-slate-700 p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                        <button id="tab-0" onclick="switchLabMode(0)" class="text-left p-3 rounded-xl font-heading transition-all cursor-pointer bg-indigo-600 text-white shadow-md border border-indigo-400/50">
+                            <div class="text-[11px] uppercase tracking-wider opacity-80">รูปแบบที่ 1</div>
+                            <div class="font-semibold text-xs sm:text-sm">ตัดแกนตั้ง (Truncated $Y$)</div>
+                        </button>
+                        <button id="tab-1" onclick="switchLabMode(1)" class="text-left p-3 rounded-xl font-heading transition-all cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                            <div class="text-[11px] uppercase tracking-wider opacity-70">รูปแบบที่ 2</div>
+                            <div class="font-semibold text-xs sm:text-sm">ขยายภาพ 2 มิติ (Pictogram)</div>
+                        </button>
+                        <button id="tab-2" onclick="switchLabMode(2)" class="text-left p-3 rounded-xl font-heading transition-all cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                            <div class="text-[11px] uppercase tracking-wider opacity-70">รูปแบบที่ 3</div>
+                            <div class="font-semibold text-xs sm:text-sm">สเกลเวลา $X$ ไม่สม่ำเสมอ</div>
+                        </button>
+                        <button id="tab-3" onclick="switchLabMode(3)" class="text-left p-3 rounded-xl font-heading transition-all cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                            <div class="text-[11px] uppercase tracking-wider opacity-70">รูปแบบที่ 4</div>
+                            <div class="font-semibold text-xs sm:text-sm">เลือกช่วงเฉพาะจุด & ค่า $n$</div>
+                        </button>
+                    </div>
+
+                    <!-- Interactive Lab Workspace -->
+                    <div class="p-4 sm:p-6">
+                        
+                        <!-- Status Banner & Quick Fix Button -->
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-5 border-b border-slate-800">
+                            <div class="flex items-start gap-3">
+                                <span id="statusBadge" class="px-3 py-1 rounded-full text-xs font-heading font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 shrink-0 mt-0.5">
+                                    ⚠️ กราฟลวงตา (Misleading)
+                                </span>
+                                <div>
+                                    <h3 id="labCaseTitle" class="font-heading font-bold text-base sm:text-lg text-white">
+                                        โฆษณาเปรียบเทียบประสิทธิภาพความพึงพอใจ: แบรนด์ A ($96\%$) vs แบรนด์ B ($99\%$)
+                                    </h3>
+                                    <p id="labCaseDesc" class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                                        สังเกตความสูงของแท่งกราฟ B เทียบกับ A เมื่อแกน $Y$ เริ่มต้นที่ $95$
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button id="btnMislead" onclick="setTruthState(false)" class="px-3.5 py-2 rounded-xl font-heading text-xs font-semibold bg-rose-600 text-white shadow transition cursor-pointer">
+                                    ดูแบบลวงตา
+                                </button>
+                                <button id="btnFix" onclick="setTruthState(true)" class="px-3.5 py-2 rounded-xl font-heading text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition cursor-pointer">
+                                    ✨ แก้ไขให้ถูกต้อง
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Control Panel for Each Mode -->
+                        <div id="modeControlPanel" class="bg-slate-800/70 rounded-xl border border-slate-700/80 p-4 mb-5">
+                            <!-- Populated dynamically per mode -->
+                        </div>
+
+                        <!-- Visual Stage: Canvas or Interactive Pictogram Stage -->
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                            <!-- Left/Main Chart Area (8 cols) -->
+                            <div class="lg:col-span-8 bg-slate-950/70 rounded-xl border border-slate-800 p-3 sm:p-4 flex flex-col justify-center">
+                                <div id="canvasWrapper" class="chart-canvas-wrapper">
+                                    <canvas id="misleadingCanvas"></canvas>
+                                </div>
+                                <!-- Pictogram Custom Visual Stage (Hidden unless Mode 1) -->
+                                <div id="pictogramStage" class="hidden min-h-[330px] sm:min-h-[390px] flex flex-col justify-center items-center p-4">
+                                    <!-- Populated in Mode 1 -->
+                                </div>
+                            </div>
+
+                            <!-- Right Diagnostic Inspector (4 cols) -->
+                            <div class="lg:col-span-4 bg-slate-800/60 rounded-xl border border-slate-700/80 p-4 sm:p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center gap-2 text-xs font-heading font-semibold uppercase tracking-wider text-indigo-300 mb-3">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                        </svg>
+                                        <span>ผลวิเคราะห์ทางคณิตศาสตร์</span>
+                                    </div>
+
+                                    <div id="diagnosticMetrics" class="space-y-3">
+                                        <!-- Live math comparison cards -->
+                                    </div>
+                                </div>
+
+                                <div id="diagnosticVerdict" class="mt-5 pt-4 border-t border-slate-700/80 text-xs sm:text-sm leading-relaxed text-slate-300">
+                                    <!-- Verdict explanation -->
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: คำถามหลังการทดลอง (5 ข้อ) -->
+        <section id="post-lab-questions" class="bg-slate-50">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-heading font-bold text-lg shrink-0">
+                            4
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold font-heading text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                            <p class="text-sm text-slate-500">วิเคราะห์ความเปลี่ยนแปลงของกราฟก่อนและหลังการปรับแก้สเกล</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleAllAnswers('lab')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50 shadow-sm transition cursor-pointer">
+                        เปิด/ปิด เฉลยทั้งหมด
+                    </button>
+                </div>
+
+                <div class="space-y-4" id="labQuestionsContainer"></div>
+            </div>
+        </section>
+
+        <!-- Section 5: คำถามสรุป (5 ข้อ) -->
+        <section id="summary-questions" class="bg-white">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-heading font-bold text-lg shrink-0">
+                            5
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold font-heading text-slate-900">คำถามสรุป (5 ข้อ)</h2>
+                            <p class="text-sm text-slate-500">สรุปหลักการจับผิดสถิติลวงตาและจริยธรรมการนำเสนอข้อมูล</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleAllAnswers('summary')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-slate-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-50 shadow-sm transition cursor-pointer">
+                        เปิด/ปิด เฉลยทั้งหมด
+                    </button>
+                </div>
+
+                <div class="space-y-4" id="summaryQuestionsContainer"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+            <div class="font-heading text-slate-300 font-medium">
+                แผนที่ 7: ข้อสังเกตและการนำเสนอข้อมูลที่อาจทำให้เกิดความคลาดเคลื่อน (Misleading Statistics)
+            </div>
+            <div>
+                สื่อการเรียนรู้คณิตศาสตร์และสถิติเชิงโต้ตอบ
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. LAB STATE MANAGEMENT
+        // ==========================================
+        const labState = {
+            currentMode: 0,      // 0: Truncated Y, 1: Pictogram, 2: Non-uniform X, 3: Cherry-Picking & n
+            yMin: 95,            // For Mode 0 (95 down to 0)
+            pictogramFixed: false, // For Mode 1 (false = 2x2 area distortion, true = stacked 2 bags)
+            xScaleUniform: false,  // For Mode 2 (false = equally spaced uneven years, true = proportional time axis)
+            showFullYear: false    // For Mode 3 (false = Nov-Dec cherry-pick, true = full 12 months + sample n)
+        };
+
+        const canvas = document.getElementById('misleadingCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function renderAllMath(el = document.body) {
+            if (window.renderMathInElement) {
+                renderMathInElement(el, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ]
+                });
+            }
+        }
+
+        function resizeCanvas() {
+            const wrapper = document.getElementById('canvasWrapper');
+            if (wrapper.classList.contains('hidden')) return;
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawLabVisual();
+        }
+
+        // ==========================================
+        // 2. SWITCH LAB MODES & CONTROLS
+        // ==========================================
+        function switchLabMode(modeIdx) {
+            labState.currentMode = modeIdx;
+
+            // Update Tab Styles
+            for (let i = 0; i < 4; i++) {
+                const tab = document.getElementById(`tab-${i}`);
+                if (i === modeIdx) {
+                    tab.className = 'text-left p-3 rounded-xl font-heading transition-all cursor-pointer bg-indigo-600 text-white shadow-md border border-indigo-400/50';
+                } else {
+                    tab.className = 'text-left p-3 rounded-xl font-heading transition-all cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700';
+                }
+            }
+
+            // Toggle Canvas vs Pictogram Stage
+            const canvasWrap = document.getElementById('canvasWrapper');
+            const pictoStage = document.getElementById('pictogramStage');
+            if (modeIdx === 1) {
+                canvasWrap.classList.add('hidden');
+                pictoStage.classList.remove('hidden');
+            } else {
+                canvasWrap.classList.remove('hidden');
+                pictoStage.classList.add('hidden');
+            }
+
+            renderModeControls();
+            updateLabUI();
+            if (modeIdx !== 1) resizeCanvas();
+        }
+
+        function setTruthState(isFixed) {
+            const m = labState.currentMode;
+            if (m === 0) {
+                labState.yMin = isFixed ? 0 : 95;
+                const slider = document.getElementById('yMinSlider');
+                if (slider) slider.value = labState.yMin;
+            } else if (m === 1) {
+                labState.pictogramFixed = isFixed;
+            } else if (m === 2) {
+                labState.xScaleUniform = isFixed;
+            } else if (m === 3) {
+                labState.showFullYear = isFixed;
+            }
+            renderModeControls();
+            updateLabUI();
+            if (m !== 1) drawLabVisual();
+        }
+
+        function handleYSliderChange(val) {
+            labState.yMin = parseInt(val, 10);
+            updateLabUI();
+            drawLabVisual();
+        }
+
+        function renderModeControls() {
+            const panel = document.getElementById('modeControlPanel');
+            const m = labState.currentMode;
+
+            if (m === 0) {
+                panel.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
+                        <label for="yMinSlider" class="font-heading font-semibold text-sm text-white flex items-center gap-2">
+                            <span>🎚️ เลื่อนจุดเริ่มต้นแกน $Y$ (Y-Axis Baseline):</span>
+                            <span id="yMinBadge" class="px-2.5 py-0.5 rounded-md bg-indigo-600 text-white font-mono text-sm">${labState.yMin}</span>
+                        </label>
+                        <div class="flex items-center gap-2 text-xs text-slate-400">
+                            <span>0 (มาตรฐานสากล)</span>
+                            <span>⟷</span>
+                            <span>95 (ตัดแกนลวงตา)</span>
+                        </div>
+                    </div>
+                    <input id="yMinSlider" type="range" min="0" max="95" step="1" value="${labState.yMin}" 
+                        oninput="handleYSliderChange(this.value)" class="w-full">
+                    <div class="flex justify-between text-[11px] text-slate-400 mt-1 font-mono">
+                        <span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>95</span>
+                    </div>
+                `;
+            } else if (m === 1) {
+                panel.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="text-sm text-slate-200 font-heading">
+                            เปรียบเทียบยอดขาย: ปีที่ 1 = <strong>$1$ ล้านบาท</strong> vs ปีที่ 2 = <strong>$2$ ล้านบาท</strong> (เพิ่มขึ้น $2$ เท่า)
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="setTruthState(false)" class="px-3.5 py-1.5 rounded-lg text-xs font-heading font-semibold cursor-pointer transition ${!labState.pictogramFixed ? 'bg-rose-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}">
+                                ขยายกว้างและสูง $2$ เท่า (ลวงตา 2D)
+                            </button>
+                            <button onclick="setTruthState(true)" class="px-3.5 py-1.5 rounded-lg text-xs font-heading font-semibold cursor-pointer transition ${labState.pictogramFixed ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}">
+                                วางรูปขนาดเท่าเดิมซ้อน $2$ รูป (ถูกต้อง)
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (m === 2) {
+                panel.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="text-sm text-slate-200 font-heading">
+                            ข้อมูลผู้ใช้งานแอปพลิเคชัน: <strong>พ.ศ. 2560</strong> ($10$k) → <strong>2565</strong> ($15$k) → <strong>2568</strong> ($18$k) → <strong>2569</strong> ($19$k)
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="setTruthState(false)" class="px-3.5 py-1.5 rounded-lg text-xs font-heading font-semibold cursor-pointer transition ${!labState.xScaleUniform ? 'bg-rose-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}">
+                                สเกลแกน $X$ ห่างเท่ากันหมด (ลวงตา)
+                            </button>
+                            <button onclick="setTruthState(true)" class="px-3.5 py-1.5 rounded-lg text-xs font-heading font-semibold cursor-pointer transition ${labState.xScaleUniform ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}">
+                                สเกลแกน $X$ ตามระยะเวลาจริง (ถูกต้อง)
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (m === 3) {
+                panel.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="text-sm text-slate-200 font-heading">
+                            โฆษณาร้านค้า: <em>"ยอดขายพุ่งทะยานต่อเนื่อง และลูกค้า $100\\%$ พึงพอใจ!"</em>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="setTruthState(false)" class="px-3.5 py-1.5 rounded-lg text-xs font-heading font-semibold cursor-pointer transition ${!labState.showFullYear ? 'bg-rose-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}">
+                                ตัดโชว์เฉพาะ พ.ย.–ธ.ค. (Cherry-Picking)
+                            </button>
+                            <button onclick="setTruthState(true)" class="px-3.5 py-1.5 rounded-lg text-xs font-heading font-semibold cursor-pointer transition ${labState.showFullYear ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}">
+                                เปิดข้อมูลทั้ง $12$ เดือน + ตรวจขนาดกลุ่มตัวอย่าง ($n$)
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+            renderAllMath(panel);
+        }
+
+        function updateLabUI() {
+            const m = labState.currentMode;
+            const statusBadge = document.getElementById('statusBadge');
+            const titleEl = document.getElementById('labCaseTitle');
+            const descEl = document.getElementById('labCaseDesc');
+            const metricsEl = document.getElementById('diagnosticMetrics');
+            const verdictEl = document.getElementById('diagnosticVerdict');
+            const btnMislead = document.getElementById('btnMislead');
+            const btnFix = document.getElementById('btnFix');
+
+            let isCorrect = false;
+            if (m === 0) isCorrect = labState.yMin === 0;
+            if (m === 1) isCorrect = labState.pictogramFixed;
+            if (m === 2) isCorrect = labState.xScaleUniform;
+            if (m === 3) isCorrect = labState.showFullYear;
+
+            if (isCorrect) {
+                statusBadge.className = 'px-3 py-1 rounded-full text-xs font-heading font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0 mt-0.5';
+                statusBadge.textContent = '✅ นำเสนออย่างเป็นกลาง (Verified)';
+                btnMislead.className = 'px-3.5 py-2 rounded-xl font-heading text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 transition cursor-pointer';
+                btnFix.className = 'px-3.5 py-2 rounded-xl font-heading text-xs font-semibold bg-emerald-600 text-white shadow transition cursor-pointer';
+            } else {
+                statusBadge.className = 'px-3 py-1 rounded-full text-xs font-heading font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 shrink-0 mt-0.5';
+                statusBadge.textContent = '⚠️ กราฟลวงตา (Misleading)';
+                btnMislead.className = 'px-3.5 py-2 rounded-xl font-heading text-xs font-semibold bg-rose-600 text-white shadow transition cursor-pointer';
+                btnFix.className = 'px-3.5 py-2 rounded-xl font-heading text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-emerald-600 hover:text-white transition cursor-pointer';
+            }
+
+            if (m === 0) {
+                const yMinBadge = document.getElementById('yMinBadge');
+                if (yMinBadge) yMinBadge.textContent = labState.yMin;
+
+                const hA = 96 - labState.yMin;
+                const hB = 99 - labState.yMin;
+                const visualRatio = (hB / hA).toFixed(2);
+                const trueRatio = (99 / 96).toFixed(3);
+
+                titleEl.innerHTML = 'โฆษณาเปรียบเทียบคะแนนความพึงพอใจ: แบรนด์ A ($96\\%$) vs แบรนด์ B ($99\\%$)';
+                descEl.innerHTML = `จุดเริ่มต้นแกนตั้งปัจจุบัน: $Y_{\\min} = ${labState.yMin}$ (ค่าจริงต่างกันเพียง $99 - 96 = 3$ หน่วย)`;
+
+                metricsEl.innerHTML = `
+                    <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-700">
+                        <div class="text-xs text-slate-400">ความสูงแท่งกราฟที่แสดงบนจอ</div>
+                        <div class="font-heading font-bold text-sm sm:text-base text-white mt-0.5">
+                            แบรนด์ A: $${hA}$ หน่วย | แบรนด์ B: $${hB}$ หน่วย
+                        </div>
+                    </div>
+                    <div class="bg-slate-900/90 p-3 rounded-xl border ${isCorrect ? 'border-emerald-500/40' : 'border-rose-500/40'}">
+                        <div class="text-xs text-slate-400">อัตราส่วนความสูงทางสายตา (B ÷ A)</div>
+                        <div class="font-heading font-bold text-lg ${isCorrect ? 'text-emerald-400' : 'text-rose-400'} mt-0.5">
+                            ดูสูงกว่า $${visualRatio}$ เท่า <span class="text-xs font-normal text-slate-400">(ค่าจริง $${trueRatio}$ เท่า)</span>
+                        </div>
+                    </div>
+                `;
+                verdictEl.innerHTML = isCorrect
+                    ? '<strong class="text-emerald-400">ถูกต้องตามหลักสถิติ:</strong> เมื่อเริ่มแกน $Y$ ที่ $0$ ความสูงของแท่งทั้งสองจะใกล้เคียงกันตามสัดส่วนจริง ($96\\%$ กับ $99\\%$) ไม่หลอกตาผู้บริโภค'
+                    : '<strong class="text-rose-400">กับดักทางสายตา:</strong> การตัดแกน $Y$ ทำให้ฐานหายไป $95$ หน่วย ส่งผลให้แท่ง B ดูสูงกว่าแท่ง A หลายเท่าตัวทั้งที่ต่างกันแค่ $3\\%$';
+            } else if (m === 1) {
+                titleEl.innerHTML = 'แผนภูมิรูปภาพ (Pictogram): ยอดขายปีที่ 1 ($1$ ล้านบาท) เทียบกับ ปีที่ 2 ($2$ ล้านบาท)';
+                descEl.innerHTML = 'เปรียบเทียบการขยายขนาดภาพ 2 มิติ กับการเรียงซ้อนสัญลักษณ์ตามจำนวนจริง';
+
+                renderPictogramStage();
+
+                metricsEl.innerHTML = `
+                    <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-700">
+                        <div class="text-xs text-slate-400">อัตราส่วนยอดขายจริง (ปีที่ 2 ÷ ปีที่ 1)</div>
+                        <div class="font-heading font-bold text-base text-white mt-0.5">$2 \\div 1 = 2$ เท่า</div>
+                    </div>
+                    <div class="bg-slate-900/90 p-3 rounded-xl border ${isCorrect ? 'border-emerald-500/40' : 'border-rose-500/40'}">
+                        <div class="text-xs text-slate-400">อัตราส่วนพื้นที่ภาพที่ปรากฏต่อสายตา</div>
+                        <div class="font-heading font-bold text-lg ${isCorrect ? 'text-emerald-400' : 'text-rose-400'} mt-0.5">
+                            ${isCorrect ? 'พื้นที่ใหญ่ขึ้น $2$ เท่า (ตรงความจริง)' : 'พื้นที่ใหญ่ขึ้น $2^2 = 4$ เท่า (เกินจริง!)'}
+                        </div>
+                    </div>
+                `;
+                verdictEl.innerHTML = isCorrect
+                    ? '<strong class="text-emerald-400">แก้ไขถูกต้อง:</strong> ใช้ไอคอนขนาดมาตรฐาน $1$ รูป แทนมูลค่า $1$ ล้านบาท เมื่อยอดขายเป็น $2$ ล้านบาท จึงวางซ้อน $2$ รูป ทำให้พื้นที่เพิ่มขึ้น $2$ เท่าตรงตามจริง'
+                    : '<strong class="text-rose-400">กับดักทางเรขาคณิต:</strong> เมื่อขยายทั้งความกว้าง $2$ เท่า และความสูง $2$ เท่า พื้นที่รูปภาพจะขยายเป็น $2 \\times 2 = 4$ ตารางหน่วย ทำให้ดูเหมือนยอดขายโต $400\\%$';
+            } else if (m === 2) {
+                titleEl.innerHTML = 'กราฟเส้นแสดงยอดผู้ใช้งานรายปี (พ.ศ. 2560 – 2569)';
+                descEl.innerHTML = 'สังเกตความชันของเส้นกราฟระหว่างช่วงปี 2560–2565 (ห่าง $5$ ปี) กับปี 2568–2569 (ห่าง $1$ ปี)';
+
+                metricsEl.innerHTML = `
+                    <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-700">
+                        <div class="text-xs text-slate-400">อัตราเพิ่มเฉลี่ยช่วงปี 2560–2565 ($5$ ปี)</div>
+                        <div class="font-heading font-bold text-sm sm:text-base text-white mt-0.5">
+                            $\\frac{15,000 - 10,000}{5} = +1,000$ คน/ปี
+                        </div>
+                    </div>
+                    <div class="bg-slate-900/90 p-3 rounded-xl border ${isCorrect ? 'border-emerald-500/40' : 'border-rose-500/40'}">
+                        <div class="text-xs text-slate-400">ความสม่ำเสมอของแกนเวลา ($X$)</div>
+                        <div class="font-heading font-bold text-base ${isCorrect ? 'text-emerald-400' : 'text-rose-400'} mt-0.5">
+                            ${isCorrect ? 'ช่องไฟแปรผันตามจำนวนปีจริง' : 'บีบช่วง 5 ปีให้เท่ากับ 1 ปี (ชันหลอกตา)'}
+                        </div>
+                    </div>
+                `;
+                verdictEl.innerHTML = isCorrect
+                    ? '<strong class="text-emerald-400">สเกลเวลาถูกต้อง:</strong> เมื่อเว้นระยะห่างบนแกน $X$ ตามจำนวนปีจริง ($5$ ปี, $3$ ปี, $1$ ปี) จะเห็นว่าอัตราการเติบโตที่แท้จริงค่อนข้างคงที่ ไม่ได้พุ่งชันผิดปกติ'
+                    : '<strong class="text-rose-400">กับดักสเกลแกน $X$:</strong> การวางปี 2560, 2565, 2568, 2569 ห่างเท่ากันทุกช่อง ทำให้ช่วง $5$ ปีแรกถูกบีบอัดจนเส้นกราฟดูพุ่งชันเกินจริง';
+            } else if (m === 3) {
+                titleEl.innerHTML = 'การเลือกช่วงเวลาเฉพาะจุด (Cherry-Picking) & การปกปิดขนาดกลุ่มตัวอย่าง ($n$)';
+                descEl.innerHTML = 'ตรวจสอบข้อมูลเบื้องหลังคำโฆษณา "ยอดขายโตต่อเนื่อง และลูกค้า $100\\%$ พึงพอใจ"';
+
+                metricsEl.innerHTML = `
+                    <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-700">
+                        <div class="text-xs text-slate-400">ภาพรวมยอดขายทั้งปี (ม.ค. – ธ.ค.)</div>
+                        <div class="font-heading font-bold text-sm sm:text-base text-white mt-0.5">
+                            ${isCorrect ? 'ผันผวนและลดลงช่วงกลางปี (พ.ค.–ต.ค.)' : 'ตัดมาแสดงเฉพาะช่วง พ.ย.–ธ.ค.'}
+                        </div>
+                    </div>
+                    <div class="bg-slate-900/90 p-3 rounded-xl border ${isCorrect ? 'border-emerald-500/40' : 'border-rose-500/40'}">
+                        <div class="text-xs text-slate-400">เบื้องหลังคำเคลม "ลูกค้า $100\\%$ พึงพอใจ"</div>
+                        <div class="font-heading font-bold text-sm sm:text-base ${isCorrect ? 'text-emerald-400' : 'text-rose-400'} mt-0.5">
+                            ${isCorrect ? 'ขนาดกลุ่มตัวอย่าง $n = 2$ คน (น้อยเกินไป!)' : 'ไม่ระบุขนาดกลุ่มตัวอย่าง ($n = ?$)'}
+                        </div>
+                    </div>
+                `;
+                verdictEl.innerHTML = isCorrect
+                    ? '<strong class="text-emerald-400">เปิดเผยข้อมูลครบถ้วน:</strong> ยอดขายที่เพิ่มใน พ.ย.–ธ.ค. เป็นเพียงผลตามฤดูกาลเทศกาล และผลสำรวจ $100\\%$ มาจากผู้ตอบเพียง $n = 2$ คน ซึ่งไม่มีนัยสำคัญทางสถิติ'
+                    : '<strong class="text-rose-400">กับดัก Cherry-Picking:</strong> ผู้ขายเลือกตัดเฉพาะช่วงเทศกาลปลายปีที่ยอดขายดีมาโชว์ และใช้ร้อยละ $100\\%$ โดยไม่บอกขนาดกลุ่มตัวอย่าง $n$';
+            }
+
+            renderAllMath(document.getElementById('interactive-lab'));
+        }
+
+        // ==========================================
+        // 3. CUSTOM PICTOGRAM STAGE (MODE 1)
+        // ==========================================
+        function renderPictogramStage() {
+            const stage = document.getElementById('pictogramStage');
+            const isFixed = labState.pictogramFixed;
+
+            if (!isFixed) {
+                stage.innerHTML = `
+                    <div class="w-full max-w-lg mx-auto">
+                        <div class="text-center text-xs text-rose-300 font-heading mb-4">
+                            ⚠️ ขยายทั้งความกว้างและความสูงเป็น $2$ เท่า (ตารางกริด $1$ ช่อง = $1$ ล้านบาท)
+                        </div>
+                        <div class="grid grid-cols-2 gap-6 items-end justify-items-center bg-slate-900/90 p-6 rounded-2xl border border-rose-500/30">
+                            <!-- Year 1: 1x1 grid -->
+                            <div class="flex flex-col items-center">
+                                <div class="w-20 h-20 border-2 border-dashed border-indigo-400/60 bg-indigo-500/10 rounded-lg flex items-center justify-center mb-3">
+                                    <svg class="w-12 h-12 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 2C9.5 2 8 3.5 8 5c0 .8.4 1.5 1 2H7c-2.2 0-4 1.8-4 4v7c0 2.2 1.8 4 4 4h10c2.2 0 4-1.8 4-4v-7c0-2.2-1.8-4-4-4h-2c.6-.5 1-1.2 1-2 0-1.5-1.5-3-4-3zm0 8c2.2 0 4 1.8 4 4s-1.8 4-4 4-4-1.8-4-4 1.8-4 4-4z"/>
+                                    </svg>
+                                </div>
+                                <span class="font-heading font-bold text-sm text-white">ปีที่ 1: $1$ ล้านบาท</span>
+                                <span class="text-xs text-slate-400">พื้นที่ = $1 \\times 1 = 1$ ช่อง</span>
+                            </div>
+
+                            <!-- Year 2: 2x2 grid (4x area!) -->
+                            <div class="flex flex-col items-center">
+                                <div class="w-40 h-40 grid grid-cols-2 grid-rows-2 border-2 border-dashed border-rose-400/80 bg-rose-500/10 rounded-lg relative items-center justify-center mb-3">
+                                    <div class="border-r border-b border-rose-400/30 w-full h-full"></div>
+                                    <div class="border-b border-rose-400/30 w-full h-full"></div>
+                                    <div class="border-r border-rose-400/30 w-full h-full"></div>
+                                    <div class="w-full h-full"></div>
+                                    <svg class="w-28 h-28 text-amber-400 absolute inset-0 m-auto drop-shadow-lg" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 2C9.5 2 8 3.5 8 5c0 .8.4 1.5 1 2H7c-2.2 0-4 1.8-4 4v7c0 2.2 1.8 4 4 4h10c2.2 0 4-1.8 4-4v-7c0-2.2-1.8-4-4-4h-2c.6-.5 1-1.2 1-2 0-1.5-1.5-3-4-3zm0 8c2.2 0 4 1.8 4 4s-1.8 4-4 4-4-1.8-4-4 1.8-4 4-4z"/>
+                                    </svg>
+                                </div>
+                                <span class="font-heading font-bold text-sm text-rose-300">ปีที่ 2: $2$ ล้านบาท</span>
+                                <span class="text-xs text-rose-400 font-semibold">พื้นที่ = $2 \\times 2 = 4$ ช่อง!</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                stage.innerHTML = `
+                    <div class="w-full max-w-lg mx-auto">
+                        <div class="text-center text-xs text-emerald-300 font-heading mb-4">
+                            ✅ วางสัญลักษณ์ขนาดมาตรฐานซ้อนกันตามจำนวนจริง ($1$ รูป = $1$ ล้านบาท)
+                        </div>
+                        <div class="grid grid-cols-2 gap-6 items-end justify-items-center bg-slate-900/90 p-6 rounded-2xl border border-emerald-500/30">
+                            <!-- Year 1: 1 bag -->
+                            <div class="flex flex-col items-center">
+                                <div class="w-20 h-20 border-2 border-dashed border-indigo-400/60 bg-indigo-500/10 rounded-lg flex items-center justify-center mb-3">
+                                    <svg class="w-12 h-12 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 2C9.5 2 8 3.5 8 5c0 .8.4 1.5 1 2H7c-2.2 0-4 1.8-4 4v7c0 2.2 1.8 4 4 4h10c2.2 0 4-1.8 4-4v-7c0-2.2-1.8-4-4-4h-2c.6-.5 1-1.2 1-2 0-1.5-1.5-3-4-3zm0 8c2.2 0 4 1.8 4 4s-1.8 4-4 4-4-1.8-4-4 1.8-4 4-4z"/>
+                                    </svg>
+                                </div>
+                                <span class="font-heading font-bold text-sm text-white">ปีที่ 1: $1$ ล้านบาท</span>
+                                <span class="text-xs text-slate-400">พื้นที่ = $1$ ช่อง</span>
+                            </div>
+
+                            <!-- Year 2: 2 stacked bags -->
+                            <div class="flex flex-col items-center">
+                                <div class="w-20 h-40 grid grid-rows-2 border-2 border-dashed border-emerald-400/80 bg-emerald-500/10 rounded-lg mb-3">
+                                    <div class="border-b border-emerald-400/40 flex items-center justify-center">
+                                        <svg class="w-12 h-12 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M12 2C9.5 2 8 3.5 8 5c0 .8.4 1.5 1 2H7c-2.2 0-4 1.8-4 4v7c0 2.2 1.8 4 4 4h10c2.2 0 4-1.8 4-4v-7c0-2.2-1.8-4-4-4h-2c.6-.5 1-1.2 1-2 0-1.5-1.5-3-4-3zm0 8c2.2 0 4 1.8 4 4s-1.8 4-4 4-4-1.8-4-4 1.8-4 4-4z"/>
+                                        </svg>
+                                    </div>
+                                    <div class="flex items-center justify-center">
+                                        <svg class="w-12 h-12 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M12 2C9.5 2 8 3.5 8 5c0 .8.4 1.5 1 2H7c-2.2 0-4 1.8-4 4v7c0 2.2 1.8 4 4 4h10c2.2 0 4-1.8 4-4v-7c0-2.2-1.8-4-4-4h-2c.6-.5 1-1.2 1-2 0-1.5-1.5-3-4-3zm0 8c2.2 0 4 1.8 4 4s-1.8 4-4 4-4-1.8-4-4 1.8-4 4-4z"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <span class="font-heading font-bold text-sm text-emerald-300">ปีที่ 2: $2$ ล้านบาท</span>
+                                <span class="text-xs text-emerald-400 font-semibold">พื้นที่ = $2$ ช่อง (ถูกต้อง)</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            renderAllMath(stage);
+        }
+
+        // ==========================================
+        // 4. CANVAS DRAWING ENGINE (MODES 0, 2, 3)
+        // ==========================================
+        function drawLabVisual() {
+            const width = canvas.width / (window.devicePixelRatio || 1);
+            const height = canvas.height / (window.devicePixelRatio || 1);
+            ctx.clearRect(0, 0, width, height);
+
+            const m = labState.currentMode;
+            if (m === 0) drawMode0TruncatedY(width, height);
+            else if (m === 2) drawMode2TimeScale(width, height);
+            else if (m === 3) drawMode3CherryPicking(width, height);
+        }
+
+        // MODE 0: Truncated Y-Axis (Brand A = 96%, Brand B = 99%)
+        function drawMode0TruncatedY(width, height) {
+            const padLeft = 58;
+            const padRight = 32;
+            const padTop = 32;
+            const padBottom = 46;
+            const plotW = width - padLeft - padRight;
+            const plotH = height - padTop - padBottom;
+
+            const yMin = labState.yMin;
+            const yMax = 100;
+            const range = yMax - yMin;
+
+            const getY = (val) => padTop + plotH - ((val - yMin) / range) * plotH;
+
+            // Gridlines
+            ctx.font = '12px "Prompt", sans-serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+
+            const steps = 5;
+            for (let i = 0; i <= steps; i++) {
+                const val = yMin + (range / steps) * i;
+                const y = getY(val);
+
+                ctx.strokeStyle = i === 0 ? '#64748B' : 'rgba(148, 163, 184, 0.16)';
+                ctx.lineWidth = i === 0 ? 2 : 1;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, y);
+                ctx.lineTo(padLeft + plotW, y);
+                ctx.stroke();
+
+                ctx.fillStyle = i === 0 && yMin > 0 ? '#FB7185' : '#94A3B8';
+                ctx.fillText(`${val.toFixed(range < 10 ? 1 : 0)}%`, padLeft - 10, y);
+            }
+
+            // Zig-zag cut indicator if yMin > 0
+            if (yMin > 0) {
+                ctx.save();
+                ctx.strokeStyle = '#F43F5E';
+                ctx.lineWidth = 2;
+                const zy = padTop + plotH;
+                ctx.beginPath();
+                ctx.moveTo(padLeft - 6, zy - 6);
+                ctx.lineTo(padLeft + 6, zy);
+                ctx.lineTo(padLeft - 6, zy + 6);
+                ctx.stroke();
+
+                ctx.fillStyle = '#FDA4AF';
+                ctx.font = '600 11px "Prompt", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`✂️ ตัดแกน (เริ่มที่ ${yMin}%)`, padLeft + 10, zy - 10);
+                ctx.restore();
+            }
+
+            // Bars: Brand A (96%) vs Brand B (99%)
+            const items = [
+                { label: 'แบรนด์ A (96%)', val: 96, colorTop: '#6366F1', colorBot: '#4338CA' },
+                { label: 'แบรนด์ B (99%)', val: 99, colorTop: yMin > 0 ? '#F43F5E' : '#10B981', colorBot: yMin > 0 ? '#BE123C' : '#047857' }
+            ];
+
+            const slotW = plotW / 2;
+            const barW = Math.min(slotW * 0.45, 90);
+
+            items.forEach((item, idx) => {
+                const cx = padLeft + idx * slotW + slotW / 2;
+                const bx = cx - barW / 2;
+                const by = getY(item.val);
+                const bh = padTop + plotH - by;
+
+                const grad = ctx.createLinearGradient(0, by, 0, padTop + plotH);
+                grad.addColorStop(0, item.colorTop);
+                grad.addColorStop(1, item.colorBot);
+
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, barW, Math.max(bh, 2), [8, 8, 0, 0]);
+                ctx.fill();
+
+                // Value label above bar
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '700 15px "Prompt", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${item.val}%`, cx, by - 12);
+
+                // X-Axis Label
+                ctx.fillStyle = '#E2E8F0';
+                ctx.font = '600 13px "Prompt", sans-serif';
+                ctx.fillText(item.label, cx, padTop + plotH + 22);
+            });
+        }
+
+        // MODE 2: Non-uniform X-Axis (Years: 2560, 2565, 2568, 2569)
+        function drawMode2TimeScale(width, height) {
+            const padLeft = 62;
+            const padRight = 36;
+            const padTop = 32;
+            const padBottom = 46;
+            const plotW = width - padLeft - padRight;
+            const plotH = height - padTop - padBottom;
+
+            const points = [
+                { year: 2560, users: 10000 },
+                { year: 2565, users: 15000 },
+                { year: 2568, users: 18000 },
+                { year: 2569, users: 19000 }
+            ];
+
+            const yMin = 0;
+            const yMax = 22000;
+            const getY = (val) => padTop + plotH - ((val - yMin) / (yMax - yMin)) * plotH;
+
+            // Y Gridlines
+            ctx.font = '12px "Prompt", sans-serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            for (let v = 0; v <= 20000; v += 5000) {
+                const y = getY(v);
+                ctx.strokeStyle = v === 0 ? '#64748B' : 'rgba(148, 163, 184, 0.16)';
+                ctx.lineWidth = v === 0 ? 2 : 1;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, y);
+                ctx.lineTo(padLeft + plotW, y);
+                ctx.stroke();
+                ctx.fillStyle = '#94A3B8';
+                ctx.fillText(`${(v / 1000).toFixed(0)}k`, padLeft - 10, y);
+            }
+
+            // Compute X positions: Uniform Index vs Real Time Span (2560..2569 = 9 years)
+            const getX = (pt, idx) => {
+                if (!labState.xScaleUniform) {
+                    // Misleading: Equal spacing per data point
+                    return padLeft + (idx / (points.length - 1)) * plotW;
+                } else {
+                    // True proportional time axis: 2560 to 2569
+                    return padLeft + ((pt.year - 2560) / 9) * plotW;
+                }
+            };
+
+            // Draw Vertical Time Ticks if Uniform Mode is Active
+            if (labState.xScaleUniform) {
+                for (let yr = 2560; yr <= 2569; yr++) {
+                    const tx = padLeft + ((yr - 2560) / 9) * plotW;
+                    ctx.strokeStyle = 'rgba(16, 185, 129, 0.14)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(tx, padTop);
+                    ctx.lineTo(tx, padTop + plotH);
+                    ctx.stroke();
+                }
+            }
+
+            // Draw Line
+            ctx.strokeStyle = labState.xScaleUniform ? '#10B981' : '#F43F5E';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            points.forEach((pt, idx) => {
+                const x = getX(pt, idx);
+                const y = getY(pt.users);
+                if (idx === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // Draw Points & Labels
+            points.forEach((pt, idx) => {
+                const x = getX(pt, idx);
+                const y = getY(pt.users);
+
+                ctx.beginPath();
+                ctx.arc(x, y, 6.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = labState.xScaleUniform ? '#10B981' : '#F43F5E';
+                ctx.stroke();
+
+                // Value tag
+                ctx.fillStyle = '#F8FAFC';
+                ctx.font = '600 12px "Prompt", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${(pt.users / 1000).toFixed(0)},000`, x, y - 16);
+
+                // Year label on X-axis
+                ctx.fillStyle = '#CBD5E1';
+                ctx.font = '600 12px "Prompt", sans-serif';
+                ctx.fillText(`พ.ศ. ${pt.year}`, x, padTop + plotH + 20);
+            });
+        }
+
+        // MODE 3: Cherry-Picking (Nov-Dec vs Full 12 Months)
+        function drawMode3CherryPicking(width, height) {
+            const padLeft = 58;
+            const padRight = 28;
+            const padTop = 32;
+            const padBottom = 46;
+            const plotW = width - padLeft - padRight;
+            const plotH = height - padTop - padBottom;
+
+            const allMonths = [
+                { m: 'ม.ค.', sales: 82 },
+                { m: 'ก.พ.', sales: 78 },
+                { m: 'มี.ค.', sales: 74 },
+                { m: 'เม.ย.', sales: 68 },
+                { m: 'พ.ค.', sales: 60 },
+                { m: 'มิ.ย.', sales: 54 },
+                { m: 'ก.ค.', sales: 49 },
+                { m: 'ส.ค.', sales: 46 },
+                { m: 'ก.ย.', sales: 44 },
+                { m: 'ต.ค.', sales: 52 },
+                { m: 'พ.ย.', sales: 75 },
+                { m: 'ธ.ค.', sales: 95 }
+            ];
+
+            const data = labState.showFullYear ? allMonths : allMonths.slice(10); // Nov & Dec only
+            const yMax = 100;
+            const getY = (v) => padTop + plotH - (v / yMax) * plotH;
+
+            // Gridlines
+            ctx.font = '12px "Prompt", sans-serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            for (let v = 0; v <= 100; v += 25) {
+                const y = getY(v);
+                ctx.strokeStyle = v === 0 ? '#64748B' : 'rgba(148, 163, 184, 0.16)';
+                ctx.lineWidth = v === 0 ? 2 : 1;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, y);
+                ctx.lineTo(padLeft + plotW, y);
+                ctx.stroke();
+                ctx.fillStyle = '#94A3B8';
+                ctx.fillText(`${v}k`, padLeft - 10, y);
+            }
+
+            const slotW = plotW / data.length;
+            const barW = Math.min(slotW * 0.55, 56);
+
+            // Highlight Cherry-Pick Zone when showing full year
+            if (labState.showFullYear) {
+                const hx = padLeft + 10 * slotW;
+                ctx.fillStyle = 'rgba(244, 63, 94, 0.14)';
+                ctx.fillRect(hx, padTop, slotW * 2, plotH);
+                ctx.fillStyle = '#FDA4AF';
+                ctx.font = '600 11px "Prompt", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('ช่วงที่ถูกตัดมาโฆษณา', hx + slotW, padTop + 14);
+            }
+
+            data.forEach((d, idx) => {
+                const cx = padLeft + idx * slotW + slotW / 2;
+                const bx = cx - barW / 2;
+                const by = getY(d.sales);
+                const bh = padTop + plotH - by;
+
+                const isHoliday = d.m === 'พ.ย.' || d.m === 'ธ.ค.';
+                ctx.fillStyle = isHoliday ? '#F59E0B' : '#6366F1';
+                ctx.beginPath();
+                ctx.roundRect(bx, by, barW, bh, [6, 6, 0, 0]);
+                ctx.fill();
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '600 11px "Prompt", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${d.sales}k`, cx, by - 10);
+
+                ctx.fillStyle = isHoliday ? '#FCD34D' : '#94A3B8';
+                ctx.font = '600 12px "Prompt", sans-serif';
+                ctx.fillText(d.m, cx, padTop + plotH + 20);
+            });
+        }
+
+        // ==========================================
+        // 5. QUESTIONS & DETAILED ANSWERS (10 ITEMS)
+        // ==========================================
+        const labQuestions = [
+            {
+                q: 'เมื่อเลื่อนจุดเริ่มต้นของแกน $Y$ จาก $95$ ลงมาให้เริ่มที่ $0$ ความแตกต่างของความสูงระหว่างแท่งกราฟ A (ค่า $96$) และแท่งกราฟ B (ค่า $99$) เปลี่ยนแปลงไปอย่างไร?',
+                a: '<strong>ความแตกต่างของความสูงทางสายตาลดลงอย่างมากจนแทบใกล้เคียงกันครับ:</strong><br>• เมื่อเริ่มแกน $Y$ ที่ $95$: แท่ง A สูง $96 - 95 = 1$ หน่วย ส่วนแท่ง B สูง $99 - 95 = 4$ หน่วย ทำให้แท่ง B ดูสูงกว่าแท่ง A ถึง <strong>$4$ เท่า</strong><br>• เมื่อเริ่มแกน $Y$ ที่ $0$: แท่ง A สูง $96$ หน่วย และแท่ง B สูง $99$ หน่วย ความสูงของทั้งสองแท่งจะใกล้เคียงกันตามสัดส่วนจริง (ต่างกันเพียง $3$ หน่วย หรือประมาณ $3.1\\%$)'
+            },
+            {
+                q: 'ในแผนภูมิรูปภาพ (Pictogram) เมื่อยอดขายเพิ่มขึ้น $2$ เท่า หากผู้ออกแบบขยายทั้งความกว้างและความสูงของรูปถุงเงินเป็น $2$ เท่า พื้นที่ของรูปถุงเงินจะดูใหญ่ขึ้นกี่เท่า?',
+                a: 'พื้นที่ของรูปถุงเงินจะดูใหญ่ขึ้น <strong>$4$ เท่า</strong> (ไม่ใช่ $2$ เท่า) เพราะพื้นที่ของรูปเรขาคณิต $2$ มิติ คำนวณจาก $\\text{ความกว้าง} \\times \\text{ความสูง}$ เมื่อขยายทั้งสองด้านเป็น $2$ เท่า พื้นที่จึงเพิ่มขึ้นเป็น $2 \\times 2 = 2^2 = 4$ เท่า ทำให้ผู้อ่านเข้าใจผิดว่ายอดขายเพิ่มขึ้นถึง $4$ เท่า'
+            },
+            {
+                q: 'เมื่อปรับสเกลแกนเวลา ($X$) ให้ห่างเท่ากันตามจริง เส้นกราฟที่เคยดูพุ่งชันขึ้นอย่างรวดเร็วเปลี่ยนไปอย่างไร?',
+                a: '<strong>ความชันของเส้นกราฟจะลดลง (ลาดเอียงน้อยลง) และดูเป็นธรรมชาติมากขึ้นครับ</strong> เพราะช่วงเวลาที่ห่างกันหลายปี (เช่น $5$ ปี) จะถูกยืดระยะห่างออกตามสัดส่วนเวลาจริง ไม่ถูกบีบอัดให้แคบเท่ากับช่วงเวลา $1$ ปี ทำให้เห็นอัตราการเปลี่ยนแปลงที่แท้จริงโดยไม่เกินจริง'
+            },
+            {
+                q: 'เหตุใดการตัดแกน $Y$ ในกราฟเส้นบางประเภท (เช่น กราฟอุณหภูมิร่างกาย หรือดัชนีหุ้น) จึงอาจยอมรับได้ในทางวิชาการ แต่ไม่ควรทำในกราฟแท่งเปรียบเทียบปริมาณ?',
+                a: '• <strong>กราฟเส้น (Line Chart):</strong> มีจุดมุ่งหมายเพื่อดู <em>"แนวโน้มและการเปลี่ยนแปลงขึ้น-ลง (Trend & Fluctuation)"</em> ของข้อมูลในช่วงแคบ ๆ (เช่น อุณหภูมิร่างกายคนปกติอยู่ระหว่าง $36^\\circ\\text{C}$ ถึง $40^\\circ\\text{C}$) หากเริ่มที่ $0^\\circ\\text{C}$ เส้นกราฟจะแบนราบจนมองไม่เห็นความเปลี่ยนแปลงที่สำคัญ<br>• <strong>กราฟแท่ง (Bar Chart):</strong> ใช้ <em>"ความยาวหรือพื้นที่ของแท่ง"</em> ในการเปรียบเทียบขนาดปริมาณสัมพัทธ์ การตัดแกน $Y$ ทำให้สัดส่วนความสูงของแท่งบิดเบือนไปจากค่าจริง จึงไม่ควรทำเด็ดขาด'
+            },
+            {
+                q: 'หากพบโฆษณาระบุว่า "9 ใน 10 ของทันตแพทย์แนะนำยาสีฟันยี่ห้อนี้" เราควรตั้งคำถามตรวจสอบข้อมูลส่วนใดเพิ่มเติม?',
+                a: 'ควรตั้งคำถามตรวจสอบในประเด็นสำคัญต่อไปนี้:<br>1. <strong>ขนาดกลุ่มตัวอย่าง ($n$):</strong> สำรวจทันตแพทย์ทั้งหมดกี่คน? (เช่น สำรวจเพียง $10$ คน หรือ $1,000$ คน)<br>2. <strong>วิธีการสุ่มตัวอย่าง (Sampling Method):</strong> กลุ่มตัวอย่างมีความเป็นกลางหรือไม่ หรือสุ่มเฉพาะทันตแพทย์ที่เป็นผู้วิจัยหรือรับทุนจากบริษัท<br>3. <strong>รูปแบบคำถาม (Survey Question):</strong> คำถามให้เลือกตอบเพียงยี่ห้อเดียว หรือสามารถแนะนำได้หลายยี่ห้อพร้อมกัน'
+            }
+        ];
+
+        const summaryQuestions = [
+            {
+                q: 'จงอธิบายผลกระทบของการสร้างกราฟแท่งโดยไม่เริ่มต้นแกนตั้งที่ศูนย์ ($0$)?',
+                a: 'ทำให้ <strong>สัดส่วนความสูงและพื้นที่ของแท่งกราฟไม่ตรงกับค่าจริง</strong> ส่งผลให้ผลต่างของข้อมูลที่มีเพียงเล็กน้อยดูขยายใหญ่เกินจริงอย่างมหาศาล ชักจูงให้ผู้อ่านเข้าใจผิดว่าข้อมูลชุดหนึ่งมีค่ามากกว่าอีกชุดหนึ่งหลายเท่าตัว'
+            },
+            {
+                q: 'การใช้กราฟวงกลมแบบ 3 มิติ (3D Pie Chart) ที่เอียงมุมมอง อาจทำให้ผู้ดูเข้าใจสัดส่วนข้อมูลคลาดเคลื่อนได้อย่างไร?',
+                a: 'เมื่อเอียงมุมมองในรูปแบบ $3$ มิติ ชิ้นส่วนวงกลมที่อยู่ <strong>"ด้านหน้า (ใกล้สายตา)"</strong> จะแสดงทั้งพื้นที่หน้าตัดและความหนาด้านข้าง ทำให้ดูมีขนาดใหญ่กว่าความเป็นจริง ในขณะที่ชิ้นส่วนที่อยู่ <strong>"ด้านหลัง (ไกลสายตา)"</strong> จะถูกบีบมุมมองให้ดูเล็กลง แม้ทั้งสองส่วนจะมีค่าร้อยละเท่ากันก็ตาม'
+            },
+            {
+                q: 'ร้านค้าแห่งหนึ่งโพสต์กราฟยอดขายเติบโตสูงมากโดยแสดงข้อมูลเฉพาะเดือนพฤศจิกายนถึงธันวาคม (ช่วงเทศกาล) พฤติกรรมนี้เรียกว่าอะไรในทางสถิติ?',
+                a: 'เรียกว่า <strong>การเลือกข้อมูลเฉพาะจุด (Cherry-Picking)</strong> คือการจงใจคัดเลือกเฉพาะช่วงเวลาหรือชุดข้อมูลที่ให้ผลลัพธ์สนับสนุนเป้าหมายของตนเอง และตัดข้อมูลช่วงอื่นที่แสดงผลตรงข้ามออกไป'
+            },
+            {
+                q: 'หากพบข่าวพาดหัวว่า "อุบัติเหตุในหมู่บ้านเพิ่มขึ้น $200\\%$ ในปีนี้" เมื่อตรวจสอบพบว่าปีที่แล้วเกิด $1$ ครั้ง ปีนี้เกิด $3$ ครั้ง ข้อมูลนี้ถูกต้องตามคณิตศาสตร์หรือไม่ และมีความน่าเชื่อถือในการตีความอย่างไร?',
+                a: '• <strong>ความถูกต้องทางคณิตศาสตร์:</strong> <strong>ถูกต้องครับ</strong> เพราะคำนวณอัตราการเปลี่ยนแปลงได้จาก $\\frac{3 - 1}{1} \\times 100\\% = +200\\%$<br>• <strong>ความน่าเชื่อถือในการตีความ:</strong> <strong>อาจทำให้ตื่นตระหนกเกินจริง (Misleading)</strong> เนื่องจากฐานข้อมูลเดิมมีขนาดเล็กมาก ($n = 1$ ครั้ง) การใช้ค่าร้อยละ ($200\\%$) เพียงอย่างเดียวโดยไม่บอกจำนวนครั้งจริง ทำให้ดูเหมือนสถานการณ์รุนแรงทั้งที่เพิ่มขึ้นเพียง $2$ ครั้ง'
+            },
+            {
+                q: 'จงบอกหลักการสำคัญ 3 ข้อในการสร้างแผนภูมิและนำเสนอข้อมูลอย่างซื่อตรงและไม่บิดเบือน?',
+                a: '1. <strong>เริ่มต้นแกนตั้งที่ศูนย์ ($0$) เสมอ</strong> สำหรับกราฟแท่งและกราฟพื้นที่ เพื่อรักษาสัดส่วนเปรียบเทียบที่แท้จริง<br>2. <strong>ใช้มาตราส่วน (Scale) คงที่สม่ำเสมอ</strong> ทั้งแกนตั้งและแกนนอน และหลีกเลี่ยงการขยายภาพ $2$ มิติ/$3$ มิติที่ทำให้พื้นที่บิดเบือน<br>3. <strong>เปิดเผยข้อมูลบริบทครบถ้วน</strong> ทั้งขนาดกลุ่มตัวอย่าง ($n$) แหล่งที่มา และช่วงเวลาทั้งหมดโดยไม่ตัดทอนเฉพาะส่วนที่เข้าข้างตนเอง (ไม่ทำ Cherry-Picking)'
+            }
+        ];
+
+        function renderQuestions(list, containerId, prefix) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = list.map((item, idx) => `
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm hover:border-slate-300 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-8 h-8 rounded-lg ${prefix === 'lab' ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-800'} font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                            ${idx + 1}
+                        </span>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="font-heading font-semibold text-slate-900 text-base sm:text-lg leading-snug mb-3">
+                                ${item.q}
+                            </h3>
+                            
+                            <div class="mb-3">
+                                <input type="text" placeholder="พิมพ์แนวคิดหรือคำตอบของคุณสั้นๆ ที่นี่..." 
+                                    class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50/70 text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition">
+                            </div>
+
+                            <button onclick="toggleSingleAnswer('${prefix}-ans-${idx}', this)" 
+                                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-heading font-semibold ${prefix === 'lab' ? 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'} transition cursor-pointer">
+                                <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                                <span>ดูแนวคำตอบ / เฉลยละเอียด</span>
+                            </button>
+
+                            <div id="${prefix}-ans-${idx}" class="hidden mt-3.5 p-4 rounded-xl ${prefix === 'lab' ? 'bg-indigo-50/70 border border-indigo-200/80' : 'bg-emerald-50/70 border border-emerald-200/80'} text-slate-800 text-sm sm:text-base leading-relaxed">
+                                ${item.a}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleSingleAnswer(id, btn) {
+            const box = document.getElementById(id);
+            const icon = btn.querySelector('svg');
+            const isHidden = box.classList.contains('hidden');
+            if (isHidden) {
+                box.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                box.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        const openAllState = { lab: false, summary: false };
+        function toggleAllAnswers(prefix) {
+            openAllState[prefix] = !openAllState[prefix];
+            const boxes = document.querySelectorAll(`[id^="${prefix}-ans-"]`);
+            boxes.forEach(box => {
+                const btn = box.previousElementSibling;
+                const icon = btn.querySelector('svg');
+                if (openAllState[prefix]) {
+                    box.classList.remove('hidden');
+                    icon.style.transform = 'rotate(180deg)';
+                } else {
+                    box.classList.add('hidden');
+                    icon.style.transform = 'rotate(0deg)';
+                }
+            });
+        }
+
+        // ==========================================
+        // 6. INITIALIZATION
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderQuestions(labQuestions, 'labQuestionsContainer', 'lab');
+            renderQuestions(summaryQuestions, 'summaryQuestionsContainer', 'summary');
+            switchLabMode(0);
+            renderAllMath(document.body);
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+    </script>
+</body>
+</html>

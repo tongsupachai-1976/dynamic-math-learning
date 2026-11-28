@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 5: กราฟของฟังก์ชันกำลังสองในรูปทั่วไป y = a(x - h)² + k (การหาจุดยอด)</title>
+
+    <!-- Google Fonts: Prompt และ Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- KaTeX สำหรับเรนเดอร์สมการคณิตศาสตร์ให้คมชัดแม่นยำ 100% -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        body: ['Sarabun', 'Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        /* ปรับแต่ง Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.45);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+        input[type="range"].slider-h::-webkit-slider-thumb {
+            background: #2563eb;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.45);
+        }
+        input[type="range"].slider-k::-webkit-slider-thumb {
+            background: #059669;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.45);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.45);
+        }
+        .katex {
+            font-size: 1.07em;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900 overflow-x-hidden">
+
+    <!-- =====================================================================
+         HEADER SECTION (ความกว้างคงที่ max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8)
+         ===================================================================== -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white shadow-lg border-b border-indigo-800/60">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                <div class="space-y-2.5">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/25 border border-indigo-400/40 text-indigo-100 text-xs sm:text-sm font-medium backdrop-blur-xs">
+                        <i class="ph-fill ph-compass text-amber-300 text-base"></i>
+                        <span>วิชาคณิตศาสตร์ มัธยมศึกษาปีที่ 3 • บทเรียนฟังก์ชันกำลังสอง</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+                        แผนที่ 5: กราฟของฟังก์ชันกำลังสองในรูปทั่วไป $y = a(x - h)^2 + k$ (การหาจุดยอด)
+                    </h1>
+                    <p class="text-indigo-200/90 text-sm sm:text-base font-light max-w-3xl">
+                        สำรวจการเลื่อนขนานพาราโบลาทั้งแนวนอนและแนวตั้งร่วมกัน พร้อมฝึกแปลงสมการรูปกระจาย $y = ax^2 + bx + c$ เป็นรูปแบบจุดยอดด้วยกำลังสองสมบูรณ์
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-3 shrink-0">
+                    <div class="flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-3 rounded-2xl border border-white/15">
+                        <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/30 flex items-center justify-center text-amber-300">
+                            <i class="ph-bold ph-crosshair text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="text-[11px] text-indigo-200">รูปแบบจุดยอด (Vertex Form)</div>
+                            <div class="text-sm sm:text-base font-semibold text-white">$y = a(x - h)^2 + k$</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- แถบนำทางด่วน (Navigation Pills) -->
+            <nav aria-label="เมนูลัดเนื้อหา" class="mt-6 pt-4 border-t border-white/10 flex flex-wrap gap-2 text-xs sm:text-sm">
+                <a href="#sec-objectives" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-indigo-100 transition flex items-center gap-1.5">
+                    <i class="ph-bold ph-target text-emerald-300"></i> 1. จุดประสงค์
+                </a>
+                <a href="#sec-summary" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-indigo-100 transition flex items-center gap-1.5">
+                    <i class="ph-bold ph-book-open-text text-sky-300"></i> 2. สรุปเนื้อหา
+                </a>
+                <a href="#sec-interactive" class="px-3.5 py-1.5 rounded-full bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-300/30 font-medium transition flex items-center gap-1.5">
+                    <i class="ph-bold ph-sliders-horizontal text-amber-300"></i> 3. เครื่องนำทางจุดยอด
+                </a>
+                <a href="#sec-exp-questions" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-indigo-100 transition flex items-center gap-1.5">
+                    <i class="ph-bold ph-flask text-amber-300"></i> 4. คำถามหลังการทดลอง
+                </a>
+                <a href="#sec-sum-questions" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-indigo-100 transition flex items-center gap-1.5">
+                    <i class="ph-bold ph-exam text-purple-300"></i> 5. คำถามสรุป
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         MAIN CONTENT (ความกว้างคงที่ max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8)
+         ===================================================================== -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- =================================================================
+             ส่วนที่ 1: จุดประสงค์การเรียนรู้ & ส่วนที่ 2: สรุปเนื้อหาสำคัญ
+             ================================================================= -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- ส่วนที่ 1: จุดประสงค์การเรียนรู้ -->
+            <section id="sec-objectives" class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                            <i class="ph-bold ph-target text-xl"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600">ส่วนที่ 1</span>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-800">จุดประสงค์การเรียนรู้</h2>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-500 mb-4">เมื่อศึกษาจบแผนที่การเรียนรู้นี้ ผู้เรียนจะสามารถ:</p>
+                    <ul class="space-y-3.5 text-slate-700 text-sm sm:text-base">
+                        <li class="flex items-start gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="ph-bold ph-arrows-out-cardinal text-sm"></i>
+                            </span>
+                            <span>อธิบายการเลื่อนขนานกราฟทั้งในแนวนอนและแนวตั้งร่วมกันของสมการ $y = a(x - h)^2 + k$ ได้</span>
+                        </li>
+                        <li class="flex items-start gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="ph-bold ph-map-pin text-sm"></i>
+                            </span>
+                            <span>ระบุพิกัดจุดยอด $(h, k)$ และแกนสมมาตร $x = h$ จากสมการในรูปมาตรฐานได้</span>
+                        </li>
+                        <li class="flex items-start gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="ph-bold ph-function text-sm"></i>
+                            </span>
+                            <span>แปลงสมการจากรูป $y = ax^2 + bx + c$ ให้อยู่ในรูป $y = a(x - h)^2 + k$ (โดยวิธีกำลังสองสมบูรณ์หรือใช้สูตร) เพื่อหาจุดยอดได้</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+                    <span>เป้าหมายการเรียนรู้ 3 ข้อ</span>
+                    <span class="text-emerald-600 font-medium flex items-center gap-1">
+                        <i class="ph-fill ph-check-circle"></i> Vertex Form &amp; Completing the Square
+                    </span>
+                </div>
+            </section>
+
+            <!-- ส่วนที่ 2: สรุปเนื้อหาสำคัญ -->
+            <section id="sec-summary" class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                        <i class="ph-bold ph-book-open-text text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ส่วนที่ 2</span>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">สรุปเนื้อหาสำคัญ</h2>
+                    </div>
+                </div>
+
+                <!-- กล่องนิยาม Vertex Form -->
+                <div class="bg-indigo-50/80 border border-indigo-100 rounded-xl p-4 text-slate-700 text-sm sm:text-base leading-relaxed">
+                    <p>
+                        <strong>สมการรูปแบบจุดยอด (Vertex Form)</strong> คือ <strong>$y = a(x - h)^2 + k$</strong> (เมื่อ $a \neq 0$) ซึ่งเกิดจากการเลื่อนกราฟพื้นฐาน $y = ax^2$ ไปทาง<strong>แนวนอน $h$ หน่วย</strong> และ<strong>แนวตั้ง $k$ หน่วย</strong> ทำให้ได้ <strong>จุดยอดอยู่ที่ $(h, k)$</strong> และ <strong>แกนสมมาตรคือเส้นตรง $x = h$</strong>
+                    </p>
+                </div>
+
+                <!-- วิธีการแปลงสมการรูปกระจาย -->
+                <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-4 text-slate-700 text-sm sm:text-base leading-relaxed">
+                    <div class="font-bold text-amber-900 mb-1.5 flex items-center gap-1.5">
+                        <i class="ph-bold ph-calculator text-amber-600 text-lg"></i>
+                        <span>การแปลงสมการจากรูป $y = ax^2 + bx + c$ เป็นรูปจุดยอด ทำได้ 2 วิธี:</span>
+                    </div>
+                    <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-amber-950/90">
+                        <li><strong>การจัดกำลังสองสมบูรณ์:</strong> ดึงตัวร่วม $a$ แล้วบวกเข้าและลบออกด้วย $\left(\frac{b}{2a}\right)^2$ เพื่อจัดเป็นกำลังสองสมบูรณ์</li>
+                        <li><strong>การใช้สูตรหาจุดยอด:</strong> คำนวณค่า $h = -\frac{b}{2a}$ แล้วนำค่า $h$ ไปแทนในสมการเพื่อหาค่า $k$ (หรือใช้ $k = c - ah^2$)</li>
+                    </ol>
+                </div>
+
+                <!-- Visual Summary Cards 3 ใบ -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="p-3.5 rounded-xl bg-rose-50/80 border border-rose-200/80">
+                        <div class="text-xs font-bold text-rose-700 uppercase tracking-wide mb-1">พิกัดจุดยอด</div>
+                        <div class="text-base font-bold text-rose-950">$(h, k)$</div>
+                        <p class="text-[11px] text-rose-800/80 mt-1">จุดต่ำสุดเมื่อ $a > 0$<br>จุดสูงสุดเมื่อ $a < 0$</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-purple-50/80 border border-purple-200/80">
+                        <div class="text-xs font-bold text-purple-700 uppercase tracking-wide mb-1">แกนสมมาตร</div>
+                        <div class="text-base font-bold text-purple-950">$x = h$</div>
+                        <p class="text-[11px] text-purple-800/80 mt-1">เส้นตรงแนวตั้งที่แบ่งครึ่งกราฟซ้าย-ขวา</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-sky-50/80 border border-sky-200/80">
+                        <div class="text-xs font-bold text-sky-700 uppercase tracking-wide mb-1">เครื่องหมายในจตุภาค</div>
+                        <div class="text-xs font-semibold text-sky-950 leading-snug">
+                            $Q_1 (+,+)$ &nbsp;|&nbsp; $Q_2 (-,+)$<br>
+                            $Q_3 (-,-)$ &nbsp;|&nbsp; $Q_4 (+,-)$
+                        </div>
+                        <p class="text-[11px] text-sky-800/80 mt-1">บอกตำแหน่งของจุดยอด $(h, k)$</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- =================================================================
+             ส่วนที่ 3: โมเดลอินเทอร์แรกทีฟ "เครื่องนำทางพิกัดจุดยอดพาราโบลา"
+             ================================================================= -->
+        <section id="sec-interactive" class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+            <!-- Header ของโมเดล + ปุ่มสลับ 2 โหมด -->
+            <div class="bg-slate-900 text-white px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shrink-0">
+                        <i class="ph-bold ph-compass text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-300">ส่วนที่ 3 • โมเดลอินเทอร์แรกทีฟ</span>
+                        <h2 class="text-base sm:text-lg font-bold">เครื่องนำทางพิกัดจุดยอดพาราโบลา (Vertex Form &amp; Completing the Square Lab)</h2>
+                    </div>
+                </div>
+
+                <!-- แถบเลือกโหมดการทำงาน 2 โหมด -->
+                <div class="inline-flex p-1 rounded-xl bg-slate-800 border border-slate-700 self-start lg:self-auto">
+                    <button id="tabMode1" type="button" onclick="switchLabMode(1)" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="ph-bold ph-hand-grabbing"></i>
+                        <span>โหมดที่ 1: ลากจุดยอด $(h, k)$</span>
+                    </button>
+                    <button id="tabMode2" type="button" onclick="switchLabMode(2)" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="ph-bold ph-list-numbers"></i>
+                        <span>โหมดที่ 2: จัดรูปทีละขั้น</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid 2 คอลัมน์: ซ้ายแผงควบคุมโหมด 1 / โหมด 2 | ขวาระนาบพิกัดฉาก Canvas -->
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+                
+                <!-- คอลัมน์ซ้าย: แผงควบคุม -->
+                <div class="lg:col-span-5 p-6 border-b lg:border-b-0 lg:border-r border-slate-200 bg-slate-50/70">
+                    
+                    <!-- =====================================================
+                         แผงควบคุมโหมดที่ 1: ลากจุดยอดและสำรวจเส้นทางการเลื่อนขนาน
+                         ===================================================== -->
+                    <div id="panelMode1" class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">โหมดที่ 1 • Drag Vertex &amp; Translation Path</span>
+                            <button type="button" onclick="resetMode1()" class="text-xs text-slate-500 hover:text-indigo-600 font-medium flex items-center gap-1 cursor-pointer">
+                                <i class="ph ph-arrow-counter-clockwise"></i> รีเซ็ต
+                            </button>
+                        </div>
+
+                        <!-- การ์ดแสดงสมการรูปจุดยอดและรูปกระจาย -->
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-500">สมการรูปแบบจุดยอด (Vertex Form)</span>
+                                <span id="quadrantBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                                    จุดกำเนิด $(0, 0)$
+                                </span>
+                            </div>
+                            <div id="m1VertexEq" class="py-2.5 px-3 bg-slate-900 text-white rounded-xl text-center text-lg sm:text-xl font-semibold">
+                                $y = x^2$
+                            </div>
+                            <div class="flex items-center justify-between text-xs sm:text-sm pt-1 border-t border-slate-100 text-slate-600">
+                                <span>สมการรูปกระจาย:</span>
+                                <span id="m1ExpandedEq" class="font-semibold text-slate-800">$y = x^2$</span>
+                            </div>
+                        </div>
+
+                        <!-- สไลเดอร์ปรับค่า a, h, k -->
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3.5">
+                            <!-- Slider a -->
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <label for="sliderA" class="text-xs sm:text-sm font-bold text-slate-700">ค่า $a$ (ความกว้าง &amp; หงาย/คว่ำ)</label>
+                                    <span id="valBadgeA" class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-xs">a = 1</span>
+                                </div>
+                                <input id="sliderA" type="range" min="-3" max="3" step="0.5" value="1" class="w-full">
+                            </div>
+
+                            <!-- Slider h -->
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <label for="sliderH" class="text-xs sm:text-sm font-bold text-blue-700">ขั้นที่ 1: เลื่อนแนวนอน $h$</label>
+                                    <span id="valBadgeH" class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-xs">h = 0</span>
+                                </div>
+                                <input id="sliderH" type="range" min="-7" max="7" step="0.5" value="0" class="w-full slider-h">
+                            </div>
+
+                            <!-- Slider k -->
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <label for="sliderK" class="text-xs sm:text-sm font-bold text-emerald-700">ขั้นที่ 2: เลื่อนแนวตั้ง $k$</label>
+                                    <span id="valBadgeK" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-xs">k = 0</span>
+                                </div>
+                                <input id="sliderK" type="range" min="-7" max="7" step="0.5" value="0" class="w-full slider-k">
+                            </div>
+
+                            <!-- ปุ่มลัดจุดทดสอบ -->
+                            <div class="pt-2 border-t border-slate-100">
+                                <div class="text-[11px] text-slate-500 mb-1.5 font-medium">จุดทดสอบแนะนำ (คลิกเพื่อย้ายจุดยอดทันที):</div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" onclick="setMode1Values(1, -2, 5)" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition cursor-pointer">จุด $(-2, 5)$ ($Q_2$)</button>
+                                    <button type="button" onclick="setMode1Values(1, 3, -4)" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition cursor-pointer">จุด $(3, -4)$ ($Q_4$)</button>
+                                    <button type="button" onclick="setMode1Values(-2, 3, 7)" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer">$a=-2, (3, 7)$</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- สรุปเส้นทางการเลื่อนทีละขั้น + พิกัดจุดยอด + แกนสมมาตร -->
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5 text-xs sm:text-sm">
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="p-2.5 rounded-xl bg-rose-50/80 border border-rose-200/80">
+                                    <div class="text-[11px] text-slate-500">จุดยอด $(h, k)$</div>
+                                    <div id="m1VertexReadout" class="font-bold text-rose-700 mt-0.5">$(0, 0)$</div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-purple-50/80 border border-purple-200/80">
+                                    <div class="text-[11px] text-slate-500">แกนสมมาตร</div>
+                                    <div id="m1AxisReadout" class="font-bold text-purple-800 mt-0.5">$x = 0$</div>
+                                </div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
+                                <div class="font-semibold text-slate-800">เส้นทางการเลื่อนจากจุดกำเนิด $(0, 0)$:</div>
+                                <div id="m1PathStep1" class="text-blue-700">• ขั้นที่ 1 (แนวนอน): ไม่เลื่อน ($0$ หน่วย)</div>
+                                <div id="m1PathStep2" class="text-emerald-700">• ขั้นที่ 2 (แนวตั้ง): ไม่เลื่อน ($0$ หน่วย)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- =====================================================
+                         แผงควบคุมโหมดที่ 2: จัดรูปทีละขั้นด้วยกำลังสองสมบูรณ์
+                         ===================================================== -->
+                    <div id="panelMode2" class="hidden space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">โหมดที่ 2 • Completing the Square</span>
+                            <button type="button" onclick="resetCtsSteps()" class="text-xs text-slate-500 hover:text-indigo-600 font-medium flex items-center gap-1 cursor-pointer">
+                                <i class="ph ph-arrow-counter-clockwise"></i> เริ่มขั้นที่ 1 ใหม่
+                            </button>
+                        </div>
+
+                        <!-- ช่องป้อนค่าสัมประสิทธิ์ a, b, c -->
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+                            <div class="text-xs font-semibold text-slate-600">ป้อนสัมประสิทธิ์ของสมการ $y = ax^2 + bx + c$:</div>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <div>
+                                    <label for="inputCtsA" class="block text-xs font-bold text-indigo-700 mb-1">ค่า $a$ ($a \neq 0$)</label>
+                                    <input id="inputCtsA" type="number" step="0.5" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-center text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label for="inputCtsB" class="block text-xs font-bold text-slate-700 mb-1">ค่า $b$</label>
+                                    <input id="inputCtsB" type="number" step="1" value="-6" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-center text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label for="inputCtsC" class="block text-xs font-bold text-slate-700 mb-1">ค่า $c$</label>
+                                    <input id="inputCtsC" type="number" step="1" value="11" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-center text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                </div>
+                            </div>
+
+                            <!-- แจ้งเตือนหากผู้ใช้ป้อน a = 0 -->
+                            <div id="ctsZeroWarning" class="hidden p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+                                ค่า $a$ ต้องไม่เท่ากับ $0$ ระบบได้ปรับค่า $a = 1$ ให้โดยอัตโนมัติ
+                            </div>
+
+                            <!-- ตัวอย่างสมการยอดนิยม -->
+                            <div class="pt-1">
+                                <div class="text-[11px] text-slate-500 mb-1.5">เลือกโจทย์ตัวอย่าง:</div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" onclick="loadCtsPreset(1, -6, 11)" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold cursor-pointer">$x^2 - 6x + 11$</button>
+                                    <button type="button" onclick="loadCtsPreset(1, 4, 1)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">$x^2 + 4x + 1$</button>
+                                    <button type="button" onclick="loadCtsPreset(2, -8, 5)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">$2x^2 - 8x + 5$</button>
+                                    <button type="button" onclick="loadCtsPreset(-1, 6, -5)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">$-x^2 + 6x - 5$</button>
+                                </div>
+                            </div>
+
+                            <!-- ปุ่มควบคุมการจัดรูปทีละขั้น -->
+                            <div class="flex gap-2 pt-2 border-t border-slate-100">
+                                <button id="btnNextStep" type="button" onclick="advanceCtsStep()" class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="ph-bold ph-step-forward"></i>
+                                    <span id="btnNextStepLabel">จัดรูปทีละขั้น (ขั้นที่ 1/4)</span>
+                                </button>
+                                <button type="button" onclick="showAllCtsSteps()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer">
+                                    แสดงทั้งหมด
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- พื้นที่แสดงขั้นตอนการจัดกำลังสองสมบูรณ์ -->
+                        <div id="ctsStepsContainer" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+                            <!-- เติมทีละขั้นผ่าน JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- คอลัมน์ขวา: ระนาบพิกัดฉาก Canvas -->
+                <div class="lg:col-span-7 p-6 flex flex-col justify-between bg-white">
+                    
+                    <!-- แถบคำอธิบายสัญลักษณ์บนกราฟ -->
+                    <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="flex items-center gap-1.5 text-slate-500 font-medium">
+                                <span class="w-4 border-t-2 border-dashed border-slate-400 inline-block"></span>
+                                ฐาน $y = ax^2$
+                            </span>
+                            <span class="flex items-center gap-1.5 text-indigo-700 font-semibold">
+                                <span class="w-5 border-t-[3px] border-indigo-600 inline-block"></span>
+                                กราฟหลัก
+                            </span>
+                            <span class="flex items-center gap-1.5 text-purple-700 font-semibold">
+                                <span class="w-4 border-t-2 border-dashed border-purple-600 inline-block"></span>
+                                แกนสมมาตร $x = h$
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span id="legendArrows" class="flex items-center gap-2 text-[11px] font-semibold">
+                                <span class="text-blue-600">&rarr; $h$</span>
+                                <span class="text-emerald-600">&uarr; $k$</span>
+                            </span>
+                            <span class="flex items-center gap-1 text-rose-600 font-semibold">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span> จุดยอด $(h, k)$
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- พื้นที่ Canvas -->
+                    <div class="relative w-full h-[400px] sm:h-[470px] rounded-2xl border-2 border-slate-200 overflow-hidden bg-white shadow-inner">
+                        <canvas id="vertexLabCanvas" class="w-full h-full block touch-none"></canvas>
+                    </div>
+
+                    <p id="canvasHelperCaption" class="mt-3 text-xs text-slate-500 text-center">
+                        โหมดที่ 1: คลิกลาก<strong>จุดยอดสีแดง $(h, k)$</strong> ไปยังจตุภาคใดก็ได้บนระนาบเพื่อดูเวกเตอร์การเลื่อนแนวนอน (สีน้ำเงิน) และแนวตั้ง (สีเขียว)
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             ส่วนที่ 4: คำถามหลังการทดลอง (5 ข้อ)
+             ================================================================= -->
+        <section id="sec-exp-questions" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                        <i class="ph-bold ph-flask text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-amber-600">ส่วนที่ 4</span>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleAllAnswers('exp')" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs sm:text-sm font-semibold border border-amber-200 transition cursor-pointer">
+                    แสดง/ซ่อนเฉลยทั้งหมด
+                </button>
+            </div>
+
+            <div id="experimentQuestionsContainer" class="space-y-4"></div>
+        </section>
+
+        <!-- =================================================================
+             ส่วนที่ 5: คำถามสรุป (5 ข้อ)
+             ================================================================= -->
+        <section id="sec-sum-questions" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                        <i class="ph-bold ph-exam text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ส่วนที่ 5</span>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">คำถามสรุป (5 ข้อ)</h2>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleAllAnswers('sum')" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs sm:text-sm font-semibold border border-indigo-200 transition cursor-pointer">
+                    แสดง/ซ่อนเฉลยทั้งหมด
+                </button>
+            </div>
+
+            <div id="summaryQuestionsContainer" class="space-y-4"></div>
+        </section>
+
+    </main>
+
+    <!-- =====================================================================
+         FOOTER SECTION (ความกว้างคงที่ max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8)
+         ===================================================================== -->
+    <footer class="border-t border-slate-200 bg-white mt-8">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                <span class="font-medium text-slate-700">แผนที่ 5: กราฟของฟังก์ชันกำลังสองในรูปทั่วไป $y = a(x - h)^2 + k$ (การหาจุดยอด)</span>
+            </div>
+            <div class="text-xs text-slate-400">
+                วิชาคณิตศาสตร์ มัธยมศึกษาปีที่ 3 • สื่อการสอนเชิงโต้ตอบ
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         JAVASCRIPT LOGIC
+         ===================================================================== -->
+    <script>
+        // -----------------------------------------------------------------
+        // 1. ข้อมูลคำถามหลังการทดลอง (5 ข้อ) และคำถามสรุป (5 ข้อ)
+        // -----------------------------------------------------------------
+        const experimentQuestions = [
+            {
+                id: 'exp-1',
+                num: 1,
+                question: 'เมื่อลากจุดยอดไปวางที่จุด $(-2, 5)$ สมการในรูปแบบจุดยอดที่แสดงบนหน้าจอคือสมการใด?',
+                placeholder: 'เขียนสมการในรูป y = a(x - h)^2 + k...',
+                answer: 'สมการในรูปแบบจุดยอดคือ <strong>$y = a(x + 2)^2 + 5$</strong> (และเมื่อกำหนดค่าเริ่มต้น $a = 1$ จะแสดงเป็น <strong>$y = (x + 2)^2 + 5$</strong>)'
+            },
+            {
+                id: 'exp-2',
+                num: 2,
+                question: 'ถ้าต้องการให้จุดยอดของพาราโบลาอยู่ในจตุภาคที่ 4 (Quadrant IV) ค่า $h$ และ $k$ ต้องมีเครื่องหมายเป็นอย่างไร?',
+                placeholder: 'ระบุเครื่องหมายของ h และ k...',
+                answer: 'ค่า <strong>$h$ ต้องเป็นจำนวนบวก ($h > 0$)</strong> (เลื่อนไปทางขวา) และค่า <strong>$k$ ต้องเป็นจำนวนลบ ($k < 0$)</strong> (เลื่อนลงด้านล่าง) จุดยอด $(h, k)$ จึงจะอยู่ในจตุภาคที่ 4'
+            },
+            {
+                id: 'exp-3',
+                num: 3,
+                question: 'ในโหมดจัดรูปทีละขั้น เมื่อป้อนสมการ $y = x^2 - 6x + 11$ จะจัดให้อยู่ในรูป $y = a(x - h)^2 + k$ ได้อย่างไร?',
+                placeholder: 'แสดงขั้นตอนการจัดกำลังสองสมบูรณ์และรูปสมการที่ได้...',
+                answer: 'จัดกำลังสองสมบูรณ์โดยนำครึ่งหนึ่งของ $-6$ มายกกำลังสอง คือ $(-3)^2 = 9$ บวกเข้าและลบออก:<br>$y = (x^2 - 6x + 9) - 9 + 11$<br><strong>$y = (x - 3)^2 + 2$</strong>'
+            },
+            {
+                id: 'exp-4',
+                num: 4,
+                question: 'จากข้อ 3 จุดยอดและแกนสมมาตรของกราฟคืออะไร?',
+                placeholder: 'ระบุพิกัดจุดยอดและสมการแกนสมมาตร...',
+                answer: 'จากสมการ $y = (x - 3)^2 + 2$ จะได้ $h = 3$ และ $k = 2$ ดังนั้น:<br>• <strong>จุดยอด</strong> คือ <strong>$(3, 2)$</strong><br>• <strong>แกนสมมาตร</strong> คือเส้นตรง <strong>$x = 3$</strong>'
+            },
+            {
+                id: 'exp-5',
+                num: 5,
+                question: 'ค่า $a$ ในรูป $y = ax^2 + bx + c$ กับค่า $a$ ในรูป $y = a(x - h)^2 + k$ เป็นจำนวนเดียวกันหรือไม่?',
+                placeholder: 'ตอบว่า เป็นจำนวนเดียวกัน หรือ ไม่ใช่ พร้อมเหตุผล...',
+                answer: '<strong>เป็นจำนวนเดียวกันทุกประการ</strong> เพราะค่า $a$ เป็นสัมประสิทธิ์หน้าพจน์ $x^2$ เสมอ ซึ่งทำหน้าที่กำหนดความกว้างและทิศทางการเปิดของกราฟ (หงาย/คว่ำ) เหมือนกันทั้งสองรูปแบบ'
+            }
+        ];
+
+        const summaryQuestions = [
+            {
+                id: 'sum-1',
+                num: 1,
+                question: 'จงบอกพิกัดจุดยอด แกนสมมาตร และลักษณะของกราฟ (หงาย/คว่ำ) ของสมการ $y = -2(x - 3)^2 + 7$?',
+                placeholder: 'ระบุจุดยอด แกนสมมาตร และลักษณะหงาย/คว่ำ...',
+                answer: '• <strong>พิกัดจุดยอด:</strong> $(3, 7)$<br>• <strong>แกนสมมาตร:</strong> เส้นตรง $x = 3$<br>• <strong>ลักษณะของกราฟ:</strong> เป็น<strong>พาราโบลาคว่ำ</strong> (เนื่องจาก $a = -2 < 0$)'
+            },
+            {
+                id: 'sum-2',
+                num: 2,
+                question: 'จงแปลงสมการ $y = x^2 + 4x + 1$ ให้อยู่ในรูป $y = a(x - h)^2 + k$ พร้อมระบุพิกัดจุดยอด?',
+                placeholder: 'เขียนสมการรูปจุดยอดและพิกัดจุดยอด...',
+                answer: 'จัดกำลังสองสมบูรณ์: $y = (x^2 + 4x + 4) - 4 + 1 = (x + 2)^2 - 3$<br>• <strong>รูปจุดยอด:</strong> <strong>$y = (x + 2)^2 - 3$</strong><br>• <strong>พิกัดจุดยอด:</strong> <strong>$(-2, -3)$</strong>'
+            },
+            {
+                id: 'sum-3',
+                num: 3,
+                question: 'จงแปลงสมการ $y = 2x^2 - 8x + 5$ ให้อยู่ในรูป $y = a(x - h)^2 + k$ พร้อมระบุพิกัดจุดยอด?',
+                placeholder: 'ดึงตัวร่วม 2 แล้วจัดกำลังสองสมบูรณ์...',
+                answer: 'ดึงตัวร่วม $2$ ออกจากพจน์ที่มี $x$: $y = 2(x^2 - 4x) + 5$<br>บวกเข้าและลบออกด้วย $4$ ในวงเล็บ: $y = 2(x^2 - 4x + 4 - 4) + 5 = 2(x - 2)^2 - 8 + 5$<br>• <strong>รูปจุดยอด:</strong> <strong>$y = 2(x - 2)^2 - 3$</strong><br>• <strong>พิกัดจุดยอด:</strong> <strong>$(2, -3)$</strong>'
+            },
+            {
+                id: 'sum-4',
+                num: 4,
+                question: 'พาราโบลารูปหนึ่งมีจุดยอดอยู่ที่ $(-1, -4)$ และกราฟผ่านจุด $(1, 8)$ จงหาสมการของพาราโบลารูปนี้?',
+                placeholder: 'แทนค่าจุดยอด (h, k) แล้วแทนจุดผ่าน (1, 8) เพื่อหาค่า a...',
+                answer: 'แทนจุดยอด $(h, k) = (-1, -4)$ ลงใน $y = a(x - h)^2 + k$ จะได้:<br>$y = a(x + 1)^2 - 4$<br>กราฟผ่านจุด $(1, 8)$ แทน $x = 1, y = 8$:<br>$8 = a(1 + 1)^2 - 4 \\implies 8 = 4a - 4 \\implies 4a = 12 \\implies a = 3$<br>ดังนั้นสมการพาราโบลาคือ <strong>$y = 3(x + 1)^2 - 4$</strong> (หรือรูปกระจาย $y = 3x^2 + 6x - 1$)'
+            },
+            {
+                id: 'sum-5',
+                num: 5,
+                question: 'หากพาราโบลามีแกนสมมาตรคือเส้นตรง $x = 5$ และจุดยอดอยู่บนแกน $X$ จงเขียนรูปทั่วไปของสมการพาราโบลานี้?',
+                placeholder: 'ระบุค่า h, k และเขียนสมการ...',
+                answer: 'แกนสมมาตรคือเส้นตรง $x = 5$ แสดงว่า $h = 5$ และจุดยอดอยู่บนแกน $X$ แสดงว่า $k = 0$ (จุดยอดคือ $(5, 0)$)<br>แทนค่าลงในรูปมาตรฐานจะได้ <strong>$y = a(x - 5)^2$ โดยที่ $a \\neq 0$</strong>'
+            }
+        ];
+
+        // -----------------------------------------------------------------
+        // 2. ฟังก์ชันช่วยเรนเดอร์ KaTeX และจัดรูปแบบตัวเลขคณิตศาสตร์
+        // -----------------------------------------------------------------
+        function renderMathIn(element) {
+            if (typeof renderMathInElement === 'function' && element) {
+                renderMathInElement(element, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function fmtNum(val) {
+            if (Math.abs(val) < 1e-9) return '0';
+            const rounded = Math.round(val * 100) / 100;
+            return Number.isInteger(rounded) ? rounded.toString() : rounded.toString();
+        }
+
+        // แปลงทศนิยมเป็นเศษส่วนอย่างง่ายสำหรับ LaTeX (หากเป็นเศษส่วนสวยงาม)
+        function toLatexFraction(num, den) {
+            if (den === 0) return '0';
+            if (num === 0) return '0';
+            // ปรับตัวส่วนให้เป็นบวก
+            if (den < 0) {
+                num = -num;
+                den = -den;
+            }
+            // แปลงเป็นจำนวนเต็มโดยคูณ 100 ถ้าเป็นทศนิยม
+            let n = Math.round(num * 100);
+            let d = Math.round(den * 100);
+            const gcd = (x, y) => y === 0 ? Math.abs(x) : gcd(y, x % y);
+            const g = gcd(n, d);
+            n /= g;
+            d /= g;
+
+            if (d === 1) return n.toString();
+            const sign = n < 0 ? '-' : '';
+            return `${sign}\\frac{${Math.abs(n)}}{${d}}`;
+        }
+
+        function formatCoeffPrefix(a) {
+            if (a === 1) return '';
+            if (a === -1) return '-';
+            return fmtNum(a);
+        }
+
+        // สร้างสมการรูปแบบจุดยอด y = a(x - h)^2 + k
+        function buildVertexEquationLatex(a, h, k) {
+            const aStr = formatCoeffPrefix(a);
+            let quadPart = '';
+            if (h === 0) {
+                quadPart = `${aStr}x^2`;
+            } else if (h > 0) {
+                quadPart = `${aStr}(x - ${fmtNum(h)})^2`;
+            } else {
+                quadPart = `${aStr}(x + ${fmtNum(Math.abs(h))})^2`;
+            }
+
+            if (k === 0) return `$y = ${quadPart}$`;
+            if (k > 0) return `$y = ${quadPart} + ${fmtNum(k)}$`;
+            return `$y = ${quadPart} - ${fmtNum(Math.abs(k))}$`;
+        }
+
+        // สร้างสมการรูปกระจาย y = ax^2 + bx + c
+        function buildExpandedEquationLatex(a, b, c) {
+            let parts = [];
+            // พจน์ ax^2
+            if (a === 1) parts.push('x^2');
+            else if (a === -1) parts.push('-x^2');
+            else parts.push(`${fmtNum(a)}x^2`);
+
+            // พจน์ bx
+            if (b > 0) parts.push(b === 1 ? '+ x' : `+ ${fmtNum(b)}x`);
+            else if (b < 0) parts.push(b === -1 ? '- x' : `- ${fmtNum(Math.abs(b))}x`);
+
+            // พจน์ c
+            if (c > 0) parts.push(`+ ${fmtNum(c)}`);
+            else if (c < 0) parts.push(`- ${fmtNum(Math.abs(c))}`);
+
+            return `$y = ${parts.join(' ')}$`;
+        }
+
+        // -----------------------------------------------------------------
+        // 3. สร้างการ์ดคำถามอินเทอร์แรกทีฟ (ส่วนที่ 4 และส่วนที่ 5)
+        // -----------------------------------------------------------------
+        function renderQuestionCards(questions, containerId, accentColor) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            const btnClass = accentColor === 'amber'
+                ? 'bg-amber-600 hover:bg-amber-700 text-white'
+                : 'bg-indigo-600 hover:bg-indigo-700 text-white';
+
+            const badgeClass = accentColor === 'amber'
+                ? 'bg-amber-100 text-amber-800'
+                : 'bg-indigo-100 text-indigo-800';
+
+            container.innerHTML = questions.map(q => `
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5 transition hover:border-slate-300">
+                    <div class="flex items-start gap-3">
+                        <span class="w-7 h-7 rounded-lg ${badgeClass} font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                            ${q.num}
+                        </span>
+                        <div class="flex-1 space-y-3">
+                            <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                                ${q.question}
+                            </p>
+                            <div class="flex flex-col sm:flex-row gap-2.5">
+                                <textarea 
+                                    rows="1"
+                                    id="input-${q.id}" 
+                                    placeholder="${q.placeholder}"
+                                    class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-y"
+                                ></textarea>
+                                <button 
+                                    type="button" 
+                                    onclick="toggleSingleAnswer('${q.id}')"
+                                    id="btn-${q.id}"
+                                    class="px-4 py-2 rounded-xl ${btnClass} text-xs sm:text-sm font-semibold shadow-xs transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer self-start"
+                                >
+                                    <i class="ph-bold ph-eye"></i>
+                                    <span>ตรวจแนวคำตอบ / ดูเฉลย</span>
+                                </button>
+                            </div>
+                            <div id="ans-${q.id}" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-sm leading-relaxed">
+                                <div class="flex items-center gap-1.5 font-bold text-emerald-700 mb-1">
+                                    <i class="ph-fill ph-check-circle text-base"></i>
+                                    <span>แนวคำตอบและวิธีคิด:</span>
+                                </div>
+                                <div>${q.answer}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            renderMathIn(container);
+        }
+
+        function toggleSingleAnswer(id) {
+            const ansBox = document.getElementById(`ans-${id}`);
+            const btn = document.getElementById(`btn-${id}`);
+            if (!ansBox || !btn) return;
+
+            const isHidden = ansBox.classList.contains('hidden');
+            if (isHidden) {
+                ansBox.classList.remove('hidden');
+                btn.innerHTML = `<i class="ph-bold ph-eye-slash"></i><span>ซ่อนเฉลย</span>`;
+                renderMathIn(ansBox);
+            } else {
+                ansBox.classList.add('hidden');
+                btn.innerHTML = `<i class="ph-bold ph-eye"></i><span>ตรวจแนวคำตอบ / ดูเฉลย</span>`;
+            }
+        }
+
+        function toggleAllAnswers(prefix) {
+            const list = prefix === 'exp' ? experimentQuestions : summaryQuestions;
+            const anyHidden = list.some(q => document.getElementById(`ans-${q.id}`).classList.contains('hidden'));
+
+            list.forEach(q => {
+                const ansBox = document.getElementById(`ans-${q.id}`);
+                const btn = document.getElementById(`btn-${q.id}`);
+                if (anyHidden) {
+                    ansBox.classList.remove('hidden');
+                    btn.innerHTML = `<i class="ph-bold ph-eye-slash"></i><span>ซ่อนเฉลย</span>`;
+                    renderMathIn(ansBox);
+                } else {
+                    ansBox.classList.add('hidden');
+                    btn.innerHTML = `<i class="ph-bold ph-eye"></i><span>ตรวจแนวคำตอบ / ดูเฉลย</span>`;
+                }
+            });
+        }
+
+        // -----------------------------------------------------------------
+        // 4. สถานะของโมเดลอินเทอร์แรกทีฟ (Mode 1 & Mode 2)
+        // -----------------------------------------------------------------
+        let labState = {
+            mode: 1, // 1 = Drag Vertex, 2 = Completing the Square
+            // Mode 1 params
+            a: 1,
+            prevA: 1,
+            h: 0,
+            k: 0,
+            isDragging: false,
+            isHovering: false,
+            // Mode 2 params
+            ctsA: 1,
+            ctsB: -6,
+            ctsC: 11,
+            ctsStep: 1 // 1 ถึง 4
+        };
+
+        const canvas = document.getElementById('vertexLabCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function switchLabMode(modeNum) {
+            labState.mode = modeNum;
+            const tab1 = document.getElementById('tabMode1');
+            const tab2 = document.getElementById('tabMode2');
+            const panel1 = document.getElementById('panelMode1');
+            const panel2 = document.getElementById('panelMode2');
+            const legendArrows = document.getElementById('legendArrows');
+            const helperCaption = document.getElementById('canvasHelperCaption');
+
+            if (modeNum === 1) {
+                tab1.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-xs transition flex items-center gap-1.5 cursor-pointer';
+                tab2.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5 cursor-pointer';
+                panel1.classList.remove('hidden');
+                panel2.classList.add('hidden');
+                legendArrows.classList.remove('hidden');
+                helperCaption.innerHTML = 'โหมดที่ 1: คลิกลาก<strong>จุดยอดสีแดง $(h, k)$</strong> ไปยังจตุภาคใดก็ได้บนระนาบเพื่อดูเวกเตอร์การเลื่อนแนวนอน (สีน้ำเงิน) และแนวตั้ง (สีเขียว)';
+                updateMode1UI();
+            } else {
+                tab2.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-xs transition flex items-center gap-1.5 cursor-pointer';
+                tab1.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5 cursor-pointer';
+                panel2.classList.remove('hidden');
+                panel1.classList.add('hidden');
+                legendArrows.classList.add('hidden');
+                helperCaption.innerHTML = 'โหมดที่ 2: กดปุ่ม <strong>"จัดรูปทีละขั้น"</strong> เพื่อดูการทำกำลังสองสมบูรณ์และตำแหน่งจุดยอด $(h, k)$ บนกราฟควบคู่กัน';
+                updateMode2UI();
+            }
+            renderMathIn(helperCaption);
+        }
+
+        // -----------------------------------------------------------------
+        // 5. Logic โหมดที่ 1: Drag Vertex & Translation Path
+        // -----------------------------------------------------------------
+        function setMode1Values(a, h, k) {
+            labState.a = a;
+            labState.prevA = a;
+            labState.h = h;
+            labState.k = k;
+
+            document.getElementById('sliderA').value = a;
+            document.getElementById('sliderH').value = h;
+            document.getElementById('sliderK').value = k;
+            updateMode1UI();
+        }
+
+        function resetMode1() {
+            setMode1Values(1, 0, 0);
+        }
+
+        function getQuadrantLabel(h, k) {
+            if (h === 0 && k === 0) return 'จุดกำเนิด $(0, 0)$';
+            if (h === 0) return 'อยู่บนแกน $Y$';
+            if (k === 0) return 'อยู่บนแกน $X$';
+            if (h > 0 && k > 0) return 'จตุภาคที่ 1 ($Q_1$: $+, +$)';
+            if (h < 0 && k > 0) return 'จตุภาคที่ 2 ($Q_2$: $-, +$)';
+            if (h < 0 && k < 0) return 'จตุภาคที่ 3 ($Q_3$: $-, -$)';
+            return 'จตุภาคที่ 4 ($Q_4$: $+, -$)';
+        }
+
+        function updateMode1UI() {
+            const { a, h, k } = labState;
+
+            document.getElementById('valBadgeA').textContent = `a = ${fmtNum(a)}`;
+            document.getElementById('valBadgeH').textContent = `h = ${h > 0 ? '+' + fmtNum(h) : fmtNum(h)}`;
+            document.getElementById('valBadgeK').textContent = `k = ${k > 0 ? '+' + fmtNum(k) : fmtNum(k)}`;
+
+            // คำนวณรูปกระจาย y = a(x - h)^2 + k = ax^2 - 2ahx + (ah^2 + k)
+            const expB = -2 * a * h;
+            const expC = a * h * h + k;
+
+            const vEqEl = document.getElementById('m1VertexEq');
+            const eEqEl = document.getElementById('m1ExpandedEq');
+            const qBadge = document.getElementById('quadrantBadge');
+            const vReadout = document.getElementById('m1VertexReadout');
+            const aReadout = document.getElementById('m1AxisReadout');
+            const step1El = document.getElementById('m1PathStep1');
+            const step2El = document.getElementById('m1PathStep2');
+
+            vEqEl.innerHTML = buildVertexEquationLatex(a, h, k);
+            eEqEl.innerHTML = buildExpandedEquationLatex(a, expB, expC);
+            qBadge.innerHTML = getQuadrantLabel(h, k);
+            vReadout.innerHTML = `$(${fmtNum(h)}, ${fmtNum(k)})$`;
+            aReadout.innerHTML = `เส้นตรง $x = ${fmtNum(h)}$`;
+
+            if (h > 0) step1El.innerHTML = `• ขั้นที่ 1 (แนวนอน): เลื่อนไปทาง<strong>ขวา</strong> $${fmtNum(h)}$ หน่วย ถึง $(${fmtNum(h)}, 0)$`;
+            else if (h < 0) step1El.innerHTML = `• ขั้นที่ 1 (แนวนอน): เลื่อนไปทาง<strong>ซ้าย</strong> $${fmtNum(Math.abs(h))}$ หน่วย ถึง $(${fmtNum(h)}, 0)$`;
+            else step1El.innerHTML = `• ขั้นที่ 1 (แนวนอน): ไม่เลื่อน ($h = 0$)`;
+
+            if (k > 0) step2El.innerHTML = `• ขั้นที่ 2 (แนวตั้ง): เลื่อน<strong>ขึ้น</strong>ด้านบน $${fmtNum(k)}$ หน่วย ถึง $(${fmtNum(h)}, ${fmtNum(k)})$`;
+            else if (k < 0) step2El.innerHTML = `• ขั้นที่ 2 (แนวตั้ง): เลื่อน<strong>ลง</strong>ด้านล่าง $${fmtNum(Math.abs(k))}$ หน่วย ถึง $(${fmtNum(h)}, ${fmtNum(k)})$`;
+            else step2El.innerHTML = `• ขั้นที่ 2 (แนวตั้ง): ไม่เลื่อน ($k = 0$)`;
+
+            renderMathIn(document.getElementById('panelMode1'));
+            drawLabCanvas();
+        }
+
+        // -----------------------------------------------------------------
+        // 6. Logic โหมดที่ 2: จัดรูปทีละขั้นด้วยกำลังสองสมบูรณ์
+        // -----------------------------------------------------------------
+        function loadCtsPreset(a, b, c) {
+            document.getElementById('inputCtsA').value = a;
+            document.getElementById('inputCtsB').value = b;
+            document.getElementById('inputCtsC').value = c;
+            labState.ctsA = a;
+            labState.ctsB = b;
+            labState.ctsC = c;
+            labState.ctsStep = 1;
+            updateMode2UI();
+        }
+
+        function resetCtsSteps() {
+            labState.ctsStep = 1;
+            updateMode2UI();
+        }
+
+        function advanceCtsStep() {
+            if (labState.ctsStep < 4) {
+                labState.ctsStep += 1;
+            } else {
+                labState.ctsStep = 1;
+            }
+            updateMode2UI();
+        }
+
+        function showAllCtsSteps() {
+            labState.ctsStep = 4;
+            updateMode2UI();
+        }
+
+        function updateMode2UI() {
+            let a = parseFloat(document.getElementById('inputCtsA').value);
+            let b = parseFloat(document.getElementById('inputCtsB').value);
+            let c = parseFloat(document.getElementById('inputCtsC').value);
+
+            const warnEl = document.getElementById('ctsZeroWarning');
+            if (isNaN(a) || a === 0) {
+                a = 1;
+                document.getElementById('inputCtsA').value = 1;
+                warnEl.classList.remove('hidden');
+                renderMathIn(warnEl);
+            } else {
+                warnEl.classList.add('hidden');
+            }
+            if (isNaN(b)) b = 0;
+            if (isNaN(c)) c = 0;
+
+            labState.ctsA = a;
+            labState.ctsB = b;
+            labState.ctsC = c;
+
+            // คำนวณค่าทางพีชคณิตสำหรับกำลังสองสมบูรณ์
+            // y = a(x^2 + (b/a)x) + c
+            const bOverA = b / a;
+            const halfBOverA = b / (2 * a); // = -h
+            const sqTerm = halfBOverA * halfBOverA; // (b/2a)^2
+            const h = -halfBOverA;
+            const k = c - a * sqTerm;
+
+            const aPrefix = formatCoeffPrefix(a);
+            const bOverAStr = toLatexFraction(b, a);
+            const halfStr = toLatexFraction(Math.abs(b), 2 * a);
+            const sqStr = toLatexFraction(b * b, 4 * a * a);
+            const aTimesSq = a * sqTerm;
+
+            // สร้าง LaTeX แต่ละขั้นอย่างถูกต้อง
+            const origEq = buildExpandedEquationLatex(a, b, c).replace(/\$/g, '');
+
+            // ขั้นที่ 1: ดึงตัวร่วม a
+            let step1Latex = '';
+            if (a === 1) {
+                const bxTerm = b === 0 ? '' : (b > 0 ? `+ ${fmtNum(b)}x` : `- ${fmtNum(Math.abs(b))}x`);
+                const cTerm = c === 0 ? '' : (c > 0 ? `+ ${fmtNum(c)}` : `- ${fmtNum(Math.abs(c))}`);
+                step1Latex = `y = (x^2 ${bxTerm}) ${cTerm}`;
+            } else {
+                const innerSign = bOverA >= 0 ? '+' : '-';
+                const absBOverA = toLatexFraction(Math.abs(b), Math.abs(a));
+                const cTerm = c === 0 ? '' : (c > 0 ? `+ ${fmtNum(c)}` : `- ${fmtNum(Math.abs(c))}`);
+                step1Latex = `y = ${fmtNum(a)}\\left(x^2 ${innerSign} ${absBOverA}x\\right) ${cTerm}`;
+            }
+
+            // ขั้นที่ 2: บวกเข้าและลบออกด้วย (b/2a)^2
+            const innerSign = bOverA >= 0 ? '+' : '-';
+            const absBOverA = toLatexFraction(Math.abs(b), Math.abs(a));
+            const cTerm = c === 0 ? '' : (c > 0 ? `+ ${fmtNum(c)}` : `- ${fmtNum(Math.abs(c))}`);
+            const step2Latex = `y = ${aPrefix}\\left(x^2 ${innerSign} ${absBOverA}x + ${sqStr} - ${sqStr}\\right) ${cTerm}`;
+
+            // ขั้นที่ 3: ยุบกำลังสองสมบูรณ์และนำ -a(b/2a)^2 ออกนอกวงเล็บ
+            const factorSign = halfBOverA >= 0 ? '+' : '-';
+            const outsideSubtract = aTimesSq >= 0 ? `- ${fmtNum(aTimesSq)}` : `+ ${fmtNum(Math.abs(aTimesSq))}`;
+            const step3Latex = `y = ${aPrefix}\\left(x ${factorSign} ${halfStr}\\right)^2 ${outsideSubtract} ${cTerm}`;
+
+            // ขั้นที่ 4: รูปจุดยอดสำเร็จ
+            const finalVertexEq = buildVertexEquationLatex(a, h, k).replace(/\$/g, '');
+
+            const stepsData = [
+                {
+                    step: 1,
+                    title: 'ขั้นที่ 1: จัดกลุ่มพจน์ที่มี $x$ และดึงสัมประสิทธิ์ $a$',
+                    desc: a === 1 ? 'จัดกลุ่มพจน์ $x^2$ และ $x$ ไว้ในวงเล็บเดียวกัน' : `ดึงตัวร่วม $a = ${fmtNum(a)}$ ออกจากพจน์ $x^2$ และ $x$`,
+                    math: `$$${step1Latex}$$`
+                },
+                {
+                    step: 2,
+                    title: 'ขั้นที่ 2: บวกเข้าและลบออกด้วย $\\left(\\frac{b}{2a}\\right)^2$',
+                    desc: `นำครึ่งหนึ่งของสัมประสิทธิ์หน้า $x$ มายกกำลังสองได้ $\\left(${halfStr}\\right)^2 = ${sqStr}$`,
+                    math: `$$${step2Latex}$$`
+                },
+                {
+                    step: 3,
+                    title: 'ขั้นที่ 3: แยกตัวประกอบกำลังสองสมบูรณ์และจัดค่าคงตัว',
+                    desc: 'ยุบ $3$ พจน์แรกเป็นกำลังสองสมบูรณ์ แล้วคูณ $a$ กระจายพจน์ลบออกมานอกวงเล็บ',
+                    math: `$$${step3Latex}$$`
+                },
+                {
+                    step: 4,
+                    title: 'ขั้นที่ 4: สรุปสมการรูปแบบจุดยอดและพิกัดจุดยอด',
+                    desc: `ได้จุดยอด <strong>$(h, k) = (${fmtNum(h)}, ${fmtNum(k)})$</strong> และแกนสมมาตร <strong>$x = ${fmtNum(h)}$</strong>`,
+                    math: `$$${finalVertexEq}$$`
+                }
+            ];
+
+            // อัปเดตปุ่มขั้นถัดไป
+            const nextBtnLabel = document.getElementById('btnNextStepLabel');
+            if (labState.ctsStep < 4) {
+                nextBtnLabel.textContent = `จัดรูปทีละขั้น (ขั้นที่ ${labState.ctsStep + 1}/4)`;
+            } else {
+                nextBtnLabel.textContent = 'จัดรูปครบแล้ว (คลิกเพื่อเริ่มใหม่)';
+            }
+
+            // แสดงการ์ดขั้นตอนตามลำดับ ctsStep
+            const container = document.getElementById('ctsStepsContainer');
+            const visibleSteps = stepsData.slice(0, labState.ctsStep);
+
+            container.innerHTML = `
+                <div class="p-3 rounded-xl bg-slate-900 text-white text-center text-sm sm:text-base font-semibold">
+                    สมการเริ่มต้น: $${origEq}$
+                </div>
+            ` + visibleSteps.map(s => {
+                const isFinal = s.step === 4;
+                const boxStyle = isFinal
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                    : 'bg-white border-slate-200 text-slate-800';
+                const badgeStyle = isFinal
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-indigo-100 text-indigo-800';
+
+                return `
+                    <div class="p-3 rounded-xl border ${boxStyle} shadow-2xs transition">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${badgeStyle}">ขั้นที่ ${s.step}</span>
+                            <span class="text-xs font-bold">${s.title}</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mb-1">${s.desc}</p>
+                        <div class="overflow-x-auto text-sm font-semibold text-center bg-slate-50/80 py-1.5 px-2 rounded-lg border border-slate-100">
+                            ${s.math}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            renderMathIn(container);
+            drawLabCanvas();
+        }
+
+        // -----------------------------------------------------------------
+        // 7. วาดระนาบพิกัดฉากบน HTML5 Canvas (รองรับทั้งโหมด 1 และโหมด 2)
+        // -----------------------------------------------------------------
+        function getActiveParams() {
+            if (labState.mode === 1) {
+                return { a: labState.a, h: labState.h, k: labState.k };
+            } else {
+                const a = labState.ctsA;
+                const h = -labState.ctsB / (2 * a);
+                const k = labState.ctsC - a * h * h;
+                return { a, h, k };
+            }
+        }
+
+        function getCanvasMetrics() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const width = rect.width;
+            const height = rect.height;
+            // สเกลให้เห็นแกน X และ Y ประมาณ -10 ถึง 10
+            const unitPx = Math.max(19, Math.min(width, height) / 19.5);
+            const originX = width / 2;
+            const originY = height / 2;
+            return { width, height, unitPx, originX, originY };
+        }
+
+        function drawVectorArrow(ctx, fromX, fromY, toX, toY, color) {
+            const dist = Math.hypot(toX - fromX, toY - fromY);
+            if (dist < 8) return;
+            const headLen = 10;
+            const angle = Math.atan2(toY - fromY, toX - fromX);
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 3;
+
+            ctx.beginPath();
+            ctx.moveTo(fromX, fromY);
+            ctx.lineTo(toX, toY);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(toX, toY);
+            ctx.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(toX - headLen * Math.cos(angle + Math.PI / 6), toY - headLen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawLabCanvas() {
+            const { width, height, unitPx, originX, originY } = getCanvasMetrics();
+            const dpr = window.devicePixelRatio || 1;
+
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // พื้นหลังสีขาว
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+
+            const maxGridX = Math.ceil(width / (2 * unitPx));
+            const maxGridY = Math.ceil(height / (2 * unitPx));
+
+            // 1. เส้นตารางย่อย (Grid)
+            ctx.strokeStyle = '#f1f5f9';
+            ctx.lineWidth = 1;
+
+            for (let i = -maxGridX; i <= maxGridX; i++) {
+                const px = originX + i * unitPx;
+                ctx.beginPath();
+                ctx.moveTo(px, 0);
+                ctx.lineTo(px, height);
+                ctx.stroke();
+            }
+
+            for (let j = -maxGridY; j <= maxGridY; j++) {
+                const py = originY - j * unitPx;
+                ctx.beginPath();
+                ctx.moveTo(0, py);
+                ctx.lineTo(width, py);
+                ctx.stroke();
+            }
+
+            // 2. แกน X และแกน Y หลัก
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.75;
+
+            ctx.beginPath();
+            ctx.moveTo(0, originY);
+            ctx.lineTo(width, originY);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(originX, 0);
+            ctx.lineTo(originX, height);
+            ctx.stroke();
+
+            // ตัวเลขกำกับแกน (เว้นระยะทุก 2 หน่วยให้อ่านง่าย)
+            ctx.fillStyle = '#64748b';
+            ctx.font = '11px Sarabun, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+
+            for (let i = -maxGridX; i <= maxGridX; i++) {
+                if (i === 0 || i % 2 !== 0) continue;
+                const px = originX + i * unitPx;
+                ctx.fillText(i.toString(), px, originY + 5);
+            }
+
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            for (let j = -maxGridY; j <= maxGridY; j++) {
+                if (j === 0 || j % 2 !== 0) continue;
+                const py = originY - j * unitPx;
+                ctx.fillText(j.toString(), originX - 6, py);
+            }
+
+            // ชื่อแกน X, Y, 0 และป้ายจตุภาคจางๆ
+            ctx.fillStyle = '#334155';
+            ctx.font = 'bold 12px Prompt, sans-serif';
+            ctx.fillText('0', originX - 6, originY + 11);
+            ctx.fillText('X', width - 12, originY - 12);
+            ctx.fillText('Y', originX + 16, 12);
+
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+            ctx.font = 'bold 12px Prompt, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText('Q1 (+,+)', width - 14, 18);
+            ctx.textAlign = 'left';
+            ctx.fillText('Q2 (-,+)', 14, 18);
+            ctx.fillText('Q3 (-,-)', 14, height - 16);
+            ctx.textAlign = 'right';
+            ctx.fillText('Q4 (+,-)', width - 14, height - 16);
+
+            const { a, h, k } = getActiveParams();
+            const vx = originX + h * unitPx;
+            const vy = originY - k * unitPx;
+
+            // 3. เส้นประแกนสมมาตร x = h
+            ctx.save();
+            ctx.setLineDash([6, 4]);
+            ctx.strokeStyle = '#9333ea';
+            ctx.lineWidth = 1.9;
+            ctx.beginPath();
+            ctx.moveTo(vx, 0);
+            ctx.lineTo(vx, height);
+            ctx.stroke();
+            ctx.restore();
+
+            // 4. กราฟอ้างอิงพื้นฐาน y = ax^2 (เส้นประสีเทา)
+            ctx.save();
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+
+            let startedRef = false;
+            for (let px = 0; px <= width; px += 1.5) {
+                const x = (px - originX) / unitPx;
+                const y = a * x * x;
+                const py = originY - y * unitPx;
+
+                if (py >= -150 && py <= height + 150) {
+                    if (!startedRef) {
+                        ctx.moveTo(px, py);
+                        startedRef = true;
+                    } else {
+                        ctx.lineTo(px, py);
+                    }
+                } else {
+                    startedRef = false;
+                }
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // 5. กราฟหลัก y = a(x - h)^2 + k (เส้นทึบสีน้ำเงินคราม)
+            ctx.save();
+            ctx.strokeStyle = '#4f46e5';
+            ctx.lineWidth = 3.2;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+
+            let startedMain = false;
+            for (let px = 0; px <= width; px += 1.5) {
+                const x = (px - originX) / unitPx;
+                const dx = x - h;
+                const y = a * dx * dx + k;
+                const py = originY - y * unitPx;
+
+                if (py >= -200 && py <= height + 200) {
+                    if (!startedMain) {
+                        ctx.moveTo(px, py);
+                        startedMain = true;
+                    } else {
+                        ctx.lineTo(px, py);
+                    }
+                } else {
+                    startedMain = false;
+                }
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // 6. ในโหมดที่ 1: วาดเส้นทางการเลื่อนทีละขั้น (แนวนอน h สีน้ำเงิน -> แนวตั้ง k สีเขียว)
+            if (labState.mode === 1) {
+                // ขั้นที่ 1: เวกเตอร์แนวนอนจาก (0, 0) ไปยัง (h, 0)
+                if (Math.abs(h) > 0.05) {
+                    const stopX = h > 0 ? vx - 4 : vx + 4;
+                    drawVectorArrow(ctx, originX, originY, stopX, originY, '#2563eb');
+
+                    const midX = (originX + vx) / 2;
+                    const labelH = `h = ${h > 0 ? '+' + fmtNum(h) : fmtNum(h)}`;
+                    ctx.font = 'bold 11px Prompt, sans-serif';
+                    const tw = ctx.measureText(labelH).width;
+                    const boxY = k >= 0 ? originY + 8 : originY - 26;
+
+                    ctx.fillStyle = '#eff6ff';
+                    ctx.strokeStyle = '#93c5fd';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.roundRect(midX - (tw + 10) / 2, boxY, tw + 10, 18, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#1d4ed8';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(labelH, midX, boxY + 9);
+                }
+
+                // ขั้นที่ 2: เวกเตอร์แนวตั้งจาก (h, 0) ไปยัง (h, k)
+                if (Math.abs(k) > 0.05) {
+                    const stopY = k > 0 ? vy + 9 : vy - 9;
+                    drawVectorArrow(ctx, vx, originY, vx, stopY, '#059669');
+
+                    const midY = (originY + vy) / 2;
+                    const labelK = `k = ${k > 0 ? '+' + fmtNum(k) : fmtNum(k)}`;
+                    ctx.font = 'bold 11px Prompt, sans-serif';
+                    const tw = ctx.measureText(labelK).width;
+                    const boxX = h >= 0 ? vx + 8 : vx - tw - 18;
+
+                    ctx.fillStyle = '#ecfdf5';
+                    ctx.strokeStyle = '#6ee7b7';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.roundRect(boxX, midY - 9, tw + 10, 18, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#047857';
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(labelK, boxX + 5, midY);
+                }
+            }
+
+            // 7. จุดยอดสีแดง (h, k)
+            ctx.save();
+            if (labState.mode === 1 && (labState.isHovering || labState.isDragging)) {
+                ctx.beginPath();
+                ctx.arc(vx, vy, 15, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(225, 29, 72, 0.18)';
+                ctx.fill();
+            }
+
+            ctx.beginPath();
+            ctx.arc(vx, vy, 7.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#e11d48';
+            ctx.fill();
+            ctx.lineWidth = 2.8;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+
+            // ป้ายพิกัดจุดยอด (h, k)
+            const vLabel = `จุดยอด (${fmtNum(h)}, ${fmtNum(k)})`;
+            ctx.font = 'bold 12px Prompt, sans-serif';
+            const vw = ctx.measureText(vLabel).width;
+            const vBoxY = a > 0 ? vy + 13 : vy - 35;
+            const clampedY = Math.max(8, Math.min(height - 30, vBoxY));
+            const clampedX = Math.max(8, Math.min(width - vw - 20, vx - (vw + 12) / 2));
+
+            ctx.fillStyle = '#fff1f2';
+            ctx.strokeStyle = '#fda4af';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.roundRect(clampedX, clampedY, vw + 12, 22, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#be123c';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(vLabel, clampedX + (vw + 12) / 2, clampedY + 11);
+            ctx.restore();
+        }
+
+        // -----------------------------------------------------------------
+        // 8. การลากจุดยอดสีแดง (h, k) ด้วยเมาส์และหน้าจอสัมผัสในโหมดที่ 1
+        // -----------------------------------------------------------------
+        function getPointerPos(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function isNearVertex(px, py) {
+            if (labState.mode !== 1) return false;
+            const { unitPx, originX, originY } = getCanvasMetrics();
+            const vx = originX + labState.h * unitPx;
+            const vy = originY - labState.k * unitPx;
+            return Math.hypot(px - vx, py - vy) <= 24;
+        }
+
+        function handlePointerDown(evt) {
+            if (labState.mode !== 1) return;
+            const pos = getPointerPos(evt);
+            if (isNearVertex(pos.x, pos.y)) {
+                labState.isDragging = true;
+                canvas.style.cursor = 'grabbing';
+                if (evt.cancelable) evt.preventDefault();
+                drawLabCanvas();
+            }
+        }
+
+        function handlePointerMove(evt) {
+            if (labState.mode !== 1) return;
+            const pos = getPointerPos(evt);
+            if (labState.isDragging) {
+                if (evt.cancelable) evt.preventDefault();
+                const { unitPx, originX, originY } = getCanvasMetrics();
+                let rawH = (pos.x - originX) / unitPx;
+                let rawK = (originY - pos.y) / unitPx;
+
+                // ปัดเป็นขั้นละ 0.5 และจำกัดช่วง -7 ถึง 7
+                let snappedH = Math.max(-7, Math.min(7, Math.round(rawH * 2) / 2));
+                let snappedK = Math.max(-7, Math.min(7, Math.round(rawK * 2) / 2));
+
+                if (snappedH !== labState.h || snappedK !== labState.k) {
+                    labState.h = snappedH;
+                    labState.k = snappedK;
+                    document.getElementById('sliderH').value = snappedH;
+                    document.getElementById('sliderK').value = snappedK;
+                    updateMode1UI();
+                }
+            } else {
+                const hovering = isNearVertex(pos.x, pos.y);
+                if (hovering !== labState.isHovering) {
+                    labState.isHovering = hovering;
+                    canvas.style.cursor = hovering ? 'grab' : 'default';
+                    drawLabCanvas();
+                }
+            }
+        }
+
+        function handlePointerUp() {
+            if (labState.isDragging) {
+                labState.isDragging = false;
+                canvas.style.cursor = labState.isHovering ? 'grab' : 'default';
+                drawLabCanvas();
+            }
+        }
+
+        canvas.addEventListener('mousedown', handlePointerDown);
+        window.addEventListener('mousemove', handlePointerMove);
+        window.addEventListener('mouseup', handlePointerUp);
+
+        canvas.addEventListener('touchstart', handlePointerDown, { passive: false });
+        window.addEventListener('touchmove', handlePointerMove, { passive: false });
+        window.addEventListener('touchend', handlePointerUp);
+
+        // -----------------------------------------------------------------
+        // 9. Event Listeners ของ Sliders และ Inputs
+        // -----------------------------------------------------------------
+        document.getElementById('sliderA').addEventListener('input', (e) => {
+            let val = parseFloat(e.target.value);
+            if (val === 0) {
+                val = labState.prevA > 0 ? -0.5 : 0.5;
+                e.target.value = val;
+            }
+            labState.a = val;
+            labState.prevA = val;
+            updateMode1UI();
+        });
+
+        document.getElementById('sliderH').addEventListener('input', (e) => {
+            labState.h = parseFloat(e.target.value);
+            updateMode1UI();
+        });
+
+        document.getElementById('sliderK').addEventListener('input', (e) => {
+            labState.k = parseFloat(e.target.value);
+            updateMode1UI();
+        });
+
+        ['inputCtsA', 'inputCtsB', 'inputCtsC'].forEach(id => {
+            document.getElementById(id).addEventListener('change', () => {
+                labState.ctsStep = 1;
+                updateMode2UI();
+            });
+        });
+
+        window.addEventListener('resize', () => {
+            drawLabCanvas();
+        });
+
+        window.onload = function () {
+            renderMathIn(document.body);
+            renderQuestionCards(experimentQuestions, 'experimentQuestionsContainer', 'amber');
+            renderQuestionCards(summaryQuestions, 'summaryQuestionsContainer', 'indigo');
+            updateMode1UI();
+        };
+    </script>
+</body>
+</html>

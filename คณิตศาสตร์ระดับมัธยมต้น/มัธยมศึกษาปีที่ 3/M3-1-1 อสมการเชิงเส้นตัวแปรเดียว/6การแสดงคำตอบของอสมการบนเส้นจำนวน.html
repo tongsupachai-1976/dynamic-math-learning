@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 6: การแสดงคำตอบของอสมการบนเส้นจำนวน</title>
+    
+    <!-- Google Fonts: Prompt for Thai & Inter/JetBrains Mono for crisp math/numbers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- KaTeX for 100% accurate mathematical typography -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Inter', 'sans-serif'],
+                        math: ['Inter', 'Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Prompt', 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+
+        /* Crisp Math Styling */
+        .math-expr {
+            font-family: 'Inter', 'Prompt', sans-serif;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.01em;
+        }
+        .katex {
+            font-size: 1.08em !important;
+        }
+
+        /* Custom Animations */
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.15); opacity: 0.3; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .scanner-pulse {
+            animation: pulseRing 1.2s infinite ease-in-out;
+        }
+
+        /* Smooth details/accordion transition */
+        .answer-drawer {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Prevent text selection on interactive canvas */
+        canvas {
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Toast Notification Banner (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- HEADER: Strictly uses max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+    <!-- ===================================================================== -->
+    <header class="bg-white border-b border-slate-200/80 shadow-xs">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs sm:text-sm font-medium mb-3">
+                        <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                        <span>แผนที่ 6 • คณิตศาสตร์พื้นฐาน</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 tracking-tight leading-snug">
+                        การแสดงคำตอบของอสมการบนเส้นจำนวน
+                    </h1>
+                    <p class="mt-2 text-slate-600 text-sm sm:text-base max-w-3xl leading-relaxed">
+                        เรียนรู้หลักการแปลงสัญลักษณ์อสมการเชิงเส้นตัวแปรเดียวให้เป็นภาพกราฟบนเส้นจำนวน เพื่อมองเห็นขอบเขตของคำตอบทั้งหมดได้อย่างชัดเจน แม่นยำ และเข้าใจง่าย
+                    </p>
+                </div>
+
+                <!-- Utility Actions: Download / Copy HTML -->
+                <div class="flex flex-wrap items-center gap-2 shrink-0 pt-2 md:pt-0">
+                    <button onclick="copyFullHTML()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium transition cursor-pointer border border-slate-200/80">
+                        <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        <span>คัดลอกโค้ด HTML</span>
+                    </button>
+                    <button onclick="downloadHTMLFile()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium transition cursor-pointer shadow-xs">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span>ดาวน์โหลดไฟล์ .html</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: จุดประสงค์การเรียนรู้ (Learning Objectives) -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="objectives-heading">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ส่วนที่ 1</span>
+                        <h2 id="objectives-heading" class="text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Objective 1 -->
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            ระบุความหมายของ <strong class="font-semibold text-rose-600">วงกลมโปร่ง (<span class="math-expr">○</span>)</strong> และ <strong class="font-semibold text-emerald-700">วงกลมทึบ (<span class="math-expr">●</span>)</strong> ในการเขียนกราฟแสดงคำตอบบนเส้นจำนวนได้
+                        </p>
+                    </div>
+                    <!-- Objective 2 -->
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            เขียนกราฟบนเส้นจำนวนแสดงคำตอบของอสมการเชิงเส้นตัวแปรเดียว (รวมถึงอสมการซ้อน เช่น <span class="katex-inline font-semibold text-slate-900">$-2 < x \le 3$</span> และอสมการเครื่องหมาย <span class="katex-inline font-semibold text-slate-900">$\neq$</span>) ได้อย่างถูกต้อง
+                        </p>
+                    </div>
+                    <!-- Objective 3 -->
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            อ่านค่าและเขียนอสมการจากกราฟเส้นจำนวนที่กำหนดให้ได้
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: สรุปเนื้อหา (Core Concepts) -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="concepts-heading">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="mb-5">
+                <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ส่วนที่ 2</span>
+                <h2 id="concepts-heading" class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหา: หลักการเขียนกราฟแสดงคำตอบบนเส้นจำนวน</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-1">
+                    การเขียนกราฟแสดงคำตอบบนเส้นจำนวนช่วยให้มองเห็นขอบเขตของคำตอบทั้งหมดได้ชัดเจน แบ่งออกเป็น 2 องค์ประกอบสำคัญดังนี้
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Card 1: จุดเริ่มต้น (จุดวิกฤต) -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 font-bold flex items-center justify-center text-sm">A</span>
+                                <h3 class="text-lg font-bold text-slate-900">จุดเริ่มต้น (จุดวิกฤต)</h3>
+                            </div>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">เลือกชนิดหัวจุด</span>
+                        </div>
+
+                        <div class="mt-4 space-y-4">
+                            <!-- Open Circle -->
+                            <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200/80">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center gap-2.5">
+                                        <!-- SVG Illustration: Open Circle -->
+                                        <svg class="w-12 h-7 shrink-0" viewBox="0 0 48 28" aria-hidden="true">
+                                            <line x1="2" y1="14" x2="46" y2="14" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+                                            <circle cx="24" cy="14" r="7" fill="#ffffff" stroke="#e11d48" stroke-width="3"/>
+                                        </svg>
+                                        <span class="font-bold text-rose-900 text-base">วงกลมโปร่ง (<span class="math-expr">○</span>)</span>
+                                    </div>
+                                    <span class="px-2.5 py-0.5 rounded-md bg-white border border-rose-200 text-rose-700 font-semibold text-sm katex-inline">
+                                        $&lt; , &gt; , \neq$
+                                    </span>
+                                </div>
+                                <p class="text-sm text-rose-950/90 leading-relaxed">
+                                    ใช้กับเครื่องหมาย <span class="katex-inline font-semibold">$&lt;$</span>, <span class="katex-inline font-semibold">$&gt;$</span>, <span class="katex-inline font-semibold">$\neq$</span> หมายถึง <strong class="underline decoration-rose-400 decoration-2">ไม่รวม</strong> ตัวเลข ณ จุดนั้นเป็นคำตอบ (เป็นเพียงขอบเขตเริ่มต้นเท่านั้น)
+                                </p>
+                            </div>
+
+                            <!-- Closed Circle -->
+                            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center gap-2.5">
+                                        <!-- SVG Illustration: Closed Circle -->
+                                        <svg class="w-12 h-7 shrink-0" viewBox="0 0 48 28" aria-hidden="true">
+                                            <line x1="2" y1="14" x2="46" y2="14" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+                                            <circle cx="24" cy="14" r="7" fill="#059669" stroke="#059669" stroke-width="3"/>
+                                        </svg>
+                                        <span class="font-bold text-emerald-900 text-base">วงกลมทึบ (<span class="math-expr">●</span>)</span>
+                                    </div>
+                                    <span class="px-2.5 py-0.5 rounded-md bg-white border border-emerald-200 text-emerald-700 font-semibold text-sm katex-inline">
+                                        $\le , \ge$
+                                    </span>
+                                </div>
+                                <p class="text-sm text-emerald-950/90 leading-relaxed">
+                                    ใช้กับเครื่องหมาย <span class="katex-inline font-semibold">$\le$</span>, <span class="katex-inline font-semibold">$\ge$</span> หมายถึง <strong class="underline decoration-emerald-500 decoration-2">รวม</strong> ตัวเลข ณ จุดนั้นเป็นคำตอบของอสมการด้วย
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: ทิศทางของลูกศร -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-sm">B</span>
+                                <h3 class="text-lg font-bold text-slate-900">ทิศทางของเส้นทึบและลูกศร</h3>
+                            </div>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">ขอบเขตคำตอบ</span>
+                        </div>
+
+                        <div class="mt-4 space-y-3.5">
+                            <!-- Left Arrow -->
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <div class="font-semibold text-slate-900 text-sm sm:text-base">
+                                        เครื่องหมาย <span class="katex-inline text-indigo-700">$&lt;$</span> หรือ <span class="katex-inline text-indigo-700">$\le$</span>
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">ลากเส้นทึบไปทาง <strong class="text-slate-900">ซ้าย</strong> (ค่าน้อยลงเรื่อยๆ)</p>
+                                </div>
+                                <svg class="w-32 h-8 shrink-0" viewBox="0 0 128 32" aria-hidden="true">
+                                    <line x1="8" y1="16" x2="120" y2="16" stroke="#cbd5e1" stroke-width="2"/>
+                                    <line x1="12" y1="16" x2="92" y2="16" stroke="#4f46e5" stroke-width="4"/>
+                                    <polygon points="6,16 16,10 16,22" fill="#4f46e5"/>
+                                    <circle cx="92" cy="16" r="6" fill="#ffffff" stroke="#4f46e5" stroke-width="2.5"/>
+                                </svg>
+                            </div>
+
+                            <!-- Right Arrow -->
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <div class="font-semibold text-slate-900 text-sm sm:text-base">
+                                        เครื่องหมาย <span class="katex-inline text-indigo-700">$&gt;$</span> หรือ <span class="katex-inline text-indigo-700">$\ge$</span>
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">ลากเส้นทึบไปทาง <strong class="text-slate-900">ขวา</strong> (ค่ามากขึ้นเรื่อยๆ)</p>
+                                </div>
+                                <svg class="w-32 h-8 shrink-0" viewBox="0 0 128 32" aria-hidden="true">
+                                    <line x1="8" y1="16" x2="120" y2="16" stroke="#cbd5e1" stroke-width="2"/>
+                                    <line x1="36" y1="16" x2="116" y2="16" stroke="#4f46e5" stroke-width="4"/>
+                                    <polygon points="122,16 112,10 112,22" fill="#4f46e5"/>
+                                    <circle cx="36" cy="16" r="6" fill="#4f46e5"/>
+                                </svg>
+                            </div>
+
+                            <!-- Both Arrows (Not Equal) -->
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <div class="font-semibold text-slate-900 text-sm sm:text-base">
+                                        เครื่องหมาย <span class="katex-inline text-rose-600">$\neq$</span> (ไม่เท่ากับ)
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">ใส่วงกลมโปร่งที่จุดนั้น แล้วลากเส้นลูกศรออกทั้ง <strong class="text-slate-900">ซ้ายและขวา</strong> (เอาทุกจำนวนยกเว้นจุดนั้น)</p>
+                                </div>
+                                <svg class="w-32 h-8 shrink-0" viewBox="0 0 128 32" aria-hidden="true">
+                                    <line x1="12" y1="16" x2="116" y2="16" stroke="#4f46e5" stroke-width="4"/>
+                                    <polygon points="6,16 16,10 16,22" fill="#4f46e5"/>
+                                    <polygon points="122,16 112,10 112,22" fill="#4f46e5"/>
+                                    <circle cx="64" cy="16" r="6" fill="#ffffff" stroke="#e11d48" stroke-width="2.5"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: โมเดลอินเทอร์แรกทีฟ (Interactive Number Line Plotter) -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="plotter-heading">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl border border-indigo-200/90 shadow-md overflow-hidden">
+                <!-- Top Bar of Interactive Lab -->
+                <div class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 px-5 sm:px-7 py-5 text-white">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-indigo-100 text-xs font-medium mb-1.5">
+                                <span>ส่วนที่ 3 • โมเดลอินเทอร์แรกทีฟ (Interactive Lab)</span>
+                            </div>
+                            <h2 id="plotter-heading" class="text-xl sm:text-2xl font-bold tracking-tight">
+                                เครื่องวาดกราฟเส้นจำนวนอัจฉริยะ (Interactive Number Line Plotter)
+                            </h2>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="prevProblem()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium transition cursor-pointer">
+                                ← ข้อก่อนหน้า
+                            </button>
+                            <button onclick="randomProblem()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs sm:text-sm font-bold transition cursor-pointer shadow-xs">
+                                🎲 สุ่มโจทย์ใหม่
+                            </button>
+                            <button onclick="nextProblem()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium transition cursor-pointer">
+                                ข้อถัดไป →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Problem Selector Pills & Current Target Display -->
+                <div class="p-5 sm:p-7 border-b border-slate-100 bg-slate-50/70">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <!-- Problem Selector -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">เลือกโจทย์ฝึกปฏิบัติ (6 รูปแบบสำคัญ):</label>
+                            <div id="problem-pills" class="flex flex-wrap gap-2">
+                                <!-- Rendered dynamically via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Target Inequality Card -->
+                        <div class="bg-white px-5 py-3.5 rounded-2xl border-2 border-indigo-200 shadow-xs flex items-center justify-between lg:justify-end gap-4 shrink-0">
+                            <div>
+                                <span class="text-xs font-medium text-slate-500 block">โจทย์ที่ต้องเขียนกราฟ:</span>
+                                <span id="problem-hint-label" class="text-xs text-indigo-600 font-medium">อสมการเชิงเส้นตัวแปรเดียว</span>
+                            </div>
+                            <div id="target-inequality-display" class="text-2xl sm:text-3xl font-bold text-indigo-700 math-expr px-3 py-1 bg-indigo-50 rounded-xl border border-indigo-100">
+                                x ≤ 2
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Controls & Number Line Canvas -->
+                <div class="p-5 sm:p-7">
+                    <!-- Step-by-Step Control Toolbar -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <!-- Control 1: Point Placement & Type -->
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-slate-700">1. จุดวิกฤตบนเส้นจำนวน</span>
+                                <span id="placed-points-badge" class="text-xs font-medium px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700">วางแล้ว 0 จุด</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mb-3">คลิกที่ตัวเลข <span class="font-semibold text-slate-700">−6 ถึง 6</span> บนเส้นจำนวนด้านล่างเพื่อวางหรือลบจุด (สูงสุด 2 จุด)</p>
+                            <div class="flex items-center gap-2">
+                                <button id="btn-type-open" onclick="setActivePointType('open')" class="flex-1 py-2 px-3 rounded-lg border-2 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer bg-white border-rose-500 text-rose-700 shadow-2xs">
+                                    <span class="w-3.5 h-3.5 rounded-full border-2 border-rose-600 bg-white inline-block"></span>
+                                    <span>วงกลมโปร่ง (○)</span>
+                                </button>
+                                <button id="btn-type-closed" onclick="setActivePointType('closed')" class="flex-1 py-2 px-3 rounded-lg border-2 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer bg-white border-slate-200 text-slate-600 hover:border-emerald-400">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-emerald-600 inline-block"></span>
+                                    <span>วงกลมทึบ (●)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Control 2: Ray / Segment Direction -->
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-slate-700">2. ลากแถบสีทึบแสดงคำตอบ</span>
+                                <span class="text-xs text-slate-400">เลือกทิศทาง</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mb-3">เลือกทิศทางการลากเส้นทึบ หรือลากเมาส์/นิ้วจากจุดบนเส้นจำนวน</p>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button id="dir-left" onclick="setDirection('left')" class="dir-btn py-1.5 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 text-xs font-semibold text-slate-700 transition cursor-pointer">
+                                    ← ลากไปทางซ้าย
+                                </button>
+                                <button id="dir-right" onclick="setDirection('right')" class="dir-btn py-1.5 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 text-xs font-semibold text-slate-700 transition cursor-pointer">
+                                    ลากไปทางขวา →
+                                </button>
+                                <button id="dir-both" onclick="setDirection('both')" class="dir-btn py-1.5 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 text-xs font-semibold text-slate-700 transition cursor-pointer">
+                                    ← ทั้งซ้ายและขวา →
+                                </button>
+                                <button id="dir-between" onclick="setDirection('between')" class="dir-btn py-1.5 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 text-xs font-semibold text-slate-700 transition cursor-pointer">
+                                    ●—● เชื่อม 2 จุด
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Control 3: Scan & Reset -->
+                        <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200/80 flex flex-col justify-between">
+                            <div>
+                                <span class="text-xs font-bold text-indigo-900 block mb-1">3. ตรวจสอบความถูกต้อง</span>
+                                <p class="text-xs text-indigo-800/80 mb-3">กดปุ่มเพื่อปล่อย <strong>ตัวสแกนตัวเลข</strong> วิ่งเช็กจุดขอบและจุดใกล้เคียง</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button id="btn-scan" onclick="runNumberScanner()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer shadow-xs flex items-center justify-center gap-1.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                                    <span>สแกนตรวจสอบคำตอบ</span>
+                                </button>
+                                <button onclick="resetCanvasState()" title="ล้างเส้นจำนวน" class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-600 text-xs font-semibold transition cursor-pointer">
+                                    ล้าง
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Responsive Canvas Container -->
+                    <div class="relative rounded-2xl border-2 border-slate-200 bg-white p-2 sm:p-4 shadow-inner">
+                        <div class="flex items-center justify-between text-xs text-slate-500 px-2 pb-1">
+                            <span>💡 เคล็ดลับ: คลิกตัวเลขเพื่อวาง/ลบจุด • คลิกซ้ำที่จุดเดิมเพื่อสลับ <span class="text-rose-600 font-semibold">โปร่ง (○)</span> / <span class="text-emerald-600 font-semibold">ทึบ (●)</span></span>
+                            <span id="user-graph-readout" class="font-mono font-semibold text-indigo-600">กราฟปัจจุบัน: ยังไม่ได้กำหนด</span>
+                        </div>
+                        <div id="canvas-wrapper" class="w-full h-44 sm:h-52 relative">
+                            <canvas id="numberLineCanvas" class="w-full h-full rounded-xl cursor-pointer"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Number Scanner Live Output Console -->
+                    <div id="scanner-panel" class="mt-5 hidden rounded-2xl border border-slate-200 bg-slate-900 text-slate-100 p-4 sm:p-5 shadow-md">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-700/80">
+                            <div class="flex items-center gap-2">
+                                <span id="scanner-status-dot" class="w-3 h-3 rounded-full bg-amber-400 animate-ping"></span>
+                                <h3 class="font-bold text-sm sm:text-base text-white">ระบบตัวสแกนตัวเลข (Number Scanner Diagnostics)</h3>
+                            </div>
+                            <span id="scanner-probe-readout" class="font-mono text-xs sm:text-sm px-3 py-1 rounded-lg bg-slate-800 text-amber-300 border border-slate-700">
+                                กำลังเตรียมสแกน...
+                            </span>
+                        </div>
+
+                        <!-- Probe Results Grid -->
+                        <div id="scanner-logs" class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs sm:text-sm">
+                            <!-- Injected dynamically during scan -->
+                        </div>
+
+                        <!-- Final Verdict Banner -->
+                        <div id="scanner-verdict" class="mt-4 hidden p-4 rounded-xl border">
+                            <!-- Injected dynamically after scan completes -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: คำถามหลังการทดลอง (Post-Lab Questions - 5 ข้อ) -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="postlab-heading">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ส่วนที่ 4</span>
+                    <h2 id="postlab-heading" class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1">
+                        ฝึกคิดวิเคราะห์จากผลการทดลองบนเครื่องวาดกราฟเส้นจำนวน ก่อนคลิกเปิดดูแนวคำตอบ
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleAllPostLab(true)" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-semibold transition cursor-pointer border border-indigo-200">
+                        เปิดเฉลยทั้งหมด
+                    </button>
+                    <button onclick="toggleAllPostLab(false)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 text-xs sm:text-sm font-semibold transition cursor-pointer border border-slate-200">
+                        ซ่อนทั้งหมด
+                    </button>
+                </div>
+            </div>
+
+            <div id="postlab-container" class="space-y-3.5">
+                <!-- Rendered cleanly via JS with KaTeX support -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: คำถามสรุป (Summary Check - 5 ข้อ) -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="summary-quiz-heading">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600">ส่วนที่ 5 • แบบทดสอบความเข้าใจ</span>
+                        <h2 id="summary-quiz-heading" class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุป (5 ข้อ)</h2>
+                        <p class="text-slate-600 text-sm sm:text-base mt-1">
+                            เลือกคำตอบที่ถูกต้องที่สุดในแต่ละข้อ เพื่อตรวจสอบความเข้าใจเรื่องกราฟอสมการบนเส้นจำนวน
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 self-start sm:self-center">
+                        <div class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold flex items-center gap-2">
+                            <span>คะแนน:</span>
+                            <span id="quiz-score-display" class="text-emerald-400 font-mono text-base">0 / 5</span>
+                        </div>
+                        <button onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                            เริ่มทำใหม่
+                        </button>
+                    </div>
+                </div>
+
+                <div id="summary-quiz-container" class="mt-6 space-y-6">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER: Strictly uses max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+    <!-- ===================================================================== -->
+    <footer class="border-t border-slate-200 bg-white mt-6">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                    <span class="font-semibold text-slate-700">แผนที่ 6: การแสดงคำตอบของอสมการบนเส้นจำนวน</span>
+                </div>
+                <p class="text-xs sm:text-sm text-center sm:text-right">
+                    สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • ออกแบบเพื่อความแม่นยำทางสัญลักษณ์คณิตศาสตร์และภาพกราฟ
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <!-- ===================================================================== -->
+    <script>
+        // ---------------------------------------------------------------------
+        // 1. DATA DEFINITIONS (Problems, Post-Lab Questions, Summary Quiz)
+        // ---------------------------------------------------------------------
+        const PROBLEMS = [
+            {
+                id: 'p1',
+                label: 'x ≤ 2',
+                latex: 'x \\le 2',
+                category: 'อสมการเครื่องหมาย ≤',
+                points: [{ val: 2, type: 'closed' }],
+                direction: 'left',
+                probes: [
+                    { x: 2, expected: true, note: 'จุดขอบ x = 2: แทนค่า 2 ≤ 2 เป็นจริง (รวมจุดนี้ด้วย → วงกลมทึบ ●)' },
+                    { x: 1.99, expected: true, note: 'จุดใกล้เคียง x = 1.99: แทนค่า 1.99 ≤ 2 เป็นจริง (อยู่ฝั่งซ้าย)' },
+                    { x: 2.5, expected: false, note: 'จุดฝั่งขวา x = 2.5: แทนค่า 2.5 ≤ 2 เป็นเท็จ' }
+                ],
+                explanation: 'ใช้วงกลมทึบ (●) ที่เลข 2 เพราะรวม 2 เป็นคำตอบด้วย และลากเส้นทึบไปทางซ้าย (ค่าน้อยกว่า 2)'
+            },
+            {
+                id: 'p2',
+                label: 'x > −3',
+                latex: 'x > -3',
+                category: 'อสมการเครื่องหมาย >',
+                points: [{ val: -3, type: 'open' }],
+                direction: 'right',
+                probes: [
+                    { x: -3, expected: false, note: 'จุดขอบ x = −3: แทนค่า −3 > −3 เป็นเท็จ (ไม่รวมจุดนี้ → วงกลมโปร่ง ○)' },
+                    { x: -2.99, expected: true, note: 'จุดใกล้เคียง x = −2.99: แทนค่า −2.99 > −3 เป็นจริง (เริ่มทันทีทางขวาของ −3)' },
+                    { x: -4, expected: false, note: 'จุดฝั่งซ้าย x = −4: แทนค่า −4 > −3 เป็นเท็จ' }
+                ],
+                explanation: 'ใช้วงกลมโปร่ง (○) ที่เลข −3 เพราะ −3 ไม่ใช่คำตอบ และลากเส้นทึบไปทางขวา (ค่ามากกว่า −3)'
+            },
+            {
+                id: 'p3',
+                label: 'x ≠ 1',
+                latex: 'x \\neq 1',
+                category: 'อสมการเครื่องหมาย ≠',
+                points: [{ val: 1, type: 'open' }],
+                direction: 'both',
+                probes: [
+                    { x: 0.99, expected: true, note: 'จุดใกล้เคียงซ้าย x = 0.99: 0.99 ≠ 1 เป็นจริง' },
+                    { x: 1, expected: false, note: 'จุดยกเว้น x = 1: แทนค่า 1 ≠ 1 เป็นเท็จ (ต้องเว้นว่างด้วยวงกลมโปร่ง ○)' },
+                    { x: 1.01, expected: true, note: 'จุดใกล้เคียงขวา x = 1.01: 1.01 ≠ 1 เป็นจริง' }
+                ],
+                explanation: 'ใส่วงกลมโปร่ง (○) ที่เลข 1 เพียงจุดเดียว แล้วลากเส้นลูกศรออกทั้งทางซ้ายและทางขวา'
+            },
+            {
+                id: 'p4',
+                label: '−2 ≤ x < 4',
+                latex: '-2 \\le x < 4',
+                category: 'อสมการซ้อน (Compound)',
+                points: [
+                    { val: -2, type: 'closed' },
+                    { val: 4, type: 'open' }
+                ],
+                direction: 'between',
+                probes: [
+                    { x: -2, expected: true, note: 'ขอบซ้าย x = −2: −2 ≤ −2 < 4 เป็นจริง (วงกลมทึบ ●)' },
+                    { x: 1, expected: true, note: 'ช่วงกลาง x = 1: −2 ≤ 1 < 4 เป็นจริง (ส่วนของเส้นตรงเชื่อม)' },
+                    { x: 4, expected: false, note: 'ขอบขวา x = 4: −2 ≤ 4 < 4 เป็นเท็จ (วงกลมโปร่ง ○)' }
+                ],
+                explanation: 'ลากส่วนของเส้นตรงทึบเชื่อมระหว่างวงกลมทึบ (●) ที่ −2 กับวงกลมโปร่ง (○) ที่ 4 โดยไม่มีลูกศรชี้ออกด้านข้าง'
+            },
+            {
+                id: 'p5',
+                label: '−3 < x',
+                latex: '-3 < x',
+                category: 'ตัวแปรอยู่ฝั่งขวา',
+                points: [{ val: -3, type: 'open' }],
+                direction: 'right',
+                probes: [
+                    { x: -3, expected: false, note: 'จุดขอบ x = −3: −3 < −3 เป็นเท็จ (วงกลมโปร่ง ○)' },
+                    { x: -2.99, expected: true, note: 'จุดใกล้เคียงขวา x = −2.99: −3 < −2.99 เป็นจริง (มีความหมายเดียวกับ x > −3)' },
+                    { x: -5, expected: false, note: 'จุดฝั่งซ้าย x = −5: −3 < −5 เป็นเท็จ' }
+                ],
+                explanation: '−3 < x อ่านจากตัวแปร x จะได้ x > −3 จึงใช้วงกลมโปร่ง (○) ที่ −3 และลากลูกศรไปทางขวา'
+            },
+            {
+                id: 'p6',
+                label: 'x ≥ −4',
+                latex: 'x \\ge -4',
+                category: 'อสมการเครื่องหมาย ≥',
+                points: [{ val: -4, type: 'closed' }],
+                direction: 'right',
+                probes: [
+                    { x: -4, expected: true, note: 'จุดขอบ x = −4: −4 ≥ −4 เป็นจริง (วงกลมทึบ ●)' },
+                    { x: -3.99, expected: true, note: 'จุดใกล้เคียงขวา x = −3.99: −3.99 ≥ −4 เป็นจริง' },
+                    { x: -4.5, expected: false, note: 'จุดฝั่งซ้าย x = −4.5: −4.5 ≥ −4 เป็นเท็จ' }
+                ],
+                explanation: 'ใช้วงกลมทึบ (●) ที่จุด −4 และลากเส้นทึบพร้อมลูกศรไปทางขวา'
+            }
+        ];
+
+        const POST_LAB_QUESTIONS = [
+            {
+                q: 'เมื่อวาดกราฟของ $x \\le 2$ ตัวสแกนตัวเลขตรวจสอบที่จุด $2$ แล้วแจ้งว่าอย่างไร และต้องใช้หัวจุดแบบใด?',
+                a: 'ตัวสแกนแจ้งว่า <strong>$2$ เป็นจริง (เป็นคำตอบด้วย)</strong> เพราะ $2 \\le 2$ เป็นจริง จึงต้องใช้ <strong>วงกลมทึบ ($\\bullet$)</strong> ที่ตำแหน่งเลข $2$'
+            },
+            {
+                q: 'สำหรับกราฟของ $x > -3$ เหตุใดจึงต้องใช้วงกลมโปร่งที่ $-3$ ทั้งที่คำตอบเริ่มใกล้กับ $-3$ มาก ๆ (เช่น $-2.99$)?',
+                a: 'เพราะ <strong>$-3$ ไม่ได้เป็นคำตอบของอสมการนี้</strong> เนื่องจากเมื่อแทนค่า $-3$ ลงไปจะได้ $-3 > -3$ ซึ่งเป็นเท็จ วงกลมโปร่ง ($\\circ$) จึงทำหน้าที่กั้นขอบเขตไว้โดยไม่รวม $-3$'
+            },
+            {
+                q: 'กราฟของ $x \\neq 1$ มีลักษณะพิเศษแตกต่างจากกราฟของเครื่องหมายอื่นอย่างไร?',
+                a: 'มี <strong>วงกลมโปร่ง ($\\circ$) ที่เลข $1$ เพียงจุดเดียว</strong> และมี <strong>ลูกศรชี้ไปทั้งทางซ้ายและทางขวา</strong> ครอบคลุมเส้นจำนวนทั้งหมด (หมายถึงเอาทุกจำนวนจริงยกเว้นเลข $1$)'
+            },
+            {
+                q: 'ในอสมการซ้อน $-2 \\le x < 4$ ลักษณะของกราฟบนเส้นจำนวนมีทิศทางลูกศรชี้ไปทางใด?',
+                a: '<strong>ไม่มีลูกศรชี้ออกด้านข้าง</strong> แต่เป็นส่วนของเส้นตรงทึบเชื่อมระหว่าง <strong>วงกลมทึบ ($\\bullet$) ที่ $-2$</strong> กับ <strong>วงกลมโปร่ง ($\\circ$) ที่ $4$</strong>'
+            },
+            {
+                q: 'หากผู้เรียนเขียนกราฟของ $-3 < x$ (ตัวแปรอยู่ฝั่งขวา) การลากเส้นลูกศรต้องลากไปทางซ้ายหรือทางขวา?',
+                a: 'ต้องลากไปทาง <strong>ขวา</strong> เพราะ $-3 < x$ เมื่ออ่านจากตัวแปร $x$ จะมีความหมายเหมือนกับ $x > -3$ (ค่าของ $x$ มากกว่า $-3$)'
+            }
+        ];
+
+        const SUMMARY_QUIZ = [
+            {
+                q: 'กราฟแสดงคำตอบของ $x \\ge -4$ ต้องใช้วงกลมลักษณะใดที่จุด $-4$ และลากเส้นไปทางใด?',
+                options: [
+                    'วงกลมโปร่ง ($\\circ$) และลากเส้นไปทางขวา',
+                    'วงกลมทึบ ($\\bullet$) และลากเส้นไปทางขวา',
+                    'วงกลมทึบ ($\\bullet$) และลากเส้นไปทางซ้าย',
+                    'วงกลมโปร่ง ($\\circ$) และลากเส้นไปทางซ้าย'
+                ],
+                correctIndex: 1,
+                explanation: 'เครื่องหมาย $\\ge$ (มากกว่าหรือเท่ากับ) รวมจุด $-4$ ด้วยจึงใช้ <strong>วงกลมทึบ ($\\bullet$)</strong> และค่ามากกว่าให้ลากไปทาง <strong>ขวา</strong>'
+            },
+            {
+                q: 'เครื่องหมายอสมการกลุ่มใดที่เวลาเขียนกราฟบนเส้นจำนวนต้องใช้วงกลมโปร่ง ($\\circ$) เสมอ?',
+                options: [
+                    '$\\le$ และ $\\ge$',
+                    '$<$ และ $\\le$',
+                    '$<$ และ $>$ รวมถึง $\\neq$',
+                    '$=$ และ $\\neq$'
+                ],
+                correctIndex: 2,
+                explanation: 'เครื่องหมาย $<$, $>$ และ $\\neq$ ไม่รวมจุดขอบเป็นคำตอบ จึงต้องใช้ <strong>วงกลมโปร่ง ($\\circ$)</strong> เสมอ'
+            },
+            {
+                q: 'เส้นจำนวนที่มีวงกลมโปร่ง ($\\circ$) ที่เลข $5$ และมีเส้นทึบพร้อมลูกศรชี้ไปทางซ้าย แทนอสมการใด?',
+                options: [
+                    '$x > 5$',
+                    '$x \\le 5$',
+                    '$x < 5$',
+                    '$x \\ge 5$'
+                ],
+                correctIndex: 2,
+                explanation: 'วงกลมโปร่งที่ $5$ (ไม่รวม $5$) และลูกศรชี้ไปทางซ้าย (ค่าน้อยกว่า $5$) ตรงกับอสมการ <strong>$x < 5$</strong>'
+            },
+            {
+                q: 'เส้นจำนวนที่มีวงกลมโปร่ง ($\\circ$) ที่ $0$ และมีเส้นทึบพร้อมลูกศรชี้ไปทั้งซ้ายและขวา แทนอสมการใด?',
+                options: [
+                    '$x \\neq 0$',
+                    '$x > 0$',
+                    '$x < 0$',
+                    '$0 < x < 0$'
+                ],
+                correctIndex: 0,
+                explanation: 'เอาทุกจำนวนบนเส้นจำนวนยกเว้นเลข $0$ แทนด้วยอสมการ <strong>$x \\neq 0$</strong>'
+            },
+            {
+                q: 'จำนวนเต็มที่น้อยที่สุดที่เป็นคำตอบของกราฟ $x > 3$ คือจำนวนใด?',
+                options: [
+                    '$3$',
+                    '$3.1$',
+                    '$4$',
+                    '$2$'
+                ],
+                correctIndex: 2,
+                explanation: 'กราฟ $x > 3$ ใช้วงกลมโปร่งที่ $3$ (ไม่รวม $3$) ดังนั้นจำนวนเต็มถัดไปทางขวาที่น้อยที่สุดคือ <strong>$4$</strong>'
+            }
+        ];
+
+        // ---------------------------------------------------------------------
+        // 2. INTERACTIVE PLOTTER STATE & CANVAS ENGINE
+        // ---------------------------------------------------------------------
+        const MIN_VAL = -6;
+        const MAX_VAL = 6;
+        let currentProblemIdx = 0;
+
+        let plotterState = {
+            points: [], // Array of { val: number, type: 'open' | 'closed' }
+            activePointType: 'open', // Default when placing new point
+            direction: null, // 'left' | 'right' | 'both' | 'between' | null
+            scannerX: null, // Current X value of animated scanner probe
+            scannerStatus: null, // 'true' | 'false' | 'scanning'
+            isScanning: false,
+            scanTimer: null
+        };
+
+        const canvas = document.getElementById('numberLineCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Helper: Convert value (-6..6) to Canvas X pixel
+        function valToX(val, width) {
+            const padding = Math.max(36, width * 0.065);
+            const usableWidth = width - padding * 2;
+            const ratio = (val - MIN_VAL) / (MAX_VAL - MIN_VAL);
+            return padding + ratio * usableWidth;
+        }
+
+        // Helper: Convert Canvas X pixel to nearest integer value (-6..6)
+        function xToNearestVal(px, width) {
+            const padding = Math.max(36, width - (width - Math.max(36, width * 0.065)));
+            const usableWidth = width - padding * 2;
+            const ratio = (px - padding) / usableWidth;
+            const rawVal = MIN_VAL + ratio * (MAX_VAL - MIN_VAL);
+            const clamped = Math.max(MIN_VAL, Math.min(MAX_VAL, Math.round(rawVal)));
+            return clamped;
+        }
+
+        // Resize Canvas cleanly with DevicePixelRatio
+        function resizeCanvas() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            if (!wrapper) return;
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawNumberLine();
+        }
+
+        // Main Render Loop for Number Line
+        function drawNumberLine() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            const width = wrapper.clientWidth;
+            const height = wrapper.clientHeight;
+            const centerY = height * 0.54;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Subtle background grid lines for each integer
+            for (let v = MIN_VAL; v <= MAX_VAL; v++) {
+                const x = valToX(v, width);
+                ctx.beginPath();
+                ctx.moveTo(x, 16);
+                ctx.lineTo(x, height - 16);
+                ctx.strokeStyle = v === 0 ? '#e2e8f0' : '#f1f5f9';
+                ctx.lineWidth = v === 0 ? 2 : 1;
+                ctx.stroke();
+            }
+
+            // Base Axis Line
+            const leftEdge = valToX(MIN_VAL, width) - 22;
+            const rightEdge = valToX(MAX_VAL, width) + 22;
+
+            ctx.beginPath();
+            ctx.moveTo(leftEdge, centerY);
+            ctx.lineTo(rightEdge, centerY);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Base Axis End Arrows
+            drawArrowHead(leftEdge - 4, centerY, 'left', '#94a3b8', 7);
+            drawArrowHead(rightEdge + 4, centerY, 'right', '#94a3b8', 7);
+
+            // Ticks and Labels (-6 to 6)
+            ctx.font = '600 13px "Inter", "Prompt", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+
+            for (let v = MIN_VAL; v <= MAX_VAL; v++) {
+                const x = valToX(v, width);
+                const isZero = v === 0;
+                const tickHalf = isZero ? 9 : 6;
+
+                ctx.beginPath();
+                ctx.moveTo(x, centerY - tickHalf);
+                ctx.lineTo(x, centerY + tickHalf);
+                ctx.strokeStyle = isZero ? '#475569' : '#64748b';
+                ctx.lineWidth = isZero ? 2.5 : 1.8;
+                ctx.stroke();
+
+                // Format negative sign properly with Unicode minus (−)
+                const labelText = v < 0 ? `−${Math.abs(v)}` : `${v}`;
+                ctx.fillStyle = isZero ? '#0f172a' : '#475569';
+                ctx.fillText(labelText, x, centerY + 14);
+            }
+
+            // Sort points by value ascending
+            const sortedPts = [...plotterState.points].sort((a, b) => a.val - b.val);
+
+            // Draw Active Solution Ray / Segment
+            const rayColor = '#4f46e5'; // Indigo-600
+            if (sortedPts.length > 0 && plotterState.direction) {
+                ctx.save();
+                ctx.strokeStyle = rayColor;
+                ctx.lineWidth = 6;
+                ctx.lineCap = 'round';
+
+                if (plotterState.direction === 'left') {
+                    const p = sortedPts[0];
+                    const px = valToX(p.val, width);
+                    ctx.beginPath();
+                    ctx.moveTo(px, centerY);
+                    ctx.lineTo(leftEdge, centerY);
+                    ctx.stroke();
+                    drawArrowHead(leftEdge - 5, centerY, 'left', rayColor, 10);
+                } else if (plotterState.direction === 'right') {
+                    const p = sortedPts[sortedPts.length - 1];
+                    const px = valToX(p.val, width);
+                    ctx.beginPath();
+                    ctx.moveTo(px, centerY);
+                    ctx.lineTo(rightEdge, centerY);
+                    ctx.stroke();
+                    drawArrowHead(rightEdge + 5, centerY, 'right', rayColor, 10);
+                } else if (plotterState.direction === 'both') {
+                    const p = sortedPts[0];
+                    const px = valToX(p.val, width);
+                    ctx.beginPath();
+                    ctx.moveTo(leftEdge, centerY);
+                    ctx.lineTo(rightEdge, centerY);
+                    ctx.stroke();
+                    drawArrowHead(leftEdge - 5, centerY, 'left', rayColor, 10);
+                    drawArrowHead(rightEdge + 5, centerY, 'right', rayColor, 10);
+                } else if (plotterState.direction === 'between' && sortedPts.length === 2) {
+                    const x1 = valToX(sortedPts[0].val, width);
+                    const x2 = valToX(sortedPts[1].val, width);
+                    ctx.beginPath();
+                    ctx.moveTo(x1, centerY);
+                    ctx.lineTo(x2, centerY);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // Draw Placed Critical Points (Circles)
+            sortedPts.forEach(pt => {
+                const px = valToX(pt.val, width);
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(px, centerY, 8.5, 0, Math.PI * 2);
+
+                if (pt.type === 'closed') {
+                    ctx.fillStyle = '#059669'; // Emerald-600
+                    ctx.fill();
+                    ctx.lineWidth = 2.5;
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                    ctx.lineWidth = 3.2;
+                    ctx.strokeStyle = '#e11d48'; // Rose-600
+                    ctx.stroke();
+                }
+                ctx.restore();
+            });
+
+            // Draw Animated Number Scanner Probe if active
+            if (plotterState.scannerX !== null) {
+                const sx = valToX(plotterState.scannerX, width);
+                const probeColor = plotterState.scannerStatus === 'true'
+                    ? '#10b981'
+                    : plotterState.scannerStatus === 'false'
+                        ? '#f43f5e'
+                        : '#f59e0b';
+
+                ctx.save();
+                // Vertical laser beam
+                ctx.beginPath();
+                ctx.moveTo(sx, 14);
+                ctx.lineTo(sx, height - 12);
+                ctx.strokeStyle = probeColor;
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([4, 3]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Scanner Head Badge above line
+                const label = `x = ${plotterState.scannerX < 0 ? '−' + Math.abs(plotterState.scannerX) : plotterState.scannerX}`;
+                ctx.font = '700 12px "JetBrains Mono", monospace';
+                const textW = ctx.measureText(label).width + 16;
+                const badgeY = 12;
+
+                ctx.fillStyle = probeColor;
+                roundRect(ctx, sx - textW / 2, badgeY, textW, 22, 6);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, sx, badgeY + 11);
+
+                // Target dot on axis
+                ctx.beginPath();
+                ctx.arc(sx, centerY, 5, 0, Math.PI * 2);
+                ctx.fillStyle = probeColor;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            updateUIStateReadout();
+        }
+
+        function drawArrowHead(x, y, dir, color, size) {
+            ctx.save();
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            if (dir === 'left') {
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + size, y - size * 0.65);
+                ctx.lineTo(x + size, y + size * 0.65);
+            } else {
+                ctx.moveTo(x, y);
+                ctx.lineTo(x - size, y - size * 0.65);
+                ctx.lineTo(x - size, y + size * 0.65);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        // ---------------------------------------------------------------------
+        // 3. PLOTTER USER INTERACTIONS
+        // ---------------------------------------------------------------------
+        canvas.addEventListener('click', (e) => {
+            if (plotterState.isScanning) return;
+            const rect = canvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const clickedVal = xToNearestVal(clickX, rect.width);
+
+            const existingIdx = plotterState.points.findIndex(p => p.val === clickedVal);
+
+            if (existingIdx !== -1) {
+                // Cycle: Open -> Closed -> Remove
+                const currentType = plotterState.points[existingIdx].type;
+                if (currentType === 'open') {
+                    plotterState.points[existingIdx].type = 'closed';
+                    setActivePointType('closed', false);
+                } else {
+                    plotterState.points.splice(existingIdx, 1);
+                    if (plotterState.points.length < 2 && plotterState.direction === 'between') {
+                        plotterState.direction = null;
+                    }
+                }
+            } else {
+                // Add new point (max 2 points for compound inequalities)
+                if (plotterState.points.length >= 2) {
+                    plotterState.points.shift(); // Replace oldest point
+                }
+                plotterState.points.push({
+                    val: clickedVal,
+                    type: plotterState.activePointType
+                });
+                if (plotterState.points.length === 2) {
+                    plotterState.direction = 'between';
+                }
+            }
+
+            hideScannerPanel();
+            drawNumberLine();
+        });
+
+        function setActivePointType(type, applyToExisting = true) {
+            plotterState.activePointType = type;
+
+            const btnOpen = document.getElementById('btn-type-open');
+            const btnClosed = document.getElementById('btn-type-closed');
+
+            if (type === 'open') {
+                btnOpen.className = 'flex-1 py-2 px-3 rounded-lg border-2 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer bg-rose-50 border-rose-500 text-rose-700 shadow-2xs';
+                btnClosed.className = 'flex-1 py-2 px-3 rounded-lg border-2 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer bg-white border-slate-200 text-slate-600 hover:border-emerald-400';
+            } else {
+                btnClosed.className = 'flex-1 py-2 px-3 rounded-lg border-2 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer bg-emerald-50 border-emerald-600 text-emerald-800 shadow-2xs';
+                btnOpen.className = 'flex-1 py-2 px-3 rounded-lg border-2 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer bg-white border-slate-200 text-slate-600 hover:border-rose-400';
+            }
+
+            // If user has 1 point placed, immediately update its style for convenience
+            if (applyToExisting && plotterState.points.length === 1) {
+                plotterState.points[0].type = type;
+                drawNumberLine();
+            }
+        }
+
+        function setDirection(dir) {
+            if (plotterState.points.length === 0) {
+                showToast('กรุณาคลิกวางจุดบนเส้นจำนวนอย่างน้อย 1 จุดก่อนเลือกทิศทาง', 'warning');
+                return;
+            }
+            if (dir === 'between' && plotterState.points.length < 2) {
+                showToast('กรุณาวางจุดบนเส้นจำนวนให้ครบ 2 จุดก่อนเชื่อมเส้นระหว่างจุด', 'warning');
+                return;
+            }
+            plotterState.direction = dir;
+            hideScannerPanel();
+            drawNumberLine();
+        }
+
+        function updateUIStateReadout() {
+            // Update points badge
+            const badge = document.getElementById('placed-points-badge');
+            badge.textContent = `วางแล้ว ${plotterState.points.length} จุด`;
+
+            // Update direction buttons highlight
+            document.querySelectorAll('.dir-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
+                btn.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+            });
+            if (plotterState.direction) {
+                const activeBtn = document.getElementById(`dir-${plotterState.direction}`);
+                if (activeBtn) {
+                    activeBtn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+                    activeBtn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+                }
+            }
+
+            // Readout string
+            const readout = document.getElementById('user-graph-readout');
+            const pts = [...plotterState.points].sort((a, b) => a.val - b.val);
+            if (pts.length === 0) {
+                readout.textContent = 'กราฟปัจจุบัน: ยังไม่ได้วางจุด';
+                return;
+            }
+            const fmtNum = (n) => n < 0 ? `−${Math.abs(n)}` : `${n}`;
+            if (pts.length === 1) {
+                const p = pts[0];
+                const circleTxt = p.type === 'open' ? 'โปร่ง ○' : 'ทึบ ●';
+                if (!plotterState.direction) {
+                    readout.textContent = `จุด ${fmtNum(p.val)} (${circleTxt}) • รอเลือกทิศทาง`;
+                } else if (plotterState.direction === 'left') {
+                    readout.textContent = `กราฟแทน: x ${p.type === 'open' ? '<' : '≤'} ${fmtNum(p.val)}`;
+                } else if (plotterState.direction === 'right') {
+                    readout.textContent = `กราฟแทน: x ${p.type === 'open' ? '>' : '≥'} ${fmtNum(p.val)}`;
+                } else if (plotterState.direction === 'both') {
+                    readout.textContent = `กราฟแทน: x ≠ ${fmtNum(p.val)} (${circleTxt})`;
+                }
+            } else if (pts.length === 2) {
+                const [p1, p2] = pts;
+                const s1 = p1.type === 'open' ? '<' : '≤';
+                const s2 = p2.type === 'open' ? '<' : '≤';
+                readout.textContent = `กราฟแทน: ${fmtNum(p1.val)} ${s1} x ${s2} ${fmtNum(p2.val)}`;
+            }
+        }
+
+        function resetCanvasState() {
+            if (plotterState.scanTimer) clearInterval(plotterState.scanTimer);
+            plotterState.points = [];
+            plotterState.direction = null;
+            plotterState.scannerX = null;
+            plotterState.scannerStatus = null;
+            plotterState.isScanning = false;
+            hideScannerPanel();
+            drawNumberLine();
+        }
+
+        function hideScannerPanel() {
+            document.getElementById('scanner-panel').classList.add('hidden');
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. NUMBER SCANNER ANIMATION & DIAGNOSTICS ENGINE
+        // ---------------------------------------------------------------------
+        function runNumberScanner() {
+            if (plotterState.points.length === 0 || !plotterState.direction) {
+                showToast('กรุณาวางจุดวิกฤตและเลือกทิศทางลูกศรให้เรียบร้อยก่อนกดสแกน', 'warning');
+                return;
+            }
+            if (plotterState.isScanning) return;
+
+            const problem = PROBLEMS[currentProblemIdx];
+            const panel = document.getElementById('scanner-panel');
+            const logsEl = document.getElementById('scanner-logs');
+            const verdictEl = document.getElementById('scanner-verdict');
+            const readoutEl = document.getElementById('scanner-probe-readout');
+            const statusDot = document.getElementById('scanner-status-dot');
+
+            panel.classList.remove('hidden');
+            verdictEl.classList.add('hidden');
+            logsEl.innerHTML = '';
+            statusDot.className = 'w-3 h-3 rounded-full bg-amber-400 animate-ping';
+            plotterState.isScanning = true;
+
+            // Build sequence of scan checkpoints
+            const checkpoints = problem.probes.map(p => p.x);
+            let step = 0;
+
+            function evaluateUserGraphAt(xVal) {
+                const pts = [...plotterState.points].sort((a, b) => a.val - b.val);
+                const dir = plotterState.direction;
+                const eps = 1e-6;
+
+                if (pts.length === 1) {
+                    const p = pts[0];
+                    if (Math.abs(xVal - p.val) < eps) {
+                        return p.type === 'closed';
+                    }
+                    if (dir === 'left') return xVal < p.val;
+                    if (dir === 'right') return xVal > p.val;
+                    if (dir === 'both') return Math.abs(xVal - p.val) >= eps;
+                    return false;
+                } else if (pts.length === 2 && dir === 'between') {
+                    const [p1, p2] = pts;
+                    const leftOk = p1.type === 'closed' ? xVal >= p1.val - eps : xVal > p1.val + eps;
+                    const rightOk = p2.type === 'closed' ? xVal <= p2.val + eps : xVal < p2.val - eps;
+                    return leftOk && rightOk;
+                }
+                return false;
+            }
+
+            function checkOverallMatch() {
+                const targetPts = [...problem.points].sort((a, b) => a.val - b.val);
+                const userPts = [...plotterState.points].sort((a, b) => a.val - b.val);
+                if (targetPts.length !== userPts.length) return false;
+                if (problem.direction !== plotterState.direction) return false;
+                for (let i = 0; i < targetPts.length; i++) {
+                    if (targetPts[i].val !== userPts[i].val || targetPts[i].type !== userPts[i].type) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            // Animate through each probe point
+            const runStep = () => {
+                if (step < problem.probes.length) {
+                    const probe = problem.probes[step];
+                    const userSaysTrue = evaluateUserGraphAt(probe.x);
+                    const matchesTruth = userSaysTrue === probe.expected;
+
+                    plotterState.scannerX = probe.x;
+                    plotterState.scannerStatus = probe.expected ? 'true' : 'false';
+                    drawNumberLine();
+
+                    const fmtX = probe.x < 0 ? `−${Math.abs(probe.x)}` : `${probe.x}`;
+                    readoutEl.textContent = `กำลังสแกนจุด x = ${fmtX} ...`;
+
+                    const card = document.createElement('div');
+                    card.className = `p-3 rounded-xl border ${matchesTruth ? 'bg-slate-800/90 border-slate-700' : 'bg-rose-950/60 border-rose-700'}`;
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-mono font-bold text-amber-300">จุด x = ${fmtX}</span>
+                            <span class="px-2 py-0.5 rounded text-xs font-bold ${probe.expected ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">
+                                ${probe.expected ? 'จริง (True ✓)' : 'เท็จ (False ✗)'}
+                            </span>
+                        </div>
+                        <p class="text-slate-300 text-xs leading-relaxed">${probe.note}</p>
+                        ${!matchesTruth ? `<p class="text-rose-300 text-xs font-semibold mt-1">⚠ กราฟของคุณให้ค่าจุดนี้เป็น ${userSaysTrue ? 'จริง' : 'เท็จ'} ซึ่งยังไม่ตรงกับอสมการ</p>` : ''}
+                    `;
+                    logsEl.appendChild(card);
+
+                    step++;
+                    plotterState.scanTimer = setTimeout(runStep, 850);
+                } else {
+                    // Finish scan
+                    plotterState.isScanning = false;
+                    statusDot.className = 'w-3 h-3 rounded-full bg-emerald-400';
+                    readoutEl.textContent = 'สแกนครบทุกจุดตรวจสอบแล้ว';
+
+                    const isCorrect = checkOverallMatch();
+                    verdictEl.classList.remove('hidden');
+
+                    if (isCorrect) {
+                        verdictEl.className = 'mt-4 p-4 rounded-xl border border-emerald-500/50 bg-emerald-950/60 text-emerald-100';
+                        verdictEl.innerHTML = `
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 font-bold flex items-center justify-center shrink-0">✓</div>
+                                <div>
+                                    <h4 class="font-bold text-emerald-300 text-sm sm:text-base">ยอดเยี่ยม! กราฟแสดงคำตอบถูกต้อง 100%</h4>
+                                    <p class="text-xs sm:text-sm text-emerald-100/90 mt-1">${problem.explanation}</p>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        verdictEl.className = 'mt-4 p-4 rounded-xl border border-rose-500/50 bg-rose-950/60 text-rose-100';
+                        verdictEl.innerHTML = `
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-rose-500 text-white font-bold flex items-center justify-center shrink-0">!</div>
+                                <div>
+                                    <h4 class="font-bold text-rose-300 text-sm sm:text-base">ยังไม่ถูกต้อง ลองปรับจุดหรือทิศทางใหม่อีกครั้งนะ</h4>
+                                    <p class="text-xs sm:text-sm text-rose-100/90 mt-1">คำแนะนำ: ${problem.explanation}</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+            };
+
+            runStep();
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. PROBLEM SWITCHING & UI INITIALIZATION
+        // ---------------------------------------------------------------------
+        function selectProblem(index) {
+            currentProblemIdx = index;
+            const problem = PROBLEMS[index];
+
+            // Update pills
+            document.querySelectorAll('.problem-pill').forEach((btn, i) => {
+                if (i === index) {
+                    btn.className = 'problem-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-xs cursor-pointer transition math-expr';
+                } else {
+                    btn.className = 'problem-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-indigo-50 text-slate-700 border border-slate-200 cursor-pointer transition math-expr';
+                }
+            });
+
+            // Update target display with KaTeX
+            const displayEl = document.getElementById('target-inequality-display');
+            const hintEl = document.getElementById('problem-hint-label');
+            hintEl.textContent = problem.category;
+
+            if (window.katex) {
+                katex.render(problem.latex, displayEl, { throwOnError: false });
+            } else {
+                displayEl.textContent = problem.label;
+            }
+
+            resetCanvasState();
+        }
+
+        function prevProblem() {
+            selectProblem((currentProblemIdx - 1 + PROBLEMS.length) % PROBLEMS.length);
+        }
+
+        function nextProblem() {
+            selectProblem((currentProblemIdx + 1) % PROBLEMS.length);
+        }
+
+        function randomProblem() {
+            let next = currentProblemIdx;
+            while (next === currentProblemIdx && PROBLEMS.length > 1) {
+                next = Math.floor(Math.random() * PROBLEMS.length);
+            }
+            selectProblem(next);
+            showToast(`สุ่มโจทย์ใหม่: ${PROBLEMS[next].label}`, 'info');
+        }
+
+        function initProblemPills() {
+            const container = document.getElementById('problem-pills');
+            container.innerHTML = '';
+            PROBLEMS.forEach((p, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'problem-pill';
+                btn.textContent = p.label;
+                btn.onclick = () => selectProblem(idx);
+                container.appendChild(btn);
+            });
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. POST-LAB QUESTIONS RENDERER
+        // ---------------------------------------------------------------------
+        function renderPostLabQuestions() {
+            const container = document.getElementById('postlab-container');
+            container.innerHTML = '';
+
+            POST_LAB_QUESTIONS.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden';
+                card.innerHTML = `
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                                ${idx + 1}
+                            </span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed math-text">
+                                ${item.q}
+                            </p>
+                        </div>
+                        <button onclick="togglePostLabAnswer(${idx})" id="postlab-btn-${idx}" class="self-end sm:self-center shrink-0 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-xs sm:text-sm font-semibold transition cursor-pointer border border-slate-200/80">
+                            ดูแนวคำตอบ ▾
+                        </button>
+                    </div>
+                    <div id="postlab-ans-${idx}" class="hidden px-4 sm:px-5 pb-4 sm:pb-5 pt-0">
+                        <div class="p-4 rounded-xl bg-emerald-50/80 border border-emerald-200 text-emerald-950 text-sm sm:text-base leading-relaxed math-text">
+                            <span class="inline-block font-bold text-emerald-700 mr-1.5">แนวคำตอบ:</span> ${item.a}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function togglePostLabAnswer(idx) {
+            const ans = document.getElementById(`postlab-ans-${idx}`);
+            const btn = document.getElementById(`postlab-btn-${idx}`);
+            const isHidden = ans.classList.contains('hidden');
+            if (isHidden) {
+                ans.classList.remove('hidden');
+                btn.textContent = 'ซ่อนคำตอบ ▴';
+                btn.classList.add('bg-indigo-50', 'text-indigo-700');
+            } else {
+                ans.classList.add('hidden');
+                btn.textContent = 'ดูแนวคำตอบ ▾';
+                btn.classList.remove('bg-indigo-50', 'text-indigo-700');
+            }
+        }
+
+        function toggleAllPostLab(show) {
+            POST_LAB_QUESTIONS.forEach((_, idx) => {
+                const ans = document.getElementById(`postlab-ans-${idx}`);
+                const btn = document.getElementById(`postlab-btn-${idx}`);
+                if (show) {
+                    ans.classList.remove('hidden');
+                    btn.textContent = 'ซ่อนคำตอบ ▴';
+                    btn.classList.add('bg-indigo-50', 'text-indigo-700');
+                } else {
+                    ans.classList.add('hidden');
+                    btn.textContent = 'ดูแนวคำตอบ ▾';
+                    btn.classList.remove('bg-indigo-50', 'text-indigo-700');
+                }
+            });
+        }
+
+        // ---------------------------------------------------------------------
+        // 7. SUMMARY QUIZ (5 QUESTIONS) RENDERER
+        // ---------------------------------------------------------------------
+        let quizAnswers = new Array(SUMMARY_QUIZ.length).fill(null);
+
+        function renderSummaryQuiz() {
+            const container = document.getElementById('summary-quiz-container');
+            container.innerHTML = '';
+
+            SUMMARY_QUIZ.forEach((item, qIdx) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/80';
+
+                let optionsHtml = '';
+                item.options.forEach((opt, optIdx) => {
+                    const letters = ['ก', 'ข', 'ค', 'ง'];
+                    optionsHtml += `
+                        <button onclick="selectQuizOption(${qIdx}, ${optIdx})" id="quiz-opt-${qIdx}-${optIdx}"
+                            class="w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 transition cursor-pointer flex items-center gap-3 text-sm sm:text-base text-slate-800 math-text">
+                            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">
+                                ${letters[optIdx]}
+                            </span>
+                            <span>${opt}</span>
+                        </button>
+                    `;
+                });
+
+                qDiv.innerHTML = `
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold text-xs shrink-0 mt-0.5">ข้อที่ ${qIdx + 1}</span>
+                        <h3 class="font-semibold text-slate-900 text-sm sm:text-base leading-relaxed math-text">${item.q}</h3>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        ${optionsHtml}
+                    </div>
+                    <div id="quiz-feedback-${qIdx}" class="hidden mt-3.5 p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed math-text"></div>
+                `;
+                container.appendChild(qDiv);
+            });
+
+            renderAllMath();
+        }
+
+        function selectQuizOption(qIdx, optIdx) {
+            if (quizAnswers[qIdx] !== null) return; // Lock once answered
+            quizAnswers[qIdx] = optIdx;
+
+            const item = SUMMARY_QUIZ[qIdx];
+            const isCorrect = optIdx === item.correctIndex;
+
+            // Style buttons
+            item.options.forEach((_, idx) => {
+                const btn = document.getElementById(`quiz-opt-${qIdx}-${idx}`);
+                btn.disabled = true;
+                btn.classList.remove('hover:border-indigo-400', 'hover:bg-indigo-50/40', 'cursor-pointer');
+                btn.classList.add('cursor-default');
+
+                if (idx === item.correctIndex) {
+                    btn.className = 'w-full text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold flex items-center gap-3 text-sm sm:text-base math-text';
+                } else if (idx === optIdx && !isCorrect) {
+                    btn.className = 'w-full text-left p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-950 flex items-center gap-3 text-sm sm:text-base math-text';
+                } else {
+                    btn.classList.add('opacity-60');
+                }
+            });
+
+            // Show feedback
+            const fb = document.getElementById(`quiz-feedback-${qIdx}`);
+            fb.classList.remove('hidden');
+            if (isCorrect) {
+                fb.className = 'mt-3.5 p-3.5 rounded-xl bg-emerald-100/80 border border-emerald-300 text-emerald-950 text-xs sm:text-sm leading-relaxed math-text';
+                fb.innerHTML = `<strong>✓ ถูกต้อง!</strong> ${item.explanation}`;
+            } else {
+                fb.className = 'mt-3.5 p-3.5 rounded-xl bg-rose-100/80 border border-rose-300 text-rose-950 text-xs sm:text-sm leading-relaxed math-text';
+                fb.innerHTML = `<strong>✗ ยังไม่ตรง:</strong> ${item.explanation}`;
+            }
+
+            renderAllMath();
+            updateQuizScore();
+        }
+
+        function updateQuizScore() {
+            let score = 0;
+            quizAnswers.forEach((ans, idx) => {
+                if (ans === SUMMARY_QUIZ[idx].correctIndex) score++;
+            });
+            document.getElementById('quiz-score-display').textContent = `${score} / ${SUMMARY_QUIZ.length}`;
+        }
+
+        function resetQuiz() {
+            quizAnswers = new Array(SUMMARY_QUIZ.length).fill(null);
+            updateQuizScore();
+            renderSummaryQuiz();
+            showToast('รีเซ็ตแบบทดสอบเรียบร้อยแล้ว', 'info');
+        }
+
+        // ---------------------------------------------------------------------
+        // 8. KATEX RENDERING & UTILITY FUNCTIONS (Copy/Download/Toast)
+        // ---------------------------------------------------------------------
+        function renderAllMath() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'warning'
+                ? 'bg-amber-600 text-white'
+                : 'bg-slate-900 text-white';
+
+            toast.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 transition-opacity duration-300 pointer-events-auto`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function copyFullHTML() {
+            const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const textarea = document.createElement('textarea');
+            textarea.value = htmlContent;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('คัดลอกโค้ด HTML ทั้งหมดลงคลิปบอร์ดเรียบร้อยแล้ว ✓', 'info');
+            } catch (err) {
+                showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากดปุ่มดาวน์โหลดไฟล์แทน', 'warning');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function downloadHTMLFile() {
+            const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'map6-inequality-number-line.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('กำลังดาวน์โหลดไฟล์ map6-inequality-number-line.html', 'info');
+        }
+
+        // ---------------------------------------------------------------------
+        // 9. BOOTSTRAP ON LOAD
+        // ---------------------------------------------------------------------
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function () {
+            initProblemPills();
+            renderPostLabQuestions();
+            renderSummaryQuiz();
+            renderAllMath();
+            selectProblem(0);
+            resizeCanvas();
+        };
+    </script>
+</body>
+</html>

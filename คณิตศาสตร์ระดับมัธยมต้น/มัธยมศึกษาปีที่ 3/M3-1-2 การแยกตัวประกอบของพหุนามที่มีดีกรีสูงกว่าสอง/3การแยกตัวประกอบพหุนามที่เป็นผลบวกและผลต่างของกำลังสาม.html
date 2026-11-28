@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 3: การแยกตัวประกอบพหุนามที่เป็นผลบวกและผลต่างของกำลังสาม (A³ ± B³)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* Crisp Mathematical Typography (No raw LaTeX signs) */
+        .math {
+            font-family: 'Times New Roman', Georgia, serif;
+            font-size: 1.15em;
+            letter-spacing: 0.02em;
+            display: inline-flex;
+            align-items: baseline;
+            white-space: nowrap;
+        }
+        .math-block {
+            font-family: 'Times New Roman', Georgia, serif;
+            font-size: 1.3rem;
+            letter-spacing: 0.025em;
+        }
+        .math i, .math-block i {
+            font-style: italic;
+            font-weight: 600;
+            padding-right: 1px;
+        }
+        .math sup, .math-block sup {
+            font-size: 0.72em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            top: -0.48em;
+            font-style: normal;
+            font-weight: 700;
+            margin-left: 1px;
+        }
+
+        /* Custom Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 9999px;
+            background: #e2e8f0;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.45);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* 3D Canvas Container */
+        #cube-canvas {
+            touch-action: none;
+            cursor: grab;
+        }
+        #cube-canvas:active {
+            cursor: grabbing;
+        }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-reveal {
+            animation: fadeSlideIn 0.28s ease-out;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Sticky Navigation Bar (Strict Uniform Container Width) -->
+    <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-white flex items-center justify-center font-heading font-bold shadow-sm">
+                    <span class="math text-sm"><i>A</i><sup>3</sup>±<i>B</i><sup>3</sup></span>
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-violet-700 block">คณิตศาสตร์เพิ่มเติม • พหุนามดีกรีสาม</span>
+                    <span class="font-heading font-bold text-slate-800 text-sm sm:text-base">แผนที่ 3: ผลบวกและผลต่างของกำลังสาม</span>
+                </div>
+            </div>
+            <div class="hidden md:flex items-center gap-1.5 text-sm font-medium text-slate-600">
+                <a href="#sec-objective" class="px-3 py-1.5 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 transition">1. จุดประสงค์</a>
+                <a href="#sec-summary" class="px-3 py-1.5 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 transition">2. สรุปสูตร</a>
+                <a href="#sec-model" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-semibold hover:bg-indigo-100 transition">3. โมเดลลูกบาศก์ 3D</a>
+                <a href="#sec-exp-questions" class="px-3 py-1.5 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 transition">4. คำถามหลังทดลอง</a>
+                <a href="#sec-quiz" class="px-3 py-1.5 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 transition">5. คำถามสรุป</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Page Body -->
+    <main class="pb-14">
+
+        <!-- HERO HEADER SECTION -->
+        <header class="bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-950 text-white border-b border-indigo-900/60 relative overflow-hidden">
+            <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#a78bfa 1px, transparent 1px); background-size: 24px 24px;"></div>
+            
+            <!-- Uniform Container Wrapper -->
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
+                <div class="py-4 sm:py-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-4 max-w-3xl">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-200 text-xs sm:text-sm font-medium">
+                            <i class="fa-solid fa-cube text-amber-300"></i>
+                            <span>แผนที่ 3 (Lesson 3) • เรขาคณิต 3 มิติ & เอกลักษณ์พีชคณิต</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-4xl lg:text-[2.5rem] font-bold leading-tight tracking-tight text-white">
+                            แผนที่ 3: การแยกตัวประกอบพหุนามที่เป็นผลบวกและผลต่างของกำลังสาม (<span class="math text-amber-300 font-bold"><i>A</i><sup>3</sup> ± <i>B</i><sup>3</sup></span>)
+                        </h1>
+                        <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                            ค้นพบที่มาเชิงปริมาตร 3 มิติของสูตรผลต่างกำลังสามผ่านการผ่าลูกบาศก์ พร้อมจดจำเทคนิคการวางเครื่องหมาย <strong class="text-amber-300">"เหมือน - ตรงข้าม - บวกเสมอ"</strong> อย่างแม่นยำ
+                        </p>
+                    </div>
+
+                    <!-- Mnemonic Highlight Box -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 lg:w-80 shrink-0 shadow-xl space-y-3">
+                        <div class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-2">
+                            <i class="fa-solid fa-brain"></i> รหัสจำเครื่องหมาย 3 ตำแหน่ง
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-indigo-600/60 border border-indigo-400/40 rounded-xl p-2.5">
+                                <div class="text-xs text-indigo-200">วงเล็บหน้า</div>
+                                <div class="font-heading font-bold text-white text-sm sm:text-base mt-0.5">เหมือน</div>
+                            </div>
+                            <div class="bg-rose-600/60 border border-rose-400/40 rounded-xl p-2.5">
+                                <div class="text-xs text-rose-200">พจน์กลาง</div>
+                                <div class="font-heading font-bold text-white text-sm sm:text-base mt-0.5">ตรงข้าม</div>
+                            </div>
+                            <div class="bg-emerald-600/60 border border-emerald-400/40 rounded-xl p-2.5">
+                                <div class="text-xs text-emerald-200">พจน์หลัง</div>
+                                <div class="font-heading font-bold text-white text-sm sm:text-base mt-0.5">บวกเสมอ</div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            ใช้ได้ทั้ง <span class="math text-xs text-white"><i>A</i><sup>3</sup> + <i>B</i><sup>3</sup></span> และ <span class="math text-xs text-white"><i>A</i><sup>3</sup> − <i>B</i><sup>3</sup></span> โดยไม่สับสนเครื่องหมาย
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- SECTION 1: จุดประสงค์การเรียนรู้ -->
+        <section id="sec-objective" class="scroll-mt-16">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1.5 h-full bg-violet-600"></div>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 border border-violet-200 flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-md bg-violet-100 text-violet-800 text-xs font-bold">ส่วนที่ 1</span>
+                                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+                            </div>
+                            <p class="text-slate-700 text-base sm:text-lg leading-relaxed pt-1">
+                                นักเรียนสามารถระบุพหุนามที่อยู่ในรูป <strong class="text-indigo-700">ผลบวกหรือผลต่างของกำลังสาม</strong> และใช้สูตรแยกตัวประกอบได้อย่างถูกต้อง
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: สรุปเนื้อหา -->
+        <section id="sec-summary" class="scroll-mt-16">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="space-y-6">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold mb-2">
+                            <i class="fa-solid fa-book-open"></i> ส่วนที่ 2
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">สรุปเนื้อหา: สูตรผลบวกและผลต่างของกำลังสาม</h2>
+                    </div>
+
+                    <p class="text-slate-700 text-base sm:text-lg leading-relaxed bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        พหุนามดีกรีสามที่อยู่ในรูปกำลังสามของพจน์หน้าบวกหรือลบกับกำลังสามของพจน์หลัง สามารถแยกตัวประกอบได้ตามสูตรมาตรฐาน 2 สูตร ดังนี้:
+                    </p>
+
+                    <!-- Two Formula Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Formula 1: Sum of Cubes -->
+                        <div class="bg-white rounded-2xl border-2 border-indigo-200 p-6 shadow-sm hover:shadow-md transition space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="font-heading font-bold text-indigo-900 text-lg sm:text-xl flex items-center gap-2.5">
+                                    <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white text-sm flex items-center justify-center font-bold">+</span>
+                                    ผลบวกของกำลังสาม
+                                </span>
+                                <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Sum of Cubes</span>
+                            </div>
+
+                            <div class="bg-indigo-950 text-white rounded-2xl p-5 text-center shadow-inner overflow-x-auto">
+                                <div class="math-block text-xl sm:text-2xl font-bold">
+                                    <i>A</i><sup>3</sup> <span class="text-amber-300">+</span> <i>B</i><sup>3</sup> = (<i>A</i> <span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white">+</span> <i>B</i>)(<i>A</i><sup>2</sup> <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white">−</span> <i>AB</i> <span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white">+</span> <i>B</i><sup>2</sup>)
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-heading font-semibold">
+                                <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800">วงเล็บหน้า: เหมือน (+)</span>
+                                <span class="px-2.5 py-1 rounded-md bg-rose-100 text-rose-800">พจน์กลาง: ตรงข้าม (−)</span>
+                                <span class="px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800">พจน์หลัง: บวกเสมอ (+)</span>
+                            </div>
+                        </div>
+
+                        <!-- Formula 2: Difference of Cubes -->
+                        <div class="bg-white rounded-2xl border-2 border-violet-200 p-6 shadow-sm hover:shadow-md transition space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="font-heading font-bold text-violet-950 text-lg sm:text-xl flex items-center gap-2.5">
+                                    <span class="w-8 h-8 rounded-lg bg-violet-600 text-white text-sm flex items-center justify-center font-bold">−</span>
+                                    ผลต่างของกำลังสาม
+                                </span>
+                                <span class="text-xs font-bold px-3 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-200">Difference of Cubes</span>
+                            </div>
+
+                            <div class="bg-violet-950 text-white rounded-2xl p-5 text-center shadow-inner overflow-x-auto">
+                                <div class="math-block text-xl sm:text-2xl font-bold">
+                                    <i>A</i><sup>3</sup> <span class="text-amber-300">−</span> <i>B</i><sup>3</sup> = (<i>A</i> <span class="px-1.5 py-0.5 rounded bg-violet-600 text-white">−</span> <i>B</i>)(<i>A</i><sup>2</sup> <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white">+</span> <i>AB</i> <span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white">+</span> <i>B</i><sup>2</sup>)
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-heading font-semibold">
+                                <span class="px-2.5 py-1 rounded-md bg-violet-100 text-violet-800">วงเล็บหน้า: เหมือน (−)</span>
+                                <span class="px-2.5 py-1 rounded-md bg-rose-100 text-rose-800">พจน์กลาง: ตรงข้าม (+)</span>
+                                <span class="px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800">พจน์หลัง: บวกเสมอ (+)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Golden Rule Banner -->
+                    <div class="bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border-2 border-amber-300/80 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-amber-400 text-amber-950 flex items-center justify-center text-xl shrink-0 shadow-sm">
+                                <i class="fa-solid fa-lightbulb"></i>
+                            </div>
+                            <div>
+                                <div class="font-heading font-bold text-amber-950 text-base sm:text-lg">
+                                    หลักการจำเครื่องหมายวงเล็บหน้า-หลัง: <span class="text-indigo-700 underline decoration-amber-400 decoration-2">"เหมือน - ตรงข้าม - บวกเสมอ"</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-amber-900 mt-0.5">
+                                    ข้อควรระวัง: พจน์กลางในวงเล็บหลังคือ <span class="math font-bold"><i>AB</i></span> เฉยๆ (<strong>ไม่มีเลข 2 คูณอยู่ข้างหน้า</strong> ต่างจากสูตรกำลังสองสมบูรณ์ <span class="math font-semibold">2<i>AB</i></span>)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: โมเดลอินเทอร์แรกทีฟ (Interactive Model) -->
+        <section id="sec-model" class="scroll-mt-16">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="bg-white rounded-3xl border-2 border-indigo-200 shadow-lg overflow-hidden">
+                    
+                    <!-- Model Header & Tab Switcher -->
+                    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-violet-900 text-white p-6 sm:p-7">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <div>
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/30 text-amber-300 text-xs font-bold mb-2">
+                                    <i class="fa-solid fa-cubes"></i> ส่วนที่ 3: โมเดลอินเทอร์แรกทีฟ (Interactive Model)
+                                </div>
+                                <h2 class="text-xl sm:text-2xl font-bold text-white">
+                                    3D Cube Dissection & Formula Builder
+                                </h2>
+                                <p class="text-indigo-200 text-sm mt-1">
+                                    ลูกบาศก์ 3 มิติพิสูจน์ผลต่างกำลังสาม & เครื่องมือสร้างสูตรแยกตัวประกอบทีละขั้น
+                                </p>
+                            </div>
+
+                            <!-- Mode Switcher Tabs -->
+                            <div class="inline-flex p-1.5 rounded-2xl bg-slate-950/60 border border-white/10 self-start lg:self-auto">
+                                <button id="tab-3d" onclick="switchModelMode('3d')" class="px-4 py-2.5 rounded-xl text-sm font-heading font-semibold transition flex items-center gap-2 bg-indigo-500 text-white shadow">
+                                    <i class="fa-solid fa-cube"></i>
+                                    <span>1. 3D Cube Dissection</span>
+                                </button>
+                                <button id="tab-builder" onclick="switchModelMode('builder')" class="px-4 py-2.5 rounded-xl text-sm font-heading font-semibold transition flex items-center gap-2 text-slate-300 hover:text-white">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span>2. Formula Builder</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL 1: 3D CUBE DISSECTION -->
+                    <div id="panel-3d" class="p-5 sm:p-7 space-y-6">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                            
+                            <!-- Left: 3D Viewport (7 cols) -->
+                            <div class="lg:col-span-7 space-y-3">
+                                <div class="relative rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden shadow-inner">
+                                    <!-- Top Overlay Controls -->
+                                    <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                                        <span class="px-3 py-1 rounded-lg bg-slate-900/85 backdrop-blur border border-slate-700 text-xs text-slate-300 pointer-events-auto">
+                                            <i class="fa-solid fa-hand-pointer text-amber-400 mr-1.5"></i> ลากเมาส์หรือนิ้วเพื่อหมุนลูกบาศก์ 360°
+                                        </span>
+                                        <button onclick="resetCamera3D()" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-indigo-600 text-white border border-slate-600 text-xs font-semibold transition pointer-events-auto shadow">
+                                            <i class="fa-solid fa-compass mr-1"></i> รีเซ็ตมุมมอง
+                                        </button>
+                                    </div>
+
+                                    <!-- 3D Interactive Canvas -->
+                                    <div id="canvas-wrapper" class="w-full h-[350px] sm:h-[410px]">
+                                        <canvas id="cube-canvas"></canvas>
+                                    </div>
+
+                                    <!-- Bottom Legend Bar -->
+                                    <div class="bg-slate-900/95 border-t border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-slate-200">
+                                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-indigo-500 inline-block"></span> ชิ้นที่ 1 (ฐาน): <span class="math text-xs"><i>A</i><sup>2</sup>(<i>A</i> − <i>B</i>)</span></span>
+                                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> ชิ้นที่ 2 (ข้าง): <span class="math text-xs"><i>AB</i>(<i>A</i> − <i>B</i>)</span></span>
+                                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-400 inline-block"></span> ชิ้นที่ 3 (เสา): <span class="math text-xs"><i>B</i><sup>2</sup>(<i>A</i> − <i>B</i>)</span></span>
+                                        <span id="legend-b3" class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-dashed border-rose-400 bg-rose-500/30 inline-block"></span> ส่วนที่ตัดออก: <span class="math text-xs"><i>B</i><sup>3</sup></span></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Sliders, Explode Toggle & Real-time Volume Proof (5 cols) -->
+                            <div class="lg:col-span-5 space-y-4">
+                                
+                                <!-- Sliders Card -->
+                                <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 space-y-4">
+                                    <div class="font-heading font-bold text-slate-800 text-base flex items-center gap-2">
+                                        <i class="fa-solid fa-sliders text-indigo-600"></i> กำหนดขนาดลูกบาศก์ <span class="math"><i>A</i></span> และ <span class="math"><i>B</i></span>
+                                    </div>
+
+                                    <!-- Slider A -->
+                                    <div class="space-y-1.5">
+                                        <div class="flex justify-between text-sm">
+                                            <span class="font-semibold text-slate-700">ความยาวด้านลูกบาศก์ใหญ่ (<span class="math font-bold text-indigo-700"><i>A</i></span>):</span>
+                                            <span id="val-A" class="font-heading font-bold text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-md">5 หน่วย</span>
+                                        </div>
+                                        <input type="range" id="slider-A" min="3" max="8" value="5" oninput="updateCubeParams()" class="w-full">
+                                    </div>
+
+                                    <!-- Slider B -->
+                                    <div class="space-y-1.5">
+                                        <div class="flex justify-between text-sm">
+                                            <span class="font-semibold text-slate-700">ความยาวด้านที่ตัดออก (<span class="math font-bold text-rose-600"><i>B</i></span>):</span>
+                                            <span id="val-B" class="font-heading font-bold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-md">2 หน่วย</span>
+                                        </div>
+                                        <input type="range" id="slider-B" min="1" max="4" value="2" oninput="updateCubeParams()" class="w-full">
+                                    </div>
+
+                                    <!-- Explode / Dissect Slider & Quick Buttons -->
+                                    <div class="pt-2 border-t border-slate-200 space-y-2">
+                                        <div class="flex justify-between text-sm">
+                                            <span class="font-semibold text-slate-700">แยกชิ้นส่วน 3 มิติ (Explode):</span>
+                                            <span id="val-explode" class="font-heading font-bold text-violet-700">0%</span>
+                                        </div>
+                                        <input type="range" id="slider-explode" min="0" max="100" value="0" oninput="updateExplodeSlider()" class="w-full">
+                                        
+                                        <div class="grid grid-cols-2 gap-2 pt-1">
+                                            <button onclick="animateExplode(100)" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-heading font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
+                                                <i class="fa-solid fa-up-right-and-down-left-from-center"></i> แยกออก 3 ชิ้น
+                                            </button>
+                                            <button onclick="animateExplode(0)" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-heading font-semibold transition flex items-center justify-center gap-1.5">
+                                                <i class="fa-solid fa-down-left-and-up-right-to-center"></i> ประกอบรวม
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Show/Hide Cutout B^3 Checkbox -->
+                                    <label class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-700 cursor-pointer pt-1 select-none">
+                                        <input type="checkbox" id="toggle-b3" checked onchange="render3D()" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+                                        <span>แสดงเส้นประลูกบาศก์เล็ก <span class="math font-bold text-rose-600"><i>B</i><sup>3</sup></span> ที่ถูกตัดออกไป</span>
+                                    </label>
+                                </div>
+
+                                <!-- 3 Pieces Breakdown Card -->
+                                <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 space-y-3 shadow-md">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center justify-between">
+                                        <span>ผลรวมปริมาตรทั้ง 3 ชิ้น</span>
+                                        <span id="numeric-proof-badge" class="bg-white/10 px-2 py-0.5 rounded text-emerald-300">5³ − 2³ = 117</span>
+                                    </div>
+                                    
+                                    <div class="space-y-1.5 text-xs sm:text-sm">
+                                        <div class="flex justify-between items-center bg-indigo-950/80 border border-indigo-500/30 px-3 py-2 rounded-xl">
+                                            <span class="text-indigo-200">1. ฐานล่าง (<span class="math text-xs"><i>A</i> × <i>A</i> × (<i>A</i>−<i>B</i>)</span>)</span>
+                                            <span id="piece1-vol" class="math font-bold text-white"><i>A</i><sup>2</sup>(<i>A</i> − <i>B</i>) = 75</span>
+                                        </div>
+                                        <div class="flex justify-between items-center bg-emerald-950/70 border border-emerald-500/30 px-3 py-2 rounded-xl">
+                                            <span class="text-emerald-200">2. ผนังข้าง (<span class="math text-xs"><i>A</i> × <i>B</i> × (<i>A</i>−<i>B</i>)</span>)</span>
+                                            <span id="piece2-vol" class="math font-bold text-white"><i>AB</i>(<i>A</i> − <i>B</i>) = 30</span>
+                                        </div>
+                                        <div class="flex justify-between items-center bg-amber-950/60 border border-amber-500/30 px-3 py-2 rounded-xl">
+                                            <span class="text-amber-200">3. เสาด้านใน (<span class="math text-xs"><i>B</i> × <i>B</i> × (<i>A</i>−<i>B</i>)</span>)</span>
+                                            <span id="piece3-vol" class="math font-bold text-white"><i>B</i><sup>2</sup>(<i>A</i> − <i>B</i>) = 12</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="pt-2 border-t border-slate-700 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                        ดึงตัวร่วม <span class="math font-bold text-amber-300">(<i>A</i> − <i>B</i>)</span> ออกมาจะได้:
+                                        <div id="final-numeric-eq" class="math font-bold text-emerald-300 mt-1 text-sm sm:text-base">
+                                            (5 − 2)(5² + 5(2) + 2²) = 3 × 39 = 117
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL 2: FORMULA BUILDER (SUM & DIFFERENCE OF CUBES) -->
+                    <div id="panel-builder" class="hidden p-5 sm:p-7 space-y-6">
+                        <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-5 space-y-4">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                <div>
+                                    <h3 class="font-heading font-bold text-indigo-950 text-lg">
+                                        Formula Builder: ตัวสร้างและตรวจสอบสูตร <span class="math"><i>A</i><sup>3</sup> ± <i>B</i><sup>3</sup></span>
+                                    </h3>
+                                    <p class="text-sm text-slate-600">
+                                        เลือกตัวอย่างโจทย์หรือกำหนดพจน์หน้า <span class="math font-bold"><i>A</i></span> และพจน์หลัง <span class="math font-bold"><i>B</i></span> เพื่อดูการวางเครื่องหมายตามกฎ <strong>"เหมือน - ตรงข้าม - บวกเสมอ"</strong>
+                                    </p>
+                                </div>
+
+                                <!-- Quick Presets -->
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="setBuilderPreset('x', '+', '3')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-xs font-bold text-indigo-800 transition">
+                                        <span class="math text-xs"><i>x</i><sup>3</sup> + 27</span>
+                                    </button>
+                                    <button onclick="setBuilderPreset('2x', '−', '1')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-xs font-bold text-indigo-800 transition">
+                                        <span class="math text-xs">8<i>x</i><sup>3</sup> − 1</span>
+                                    </button>
+                                    <button onclick="setBuilderPreset('3x', '+', '5y')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-xs font-bold text-indigo-800 transition">
+                                        <span class="math text-xs">27<i>x</i><sup>3</sup> + 125<i>y</i><sup>3</sup></span>
+                                    </button>
+                                    <button onclick="setBuilderPreset('(x + 1)', '−', '2')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-xs font-bold text-indigo-800 transition">
+                                        <span class="math text-xs">(<i>x</i> + 1)<sup>3</sup> − 8</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Input Controls -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-white p-4 rounded-2xl border border-slate-200">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">พจน์หน้า (<span class="math text-xs"><i>A</i></span>)</label>
+                                    <input type="text" id="input-term-A" value="2x" oninput="updateFormulaBuilder()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 font-bold text-slate-800 focus:border-indigo-500 focus:ring-indigo-500" placeholder="เช่น x, 2x, 3x">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">เครื่องหมายระหว่างพจน์</label>
+                                    <select id="input-sign" onchange="updateFormulaBuilder()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 font-bold text-slate-800 bg-white focus:border-indigo-500 focus:ring-indigo-500">
+                                        <option value="+">+ (ผลบวกของกำลังสาม)</option>
+                                        <option value="−" selected>− (ผลต่างของกำลังสาม)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">พจน์หลัง (<span class="math text-xs"><i>B</i></span>)</label>
+                                    <input type="text" id="input-term-B" value="1" oninput="updateFormulaBuilder()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 font-bold text-slate-800 focus:border-indigo-500 focus:ring-indigo-500" placeholder="เช่น 3, 4, 5y">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step-by-Step Output Display -->
+                        <div id="builder-output" class="bg-slate-900 text-white rounded-2xl p-6 space-y-4 shadow-md">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: คำถามหลังการทดลอง (5 ข้อ) -->
+        <section id="sec-exp-questions" class="scroll-mt-16">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-amber-100 text-amber-800 text-xs font-bold mb-2">
+                                <i class="fa-solid fa-flask"></i> ส่วนที่ 4
+                            </div>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                            <p class="text-slate-600 text-sm sm:text-base mt-1">
+                                เชื่อมโยงสิ่งที่เห็นจากโมเดลลูกบาศก์ 3 มิติสู่โครงสร้างพีชคณิต กดปุ่ม <strong>"ดูแนวคำตอบ"</strong> เพื่อตรวจสอบความเข้าใจ
+                            </p>
+                        </div>
+                        <button onclick="toggleAllExpAnswers()" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold transition shadow-sm">
+                            <i class="fa-solid fa-eye mr-1.5 text-indigo-600"></i> เปิด/ปิด เฉลยทุกข้อ
+                        </button>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Q1 -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div class="flex items-start gap-3.5">
+                                    <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-heading font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                    <p class="text-slate-800 font-medium text-base sm:text-lg leading-relaxed">
+                                        จากโมเดล 3 มิติ เมื่อตัดลูกบาศก์เล็ก <span class="math font-bold text-rose-600"><i>B</i><sup>3</sup></span> ออกจากลูกบาศก์ใหญ่ <span class="math font-bold text-indigo-700"><i>A</i><sup>3</sup></span> ปริมาตรที่เหลือถูกแบ่งออกเป็นทรงสี่เหลี่ยมมุมฉากกี่ชิ้น และแต่ละชิ้นมีปริมาตรเท่าใด
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+                                    <button onclick="trigger3DActionAndScroll()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-xs font-semibold transition">
+                                        <i class="fa-solid fa-cube"></i> แยก 3D ดู
+                                    </button>
+                                    <button onclick="toggleExpAnswer(1)" id="btn-exp-1" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-heading font-semibold transition">
+                                        ดูแนวคำตอบ
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="ans-exp-1" class="hidden mt-4 pt-4 border-t border-slate-100 bg-emerald-50/70 rounded-xl p-4 text-slate-800">
+                                <div class="font-heading font-bold text-emerald-800 text-sm mb-1"><i class="fa-solid fa-circle-check mr-1.5"></i>แนวคำตอบ:</div>
+                                <p class="text-sm sm:text-base leading-relaxed">
+                                    แบ่งออกเป็นทรงสี่เหลี่ยมมุมฉาก <strong class="text-emerald-900">3 ชิ้น</strong> ที่มีความหนา <span class="math font-semibold">(<i>A</i> − <i>B</i>)</span> เท่ากันทุกชิ้น ได้แก่:
+                                    <br>• <strong>ชิ้นที่ 1 (ฐานล่าง):</strong> ขนาด <span class="math"><i>A</i> × <i>A</i> × (<i>A</i> − <i>B</i>)</span> มีปริมาตรเท่ากับ <span class="math font-bold text-indigo-900"><i>A</i><sup>2</sup>(<i>A</i> − <i>B</i>)</span>
+                                    <br>• <strong>ชิ้นที่ 2 (ผนังข้าง):</strong> ขนาด <span class="math"><i>A</i> × <i>B</i> × (<i>A</i> − <i>B</i>)</span> มีปริมาตรเท่ากับ <span class="math font-bold text-emerald-900"><i>AB</i>(<i>A</i> − <i>B</i>)</span>
+                                    <br>• <strong>ชิ้นที่ 3 (เสาด้านใน):</strong> ขนาด <span class="math"><i>B</i> × <i>B</i> × (<i>A</i> − <i>B</i>)</span> มีปริมาตรเท่ากับ <span class="math font-bold text-amber-900"><i>B</i><sup>2</sup>(<i>A</i> − <i>B</i>)</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Q2 -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div class="flex items-start gap-3.5">
+                                    <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-heading font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                    <p class="text-slate-800 font-medium text-base sm:text-lg leading-relaxed">
+                                        เมื่อดึงตัวร่วม <span class="math font-bold text-indigo-700">(<i>A</i> − <i>B</i>)</span> ออกจากผลรวมปริมาตรทั้ง 3 ชิ้นในโมเดล พจน์ที่เหลือในวงเล็บหลังคืออะไร
+                                    </p>
+                                </div>
+                                <button onclick="toggleExpAnswer(2)" id="btn-exp-2" class="self-end md:self-center shrink-0 px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-heading font-semibold transition">
+                                    ดูแนวคำตอบ
+                                </button>
+                            </div>
+                            <div id="ans-exp-2" class="hidden mt-4 pt-4 border-t border-slate-100 bg-emerald-50/70 rounded-xl p-4 text-slate-800">
+                                <div class="font-heading font-bold text-emerald-800 text-sm mb-1"><i class="fa-solid fa-circle-check mr-1.5"></i>แนวคำตอบ:</div>
+                                <p class="text-sm sm:text-base leading-relaxed">
+                                    จากผลรวมปริมาตร <span class="math font-semibold"><i>A</i><sup>2</sup>(<i>A</i> − <i>B</i>) + <i>AB</i>(<i>A</i> − <i>B</i>) + <i>B</i><sup>2</sup>(<i>A</i> − <i>B</i>)</span> เมื่อดึงตัวร่วม <span class="math font-semibold">(<i>A</i> − <i>B</i>)</span> ออกมา พจน์ที่เหลือในวงเล็บหลังคือ <span class="math font-bold text-indigo-900">(<i>A</i><sup>2</sup> + <i>AB</i> + <i>B</i><sup>2</sup>)</span> นั่นเอง
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Q3 -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div class="flex items-start gap-3.5">
+                                    <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-heading font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                    <p class="text-slate-800 font-medium text-base sm:text-lg leading-relaxed">
+                                        สังเกตเครื่องหมายของพจน์กลาง (<span class="math font-bold text-rose-700"><i>AB</i></span>) ในวงเล็บหลังของสูตร <span class="math font-bold text-indigo-800"><i>A</i><sup>3</sup> + <i>B</i><sup>3</sup></span> และ <span class="math font-bold text-violet-800"><i>A</i><sup>3</sup> − <i>B</i><sup>3</sup></span> มีความสัมพันธ์กับเครื่องหมายโจทย์อย่างไร
+                                    </p>
+                                </div>
+                                <button onclick="toggleExpAnswer(3)" id="btn-exp-3" class="self-end md:self-center shrink-0 px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-heading font-semibold transition">
+                                    ดูแนวคำตอบ
+                                </button>
+                            </div>
+                            <div id="ans-exp-3" class="hidden mt-4 pt-4 border-t border-slate-100 bg-emerald-50/70 rounded-xl p-4 text-slate-800">
+                                <div class="font-heading font-bold text-emerald-800 text-sm mb-1"><i class="fa-solid fa-circle-check mr-1.5"></i>แนวคำตอบ:</div>
+                                <p class="text-sm sm:text-base leading-relaxed">
+                                    เครื่องหมายของพจน์กลาง <span class="math font-semibold"><i>AB</i></span> จะ <strong>ตรงข้ามกับเครื่องหมายของโจทย์เสมอ</strong> กล่าวคือ หากโจทย์เป็นผลบวก (<span class="math">+</span>) พจน์กลางจะเป็นลบ (<span class="math">−<i>AB</i></span>) และหากโจทย์เป็นผลต่าง (<span class="math">−</span>) พจน์กลางจะเป็นบวก (<span class="math">+<i>AB</i></span>) เพื่อช่วยหักล้างพจน์ดีกรีสองและพจน์ดีกรีหนึ่งให้หมดไปเมื่อคูณกระจายกลับ
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Q4 -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div class="flex items-start gap-3.5">
+                                    <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-heading font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+                                    <p class="text-slate-800 font-medium text-base sm:text-lg leading-relaxed">
+                                        เหตุใดพจน์ในวงเล็บหลัง <span class="math font-bold text-indigo-800">(<i>A</i><sup>2</sup> − <i>AB</i> + <i>B</i><sup>2</sup>)</span> จึงไม่สามารถแยกตัวประกอบต่อเป็นสองวงเล็บในระบบจำนวนจริงได้
+                                    </p>
+                                </div>
+                                <button onclick="toggleExpAnswer(4)" id="btn-exp-4" class="self-end md:self-center shrink-0 px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-heading font-semibold transition">
+                                    ดูแนวคำตอบ
+                                </button>
+                            </div>
+                            <div id="ans-exp-4" class="hidden mt-4 pt-4 border-t border-slate-100 bg-emerald-50/70 rounded-xl p-4 text-slate-800">
+                                <div class="font-heading font-bold text-emerald-800 text-sm mb-1"><i class="fa-solid fa-circle-check mr-1.5"></i>แนวคำตอบ:</div>
+                                <p class="text-sm sm:text-base leading-relaxed">
+                                    เมื่อพิจารณาเป็นพหุนามดีกรีสองในตัวแปร <span class="math"><i>A</i></span> จะมีค่าดิสคริมิแนนต์ (Discriminant) เท่ากับ <span class="math font-semibold">(−<i>B</i>)<sup>2</sup> − 4(1)(<i>B</i><sup>2</sup>) = <i>B</i><sup>2</sup> − 4<i>B</i><sup>2</sup> = −3<i>B</i><sup>2</sup></span> ซึ่งมีค่าน้อยกว่าศูนย์ (<span class="math">−3<i>B</i><sup>2</sup> &lt; 0</span>) เสมอเมื่อ <span class="math"><i>B</i> ≠ 0</span> จึงไม่มีรากที่เป็นจำนวนจริง และไม่สามารถแยกเป็นสองวงเล็บในระบบจำนวนจริงได้อีก
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Q5 -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div class="flex items-start gap-3.5">
+                                    <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-heading font-bold flex items-center justify-center shrink-0 mt-0.5">5</span>
+                                    <p class="text-slate-800 font-medium text-base sm:text-lg leading-relaxed">
+                                        หากพจน์หน้าคือ <span class="math font-bold text-indigo-800">8<i>x</i><sup>3</sup></span> ในโมเดลจะต้องกำหนดค่า <span class="math font-bold text-violet-800"><i>A</i></span> เท่ากับเท่าใด
+                                    </p>
+                                </div>
+                                <button onclick="toggleExpAnswer(5)" id="btn-exp-5" class="self-end md:self-center shrink-0 px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-heading font-semibold transition">
+                                    ดูแนวคำตอบ
+                                </button>
+                            </div>
+                            <div id="ans-exp-5" class="hidden mt-4 pt-4 border-t border-slate-100 bg-emerald-50/70 rounded-xl p-4 text-slate-800">
+                                <div class="font-heading font-bold text-emerald-800 text-sm mb-1"><i class="fa-solid fa-circle-check mr-1.5"></i>แนวคำตอบ:</div>
+                                <p class="text-sm sm:text-base leading-relaxed">
+                                    ต้องกำหนดค่า <span class="math font-bold text-indigo-900"><i>A</i> = 2<i>x</i></span> เพราะ <span class="math font-semibold">(2<i>x</i>)<sup>3</sup> = 2<sup>3</sup> · <i>x</i><sup>3</sup> = 8<i>x</i><sup>3</sup></span> (นักเรียนมักลืมถอดรากที่สามของสัมประสิทธิ์หน้าตัวแปร ต้องระวังเปลี่ยนเลข <span class="math">8</span> เป็น <span class="math">2</span> ด้วยเสมอ)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: คำถามสรุป (5 ข้อ) -->
+        <section id="sec-quiz" class="scroll-mt-16">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-800 space-y-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-300 text-xs font-bold mb-2">
+                                <i class="fa-solid fa-pen-to-square"></i> ส่วนที่ 5
+                            </div>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-white">คำถามสรุปตรวจสอบความเข้าใจ (5 ข้อ)</h2>
+                            <p class="text-slate-400 text-sm sm:text-base mt-1">
+                                เลือกคำตอบที่ถูกต้องที่สุดในแต่ละข้อ พร้อมดูเฉลยแสดงวิธีทำทีละขั้นตอน
+                            </p>
+                        </div>
+                        <div class="bg-slate-800/90 border border-slate-700 rounded-2xl px-5 py-3 flex items-center gap-4 self-start md:self-auto">
+                            <div>
+                                <div class="text-xs text-slate-400">คะแนนแบบทดสอบ</div>
+                                <div class="font-heading font-bold text-2xl text-emerald-400">
+                                    <span id="quiz-score">0</span> <span class="text-base text-slate-400">/ 5</span>
+                                </div>
+                            </div>
+                            <button onclick="resetSummaryQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-slate-200 transition">
+                                ทำใหม่
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="quiz-container" class="space-y-5">
+                        <!-- Rendered dynamically via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-white">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-violet-600"></span>
+                <span class="font-heading font-semibold text-slate-700">แผนที่ 3: การแยกตัวประกอบพหุนามที่เป็นผลบวกและผลต่างของกำลังสาม (A³ ± B³)</span>
+            </div>
+            <div>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • พหุนามและการแยกตัวประกอบ</div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        /* =========================================================================
+           1. 3D CUBE DISSECTION ENGINE (Custom Isometric / Perspective 3D Renderer)
+           ========================================================================= */
+        const cubeState = {
+            A: 5,
+            B: 2,
+            explode: 0, // 0 to 1
+            yaw: -0.62, // horizontal rotation radians
+            pitch: 0.46, // vertical tilt radians
+            isDragging: false,
+            lastX: 0,
+            lastY: 0,
+            animFrame: null
+        };
+
+        const canvas = document.getElementById('cube-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            if (!wrapper) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = wrapper.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            canvas.style.width = rect.width + 'px';
+            canvas.style.height = rect.height + 'px';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            render3D();
+        }
+
+        // 3D Projection Helper (Orthographic + subtle perspective)
+        function project3D(x, y, z, scale, cx, cy) {
+            // Rotate around Y (yaw)
+            const cosY = Math.cos(cubeState.yaw);
+            const sinY = Math.sin(cubeState.yaw);
+            const x1 = x * cosY - z * sinY;
+            const z1 = x * sinY + z * cosY;
+
+            // Rotate around X (pitch)
+            const cosX = Math.cos(cubeState.pitch);
+            const sinX = Math.sin(cubeState.pitch);
+            const y2 = y * cosX - z1 * sinX;
+            const z2 = y * sinX + z1 * cosX;
+
+            const fov = 900;
+            const persp = fov / (fov + z2 * scale * 0.35);
+
+            return {
+                x: cx + x1 * scale * persp,
+                y: cy - y2 * scale * persp,
+                z: z2
+            };
+        }
+
+        // Draw a 3D Rectangular Prism (Box) with shaded faces & crisp edges
+        function drawBox3D(box, scale, cx, cy) {
+            const { x0, y0, z0, dx, dy, dz, colors, dashed, label } = box;
+            // 8 vertices
+            const v = [
+                { x: x0,      y: y0,      z: z0 },      // 0: bottom-back-left
+                { x: x0 + dx, y: y0,      z: z0 },      // 1: bottom-back-right
+                { x: x0 + dx, y: y0,      z: z0 + dz }, // 2: bottom-front-right
+                { x: x0,      y: y0,      z: z0 + dz }, // 3: bottom-front-left
+                { x: x0,      y: y0 + dy, z: z0 },      // 4: top-back-left
+                { x: x0 + dx, y: y0 + dy, z: z0 },      // 5: top-back-right
+                { x: x0 + dx, y: y0 + dy, z: z0 + dz }, // 6: top-front-right
+                { x: x0,      y: y0 + dy, z: z0 + dz }  // 7: top-front-left
+            ];
+
+            const p = v.map(pt => project3D(pt.x, pt.y, pt.z, scale, cx, cy));
+
+            const faces = [
+                { idx: [4, 5, 6, 7], color: colors.top },    // Top (+Y)
+                { idx: [0, 3, 2, 1], color: colors.bottom }, // Bottom (-Y)
+                { idx: [3, 2, 6, 7], color: colors.front },  // Front (+Z)
+                { idx: [1, 0, 4, 5], color: colors.back },   // Back (-Z)
+                { idx: [2, 1, 5, 6], color: colors.right },  // Right (+X)
+                { idx: [0, 3, 7, 4], color: colors.left }    // Left (-X)
+            ];
+
+            // Sort faces back-to-front by average Z
+            faces.forEach(f => {
+                f.avgZ = f.idx.reduce((acc, i) => acc + p[i].z, 0) / 4;
+            });
+            faces.sort((a, b) => b.avgZ - a.avgZ);
+
+            faces.forEach(f => {
+                ctx.beginPath();
+                ctx.moveTo(p[f.idx[0]].x, p[f.idx[0]].y);
+                for (let k = 1; k < 4; k++) {
+                    ctx.lineTo(p[f.idx[k]].x, p[f.idx[k]].y);
+                }
+                ctx.closePath();
+
+                ctx.fillStyle = f.color;
+                ctx.fill();
+
+                ctx.save();
+                if (dashed) {
+                    ctx.setLineDash([5, 4]);
+                    ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)';
+                    ctx.lineWidth = 1.4;
+                } else {
+                    ctx.strokeStyle = 'rgba(15, 23, 42, 0.72)';
+                    ctx.lineWidth = 1.35;
+                }
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // Center label when exploded
+            if (label && cubeState.explode > 0.35) {
+                const center = project3D(x0 + dx / 2, y0 + dy / 2, z0 + dz / 2, scale, cx, cy);
+                ctx.save();
+                ctx.font = 'bold 12px "Prompt", sans-serif';
+                const textWidth = ctx.measureText(label).width;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+                ctx.beginPath();
+                ctx.roundRect(center.x - textWidth / 2 - 7, center.y - 10, textWidth + 14, 20, 6);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, center.x, center.y);
+                ctx.restore();
+            }
+        }
+
+        function render3D() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            if (!wrapper) return;
+            const w = wrapper.clientWidth;
+            const h = wrapper.clientHeight;
+            ctx.clearRect(0, 0, w, h);
+
+            const A = cubeState.A;
+            const B = cubeState.B;
+            const diff = A - B;
+            const exp = cubeState.explode;
+
+            // Center coordinates around origin (-A/2 to +A/2)
+            const half = A / 2;
+            const baseScale = Math.min(w, h) / (A * 2.15);
+            const cx = w / 2;
+            const cy = h / 2 + 12;
+
+            const gap = exp * (A * 0.42);
+            const showB3 = document.getElementById('toggle-b3').checked;
+
+            // Define the 3 dissected pieces + optional cutout B^3
+            // Coordinate system: X: [0..A], Y (height): [0..A], Z (depth): [0..A]
+            // Cutout B^3 is located at top-front-right corner: X in [A-B, A], Y in [A-B, A], Z in [A-B, A]
+            const pieces = [
+                // Piece 1 (Bottom Base Slab): A x (A - B) x A
+                {
+                    x0: -half,
+                    y0: -half - gap * 0.75,
+                    z0: -half,
+                    dx: A,
+                    dy: diff,
+                    dz: A,
+                    label: `A²(A−B) = ${A * A * diff}`,
+                    colors: {
+                        top: '#6366f1',
+                        bottom: '#312e81',
+                        front: '#4f46e5',
+                        back: '#3730a3',
+                        right: '#4338ca',
+                        left: '#5b54e8'
+                    }
+                },
+                // Piece 2 (Back Wall): A x B x (A - B) sitting on top-back
+                {
+                    x0: -half,
+                    y0: -half + diff + gap * 0.25,
+                    z0: -half - gap * 0.85,
+                    dx: A,
+                    dy: B,
+                    dz: diff,
+                    label: `AB(A−B) = ${A * B * diff}`,
+                    colors: {
+                        top: '#34d399',
+                        bottom: '#065f46',
+                        front: '#10b981',
+                        back: '#047857',
+                        right: '#059669',
+                        left: '#2bb888'
+                    }
+                },
+                // Piece 3 (Left Pillar): (A - B) x B x B sitting on top-front-left
+                {
+                    x0: -half - gap * 0.85,
+                    y0: -half + diff + gap * 0.25,
+                    z0: -half + diff + gap * 0.25,
+                    dx: diff,
+                    dy: B,
+                    dz: B,
+                    label: `B²(A−B) = ${B * B * diff}`,
+                    colors: {
+                        top: '#fcd34d',
+                        bottom: '#92400e',
+                        front: '#fbbf24',
+                        back: '#b45309',
+                        right: '#f59e0b',
+                        left: '#eab308'
+                    }
+                }
+            ];
+
+            if (showB3) {
+                pieces.push({
+                    x0: -half + diff + gap * 0.95,
+                    y0: -half + diff + gap * 0.95,
+                    z0: -half + diff + gap * 0.95,
+                    dx: B,
+                    dy: B,
+                    dz: B,
+                    dashed: true,
+                    label: `ตัดออก B³ = ${B * B * B}`,
+                    colors: {
+                        top: 'rgba(244, 63, 94, 0.22)',
+                        bottom: 'rgba(244, 63, 94, 0.14)',
+                        front: 'rgba(244, 63, 94, 0.18)',
+                        back: 'rgba(244, 63, 94, 0.14)',
+                        right: 'rgba(244, 63, 94, 0.16)',
+                        left: 'rgba(244, 63, 94, 0.16)'
+                    }
+                });
+            }
+
+            // Sort boxes back-to-front using center depth in camera space
+            pieces.forEach(box => {
+                const c = project3D(box.x0 + box.dx / 2, box.y0 + box.dy / 2, box.z0 + box.dz / 2, baseScale, cx, cy);
+                box.centerZ = c.z;
+            });
+            pieces.sort((a, b) => b.centerZ - a.centerZ);
+
+            pieces.forEach(box => drawBox3D(box, baseScale, cx, cy));
+        }
+
+        function updateCubeParams() {
+            const sliderA = document.getElementById('slider-A');
+            const sliderB = document.getElementById('slider-B');
+            let A = parseInt(sliderA.value, 10);
+            sliderB.max = A - 1;
+            let B = parseInt(sliderB.value, 10);
+            if (B >= A) {
+                B = A - 1;
+                sliderB.value = B;
+            }
+
+            cubeState.A = A;
+            cubeState.B = B;
+            const diff = A - B;
+
+            document.getElementById('val-A').textContent = `${A} หน่วย`;
+            document.getElementById('val-B').textContent = `${B} หน่วย`;
+
+            const p1 = A * A * diff;
+            const p2 = A * B * diff;
+            const p3 = B * B * diff;
+            const total = A * A * A - B * B * B;
+
+            document.getElementById('piece1-vol').innerHTML = `<i>A</i><sup>2</sup>(<i>A</i> − <i>B</i>) = ${p1}`;
+            document.getElementById('piece2-vol').innerHTML = `<i>AB</i>(<i>A</i> − <i>B</i>) = ${p2}`;
+            document.getElementById('piece3-vol').innerHTML = `<i>B</i><sup>2</sup>(<i>A</i> − <i>B</i>) = ${p3}`;
+            document.getElementById('numeric-proof-badge').innerHTML = `${A}<sup>3</sup> − ${B}<sup>3</sup> = ${total}`;
+            document.getElementById('final-numeric-eq').innerHTML = `(${A} − ${B})(${A}<sup>2</sup> + ${A}(${B}) + ${B}<sup>2</sup>) = ${diff} × ${A * A + A * B + B * B} = ${total}`;
+
+            render3D();
+        }
+
+        function updateExplodeSlider() {
+            const val = parseInt(document.getElementById('slider-explode').value, 10);
+            cubeState.explode = val / 100;
+            document.getElementById('val-explode').textContent = `${val}%`;
+            render3D();
+        }
+
+        function animateExplode(targetPercent) {
+            if (cubeState.animFrame) cancelAnimationFrame(cubeState.animFrame);
+            const slider = document.getElementById('slider-explode');
+            function step() {
+                const current = parseFloat(slider.value);
+                const delta = targetPercent - current;
+                if (Math.abs(delta) < 1) {
+                    slider.value = targetPercent;
+                    updateExplodeSlider();
+                    return;
+                }
+                slider.value = current + delta * 0.16;
+                updateExplodeSlider();
+                cubeState.animFrame = requestAnimationFrame(step);
+            }
+            step();
+        }
+
+        function resetCamera3D() {
+            cubeState.yaw = -0.62;
+            cubeState.pitch = 0.46;
+            render3D();
+        }
+
+        function trigger3DActionAndScroll() {
+            switchModelMode('3d');
+            document.getElementById('sec-model').scrollIntoView({ behavior: 'smooth' });
+            setTimeout(() => animateExplode(100), 350);
+        }
+
+        // Pointer / Touch rotation events on Canvas
+        canvas.addEventListener('pointerdown', (e) => {
+            cubeState.isDragging = true;
+            cubeState.lastX = e.clientX;
+            cubeState.lastY = e.clientY;
+            canvas.setPointerCapture(e.pointerId);
+        });
+        canvas.addEventListener('pointermove', (e) => {
+            if (!cubeState.isDragging) return;
+            const dx = e.clientX - cubeState.lastX;
+            const dy = e.clientY - cubeState.lastY;
+            cubeState.lastX = e.clientX;
+            cubeState.lastY = e.clientY;
+            cubeState.yaw += dx * 0.012;
+            cubeState.pitch = Math.max(-1.2, Math.min(1.2, cubeState.pitch + dy * 0.012));
+            render3D();
+        });
+        canvas.addEventListener('pointerup', () => { cubeState.isDragging = false; });
+        canvas.addEventListener('pointercancel', () => { cubeState.isDragging = false; });
+
+        /* =========================================================================
+           2. FORMULA BUILDER LOGIC (SUM & DIFFERENCE OF CUBES)
+           ========================================================================= */
+        function setBuilderPreset(termA, sign, termB) {
+            document.getElementById('input-term-A').value = termA;
+            document.getElementById('input-sign').value = sign;
+            document.getElementById('input-term-B').value = termB;
+            updateFormulaBuilder();
+        }
+
+        function formatTermPower2(term) {
+            const clean = term.trim();
+            if (/^\d+$/.test(clean)) return `${Math.pow(parseInt(clean, 10), 2)}`;
+            if (/^[a-zA-Z]$/.test(clean)) return `<i>${clean}</i><sup>2</sup>`;
+            const match = clean.match(/^(\d+)([a-zA-Z])$/);
+            if (match) {
+                const coeff = Math.pow(parseInt(match[1], 10), 2);
+                return `${coeff}<i>${match[2]}</i><sup>2</sup>`;
+            }
+            return `${clean}<sup>2</sup>`;
+        }
+
+        function formatTermPower3(term) {
+            const clean = term.trim();
+            if (/^\d+$/.test(clean)) return `${Math.pow(parseInt(clean, 10), 3)}`;
+            if (/^[a-zA-Z]$/.test(clean)) return `<i>${clean}</i><sup>3</sup>`;
+            const match = clean.match(/^(\d+)([a-zA-Z])$/);
+            if (match) {
+                const coeff = Math.pow(parseInt(match[1], 10), 3);
+                return `${coeff}<i>${match[2]}</i><sup>3</sup>`;
+            }
+            return `${clean}<sup>3</sup>`;
+        }
+
+        function formatProductAB(termA, termB) {
+            const a = termA.trim();
+            const b = termB.trim();
+            if (/^\d+$/.test(a) && /^\d+$/.test(b)) return `${parseInt(a, 10) * parseInt(b, 10)}`;
+            if (/^\d+$/.test(b) && !a.startsWith('(')) return `${b}${a}`;
+            if (/^\d+$/.test(a) && !b.startsWith('(')) return `${a}${b}`;
+            return `${a} · ${b}`;
+        }
+
+        function updateFormulaBuilder() {
+            const rawA = document.getElementById('input-term-A').value.trim() || 'A';
+            const sign = document.getElementById('input-sign').value;
+            const rawB = document.getElementById('input-term-B').value.trim() || 'B';
+
+            const oppSign = sign === '+' ? '−' : '+';
+            const cubeA = formatTermPower3(rawA);
+            const cubeB = formatTermPower3(rawB);
+            const sqA = formatTermPower2(rawA);
+            const sqB = formatTermPower2(rawB);
+            const prodAB = formatProductAB(rawA, rawB);
+
+            const output = document.getElementById('builder-output');
+            output.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-300">
+                            ขั้นตอนการกระจายสูตรตามรหัส "เหมือน - ตรงข้าม - บวกเสมอ"
+                        </span>
+                        <span class="text-xs text-slate-400">
+                            พจน์หน้า <span class="math text-white"><i>A</i> = ${rawA}</span> &nbsp;|&nbsp; พจน์หลัง <span class="math text-white"><i>B</i> = ${rawB}</span>
+                        </span>
+                    </div>
+
+                    <div class="space-y-2.5 text-sm sm:text-base">
+                        <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700">
+                            <span class="text-xs text-slate-400 block mb-1">ขั้นที่ 1: จัดรูปกำลังสามของพจน์หน้าและพจน์หลัง</span>
+                            <div class="math-block font-bold text-slate-100">
+                                ${cubeA} ${sign} ${cubeB} = (${rawA})<sup>3</sup> ${sign} (${rawB})<sup>3</sup>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700">
+                            <span class="text-xs text-slate-400 block mb-1">ขั้นที่ 2: แทนค่าลงในสูตร <span class="math text-xs text-indigo-300">(<i>A</i> ${sign} <i>B</i>)(<i>A</i><sup>2</sup> ${oppSign} <i>AB</i> + <i>B</i><sup>2</sup>)</span></span>
+                            <div class="math-block font-bold text-indigo-200">
+                                = [${rawA} <span class="px-1.5 rounded bg-indigo-600 text-white">${sign}</span> ${rawB}][(${rawA})<sup>2</sup> <span class="px-1.5 rounded bg-rose-600 text-white">${oppSign}</span> (${rawA})(${rawB}) <span class="px-1.5 rounded bg-emerald-600 text-white">+</span> (${rawB})<sup>2</sup>]
+                            </div>
+                        </div>
+
+                        <div class="bg-emerald-950/80 rounded-xl p-4 border-2 border-emerald-500/70">
+                            <span class="text-xs font-bold text-emerald-300 block mb-1">ขั้นที่ 3: คำนวณกำลังสองและผลคูณให้เรียบร้อย (คำตอบสุดท้าย)</span>
+                            <div class="math-block text-lg sm:text-2xl font-bold text-white">
+                                = (${rawA} ${sign} ${rawB})(${sqA} ${oppSign} ${prodAB} + ${sqB})
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function switchModelMode(mode) {
+            const tab3d = document.getElementById('tab-3d');
+            const tabBuilder = document.getElementById('tab-builder');
+            const panel3d = document.getElementById('panel-3d');
+            const panelBuilder = document.getElementById('panel-builder');
+
+            if (mode === '3d') {
+                tab3d.className = "px-4 py-2.5 rounded-xl text-sm font-heading font-semibold transition flex items-center gap-2 bg-indigo-500 text-white shadow";
+                tabBuilder.className = "px-4 py-2.5 rounded-xl text-sm font-heading font-semibold transition flex items-center gap-2 text-slate-300 hover:text-white";
+                panel3d.classList.remove('hidden');
+                panelBuilder.classList.add('hidden');
+                setTimeout(resizeCanvas, 20);
+            } else {
+                tabBuilder.className = "px-4 py-2.5 rounded-xl text-sm font-heading font-semibold transition flex items-center gap-2 bg-indigo-500 text-white shadow";
+                tab3d.className = "px-4 py-2.5 rounded-xl text-sm font-heading font-semibold transition flex items-center gap-2 text-slate-300 hover:text-white";
+                panelBuilder.classList.remove('hidden');
+                panel3d.classList.add('hidden');
+                updateFormulaBuilder();
+            }
+        }
+
+        /* =========================================================================
+           3. SECTION 4: EXPERIMENTAL QUESTIONS TOGGLE
+           ========================================================================= */
+        let allExpOpen = false;
+        function toggleExpAnswer(num) {
+            const panel = document.getElementById(`ans-exp-${num}`);
+            const btn = document.getElementById(`btn-exp-${num}`);
+            const isHidden = panel.classList.contains('hidden');
+            if (isHidden) {
+                panel.classList.remove('hidden');
+                panel.classList.add('animate-reveal');
+                btn.textContent = 'ซ่อนคำตอบ';
+                btn.classList.replace('bg-indigo-50', 'bg-slate-200');
+                btn.classList.replace('text-indigo-700', 'text-slate-700');
+            } else {
+                panel.classList.add('hidden');
+                btn.textContent = 'ดูแนวคำตอบ';
+                btn.classList.replace('bg-slate-200', 'bg-indigo-50');
+                btn.classList.replace('text-slate-700', 'text-indigo-700');
+            }
+        }
+
+        function toggleAllExpAnswers() {
+            allExpOpen = !allExpOpen;
+            for (let i = 1; i <= 5; i++) {
+                const panel = document.getElementById(`ans-exp-${i}`);
+                const btn = document.getElementById(`btn-exp-${i}`);
+                if (allExpOpen) {
+                    panel.classList.remove('hidden');
+                    btn.textContent = 'ซ่อนคำตอบ';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.textContent = 'ดูแนวคำตอบ';
+                }
+            }
+        }
+
+        /* =========================================================================
+           4. SECTION 5: SUMMARY QUIZ (5 QUESTIONS)
+           ========================================================================= */
+        const summaryQuizItems = [
+            {
+                q: `จงแยกตัวประกอบของ <span class="math font-bold text-amber-300"><i>x</i><sup>3</sup> + 27</span>`,
+                options: [
+                    `(<i>x</i> + 3)(<i>x</i><sup>2</sup> − 3<i>x</i> + 9)`,
+                    `(<i>x</i> + 3)(<i>x</i><sup>2</sup> + 3<i>x</i> + 9)`,
+                    `(<i>x</i> − 3)(<i>x</i><sup>2</sup> + 3<i>x</i> + 9)`,
+                    `(<i>x</i> + 3)(<i>x</i><sup>2</sup> − 6<i>x</i> + 9)`
+                ],
+                correct: 0,
+                steps: `
+                    จัดรูปผลบวกของกำลังสาม: <span class="math"><i>x</i><sup>3</sup> + 27 = <i>x</i><sup>3</sup> + 3<sup>3</sup></span> (โดย <span class="math"><i>A</i> = <i>x</i>, <i>B</i> = 3</span>)<br>
+                    ใช้หลัก <strong>"เหมือน - ตรงข้าม - บวกเสมอ"</strong>: <span class="math font-bold text-white">(<i>x</i> + 3)(<i>x</i><sup>2</sup> − 3<i>x</i> + 9)</span>
+                `
+            },
+            {
+                q: `จงแยกตัวประกอบของ <span class="math font-bold text-amber-300"><i>x</i><sup>3</sup> − 64</span>`,
+                options: [
+                    `(<i>x</i> − 4)(<i>x</i><sup>2</sup> + 4<i>x</i> + 16)`,
+                    `(<i>x</i> − 4)(<i>x</i><sup>2</sup> − 4<i>x</i> + 16)`,
+                    `(<i>x</i> + 4)(<i>x</i><sup>2</sup> − 4<i>x</i> + 16)`,
+                    `(<i>x</i> − 4)(<i>x</i><sup>2</sup> + 8<i>x</i> + 16)`
+                ],
+                correct: 0,
+                steps: `
+                    จัดรูปผลต่างของกำลังสาม: <span class="math"><i>x</i><sup>3</sup> − 64 = <i>x</i><sup>3</sup> − 4<sup>3</sup></span> (โดย <span class="math"><i>A</i> = <i>x</i>, <i>B</i> = 4</span>)<br>
+                    ใช้สูตรผลต่างกำลังสาม: <span class="math font-bold text-white">(<i>x</i> − 4)(<i>x</i><sup>2</sup> + 4<i>x</i> + 16)</span>
+                `
+            },
+            {
+                q: `จงแยกตัวประกอบของ <span class="math font-bold text-amber-300">8<i>x</i><sup>3</sup> − 1</span>`,
+                options: [
+                    `(2<i>x</i> − 1)(4<i>x</i><sup>2</sup> + 2<i>x</i> + 1)`,
+                    `(2<i>x</i> − 1)(2<i>x</i><sup>2</sup> + 2<i>x</i> + 1)`,
+                    `(2<i>x</i> − 1)(4<i>x</i><sup>2</sup> − 2<i>x</i> + 1)`,
+                    `(8<i>x</i> − 1)(<i>x</i><sup>2</sup> + <i>x</i> + 1)`
+                ],
+                correct: 0,
+                steps: `
+                    จัดรูปกำลังสาม: <span class="math">8<i>x</i><sup>3</sup> − 1 = (2<i>x</i>)<sup>3</sup> − 1<sup>3</sup></span> (โดย <span class="math"><i>A</i> = 2<i>x</i>, <i>B</i> = 1</span>)<br>
+                    แทนสูตร: <span class="math">(2<i>x</i> − 1)[(2<i>x</i>)<sup>2</sup> + (2<i>x</i>)(1) + 1<sup>2</sup>] =</span> <span class="math font-bold text-white">(2<i>x</i> − 1)(4<i>x</i><sup>2</sup> + 2<i>x</i> + 1)</span>
+                `
+            },
+            {
+                q: `จงแยกตัวประกอบของ <span class="math font-bold text-amber-300">27<i>x</i><sup>3</sup> + 125<i>y</i><sup>3</sup></span>`,
+                options: [
+                    `(3<i>x</i> + 5<i>y</i>)(9<i>x</i><sup>2</sup> − 15<i>xy</i> + 25<i>y</i><sup>2</sup>)`,
+                    `(3<i>x</i> + 5<i>y</i>)(9<i>x</i><sup>2</sup> + 15<i>xy</i> + 25<i>y</i><sup>2</sup>)`,
+                    `(3<i>x</i> + 5<i>y</i>)(3<i>x</i><sup>2</sup> − 15<i>xy</i> + 5<i>y</i><sup>2</sup>)`,
+                    `(3<i>x</i> − 5<i>y</i>)(9<i>x</i><sup>2</sup> + 15<i>xy</i> + 25<i>y</i><sup>2</sup>)`
+                ],
+                correct: 0,
+                steps: `
+                    จัดรูปกำลังสาม: <span class="math">27<i>x</i><sup>3</sup> + 125<i>y</i><sup>3</sup> = (3<i>x</i>)<sup>3</sup> + (5<i>y</i>)<sup>3</sup></span> (โดย <span class="math"><i>A</i> = 3<i>x</i>, <i>B</i> = 5<i>y</i></span>)<br>
+                    แทนสูตรผลบวกกำลังสาม: <span class="math font-bold text-white">(3<i>x</i> + 5<i>y</i>)(9<i>x</i><sup>2</sup> − 15<i>xy</i> + 25<i>y</i><sup>2</sup>)</span>
+                `
+            },
+            {
+                q: `จงแยกตัวประกอบของ <span class="math font-bold text-amber-300">(<i>x</i> + 1)<sup>3</sup> − 8</span>`,
+                options: [
+                    `(<i>x</i> − 1)(<i>x</i><sup>2</sup> + 4<i>x</i> + 7)`,
+                    `(<i>x</i> − 1)(<i>x</i><sup>2</sup> + 2<i>x</i> + 5)`,
+                    `(<i>x</i> + 3)(<i>x</i><sup>2</sup> + 4<i>x</i> + 7)`,
+                    `(<i>x</i> − 7)(<i>x</i><sup>2</sup> + 4<i>x</i> + 7)`
+                ],
+                correct: 0,
+                steps: `
+                    มองให้ <span class="math"><i>A</i> = (<i>x</i> + 1)</span> และ <span class="math"><i>B</i> = 2</span> จะได้ <span class="math">(<i>x</i> + 1)<sup>3</sup> − 2<sup>3</sup></span><br>
+                    • วงเล็บหน้า: <span class="math">(<i>x</i> + 1) − 2 = <i>x</i> − 1</span><br>
+                    • วงเล็บหลัง: <span class="math">(<i>x</i> + 1)<sup>2</sup> + (<i>x</i> + 1)(2) + 2<sup>2</sup> = (<i>x</i><sup>2</sup> + 2<i>x</i> + 1) + (2<i>x</i> + 2) + 4 = <i>x</i><sup>2</sup> + 4<i>x</i> + 7</span><br>
+                    ดังนั้นคำตอบคือ <span class="math font-bold text-white">(<i>x</i> − 1)(<i>x</i><sup>2</sup> + 4<i>x</i> + 7)</span>
+                `
+            }
+        ];
+
+        let userQuizAnswers = new Array(summaryQuizItems.length).fill(null);
+
+        function renderSummaryQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = summaryQuizItems.map((item, qIdx) => {
+                const chosen = userQuizAnswers[qIdx];
+                const answered = chosen !== null;
+                const correct = chosen === item.correct;
+
+                return `
+                    <div class="bg-slate-800/75 border ${answered ? (correct ? 'border-emerald-500/60' : 'border-rose-500/60') : 'border-slate-700'} rounded-2xl p-5 space-y-4 transition">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-violet-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">${qIdx + 1}</span>
+                            <div class="text-base sm:text-lg font-medium text-slate-100 leading-relaxed">${item.q}</div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:pl-10">
+                            ${item.options.map((opt, optIdx) => {
+                                let style = "bg-slate-900/90 hover:bg-slate-700 border-slate-700 text-slate-200";
+                                let icon = "";
+                                if (answered) {
+                                    if (optIdx === item.correct) {
+                                        style = "bg-emerald-950 border-emerald-500 text-emerald-200 font-bold";
+                                        icon = `<i class="fa-solid fa-circle-check text-emerald-400 ml-2"></i>`;
+                                    } else if (optIdx === chosen) {
+                                        style = "bg-rose-950 border-rose-500 text-rose-200";
+                                        icon = `<i class="fa-solid fa-circle-xmark text-rose-400 ml-2"></i>`;
+                                    } else {
+                                        style = "bg-slate-900/40 border-slate-800 text-slate-500";
+                                    }
+                                }
+                                return `
+                                    <button type="button" ${answered ? 'disabled' : ''} onclick="selectQuizAnswer(${qIdx}, ${optIdx})"
+                                        class="px-4 py-3 rounded-xl border text-center math text-base sm:text-lg transition flex items-center justify-center ${style}">
+                                        <span>${opt}</span>${icon}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${answered ? `
+                            <div class="sm:ml-10 rounded-xl p-4 text-sm leading-relaxed animate-reveal ${correct ? 'bg-emerald-950/60 border border-emerald-700/50 text-emerald-200' : 'bg-rose-950/60 border border-rose-700/50 text-rose-200'}">
+                                <div class="font-heading font-bold mb-1">${correct ? 'ถูกต้อง! วิธีทำทีละขั้นตอน:' : 'ยังไม่ถูกต้อง ลองดูวิธีทำทีละขั้นตอน:'}</div>
+                                <div>${item.steps}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            const score = userQuizAnswers.reduce((sum, ans, idx) => sum + (ans === summaryQuizItems[idx].correct ? 1 : 0), 0);
+            document.getElementById('quiz-score').textContent = score;
+        }
+
+        function selectQuizAnswer(qIdx, optIdx) {
+            if (userQuizAnswers[qIdx] !== null) return;
+            userQuizAnswers[qIdx] = optIdx;
+            renderSummaryQuiz();
+        }
+
+        function resetSummaryQuiz() {
+            userQuizAnswers = new Array(summaryQuizItems.length).fill(null);
+            renderSummaryQuiz();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function() {
+            resizeCanvas();
+            updateCubeParams();
+            updateFormulaBuilder();
+            renderSummaryQuiz();
+        };
+    </script>
+</body>
+</html>

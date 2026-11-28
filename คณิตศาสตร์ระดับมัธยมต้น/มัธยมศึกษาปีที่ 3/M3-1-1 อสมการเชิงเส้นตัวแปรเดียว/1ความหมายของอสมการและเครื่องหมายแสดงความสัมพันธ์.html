@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 1: ความหมายของอสมการและเครื่องหมายแสดงความสัมพันธ์</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Sarabun สำหรับภาษาไทยที่สวยงามและคมชัด -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- KaTeX สำหรับแสดงผลสมการและสัญลักษณ์คณิตศาสตร์อย่างแม่นยำ -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        body: ['Sarabun', 'Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .math-expr {
+            font-family: 'Times New Roman', Cambria, 'Prompt', serif;
+            letter-spacing: 0.02em;
+        }
+        /* แอนิเมชันคานตาชั่ง */
+        .balance-beam {
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: center center;
+        }
+        .balance-pan-wrapper {
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        /* สายพานลำเลียง */
+        @keyframes conveyorMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 40px 0; }
+        }
+        .conveyor-belt {
+            background-image: repeating-linear-gradient(
+                90deg,
+                #334155 0px,
+                #334155 20px,
+                #475569 20px,
+                #475569 40px
+            );
+            animation: conveyorMove 1.2s linear infinite;
+        }
+        .conveyor-paused {
+            animation-play-state: paused;
+        }
+        /* การ์ดลากวาง */
+        .weight-token {
+            user-select: none;
+            touch-action: manipulation;
+        }
+        .drop-zone-active {
+            border-color: #4f46e5 !important;
+            background-color: #eef2ff !important;
+            transform: scale(1.02);
+        }
+        /* ปรับแต่ง KaTeX ให้เข้ากับฟอนต์ไทย */
+        .katex {
+            font-size: 1.08em;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- ==================== ส่วนหัว (HEADER) ==================== -->
+    <header class="bg-gradient-to-r from-indigo-900 via-blue-900 to-indigo-800 text-white shadow-lg border-b border-indigo-700">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-700/70 border border-indigo-400/40 text-indigo-100 text-xs sm:text-sm font-medium mb-3">
+                        <i class="fa-solid fa-compass text-amber-300"></i>
+                        <span>รายวิชาคณิตศาสตร์ • เรื่อง อสมการเชิงเส้นตัวแปรเดียว</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+                        แผนที่ 1: ความหมายของอสมการและเครื่องหมายแสดงความสัมพันธ์
+                    </h1>
+                    <p class="mt-2 text-indigo-200 text-sm sm:text-base font-light">
+                        เรียนรู้สัญลักษณ์การไม่เท่ากัน สำรวจตาชั่งสมดุลจำลอง และฝึกคัดกรองอสมการเชิงเส้นตัวแปรเดียว
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 self-start md:self-center shrink-0">
+                    <button onclick="downloadHtmlFile()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-sm font-medium transition shadow-sm cursor-pointer" title="ดาวน์โหลดหน้าเว็บนี้เป็นไฟล์ HTML">
+                        <i class="fa-solid fa-download text-amber-300"></i>
+                        <span>บันทึกไฟล์ HTML</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ==================== ส่วนที่ 1: จุดประสงค์การเรียนรู้ ==================== -->
+        <section id="objectives" class="border-b border-slate-200 bg-white">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+                        1
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">จุดประสงค์การเรียนรู้</h2>
+                        <p class="text-sm text-slate-500">เป้าหมายความเข้าใจหลักเมื่อศึกษาจบแผนที่การเรียนรู้นี้</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                    <!-- ข้อ 1 -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:border-indigo-300 transition flex items-start gap-4">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-scale-unbalanced"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">จุดประสงค์ที่ 1.1</span>
+                            <p class="mt-1 text-slate-700 text-sm sm:text-base leading-relaxed">
+                                อธิบายความหมายของ<strong>อสมการ</strong> และแยกแยะความแตกต่างระหว่าง <strong>"สมการ"</strong> กับ <strong>"อสมการ"</strong> ได้
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- ข้อ 2 -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:border-emerald-300 transition flex items-start gap-4">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-not-equal"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600">จุดประสงค์ที่ 1.2</span>
+                            <p class="mt-1 text-slate-700 text-sm sm:text-base leading-relaxed">
+                                ระบุความหมายและอ่านสัญลักษณ์แสดงความสัมพันธ์ของการไม่เท่ากันทั้ง 5 เครื่องหมาย ($<, >, \le, \ge, \neq$) ได้อย่างถูกต้อง
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- ข้อ 3 -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:border-amber-300 transition flex items-start gap-4">
+                        <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-filter"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-amber-600">จุดประสงค์ที่ 1.3</span>
+                            <p class="mt-1 text-slate-700 text-sm sm:text-base leading-relaxed">
+                                จำแนกประโยคสัญลักษณ์ที่กำหนดให้ได้ว่าข้อใดเป็น<strong>อสมการเชิงเส้นตัวแปรเดียว</strong>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ส่วนที่ 2: สรุปเนื้อหา ==================== -->
+        <section id="summary" class="border-b border-slate-200 bg-slate-50/70">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+                        2
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">สรุปเนื้อหาสำคัญ</h2>
+                        <p class="text-sm text-slate-500">ความหมายของอสมการ สัญลักษณ์ทั้ง 5 และลักษณะของอสมการเชิงเส้นตัวแปรเดียว</p>
+                    </div>
+                </div>
+
+                <!-- การ์ดความหมายของอสมการ & สัญลักษณ์ 5 เครื่องหมาย -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm mb-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                        <h3 class="text-lg sm:text-xl font-bold text-blue-900 flex items-center gap-2">
+                            <i class="fa-solid fa-book-open text-blue-600"></i>
+                            <span>อสมการ (Inequality)</span>
+                        </h3>
+                        <span class="inline-flex items-center px-3 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-medium">
+                            ประโยคสัญลักษณ์แสดงความไม่เท่ากัน
+                        </span>
+                    </div>
+                    <p class="mt-3 text-slate-700 text-base leading-relaxed">
+                        <strong>อสมการ (Inequality)</strong> คือ ประโยคสัญลักษณ์ที่แสดงถึงความสัมพันธ์ของจำนวน โดยใช้เครื่องหมายแสดงความไม่เท่ากัน 5 เครื่องหมาย ได้แก่:
+                    </p>
+
+                    <!-- ตารางการ์ด 5 เครื่องหมาย -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mt-5">
+                        <!-- เครื่องหมาย < -->
+                        <div class="rounded-2xl bg-sky-50/80 border border-sky-200 p-4 flex flex-col items-center text-center hover:shadow-md transition">
+                            <div class="w-14 h-14 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-3xl font-bold shadow-sm mb-3">
+                                $&lt;$
+                            </div>
+                            <h4 class="font-bold text-sky-950 text-base">น้อยกว่า</h4>
+                            <p class="text-xs text-sky-700 mt-1 font-medium bg-sky-100 px-2.5 py-0.5 rounded-full">คำที่ใช้แทน: ไม่ถึง</p>
+                            <p class="text-xs text-slate-600 mt-2">เช่น $x &lt; 5$ (x น้อยกว่า 5)</p>
+                        </div>
+
+                        <!-- เครื่องหมาย > -->
+                        <div class="rounded-2xl bg-indigo-50/80 border border-indigo-200 p-4 flex flex-col items-center text-center hover:shadow-md transition">
+                            <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-3xl font-bold shadow-sm mb-3">
+                                $&gt;$
+                            </div>
+                            <h4 class="font-bold text-indigo-950 text-base">มากกว่า</h4>
+                            <p class="text-xs text-indigo-700 mt-1 font-medium bg-indigo-100 px-2.5 py-0.5 rounded-full">คำที่ใช้แทน: เกิน</p>
+                            <p class="text-xs text-slate-600 mt-2">เช่น $x &gt; 8$ (x มากกว่า 8)</p>
+                        </div>
+
+                        <!-- เครื่องหมาย <= -->
+                        <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4 flex flex-col items-center text-center hover:shadow-md transition">
+                            <div class="w-14 h-14 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-3xl font-bold shadow-sm mb-3">
+                                $\le$
+                            </div>
+                            <h4 class="font-bold text-emerald-950 text-base">น้อยกว่าหรือเท่ากับ</h4>
+                            <p class="text-xs text-emerald-700 mt-1 font-medium bg-emerald-100 px-2.5 py-0.5 rounded-full">ไม่เกิน, อย่างมาก</p>
+                            <p class="text-xs text-slate-600 mt-2">เช่น $x \le 10$ (ไม่เกิน 10)</p>
+                        </div>
+
+                        <!-- เครื่องหมาย >= -->
+                        <div class="rounded-2xl bg-amber-50/80 border border-amber-200 p-4 flex flex-col items-center text-center hover:shadow-md transition">
+                            <div class="w-14 h-14 rounded-2xl bg-amber-600 text-white flex items-center justify-center text-3xl font-bold shadow-sm mb-3">
+                                $\ge$
+                            </div>
+                            <h4 class="font-bold text-amber-950 text-base">มากกว่าหรือเท่ากับ</h4>
+                            <p class="text-xs text-amber-800 mt-1 font-medium bg-amber-100 px-2.5 py-0.5 rounded-full">ไม่น้อยกว่า, อย่างน้อย</p>
+                            <p class="text-xs text-slate-600 mt-2">เช่น $x \ge 3$ (อย่างน้อย 3)</p>
+                        </div>
+
+                        <!-- เครื่องหมาย != -->
+                        <div class="rounded-2xl bg-rose-50/80 border border-rose-200 p-4 flex flex-col items-center text-center hover:shadow-md transition sm:col-span-2 lg:col-span-1">
+                            <div class="w-14 h-14 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-3xl font-bold shadow-sm mb-3">
+                                $\neq$
+                            </div>
+                            <h4 class="font-bold text-rose-950 text-base">ไม่เท่ากับ</h4>
+                            <p class="text-xs text-rose-700 mt-1 font-medium bg-rose-100 px-2.5 py-0.5 rounded-full">คำที่ใช้แทน: ไม่เท่ากัน</p>
+                            <p class="text-xs text-slate-600 mt-2">เช่น $x \neq 0$ (x ไม่เท่ากับ 0)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- การ์ดอสมการเชิงเส้นตัวแปรเดียว + เปรียบเทียบตัวอย่าง -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- คำนิยาม -->
+                    <div class="lg:col-span-7 bg-gradient-to-br from-indigo-50 to-blue-50 rounded-2xl p-6 border border-indigo-200 shadow-sm">
+                        <div class="flex items-center gap-2.5 text-indigo-900 font-bold text-lg mb-3">
+                            <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-star"></i>
+                            </span>
+                            <h3>อสมการเชิงเส้นตัวแปรเดียว</h3>
+                        </div>
+                        <p class="text-slate-700 text-base leading-relaxed">
+                            คือ <strong>อสมการที่มีตัวแปรเพียงตัวเดียว</strong> และ <strong>เลขชี้กำลังของตัวแปรนั้นเป็น $1$ เสมอ</strong>
+                        </p>
+                        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="bg-white/90 rounded-xl p-3.5 border border-indigo-100">
+                                <div class="text-xs font-semibold text-indigo-600 mb-1">เงื่อนไขที่ 1: ตัวแปรเดียว</div>
+                                <p class="text-sm text-slate-700">มีตัวอักษรแทนตัวไม่ทราบค่าเพียง 1 ชนิด เช่น มีแค่ $x$ หรือมีแค่ $y$</p>
+                            </div>
+                            <div class="bg-white/90 rounded-xl p-3.5 border border-indigo-100">
+                                <div class="text-xs font-semibold text-indigo-600 mb-1">เงื่อนไขที่ 2: ดีกรี (เลขชี้กำลัง) เป็น $1$</div>
+                                <p class="text-sm text-slate-700">ตัวแปรต้องไม่ยกกำลัง $2, 3, \dots$ (เช่น $x^2$ ไม่ใช่เชิงเส้น)</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 bg-white rounded-xl p-3.5 border border-emerald-200 flex flex-wrap items-center gap-2 text-sm">
+                            <span class="font-semibold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>ตัวอย่างที่เป็น:</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 font-medium">$2x + 3 &gt; 7$</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 font-medium">$y - 4 \neq 10$</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 font-medium">$5m \le 20$</span>
+                        </div>
+                    </div>
+
+                    <!-- กล่องเปรียบเทียบข้อควรระวัง -->
+                    <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-base mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+                                <span>ข้อควรระวัง! แบบไหน "ไม่ใช่"?</span>
+                            </h4>
+                            <ul class="space-y-2.5 text-sm">
+                                <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-rose-50/70 border border-rose-100">
+                                    <span class="font-bold text-rose-600 shrink-0 mt-0.5">$x^2 &gt; 4$</span>
+                                    <span class="text-slate-600"><strong>ไม่ใช่</strong> เพราะเลขชี้กำลังของ $x$ เป็น $2$ (ไม่เป็นเชิงเส้น)</span>
+                                </li>
+                                <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-rose-50/70 border border-rose-100">
+                                    <span class="font-bold text-rose-600 shrink-0 mt-0.5">$2x + y &lt; 5$</span>
+                                    <span class="text-slate-600"><strong>ไม่ใช่</strong> เพราะมีตัวแปร $2$ ตัว ($x$ และ $y$)</span>
+                                </li>
+                                <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-rose-50/70 border border-rose-100">
+                                    <span class="font-bold text-rose-600 shrink-0 mt-0.5">$3x - 1 = 8$</span>
+                                    <span class="text-slate-600"><strong>ไม่ใช่</strong> เพราะใช้เครื่องหมาย $=$ จึงเป็น <em>สมการ</em></span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ส่วนที่ 3: โมเดลอินเทอร์แรกทีฟ ==================== -->
+        <section id="interactive-model" class="border-b border-slate-200 bg-white">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+                            3
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">โมเดลอินเทอร์แรกทีฟ (Interactive Model)</h2>
+                            <p class="text-sm text-slate-500">เครื่องชั่งเปรียบเทียบและตัวคัดกรองสัญลักษณ์ (Inequality Balance &amp; Sorter)</p>
+                        </div>
+                    </div>
+
+                    <!-- ปุ่มสลับโหมด -->
+                    <div class="inline-flex p-1.5 rounded-2xl bg-slate-100 border border-slate-200 self-start md:self-auto">
+                        <button id="btn-mode-balance" onclick="switchInteractiveMode('balance')" class="px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-indigo-600 text-white shadow-sm cursor-pointer">
+                            <i class="fa-solid fa-scale-balanced"></i>
+                            <span>โหมด 1: ตาชั่งสองแขน</span>
+                        </button>
+                        <button id="btn-mode-sorter" onclick="switchInteractiveMode('sorter')" class="px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer">
+                            <i class="fa-solid fa-conveyor-belt-boxes fa-box-open"></i>
+                            <span>โหมด 2: ประตูคัดกรอง</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==================== โหมดที่ 1: ตาชั่งสองแขน ==================== -->
+                <div id="panel-mode-balance" class="bg-gradient-to-b from-slate-50 to-indigo-50/40 rounded-3xl border border-slate-200 p-4 sm:p-6 lg:p-8 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/80 mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-indigo-950">โหมดที่ 1: ตาชั่งสองแขนเปรียบเทียบน้ำหนัก</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">ลากตุ้มน้ำหนักตัวเลขไปวางบนจานฝั่งซ้ายหรือขวา หรือคลิกปุ่มเพิ่ม/ลดน้ำหนักเพื่อสังเกตการเอียงและเครื่องหมายตรงกลาง</p>
+                        </div>
+                        <div class="flex items-center gap-2 self-start sm:self-center">
+                            <button onclick="setPresetBalance(12, 15)" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-xs font-medium transition cursor-pointer">
+                                โจทย์ทดลอง: 12 กับ 15
+                            </button>
+                            <button onclick="resetBalance()" class="px-3.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>รีเซ็ตตาชั่ง</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- แถบตุ้มน้ำหนักให้ลากหรือคลิกเพิ่ม -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 mb-6 shadow-xs">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                <i class="fa-solid fa-hand-pointer text-indigo-500 mr-1"></i> ตุ้มน้ำหนักมาตรฐาน (ลากวางที่จานซ้าย/ขวา หรือกดปุ่ม + ด้านล่างจาน)
+                            </span>
+                            <span class="text-xs text-slate-400">คลิกที่ก้อนน้ำหนักบนจานเพื่อนำออก</span>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-3" id="weight-palette">
+                            <div draggable="true" ondragstart="handleDragStart(event, 1)" onclick="quickAddPrompt(1)" class="weight-token cursor-grab active:cursor-grabbing px-4 py-2.5 rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 text-amber-950 font-bold shadow-sm border border-amber-600/30 hover:scale-105 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-weight-hanging text-xs"></i>
+                                <span>+1 หน่วย</span>
+                            </div>
+                            <div draggable="true" ondragstart="handleDragStart(event, 2)" onclick="quickAddPrompt(2)" class="weight-token cursor-grab active:cursor-grabbing px-4 py-2.5 rounded-xl bg-gradient-to-b from-sky-300 to-sky-500 text-sky-950 font-bold shadow-sm border border-sky-600/30 hover:scale-105 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-weight-hanging text-xs"></i>
+                                <span>+2 หน่วย</span>
+                            </div>
+                            <div draggable="true" ondragstart="handleDragStart(event, 3)" onclick="quickAddPrompt(3)" class="weight-token cursor-grab active:cursor-grabbing px-4 py-2.5 rounded-xl bg-gradient-to-b from-emerald-300 to-emerald-500 text-emerald-950 font-bold shadow-sm border border-emerald-600/30 hover:scale-105 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-weight-hanging text-xs"></i>
+                                <span>+3 หน่วย</span>
+                            </div>
+                            <div draggable="true" ondragstart="handleDragStart(event, 5)" onclick="quickAddPrompt(5)" class="weight-token cursor-grab active:cursor-grabbing px-4 py-2.5 rounded-xl bg-gradient-to-b from-indigo-300 to-indigo-500 text-white font-bold shadow-sm border border-indigo-600/30 hover:scale-105 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-weight-hanging text-xs"></i>
+                                <span>+5 หน่วย</span>
+                            </div>
+                            <div draggable="true" ondragstart="handleDragStart(event, 10)" onclick="quickAddPrompt(10)" class="weight-token cursor-grab active:cursor-grabbing px-4 py-2.5 rounded-xl bg-gradient-to-b from-purple-400 to-purple-600 text-white font-bold shadow-sm border border-purple-700/30 hover:scale-105 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-weight-hanging text-xs"></i>
+                                <span>+10 หน่วย</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- พื้นที่แสดงผลตาชั่งสองแขนและเครื่องหมายตรงกลาง -->
+                    <div class="grid grid-cols-1 lg:grid-cols-11 gap-4 items-center">
+                        <!-- จานฝั่งซ้าย -->
+                        <div class="lg:col-span-4 flex flex-col">
+                            <div id="left-drop-zone"
+                                 ondragover="handleDragOver(event, 'left')"
+                                 ondragleave="handleDragLeave('left')"
+                                 ondrop="handleDrop(event, 'left')"
+                                 class="bg-white rounded-2xl border-2 border-dashed border-blue-300 p-4 min-h-[190px] flex flex-col justify-between transition shadow-xs">
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                    <span class="font-bold text-blue-800 text-sm flex items-center gap-1.5">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> จานฝั่งซ้าย (Left)
+                                    </span>
+                                    <span id="left-total-badge" class="px-3 py-0.5 rounded-full bg-blue-100 text-blue-900 font-bold text-base">
+                                        0 หน่วย
+                                    </span>
+                                </div>
+
+                                <!-- ก้อนน้ำหนักที่วางอยู่ฝั่งซ้าย -->
+                                <div id="left-weights-container" class="my-3 flex flex-wrap gap-2 items-center justify-center min-h-[72px]">
+                                    <span class="text-xs text-slate-400 italic">ลากตุ้มน้ำหนักมาวางที่นี่</span>
+                                </div>
+
+                                <!-- ปุ่มควบคุมฝั่งซ้าย -->
+                                <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-slate-100">
+                                    <div class="flex gap-1">
+                                        <button onclick="addWeight('left', 1)" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold cursor-pointer">+1</button>
+                                        <button onclick="addWeight('left', 5)" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold cursor-pointer">+5</button>
+                                        <button onclick="addWeight('left', 10)" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold cursor-pointer">+10</button>
+                                    </div>
+                                    <button onclick="clearSide('left')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-rose-600 text-xs cursor-pointer">ล้างฝั่งซ้าย</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- แสดงเครื่องหมายตรงกลาง & กราฟิกคานตาชั่ง -->
+                        <div class="lg:col-span-3 flex flex-col items-center justify-center py-2">
+                            <!-- กล่องเครื่องหมายเรียลไทม์ -->
+                            <div class="text-xs font-semibold text-slate-500 mb-1.5">เครื่องหมายแสดงความสัมพันธ์</div>
+                            <div id="balance-operator-box" class="w-24 h-24 rounded-3xl bg-emerald-600 text-white flex items-center justify-center text-5xl font-bold shadow-lg border-4 border-white transition-all duration-300">
+                                =
+                            </div>
+                            <div id="balance-operator-label" class="mt-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold">
+                                เท่ากับ (สมดุล)
+                            </div>
+
+                            <!-- ภาพจำลองคานตาชั่งเอียงตามจริง -->
+                            <div class="w-full max-w-[240px] mt-5 relative h-24 flex flex-col items-center justify-end">
+                                <!-- คานเอียง -->
+                                <div id="balance-beam-visual" class="w-48 h-2.5 bg-slate-700 rounded-full relative balance-beam shadow-sm" style="transform: rotate(0deg);">
+                                    <!-- จานซ้ายบนคาน -->
+                                    <div class="absolute -left-3 -top-2 w-8 h-2 bg-blue-500 rounded-full"></div>
+                                    <!-- จานขวาบนคาน -->
+                                    <div class="absolute -right-3 -top-2 w-8 h-2 bg-indigo-500 rounded-full"></div>
+                                    <!-- จุดหมุน -->
+                                    <div class="w-4 h-4 rounded-full bg-amber-400 border-2 border-slate-800 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+                                </div>
+                                <!-- เสาตั้งและฐาน -->
+                                <div class="w-2.5 h-12 bg-slate-600"></div>
+                                <div class="w-24 h-3 bg-slate-800 rounded-t-lg"></div>
+                            </div>
+                        </div>
+
+                        <!-- จานฝั่งขวา -->
+                        <div class="lg:col-span-4 flex flex-col">
+                            <div id="right-drop-zone"
+                                 ondragover="handleDragOver(event, 'right')"
+                                 ondragleave="handleDragLeave('right')"
+                                 ondrop="handleDrop(event, 'right')"
+                                 class="bg-white rounded-2xl border-2 border-dashed border-indigo-300 p-4 min-h-[190px] flex flex-col justify-between transition shadow-xs">
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                    <span class="font-bold text-indigo-800 text-sm flex items-center gap-1.5">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span> จานฝั่งขวา (Right)
+                                    </span>
+                                    <span id="right-total-badge" class="px-3 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-bold text-base">
+                                        0 หน่วย
+                                    </span>
+                                </div>
+
+                                <!-- ก้อนน้ำหนักที่วางอยู่ฝั่งขวา -->
+                                <div id="right-weights-container" class="my-3 flex flex-wrap gap-2 items-center justify-center min-h-[72px]">
+                                    <span class="text-xs text-slate-400 italic">ลากตุ้มน้ำหนักมาวางที่นี่</span>
+                                </div>
+
+                                <!-- ปุ่มควบคุมฝั่งขวา -->
+                                <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-slate-100">
+                                    <div class="flex gap-1">
+                                        <button onclick="addWeight('right', 1)" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer">+1</button>
+                                        <button onclick="addWeight('right', 5)" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer">+5</button>
+                                        <button onclick="addWeight('right', 10)" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer">+10</button>
+                                    </div>
+                                    <button onclick="clearSide('right')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-rose-600 text-xs cursor-pointer">ล้างฝั่งขวา</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- แถบสรุปประโยคสัญลักษณ์ด้านล่าง -->
+                    <div class="mt-6 bg-white rounded-2xl p-4 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 text-sm text-slate-600">
+                            <i class="fa-solid fa-square-root-variable text-indigo-600 text-lg"></i>
+                            <span>ประโยคสัญลักษณ์ปัจจุบัน:</span>
+                        </div>
+                        <div id="balance-summary-sentence" class="text-xl sm:text-2xl font-bold text-slate-900 tracking-wide">
+                            0 = 0 (สมการ: ทั้งสองฝั่งเท่ากัน)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== โหมดที่ 2: ประตูคัดกรอง ==================== -->
+                <div id="panel-mode-sorter" class="hidden bg-gradient-to-b from-slate-900 to-indigo-950 text-white rounded-3xl border border-slate-700 p-4 sm:p-6 lg:p-8 shadow-lg">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-700/80 mb-6">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-xs font-semibold mb-1">
+                                <i class="fa-solid fa-bolt"></i> เกมท้าทายความไว &amp; ความแม่นยำ
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-bold text-white">โหมดที่ 2: ประตูคัดกรองอสมการเชิงเส้นตัวแปรเดียว</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+                                พิจารณาการ์ดบนสายพาน: หากเป็น <strong>"อสมการเชิงเส้นตัวแปรเดียว"</strong> ให้กดคัดเข้ากล่องเป้าหมาย หากไม่ใช่ให้กดปัดทิ้ง!
+                            </p>
+                        </div>
+
+                        <!-- แผงสถิติเกม -->
+                        <div class="flex items-center gap-3 self-start sm:self-center">
+                            <div class="px-4 py-2 rounded-2xl bg-slate-800 border border-slate-700 text-center min-w-[88px]">
+                                <div class="text-[11px] text-slate-400">เวลาที่เหลือ</div>
+                                <div id="sorter-timer" class="text-xl font-bold text-amber-400">60 วิ</div>
+                            </div>
+                            <div class="px-4 py-2 rounded-2xl bg-slate-800 border border-slate-700 text-center min-w-[88px]">
+                                <div class="text-[11px] text-slate-400">คะแนน</div>
+                                <div id="sorter-score" class="text-xl font-bold text-emerald-400">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- พื้นที่เล่นเกมสายพานลำเลียง -->
+                    <div class="relative bg-slate-800/90 rounded-2xl border border-slate-700 p-6 min-h-[300px] flex flex-col items-center justify-between overflow-hidden">
+                        <!-- หน้าจอเริ่มต้นเกม -->
+                        <div id="sorter-start-screen" class="my-auto text-center max-w-md py-6">
+                            <div class="w-16 h-16 rounded-2xl bg-indigo-600/30 border border-indigo-400/40 text-indigo-300 flex items-center justify-center text-3xl mx-auto mb-4">
+                                <i class="fa-solid fa-play"></i>
+                            </div>
+                            <h4 class="text-xl font-bold text-white mb-2">พร้อมคัดกรองประโยคสัญลักษณ์หรือยัง?</h4>
+                            <p class="text-sm text-slate-300 mb-6 leading-relaxed">
+                                กติกา: เลือกเฉพาะประโยคสัญลักษณ์ที่มี <strong>ตัวแปรเดียว</strong>, <strong>เลขชี้กำลังเป็น 1</strong> และใช้เครื่องหมาย <strong>&lt;, &gt;, &le;, &ge;, &ne;</strong> เท่านั้น (มีเวลา 60 วินาที)
+                            </p>
+                            <button onclick="startSorterGame()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-base shadow-lg transition transform hover:scale-105 cursor-pointer">
+                                <i class="fa-solid fa-rocket mr-2"></i>เริ่มเดินสายพานคัดกรอง
+                            </button>
+                        </div>
+
+                        <!-- หน้าจอขณะเล่นเกม -->
+                        <div id="sorter-play-screen" class="hidden w-full flex flex-col items-center">
+                            <!-- แถบความคืบหน้าเวลาของข้อปัจจุบัน -->
+                            <div class="w-full max-w-lg mb-4">
+                                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                    <span>การ์ดใบที่ <span id="sorter-card-count">1</span></span>
+                                    <span>สายพานกำลังเคลื่อนที่...</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+                                    <div id="sorter-card-progress" class="h-full bg-amber-400 transition-all duration-100" style="width: 100%;"></div>
+                                </div>
+                            </div>
+
+                            <!-- การ์ดประโยคสัญลักษณ์บนสายพาน -->
+                            <div class="my-3 relative flex flex-col items-center w-full">
+                                <div id="sorter-card-display" class="px-8 py-6 rounded-2xl bg-white text-slate-900 font-bold text-3xl sm:text-4xl shadow-2xl border-4 border-indigo-400 min-w-[240px] text-center transition-transform duration-200">
+                                    2x + 3 &gt; 7
+                                </div>
+                                <!-- แถบสายพานจำลอง -->
+                                <div id="conveyor-strip" class="w-full max-w-xl h-4 rounded-full conveyor-belt mt-3 border border-slate-600 shadow-inner"></div>
+                            </div>
+
+                            <!-- กล่องแจ้งผลตอบรับทันที -->
+                            <div id="sorter-feedback" class="min-h-[48px] flex items-center justify-center text-center px-4 py-2 rounded-xl text-sm font-medium my-2 transition-all">
+                                <span class="text-slate-400">ตัดสินใจเลือกปุ่มด้านล่างก่อนการ์ดหลุดสายพาน!</span>
+                            </div>
+
+                            <!-- ปุ่มควบคุม 2 ฝั่ง -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-xl mt-2">
+                                <button onclick="judgeSorterCard(false)" class="px-5 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-bold text-base shadow-md transition flex items-center justify-center gap-2.5 cursor-pointer">
+                                    <i class="fa-solid fa-xmark text-xl"></i>
+                                    <div class="text-left">
+                                        <div>ไม่ใช่ (ปัดทิ้ง)</div>
+                                        <div class="text-[11px] font-normal text-rose-100">สมการ / หลายตัวแปร / กำลังไม่ใช่ 1</div>
+                                    </div>
+                                </button>
+
+                                <button onclick="judgeSorterCard(true)" class="px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-base shadow-md transition flex items-center justify-center gap-2.5 cursor-pointer">
+                                    <i class="fa-solid fa-box-archive text-xl"></i>
+                                    <div class="text-left">
+                                        <div>ใช่! คัดเข้ากล่อง</div>
+                                        <div class="text-[11px] font-normal text-emerald-100">อสมการเชิงเส้นตัวแปรเดียว</div>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- หน้าจอสรุปผลเมื่อหมดเวลา -->
+                        <div id="sorter-end-screen" class="hidden my-auto text-center max-w-md py-6">
+                            <div class="w-16 h-16 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 flex items-center justify-center text-3xl mx-auto mb-3">
+                                <i class="fa-solid fa-trophy"></i>
+                            </div>
+                            <h4 class="text-2xl font-bold text-white">หมดเวลาคัดกรอง!</h4>
+                            <p class="text-slate-300 text-sm mt-1">สรุปผลการคัดแยกประโยคสัญลักษณ์ของคุณ</p>
+                            <div class="my-5 p-4 rounded-2xl bg-slate-900/90 border border-slate-700 grid grid-cols-2 gap-4">
+                                <div>
+                                    <div class="text-xs text-slate-400">คะแนนรวม</div>
+                                    <div id="sorter-final-score" class="text-3xl font-bold text-emerald-400 mt-1">0</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-slate-400">คัดกรองถูกต้อง</div>
+                                    <div id="sorter-final-correct" class="text-3xl font-bold text-sky-400 mt-1">0 ข้อ</div>
+                                </div>
+                            </div>
+                            <button onclick="startSorterGame()" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg transition cursor-pointer">
+                                <i class="fa-solid fa-rotate-right mr-2"></i>เล่นอีกครั้ง
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ส่วนที่ 4: คำถามหลังการทดลอง (5 ข้อ) ==================== -->
+        <section id="post-lab-questions" class="border-b border-slate-200 bg-slate-50/80">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+                            4
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                            <p class="text-sm text-slate-500">วิเคราะห์ผลจากการทดลองตาชั่งสองแขนและประตูคัดกรอง (สามารถพิมพ์คำตอบหรือกดตรวจเฉลยทีละข้อได้)</p>
+                        </div>
+                    </div>
+                    <button onclick="revealAllLabAnswers()" class="self-start sm:self-center px-4 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                        <i class="fa-solid fa-eye mr-1.5"></i>แสดงเฉลยครบทุกข้อ
+                    </button>
+                </div>
+
+                <div class="space-y-4" id="lab-questions-container">
+                    <!-- ข้อ 1 -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-teal-100 text-teal-800 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <div class="w-full">
+                                <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                    เมื่อวางน้ำหนักฝั่งซ้าย $12$ หน่วย และฝั่งขวา $15$ หน่วย ตาชั่งเอียงไปทางขวา สัญลักษณ์ตรงกลางที่ปรากฏคือเครื่องหมายใด?
+                                </p>
+                                <div class="mt-3 flex flex-wrap items-center gap-2">
+                                    <span class="text-xs text-slate-500 mr-1">เลือกคำตอบของคุณ:</span>
+                                    <button onclick="checkLabChoice(1, '<', this)" class="lab-btn-1 px-3.5 py-1.5 rounded-xl border border-slate-300 hover:border-teal-500 text-sm font-bold cursor-pointer">$&lt;$</button>
+                                    <button onclick="checkLabChoice(1, '>', this)" class="lab-btn-1 px-3.5 py-1.5 rounded-xl border border-slate-300 hover:border-teal-500 text-sm font-bold cursor-pointer">$&gt;$</button>
+                                    <button onclick="checkLabChoice(1, '=', this)" class="lab-btn-1 px-3.5 py-1.5 rounded-xl border border-slate-300 hover:border-teal-500 text-sm font-bold cursor-pointer">$=$</button>
+                                    <button onclick="toggleLabAnswer(1)" class="ml-auto px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-700 text-xs font-semibold transition cursor-pointer">
+                                        ดูเฉลยและคำอธิบาย
+                                    </button>
+                                </div>
+                                <div id="lab-ans-1" class="hidden mt-3 p-3.5 rounded-xl bg-teal-50 border border-teal-200 text-sm text-teal-950">
+                                    <strong>เฉลย:</strong> เครื่องหมาย <strong>$&lt;$</strong> (น้อยกว่า) เนื่องจาก $12$ น้อยกว่า $15$ ($12 &lt; 15$) ตาชั่งฝั่งขวาจึงหนักกว่าและเอียงต่ำลง
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ข้อ 2 -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-teal-100 text-teal-800 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <div class="w-full">
+                                <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                    หากฝั่งซ้ายมีน้ำหนัก $x + 3$ และฝั่งขวามีน้ำหนัก $10$ โดยตาชั่งอยู่ในระดับสมดุลพอดี หากเพิ่มน้ำหนักฝั่งซ้ายอีก $1$ หน่วย เครื่องหมายแสดงความสัมพันธ์จะเปลี่ยนเป็นอย่างไร?
+                                </p>
+                                <div class="mt-3 flex flex-wrap items-center gap-2">
+                                    <span class="text-xs text-slate-500 mr-1">เลือกคำตอบของคุณ:</span>
+                                    <button onclick="checkLabChoice(2, '<', this)" class="lab-btn-2 px-3.5 py-1.5 rounded-xl border border-slate-300 hover:border-teal-500 text-sm font-bold cursor-pointer">$&lt;$</button>
+                                    <button onclick="checkLabChoice(2, '>', this)" class="lab-btn-2 px-3.5 py-1.5 rounded-xl border border-slate-300 hover:border-teal-500 text-sm font-bold cursor-pointer">$&gt;$ หรือ $\neq$</button>
+                                    <button onclick="checkLabChoice(2, '=', this)" class="lab-btn-2 px-3.5 py-1.5 rounded-xl border border-slate-300 hover:border-teal-500 text-sm font-bold cursor-pointer">ยังคงเป็น $=$</button>
+                                    <button onclick="toggleLabAnswer(2)" class="ml-auto px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-700 text-xs font-semibold transition cursor-pointer">
+                                        ดูเฉลยและคำอธิบาย
+                                    </button>
+                                </div>
+                                <div id="lab-ans-2" class="hidden mt-3 p-3.5 rounded-xl bg-teal-50 border border-teal-200 text-sm text-teal-950">
+                                    <strong>เฉลย:</strong> เปลี่ยนเป็นเครื่องหมาย <strong>$&gt;$</strong> (มากกว่า) หรือ <strong>$\neq$</strong> (ไม่เท่ากับ) เพราะเดิม $x + 3 = 10$ เมื่อเพิ่มฝั่งซ้ายอีก $1$ หน่วย จะได้ $(x + 3) + 1 &gt; 10$ ทำให้ฝั่งซ้ายหนักกว่าฝั่งขวา
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ข้อ 3 -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-teal-100 text-teal-800 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <div class="w-full">
+                                <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                    ในโหมดประตูคัดกรอง เหตุใดประโยคสัญลักษณ์ $x^2 + 1 &gt; 5$ จึงไม่สามารถนำเข้ากล่อง "อสมการเชิงเส้นตัวแปรเดียว" ได้?
+                                </p>
+                                <div class="mt-3 flex flex-col sm:flex-row gap-2">
+                                    <input type="text" placeholder="ลองพิมพ์เหตุผลสั้นๆ ของคุณที่นี่..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-500">
+                                    <button onclick="toggleLabAnswer(3)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-700 text-xs font-semibold transition shrink-0 cursor-pointer">
+                                        ดูเฉลยและคำอธิบาย
+                                    </button>
+                                </div>
+                                <div id="lab-ans-3" class="hidden mt-3 p-3.5 rounded-xl bg-teal-50 border border-teal-200 text-sm text-teal-950">
+                                    <strong>เฉลย:</strong> เพราะ<strong>เลขชี้กำลังของตัวแปร $x$ เป็น $2$ ไม่ใช่ $1$</strong> (อสมการเชิงเส้นตัวแปรเดียวต้องมีเลขชี้กำลังสูงสุดของตัวแปรเท่ากับ $1$ เท่านั้น)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ข้อ 4 -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-teal-100 text-teal-800 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <div class="w-full">
+                                <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                    ประโยคสัญลักษณ์ $2a + 3b \le 12$ ขาดคุณสมบัติใดของการเป็นอสมการเชิงเส้นตัวแปรเดียว?
+                                </p>
+                                <div class="mt-3 flex flex-col sm:flex-row gap-2">
+                                    <input type="text" placeholder="ลองพิมพ์คำตอบของคุณที่นี่..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-500">
+                                    <button onclick="toggleLabAnswer(4)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-700 text-xs font-semibold transition shrink-0 cursor-pointer">
+                                        ดูเฉลยและคำอธิบาย
+                                    </button>
+                                </div>
+                                <div id="lab-ans-4" class="hidden mt-3 p-3.5 rounded-xl bg-teal-50 border border-teal-200 text-sm text-teal-950">
+                                    <strong>เฉลย:</strong> <strong>มีตัวแปรมากกว่า $1$ ตัว</strong> (ในประโยคสัญลักษณ์นี้มีตัวแปรถึง $2$ ตัว คือ $a$ และ $b$)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ข้อ 5 -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-teal-100 text-teal-800 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                            <div class="w-full">
+                                <p class="text-slate-800 font-medium text-base leading-relaxed">
+                                    จากการทดลอง เครื่องหมาย $\neq$ แตกต่างจากเครื่องหมาย $&lt;, &gt;, \le, \ge$ ในแง่ของการบอกทิศทางการเอียงของตาชั่งอย่างไร?
+                                </p>
+                                <div class="mt-3 flex flex-col sm:flex-row gap-2">
+                                    <input type="text" placeholder="ลองพิมพ์คำอธิบายของคุณที่นี่..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-500">
+                                    <button onclick="toggleLabAnswer(5)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-700 text-xs font-semibold transition shrink-0 cursor-pointer">
+                                        ดูเฉลยและคำอธิบาย
+                                    </button>
+                                </div>
+                                <div id="lab-ans-5" class="hidden mt-3 p-3.5 rounded-xl bg-teal-50 border border-teal-200 text-sm text-teal-950">
+                                    <strong>เฉลย:</strong> เครื่องหมาย $\neq$ <strong>บอกเพียงว่าตาชั่งไม่สมดุล (ทั้งสองฝั่งไม่เท่ากัน) แต่ระบุไม่ได้ว่าฝั่งใดหนักกว่าหรือเบากว่า</strong> ในขณะที่เครื่องหมาย $&lt;, &gt;, \le, \ge$ สามารถบอกทิศทางได้ว่าฝั่งใดมากกว่าหรือน้อยกว่า
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ส่วนที่ 5: คำถามสรุป (5 ข้อ) ==================== -->
+        <section id="summary-quiz" class="bg-white">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+                            5
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามสรุปความเข้าใจ (5 ข้อ)</h2>
+                            <p class="text-sm text-slate-500">เลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว แล้วกดตรวจคะแนนเพื่อประเมินผลการเรียนรู้</p>
+                        </div>
+                    </div>
+                    <div id="quiz-score-pill" class="hidden px-4 py-2 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900 font-bold text-sm">
+                        คะแนนที่ได้: <span id="quiz-score-value" class="text-indigo-600 text-lg">0</span> / 5 คะแนน
+                    </div>
+                </div>
+
+                <form id="summary-quiz-form" class="space-y-5">
+                    <!-- ข้อ 1 -->
+                    <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50" id="quiz-card-1">
+                        <p class="font-semibold text-slate-800 text-base mb-3">
+                            1. ข้อใดต่อไปนี้เป็นอสมการเชิงเส้นตัวแปรเดียว?
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q1" value="ก" class="w-4 h-4 text-indigo-600">
+                                <span>ก. $x + y &gt; 5$</span>
+                            </label>
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q1" value="ข" class="w-4 h-4 text-indigo-600">
+                                <span>ข. $3x^2 - 1 \le 0$</span>
+                            </label>
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q1" value="ค" class="w-4 h-4 text-indigo-600">
+                                <span>ค. $4x - 7 \ge 9$</span>
+                            </label>
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q1" value="ง" class="w-4 h-4 text-indigo-600">
+                                <span>ง. $5 + 3 = 8$</span>
+                            </label>
+                        </div>
+                        <div id="quiz-exp-1" class="hidden mt-3 text-sm p-3 rounded-xl"></div>
+                    </div>
+
+                    <!-- ข้อ 2 -->
+                    <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50" id="quiz-card-2">
+                        <p class="font-semibold text-slate-800 text-base mb-3">
+                            2. สัญลักษณ์ $\ge$ อ่านออกเสียงว่าอย่างไร?
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q2" value="ก" class="w-4 h-4 text-indigo-600">
+                                <span>ก. น้อยกว่าหรือเท่ากับ</span>
+                            </label>
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q2" value="ข" class="w-4 h-4 text-indigo-600">
+                                <span>ข. มากกว่าหรือเท่ากับ</span>
+                            </label>
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q2" value="ค" class="w-4 h-4 text-indigo-600">
+                                <span>ค. ไม่เท่ากับ</span>
+                            </label>
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q2" value="ง" class="w-4 h-4 text-indigo-600">
+                                <span>ง. มากกว่า</span>
+                            </label>
+                        </div>
+                        <div id="quiz-exp-2" class="hidden mt-3 text-sm p-3 rounded-xl"></div>
+                    </div>
+
+                    <!-- ข้อ 3 -->
+                    <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50" id="quiz-card-3">
+                        <p class="font-semibold text-slate-800 text-base mb-3">
+                            3. อสมการเชิงเส้นตัวแปรเดียวต้องมีเลขชี้กำลังสูงสุดของตัวแปรเท่ากับเท่าใด?
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q3" value="ก" class="w-4 h-4 text-indigo-600">
+                                <span>ก. $0$</span>
+                            </label>
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q3" value="ข" class="w-4 h-4 text-indigo-600">
+                                <span>ข. $1$</span>
+                            </label>
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q3" value="ค" class="w-4 h-4 text-indigo-600">
+                                <span>ค. $2$</span>
+                            </label>
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q3" value="ง" class="w-4 h-4 text-indigo-600">
+                                <span>ง. เท่าใดก็ได้</span>
+                            </label>
+                        </div>
+                        <div id="quiz-exp-3" class="hidden mt-3 text-sm p-3 rounded-xl"></div>
+                    </div>
+
+                    <!-- ข้อ 4 -->
+                    <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50" id="quiz-card-4">
+                        <p class="font-semibold text-slate-800 text-base mb-3">
+                            4. ข้อความ "$7$ ไม่เท่ากับ $x$" เขียนแทนด้วยเครื่องหมายใด?
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q4" value="ก" class="w-4 h-4 text-indigo-600">
+                                <span>ก. $&lt;$ (เช่น $7 &lt; x$)</span>
+                            </label>
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q4" value="ข" class="w-4 h-4 text-indigo-600">
+                                <span>ข. $&gt;$ (เช่น $7 &gt; x$)</span>
+                            </label>
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q4" value="ค" class="w-4 h-4 text-indigo-600">
+                                <span>ค. $\le$ (เช่น $7 \le x$)</span>
+                            </label>
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q4" value="ง" class="w-4 h-4 text-indigo-600">
+                                <span>ง. $\neq$ (เช่น $7 \neq x$)</span>
+                            </label>
+                        </div>
+                        <div id="quiz-exp-4" class="hidden mt-3 text-sm p-3 rounded-xl"></div>
+                    </div>
+
+                    <!-- ข้อ 5 -->
+                    <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50" id="quiz-card-5">
+                        <p class="font-semibold text-slate-800 text-base mb-3">
+                            5. ความแตกต่างหลักระหว่างสมการกับอสมการคืออะไร?
+                        </p>
+                        <div class="grid grid-cols-1 gap-2.5">
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q5" value="ก" class="w-4 h-4 text-indigo-600">
+                                <span>ก. สมการมีตัวแปร แต่อสมการไม่มีตัวแปร</span>
+                            </label>
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q5" value="ข" class="w-4 h-4 text-indigo-600">
+                                <span>ข. สมการเชื่อมด้วยเครื่องหมายเท่ากับ ($=$) แสดงการเท่ากัน ส่วนอสมการเชื่อมด้วยเครื่องหมายแสดงความไม่เท่ากัน</span>
+                            </label>
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q5" value="ค" class="w-4 h-4 text-indigo-600">
+                                <span>ค. สมการมีคำตอบเดียวเสมอ แต่อสมการไม่มีคำตอบ</span>
+                            </label>
+                            <label class="quiz-opt flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                                <input type="radio" name="q5" value="ง" class="w-4 h-4 text-indigo-600">
+                                <span>ง. สมการมีเลขชี้กำลังเป็น $1$ แต่อสมการมีเลขชี้กำลังเป็น $2$</span>
+                            </label>
+                        </div>
+                        <div id="quiz-exp-5" class="hidden mt-3 text-sm p-3 rounded-xl"></div>
+                    </div>
+
+                    <!-- ปุ่มส่งคำตอบและรีเซ็ต -->
+                    <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+                        <div id="quiz-warning-msg" class="text-sm text-amber-700 font-medium hidden">
+                            <i class="fa-solid fa-circle-info mr-1"></i>กรุณาเลือกคำตอบให้ครบทุกข้อก่อนตรวจคะแนน
+                        </div>
+                        <div class="flex items-center gap-3 ml-auto">
+                            <button type="button" onclick="resetSummaryQuiz()" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer">
+                                ทำแบบทดสอบใหม่
+                            </button>
+                            <button type="button" onclick="gradeSummaryQuiz()" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base shadow-md transition flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-check-double"></i>
+                                <span>ตรวจคำตอบและดูคะแนน</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== ส่วนท้าย (FOOTER) ==================== -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+                <div class="flex items-center gap-2 text-slate-200 font-medium">
+                    <i class="fa-solid fa-graduation-cap text-indigo-400"></i>
+                    <span>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • แผนที่ 1: ความหมายของอสมการและเครื่องหมายแสดงความสัมพันธ์</span>
+                </div>
+                <div>
+                    พร้อมใช้งานทั้งออนไลน์และออฟไลน์
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // 1. เริ่มต้น Render สมการคณิตศาสตร์ด้วย KaTeX เมื่อโหลดหน้าเสร็จ
+        document.addEventListener("DOMContentLoaded", function () {
+            renderAllMath();
+            updateBalanceUI();
+        });
+
+        function renderAllMath(targetElement = document.body) {
+            if (typeof renderMathInElement === "function") {
+                renderMathInElement(targetElement, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // 2. สลับโหมดโมเดลอินเทอร์แรกทีฟ (โหมด 1: ตาชั่ง / โหมด 2: ประตูคัดกรอง)
+        function switchInteractiveMode(mode) {
+            const btnBalance = document.getElementById("btn-mode-balance");
+            const btnSorter = document.getElementById("btn-mode-sorter");
+            const panelBalance = document.getElementById("panel-mode-balance");
+            const panelSorter = document.getElementById("panel-mode-sorter");
+
+            if (mode === "balance") {
+                btnBalance.className = "px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-indigo-600 text-white shadow-sm cursor-pointer";
+                btnSorter.className = "px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer";
+                panelBalance.classList.remove("hidden");
+                panelSorter.classList.add("hidden");
+                stopSorterGame();
+            } else {
+                btnSorter.className = "px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-indigo-600 text-white shadow-sm cursor-pointer";
+                btnBalance.className = "px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer";
+                panelSorter.classList.remove("hidden");
+                panelBalance.classList.add("hidden");
+            }
+        }
+
+        // 3. ระบบโหมดที่ 1: ตาชั่งสองแขน (Inequality Balance)
+        let leftWeights = [];
+        let rightWeights = [];
+        let draggedWeightValue = null;
+
+        function handleDragStart(e, val) {
+            draggedWeightValue = val;
+            e.dataTransfer.setData("text/plain", val);
+        }
+
+        function handleDragOver(e, side) {
+            e.preventDefault();
+            document.getElementById(`${side}-drop-zone`).classList.add("drop-zone-active");
+        }
+
+        function handleDragLeave(side) {
+            document.getElementById(`${side}-drop-zone`).classList.remove("drop-zone-active");
+        }
+
+        function handleDrop(e, side) {
+            e.preventDefault();
+            document.getElementById(`${side}-drop-zone`).classList.remove("drop-zone-active");
+            const val = parseInt(e.dataTransfer.getData("text/plain")) || draggedWeightValue;
+            if (val) {
+                addWeight(side, val);
+            }
+        }
+
+        // กรณีผู้เรียนคลิกบนก้อนน้ำหนักด้านบนบนหน้าจอสัมผัส ให้เพิ่มสลับฝั่งหรือฝั่งซ้าย
+        function quickAddPrompt(val) {
+            const leftSum = leftWeights.reduce((a, b) => a + b, 0);
+            const rightSum = rightWeights.reduce((a, b) => a + b, 0);
+            if (leftSum <= rightSum) {
+                addWeight("left", val);
+            } else {
+                addWeight("right", val);
+            }
+        }
+
+        function addWeight(side, val) {
+            if (side === "left") {
+                leftWeights.push(val);
+            } else {
+                rightWeights.push(val);
+            }
+            updateBalanceUI();
+        }
+
+        function removeWeight(side, index) {
+            if (side === "left") {
+                leftWeights.splice(index, 1);
+            } else {
+                rightWeights.splice(index, 1);
+            }
+            updateBalanceUI();
+        }
+
+        function clearSide(side) {
+            if (side === "left") leftWeights = [];
+            else rightWeights = [];
+            updateBalanceUI();
+        }
+
+        function resetBalance() {
+            leftWeights = [];
+            rightWeights = [];
+            updateBalanceUI();
+        }
+
+        function setPresetBalance(leftTarget, rightTarget) {
+            leftWeights = decomposeWeight(leftTarget);
+            rightWeights = decomposeWeight(rightTarget);
+            updateBalanceUI();
+        }
+
+        function decomposeWeight(total) {
+            const units = [10, 5, 3, 2, 1];
+            const res = [];
+            let rem = total;
+            for (const u of units) {
+                while (rem >= u) {
+                    res.push(u);
+                    rem -= u;
+                }
+            }
+            return res;
+        }
+
+        function getWeightColorClass(val) {
+            if (val === 1) return "bg-amber-400 text-amber-950 border-amber-500";
+            if (val === 2) return "bg-sky-400 text-sky-950 border-sky-500";
+            if (val === 3) return "bg-emerald-400 text-emerald-950 border-emerald-500";
+            if (val === 5) return "bg-indigo-500 text-white border-indigo-600";
+            return "bg-purple-600 text-white border-purple-700";
+        }
+
+        function updateBalanceUI() {
+            const leftSum = leftWeights.reduce((acc, v) => acc + v, 0);
+            const rightSum = rightWeights.reduce((acc, v) => acc + v, 0);
+
+            document.getElementById("left-total-badge").textContent = `${leftSum} หน่วย`;
+            document.getElementById("right-total-badge").textContent = `${rightSum} หน่วย`;
+
+            // อัปเดตก้อนน้ำหนักบนจานซ้าย
+            const leftContainer = document.getElementById("left-weights-container");
+            if (leftWeights.length === 0) {
+                leftContainer.innerHTML = `<span class="text-xs text-slate-400 italic">ลากตุ้มน้ำหนักมาวางที่นี่</span>`;
+            } else {
+                leftContainer.innerHTML = leftWeights.map((w, idx) => `
+                    <button onclick="removeWeight('left', ${idx})" title="คลิกเพื่อนำออก" class="px-3 py-1.5 rounded-xl font-bold text-sm border shadow-xs hover:opacity-80 transition cursor-pointer ${getWeightColorClass(w)}">
+                        ${w}
+                    </button>
+                `).join("");
+            }
+
+            // อัปเดตก้อนน้ำหนักบนจานขวา
+            const rightContainer = document.getElementById("right-weights-container");
+            if (rightWeights.length === 0) {
+                rightContainer.innerHTML = `<span class="text-xs text-slate-400 italic">ลากตุ้มน้ำหนักมาวางที่นี่</span>`;
+            } else {
+                rightContainer.innerHTML = rightWeights.map((w, idx) => `
+                    <button onclick="removeWeight('right', ${idx})" title="คลิกเพื่อนำออก" class="px-3 py-1.5 rounded-xl font-bold text-sm border shadow-xs hover:opacity-80 transition cursor-pointer ${getWeightColorClass(w)}">
+                        ${w}
+                    </button>
+                `).join("");
+            }
+
+            // คำนวณมุมเอียงของคานตาชั่ง (ฝั่งหนักกว่าจะเอียงลง)
+            const diff = rightSum - leftSum; // บวก = ขวาหนักกว่า (หมุนตามเข็ม +deg), ลบ = ซ้ายหนักกว่า (หมุนทวนเข็ม -deg)
+            const clampedAngle = Math.max(-18, Math.min(18, diff * 1.8));
+            document.getElementById("balance-beam-visual").style.transform = `rotate(${clampedAngle}deg)`;
+
+            // อัปเดตเครื่องหมายตรงกลาง
+            const opBox = document.getElementById("balance-operator-box");
+            const opLabel = document.getElementById("balance-operator-label");
+            const summarySentence = document.getElementById("balance-summary-sentence");
+
+            if (leftSum < rightSum) {
+                opBox.innerHTML = "&lt;";
+                opBox.className = "w-24 h-24 rounded-3xl bg-sky-600 text-white flex items-center justify-center text-5xl font-bold shadow-lg border-4 border-white transition-all duration-300";
+                opLabel.textContent = "น้อยกว่า (เอียงไปทางขวา)";
+                opLabel.className = "mt-2 px-3 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-bold";
+                summarySentence.innerHTML = `<span class="text-blue-700">${leftSum}</span> <span class="text-sky-600 mx-1">&lt;</span> <span class="text-indigo-700">${rightSum}</span> <span class="text-sm font-normal text-slate-500 ml-2">(อสมการ: ${leftSum} น้อยกว่า ${rightSum})</span>`;
+            } else if (leftSum > rightSum) {
+                opBox.innerHTML = "&gt;";
+                opBox.className = "w-24 h-24 rounded-3xl bg-indigo-600 text-white flex items-center justify-center text-5xl font-bold shadow-lg border-4 border-white transition-all duration-300";
+                opLabel.textContent = "มากกว่า (เอียงไปทางซ้าย)";
+                opLabel.className = "mt-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-900 text-xs font-bold";
+                summarySentence.innerHTML = `<span class="text-blue-700">${leftSum}</span> <span class="text-indigo-600 mx-1">&gt;</span> <span class="text-indigo-700">${rightSum}</span> <span class="text-sm font-normal text-slate-500 ml-2">(อสมการ: ${leftSum} มากกว่า ${rightSum})</span>`;
+            } else {
+                opBox.innerHTML = "=";
+                opBox.className = "w-24 h-24 rounded-3xl bg-emerald-600 text-white flex items-center justify-center text-5xl font-bold shadow-lg border-4 border-white transition-all duration-300";
+                opLabel.textContent = "เท่ากับ (สมดุลพอดี)";
+                opLabel.className = "mt-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold";
+                summarySentence.innerHTML = `<span class="text-blue-700">${leftSum}</span> <span class="text-emerald-600 mx-1">=</span> <span class="text-indigo-700">${rightSum}</span> <span class="text-sm font-normal text-slate-500 ml-2">(สมการ: ทั้งสองฝั่งสมดุลเท่ากัน)</span>`;
+            }
+        }
+
+        // 4. ระบบโหมดที่ 2: ประตูคัดกรอง (Inequality Sorter)
+        const sorterPool = [
+            { tex: "$2x + 3 > 7$", valid: true, reason: "มีตัวแปร x เพียงตัวเดียว เลขชี้กำลังเป็น 1 และใช้เครื่องหมาย >" },
+            { tex: "$x^2 > 4$", valid: false, reason: "ไม่ใช่ เพราะเลขชี้กำลังของ x เป็น 2 ไม่ใช่ 1" },
+            { tex: "$2x + y < 5$", valid: false, reason: "ไม่ใช่ เพราะมีตัวแปร 2 ตัว (x และ y)" },
+            { tex: "$3x - 1 \\le 8$", valid: true, reason: "มีตัวแปร x ตัวเดียว เลขชี้กำลังเป็น 1 และใช้เครื่องหมาย ≤" },
+            { tex: "$y - 4 \\neq 10$", valid: true, reason: "มีตัวแปร y ตัวเดียว เลขชี้กำลังเป็น 1 และใช้เครื่องหมาย ≠" },
+            { tex: "$5x + 2 = 12$", valid: false, reason: "ไม่ใช่ เพราะใช้เครื่องหมาย = จึงเป็น 'สมการ'" },
+            { tex: "$4m \\ge 16$", valid: true, reason: "มีตัวแปร m ตัวเดียว เลขชี้กำลังเป็น 1 และใช้เครื่องหมาย ≥" },
+            { tex: "$x^3 - 2 < 6$", valid: false, reason: "ไม่ใช่ เพราะเลขชี้กำลังของ x เป็น 3 ไม่ใช่ 1" },
+            { tex: "$a + b \\neq 9$", valid: false, reason: "ไม่ใช่ เพราะมีตัวแปรมากกว่า 1 ตัว (a และ b)" },
+            { tex: "$7 - 2x < 1$", valid: true, reason: "มีตัวแปร x ตัวเดียว เลขชี้กำลังเป็น 1 และใช้เครื่องหมาย <" },
+            { tex: "$x^2 + x \\ge 0$", valid: false, reason: "ไม่ใช่ เพราะมีพจน์ x² ที่เลขชี้กำลังเป็น 2" },
+            { tex: "$\\frac{x}{3} + 1 \\le 4$", valid: true, reason: "มีตัวแปร x ตัวเดียว เลขชี้กำลังเป็น 1 และใช้เครื่องหมาย ≤" }
+        ];
+
+        let sorterTimerInterval = null;
+        let cardProgressInterval = null;
+        let sorterTimeLeft = 60;
+        let sorterScore = 0;
+        let sorterCorrectCount = 0;
+        let sorterCardIndex = 0;
+        let currentSorterCard = null;
+        let cardTimeElapsed = 0;
+        const CARD_DURATION_MS = 6500; // เวลาต่อการ์ด 6.5 วินาที
+
+        function startSorterGame() {
+            stopSorterGame();
+            sorterTimeLeft = 60;
+            sorterScore = 0;
+            sorterCorrectCount = 0;
+            sorterCardIndex = 0;
+
+            document.getElementById("sorter-timer").textContent = `${sorterTimeLeft} วิ`;
+            document.getElementById("sorter-score").textContent = sorterScore;
+            document.getElementById("sorter-start-screen").classList.add("hidden");
+            document.getElementById("sorter-end-screen").classList.add("hidden");
+            document.getElementById("sorter-play-screen").classList.remove("hidden");
+
+            nextSorterCard();
+
+            sorterTimerInterval = setInterval(() => {
+                sorterTimeLeft--;
+                document.getElementById("sorter-timer").textContent = `${sorterTimeLeft} วิ`;
+                if (sorterTimeLeft <= 0) {
+                    endSorterGame();
+                }
+            }, 1000);
+        }
+
+        function stopSorterGame() {
+            if (sorterTimerInterval) clearInterval(sorterTimerInterval);
+            if (cardProgressInterval) clearInterval(cardProgressInterval);
+        }
+
+        function nextSorterCard() {
+            if (cardProgressInterval) clearInterval(cardProgressInterval);
+            sorterCardIndex++;
+            document.getElementById("sorter-card-count").textContent = sorterCardIndex;
+
+            // สุ่มการ์ดไม่ให้ซ้ำใบเดิมติดกัน
+            let candidate;
+            do {
+                candidate = sorterPool[Math.floor(Math.random() * sorterPool.length)];
+            } while (currentSorterCard && candidate.tex === currentSorterCard.tex);
+
+            currentSorterCard = candidate;
+            const displayEl = document.getElementById("sorter-card-display");
+            displayEl.innerHTML = currentSorterCard.tex;
+            displayEl.className = "px-8 py-6 rounded-2xl bg-white text-slate-900 font-bold text-3xl sm:text-4xl shadow-2xl border-4 border-indigo-400 min-w-[240px] text-center transition-transform duration-200";
+            renderAllMath(displayEl);
+
+            cardTimeElapsed = 0;
+            const progressEl = document.getElementById("sorter-card-progress");
+            progressEl.style.width = "100%";
+
+            cardProgressInterval = setInterval(() => {
+                cardTimeElapsed += 100;
+                const pct = Math.max(0, 100 - (cardTimeElapsed / CARD_DURATION_MS) * 100);
+                progressEl.style.width = `${pct}%`;
+
+                if (cardTimeElapsed >= CARD_DURATION_MS) {
+                    showSorterFeedback(false, `หมดเวลาสำหรับการ์ดใบนี้! (${currentSorterCard.reason})`);
+                    nextSorterCard();
+                }
+            }, 100);
+        }
+
+        function judgeSorterCard(userSaysValid) {
+            if (!currentSorterCard) return;
+            const isCorrect = (userSaysValid === currentSorterCard.valid);
+            const displayEl = document.getElementById("sorter-card-display");
+
+            if (isCorrect) {
+                sorterScore += 10;
+                sorterCorrectCount++;
+                displayEl.classList.add("border-emerald-500", "scale-105");
+                showSorterFeedback(true, `ถูกต้อง! +10 คะแนน — ${currentSorterCard.reason}`);
+            } else {
+                sorterScore = Math.max(0, sorterScore - 5);
+                displayEl.classList.add("border-rose-500", "scale-95");
+                showSorterFeedback(false, `ยังไม่ถูก! -5 คะแนน — ${currentSorterCard.reason}`);
+            }
+
+            document.getElementById("sorter-score").textContent = sorterScore;
+            nextSorterCard();
+        }
+
+        function showSorterFeedback(isSuccess, message) {
+            const fb = document.getElementById("sorter-feedback");
+            if (isSuccess) {
+                fb.className = "min-h-[48px] flex items-center justify-center text-center px-4 py-2 rounded-xl text-xs sm:text-sm font-medium my-2 bg-emerald-500/20 border border-emerald-400/40 text-emerald-200";
+                fb.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-2"></i><span>${message}</span>`;
+            } else {
+                fb.className = "min-h-[48px] flex items-center justify-center text-center px-4 py-2 rounded-xl text-xs sm:text-sm font-medium my-2 bg-rose-500/20 border border-rose-400/40 text-rose-200";
+                fb.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-400 mr-2"></i><span>${message}</span>`;
+            }
+        }
+
+        function endSorterGame() {
+            stopSorterGame();
+            document.getElementById("sorter-play-screen").classList.add("hidden");
+            document.getElementById("sorter-end-screen").classList.remove("hidden");
+            document.getElementById("sorter-final-score").textContent = `${sorterScore} คะแนน`;
+            document.getElementById("sorter-final-correct").textContent = `${sorterCorrectCount} ข้อ`;
+        }
+
+        // 5. ส่วนที่ 4: คำถามหลังการทดลอง (5 ข้อ)
+        function checkLabChoice(qNum, chosen, btnEl) {
+            const correctMap = { 1: "<", 2: ">" };
+            const isCorrect = (chosen === correctMap[qNum]);
+            const siblings = document.querySelectorAll(`.lab-btn-${qNum}`);
+            siblings.forEach(b => {
+                b.className = `lab-btn-${qNum} px-3.5 py-1.5 rounded-xl border border-slate-300 text-sm font-bold cursor-pointer opacity-75`;
+            });
+            if (isCorrect) {
+                btnEl.className = `lab-btn-${qNum} px-3.5 py-1.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-sm font-bold cursor-pointer`;
+            } else {
+                btnEl.className = `lab-btn-${qNum} px-3.5 py-1.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 text-sm font-bold cursor-pointer`;
+            }
+            const ansBox = document.getElementById(`lab-ans-${qNum}`);
+            ansBox.classList.remove("hidden");
+            renderAllMath(ansBox);
+        }
+
+        function toggleLabAnswer(qNum) {
+            const ansBox = document.getElementById(`lab-ans-${qNum}`);
+            ansBox.classList.toggle("hidden");
+            renderAllMath(ansBox);
+        }
+
+        function revealAllLabAnswers() {
+            for (let i = 1; i <= 5; i++) {
+                const ansBox = document.getElementById(`lab-ans-${i}`);
+                ansBox.classList.remove("hidden");
+                renderAllMath(ansBox);
+            }
+        }
+
+        // 6. ส่วนที่ 5: คำถามสรุป (5 ข้อ)
+        const summaryQuizKey = {
+            q1: {
+                ans: "ค",
+                exp: "เฉลย ค. $4x - 7 \\ge 9$ เพราะมีตัวแปร $x$ เพียงตัวเดียว เลขชี้กำลังเป็น $1$ และใช้เครื่องหมายแสดงความไม่เท่ากัน ($\\ge$)"
+            },
+            q2: {
+                ans: "ข",
+                exp: "เฉลย ข. สัญลักษณ์ $\\ge$ อ่านว่า 'มากกว่าหรือเท่ากับ' (ใช้แทนคำว่า ไม่น้อยกว่า หรือ อย่างน้อย)"
+            },
+            q3: {
+                ans: "ข",
+                exp: "เฉลย ข. $1$ เพราะคำว่า 'เชิงเส้น' หมายถึงพหุนามที่มีดีกรีหรือเลขชี้กำลังสูงสุดของตัวแปรเท่ากับ $1$"
+            },
+            q4: {
+                ans: "ง",
+                exp: "เฉลย ง. เครื่องหมาย $\\neq$ แทนคำว่า 'ไม่เท่ากับ' ดังนั้น '$7$ ไม่เท่ากับ $x$' เขียนแทนด้วย $7 \\neq x$"
+            },
+            q5: {
+                ans: "ข",
+                exp: "เฉลย ข. สมการเชื่อมด้วยเครื่องหมายเท่ากับ ($=$) แสดงความสัมพันธ์ที่เท่ากัน ส่วนอสมการเชื่อมด้วยเครื่องหมายแสดงความไม่เท่ากัน ($<, >, \\le, \\ge, \\neq$)"
+            }
+        };
+
+        function gradeSummaryQuiz() {
+            const form = document.getElementById("summary-quiz-form");
+            const warning = document.getElementById("quiz-warning-msg");
+            let unanswered = false;
+
+            for (let i = 1; i <= 5; i++) {
+                const selected = form.querySelector(`input[name="q${i}"]:checked`);
+                if (!selected) {
+                    unanswered = true;
+                    break;
+                }
+            }
+
+            if (unanswered) {
+                warning.classList.remove("hidden");
+                return;
+            }
+            warning.classList.add("hidden");
+
+            let score = 0;
+            for (let i = 1; i <= 5; i++) {
+                const qName = `q${i}`;
+                const selected = form.querySelector(`input[name="${qName}"]:checked`).value;
+                const correctAns = summaryQuizKey[qName].ans;
+                const expBox = document.getElementById(`quiz-exp-${i}`);
+                const cardBox = document.getElementById(`quiz-card-${i}`);
+
+                expBox.classList.remove("hidden");
+                if (selected === correctAns) {
+                    score++;
+                    cardBox.className = "rounded-2xl border-2 border-emerald-400 p-5 bg-emerald-50/30";
+                    expBox.className = "mt-3 text-sm p-3.5 rounded-xl bg-emerald-100/80 text-emerald-950 font-medium";
+                    expBox.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i>ถูกต้อง! ${summaryQuizKey[qName].exp}`;
+                } else {
+                    cardBox.className = "rounded-2xl border-2 border-rose-300 p-5 bg-rose-50/30";
+                    expBox.className = "mt-3 text-sm p-3.5 rounded-xl bg-rose-100/80 text-rose-950 font-medium";
+                    expBox.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 mr-1.5"></i>คุณตอบข้อ ${selected}. — ${summaryQuizKey[qName].exp}`;
+                }
+                renderAllMath(expBox);
+            }
+
+            const scorePill = document.getElementById("quiz-score-pill");
+            scorePill.classList.remove("hidden");
+            document.getElementById("quiz-score-value").textContent = score;
+            scorePill.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        function resetSummaryQuiz() {
+            const form = document.getElementById("summary-quiz-form");
+            form.reset();
+            document.getElementById("quiz-warning-msg").classList.add("hidden");
+            document.getElementById("quiz-score-pill").classList.add("hidden");
+
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById(`quiz-card-${i}`).className = "rounded-2xl border border-slate-200 p-5 bg-slate-50/50";
+                const expBox = document.getElementById(`quiz-exp-${i}`);
+                expBox.classList.add("hidden");
+                expBox.innerHTML = "";
+            }
+        }
+
+        // 7. ฟังก์ชันดาวน์โหลดไฟล์ HTML เก็บไว้ใช้งาน
+        function downloadHtmlFile() {
+            const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "แผนที่1_ความหมายของอสมการและเครื่องหมายแสดงความสัมพันธ์.html";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
