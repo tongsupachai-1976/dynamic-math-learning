@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ระบบฝึกทักษะและทดสอบ Sudoku ออนไลน์ แยกตามช่วงชั้น</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Kanit', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f3e8ff 35%, #fce7f3 70%, #fef3c7 100%);
+      background-attachment: fixed;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.15); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .pop-num {
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .sudoku-grid {
+      display: grid;
+      border: 3px solid #312e81;
+      border-radius: 14px;
+      overflow: hidden;
+      background-color: #312e81;
+      box-shadow: 0 12px 28px -5px rgba(49, 46, 129, 0.22), 0 6px 10px -6px rgba(49, 46, 129, 0.12);
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    @media (min-width: 640px) {
+      .sudoku-grid {
+        border-width: 4px;
+        border-radius: 16px;
+      }
+    }
+
+    .sudoku-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+      position: relative;
+    }
+
+    /* สีพาสเทลสลับตามกล่องย่อย (Alternating Box Colors) */
+    .box-tint-0 { background-color: #ffffff; }
+    .box-tint-1 { background-color: #f0f9ff; }
+    .box-tint-2 { background-color: #fdf4ff; }
+    .box-tint-3 { background-color: #f0fdf4; }
+    .box-tint-4 { background-color: #fffbeb; }
+    .box-tint-5 { background-color: #fff1f2; }
+
+    .sudoku-cell.given {
+      color: #1e1b4b;
+      cursor: default;
+      font-weight: 700;
+    }
+
+    .sudoku-cell.given-bg {
+      background-image: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(168, 85, 247, 0.08) 100%);
+    }
+
+    .sudoku-cell.user-input {
+      color: #4f46e5;
+    }
+
+    .sudoku-cell.related {
+      background-color: #e0e7ff !important;
+    }
+
+    .sudoku-cell.same-number {
+      background-color: #fde68a !important;
+      color: #92400e !important;
+    }
+
+    .sudoku-cell.selected {
+      background-color: #ddd6fe !important;
+      box-shadow: inset 0 0 0 2.5px #7c3aed;
+      z-index: 5;
+    }
+
+    .sudoku-cell.error {
+      background-color: #fecdd3 !important;
+      color: #be123c !important;
+      box-shadow: inset 0 0 0 2px #f43f5e;
+    }
+
+    .sudoku-cell.correct {
+      background-color: #a7f3d0 !important;
+      color: #065f46 !important;
+    }
+
+    /* เส้นตารางย่อยและเส้นแบ่งกล่อง */
+    .border-r-thin { border-right: 1px solid #c7d2fe; }
+    .border-b-thin { border-bottom: 1px solid #c7d2fe; }
+    .border-r-thick { border-right: 2.5px solid #312e81; }
+    .border-b-thick { border-bottom: 2.5px solid #312e81; }
+
+    /* สีปุ่มตัวเลขแบบสีรุ้ง */
+    .num-btn-1 { background: linear-gradient(135deg, #38bdf8, #0284c7); color: white; box-shadow: 0 3px 0 #0369a1; }
+    .num-btn-2 { background: linear-gradient(135deg, #34d399, #059669); color: white; box-shadow: 0 3px 0 #047857; }
+    .num-btn-3 { background: linear-gradient(135deg, #fbbf24, #d97706); color: white; box-shadow: 0 3px 0 #b45309; }
+    .num-btn-4 { background: linear-gradient(135deg, #fb7185, #e11d48); color: white; box-shadow: 0 3px 0 #be123c; }
+    .num-btn-5 { background: linear-gradient(135deg, #a78bfa, #7c3aed); color: white; box-shadow: 0 3px 0 #6d28d9; }
+    .num-btn-6 { background: linear-gradient(135deg, #2dd4bf, #0d9488); color: white; box-shadow: 0 3px 0 #0f766e; }
+    .num-btn-7 { background: linear-gradient(135deg, #fb923c, #ea580c); color: white; box-shadow: 0 3px 0 #c2410c; }
+    .num-btn-8 { background: linear-gradient(135deg, #f472b6, #db2777); color: white; box-shadow: 0 3px 0 #be185d; }
+    .num-btn-9 { background: linear-gradient(135deg, #818cf8, #4f46e5); color: white; box-shadow: 0 3px 0 #4338ca; }
+
+    .num-btn { touch-action: manipulation; }
+    .num-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Confetti Animation */
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -10px;
+      z-index: 100;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navbar -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-indigo-100 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 text-white flex items-center justify-center font-bold text-base sm:text-xl shadow-md shadow-indigo-200 transform -rotate-3">
+          9×9
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-xl font-bold bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-600 bg-clip-text text-transparent leading-tight truncate">
+            แบบฝึกทักษะ Sudoku ออนไลน์
+          </h1>
+          <p class="text-[11px] text-slate-500 hidden md:block">ระบบเรียนรู้ ฝึกฝน และทดสอบแยกตามช่วงชั้น (ป.1–ม.6)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="openStatsModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition active:scale-95">
+          <span>📊</span>
+          <span>สถิติ<span class="hidden sm:inline">พัฒนาการ</span></span>
+        </button>
+
+        <button onclick="scrollToSettings()" class="lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition active:scale-95">
+          <span>⚙️</span>
+        </button>
+
+        <button onclick="openSpecsModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-sm shadow-orange-200 transition active:scale-95">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>เกณฑ์<span class="hidden sm:inline">สำหรับครู</span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6">
+    
+    <!-- 4 Grade Level Tabs -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3 mb-3.5 sm:mb-5">
+      <button id="tab-p1_3" onclick="selectGradeLevel('p1_3')" class="level-tab text-left p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border-2 transition-all duration-200 bg-white/95 backdrop-blur shadow-sm hover:shadow-md">
+        <div class="flex items-center justify-between gap-1 mb-0.5 sm:mb-1">
+          <span class="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">ป.1–ป.3</span>
+          <span class="text-[10px] sm:text-xs font-bold px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-600 border border-sky-200">4×4</span>
+        </div>
+        <div class="font-bold text-slate-800 text-xs sm:text-sm leading-snug">ประถมศึกษาตอนต้น</div>
+        <div class="text-[11px] text-slate-500 mt-0.5 hidden sm:block">ตัวเลข 1–4 • กล่อง 2×2</div>
+      </button>
+
+      <button id="tab-p4_6" onclick="selectGradeLevel('p4_6')" class="level-tab text-left p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border-2 transition-all duration-200 bg-white/95 backdrop-blur shadow-sm hover:shadow-md">
+        <div class="flex items-center justify-between gap-1 mb-0.5 sm:mb-1">
+          <span class="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">ป.4–ป.6</span>
+          <span class="text-[10px] sm:text-xs font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-600 border border-emerald-200">6×6 / 9×9</span>
+        </div>
+        <div class="font-bold text-slate-800 text-xs sm:text-sm leading-snug">ประถมศึกษาตอนปลาย</div>
+        <div class="text-[11px] text-slate-500 mt-0.5 hidden sm:block">เลือกขนาด 6×6 หรือ 9×9</div>
+      </button>
+
+      <button id="tab-m1_3" onclick="selectGradeLevel('m1_3')" class="level-tab text-left p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border-2 transition-all duration-200 bg-white/95 backdrop-blur shadow-sm hover:shadow-md">
+        <div class="flex items-center justify-between gap-1 mb-0.5 sm:mb-1">
+          <span class="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">ม.1–ม.3</span>
+          <span class="text-[10px] sm:text-xs font-bold px-1.5 py-0.5 rounded-md bg-violet-50 text-violet-600 border border-violet-200">9×9</span>
+        </div>
+        <div class="font-bold text-slate-800 text-xs sm:text-sm leading-snug">มัธยมศึกษาตอนต้น</div>
+        <div class="text-[11px] text-slate-500 mt-0.5 hidden sm:block">ง่าย • ปานกลาง • ยาก</div>
+      </button>
+
+      <button id="tab-m4_6" onclick="selectGradeLevel('m4_6')" class="level-tab text-left p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border-2 transition-all duration-200 bg-white/95 backdrop-blur shadow-sm hover:shadow-md">
+        <div class="flex items-center justify-between gap-1 mb-0.5 sm:mb-1">
+          <span class="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-fuchsia-100 text-fuchsia-700">ม.4–ม.6</span>
+          <span class="text-[10px] sm:text-xs font-bold px-1.5 py-0.5 rounded-md bg-fuchsia-50 text-fuchsia-600 border border-fuchsia-200">9×9</span>
+        </div>
+        <div class="font-bold text-slate-800 text-xs sm:text-sm leading-snug">มัธยมศึกษาตอนปลาย</div>
+        <div class="text-[11px] text-slate-500 mt-0.5 hidden sm:block">ปานกลาง • ยาก • ยากมาก</div>
+      </button>
+    </div>
+
+    <!-- 3-Step Learning System Switcher (เรียนรู้ / ฝึกฝน / ทดสอบ) -->
+    <div class="bg-white/90 backdrop-blur p-1.5 rounded-2xl border border-white shadow-md shadow-indigo-100/40 mb-4 sm:mb-6 grid grid-cols-3 gap-1.5 max-w-2xl mx-auto">
+      <button id="mode-learn" onclick="setLearningMode('learn')" class="mode-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+        <span>📖</span>
+        <span>1. เรียนรู้</span>
+      </button>
+      <button id="mode-practice" onclick="setLearningMode('practice')" class="mode-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+        <span>✏️</span>
+        <span>2. ฝึกฝน</span>
+      </button>
+      <button id="mode-test" onclick="setLearningMode('test')" class="mode-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+        <span>⏱️</span>
+        <span>3. ทดสอบ</span>
+      </button>
+    </div>
+
+    <!-- MODE 1: LEARN VIEW (สอนกติกาและเทคนิคการคิดตามช่วงชั้น) -->
+    <div id="learn-workspace" class="hidden max-w-4xl mx-auto space-y-5">
+      <div class="bg-white/95 backdrop-blur rounded-3xl p-5 sm:p-8 border border-white shadow-xl shadow-indigo-100/60">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span id="learn-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigo-700">บทเรียนประจำช่วงชั้น</span>
+            <h2 id="learn-title" class="text-xl sm:text-2xl font-bold text-slate-800 mt-2"></h2>
+          </div>
+          <button onclick="setLearningMode('practice')" class="px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-md transition flex items-center gap-1.5">
+            <span>เริ่มฝึกฝนเลย</span>
+            <span>→</span>
+          </button>
+        </div>
+
+        <div id="learn-content" class="mt-5 space-y-5 text-sm text-slate-700 leading-relaxed">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- MODE 2 & 3: PRACTICE & TEST WORKSPACE -->
+    <div id="play-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+      
+      <!-- Interactive Board Column (Appears FIRST on Mobile & iPad) -->
+      <div class="order-1 lg:order-2 lg:col-span-8 space-y-3 sm:space-y-4">
+        
+        <!-- Progress, Score & Timer Bar -->
+        <div class="bg-white/95 backdrop-blur rounded-2xl sm:rounded-3xl p-3 sm:p-4 border border-white shadow-md shadow-indigo-100/50 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            <span class="text-xs font-bold text-slate-500 shrink-0 mr-0.5">ข้อ:</span>
+            <div id="question-pills" class="flex items-center gap-1.5 shrink-0"></div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0 ml-auto">
+            <!-- Current Score Badge -->
+            <div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-1.5 rounded-xl text-xs font-bold">
+              <span>⭐</span>
+              <span id="current-score-display">0 / 100</span>
+            </div>
+
+            <!-- Hint Counter Badge (Visible in Practice Mode) -->
+            <div id="hint-stat-pill" class="flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-800 px-2.5 py-1.5 rounded-xl text-xs font-bold">
+              <span>💡</span>
+              <span id="hint-count-display">0</span>
+            </div>
+
+            <!-- Timer -->
+            <div class="flex items-center gap-1.5 bg-gradient-to-r from-slate-800 to-indigo-950 text-white px-3 py-1.5 rounded-xl shadow-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span id="timer-display" class="font-mono font-bold text-xs sm:text-sm tracking-wider">00:00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Game Workspace -->
+        <div class="bg-white/95 backdrop-blur rounded-2xl sm:rounded-3xl p-3.5 sm:p-7 border border-white shadow-xl shadow-indigo-100/60 flex flex-col items-center">
+          
+          <!-- Board Header -->
+          <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-4 pb-2.5 sm:pb-3 border-b border-slate-100">
+            <div class="flex items-center flex-wrap gap-1.5">
+              <span id="current-q-title" class="font-bold text-slate-800 text-base sm:text-lg">ข้อที่ 1 / 5</span>
+              <span id="current-q-givens" class="text-[11px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-indigo-100 text-indigo-700"></span>
+              <span id="current-q-logic-tag" class="text-[11px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-purple-100 text-purple-700"></span>
+            </div>
+            <div id="status-badge" class="text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+              ✏️ โหมดฝึกฝน
+            </div>
+          </div>
+
+          <!-- Feedback Banner -->
+          <div id="feedback-banner" class="hidden w-full mb-3.5 sm:mb-5 p-3 sm:p-3.5 rounded-2xl text-xs sm:text-sm font-semibold flex items-center justify-between shadow-sm">
+            <span id="feedback-text" class="leading-snug"></span>
+            <button onclick="hideFeedback()" class="text-xs underline ml-3 shrink-0 opacity-80 hover:opacity-100 font-bold">ปิด</button>
+          </div>
+
+          <!-- Sudoku Grid Container -->
+          <div class="my-1 sm:my-2 flex justify-center w-full">
+            <div id="sudoku-board" class="sudoku-grid"></div>
+          </div>
+
+          <!-- On-Screen Number Pad -->
+          <div class="w-full max-w-lg mt-4 sm:mt-5">
+            <div class="text-center text-[11px] sm:text-xs font-medium text-slate-500 mb-2.5">
+              👆 แตะเลือกช่องว่างบนตาราง แล้วกดปุ่มตัวเลขด้านล่าง
+            </div>
+            <div id="number-pad" class="flex flex-wrap justify-center gap-2 sm:gap-2.5"></div>
+          </div>
+
+          <!-- Action Controls -->
+          <div id="action-buttons-grid" class="w-full max-w-2xl mt-5 sm:mt-7 pt-4 sm:pt-5 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
+            <button onclick="checkAnswers()" class="py-2.5 px-3 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold rounded-xl sm:rounded-2xl text-xs sm:text-sm shadow-md shadow-emerald-200 transition flex items-center justify-center gap-1.5 active:scale-95">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+              </svg>
+              <span id="check-btn-label">ตรวจคำตอบ</span>
+            </button>
+
+            <button id="hint-btn" onclick="openHintMenu()" class="py-2.5 px-3 bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-white font-bold rounded-xl sm:rounded-2xl text-xs sm:text-sm shadow-md shadow-amber-200 transition flex items-center justify-center gap-1.5 active:scale-95">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+              <span>ขอคำใบ้</span>
+            </button>
+
+            <button onclick="resetCurrentBoard()" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl sm:rounded-2xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5 active:scale-95">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+              </svg>
+              <span>เริ่มข้อนี้ใหม่</span>
+            </button>
+
+            <button onclick="nextQuestion()" class="py-2.5 px-3 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white font-bold rounded-xl sm:rounded-2xl text-xs sm:text-sm shadow-md shadow-indigo-200 transition flex items-center justify-center gap-1.5 active:scale-95">
+              <span id="next-btn-label">ข้อถัดไป</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Smart Hint Options Bar (Appears when clicking ขอคำใบ้ in Practice Mode) -->
+          <div id="hint-options-bar" class="hidden w-full max-w-xl mt-3 p-3 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-900">เลือกรูปแบบคำใบ้ (ไม่หักคะแนน แต่จะบันทึกในสถิติ):</span>
+            <div class="flex gap-2">
+              <button onclick="giveConceptHint()" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-bold transition">
+                🧠 แนะนำแนวคิด
+              </button>
+              <button onclick="giveRevealHint()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">
+                🔓 เปิดคำตอบ 1 ช่อง
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Settings & Criteria Column (Appears BELOW board on Mobile/iPad, LEFT sidebar on Desktop) -->
+      <div id="settings-section" class="order-2 lg:order-1 lg:col-span-4 space-y-4 sm:space-y-5">
+        
+        <!-- Generator Settings Card -->
+        <div class="bg-white/95 backdrop-blur rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-white shadow-lg shadow-indigo-100/50">
+          <h2 class="font-bold text-slate-800 text-sm sm:text-base mb-3.5 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-xs shadow-sm">⚙️</span>
+            ตั้งค่าชุดแบบฝึกหัด
+          </h2>
+
+          <div class="space-y-4">
+            <!-- Grid Size Selector (Shown for ป.4–ป.6 which supports both 6x6 and 9x9) -->
+            <div id="grid-size-selector-box" class="hidden">
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">ขนาดตาราง (ป.4–ป.6)</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="setGridSize(6)" id="size-btn-6" class="py-2 px-3 rounded-xl border-2 text-xs font-bold transition text-center">
+                  ตาราง 6×6 (กล่อง 2×3)
+                </button>
+                <button type="button" onclick="setGridSize(9)" id="size-btn-9" class="py-2 px-3 rounded-xl border-2 text-xs font-bold transition text-center">
+                  ตาราง 9×9 (กล่อง 3×3)
+                </button>
+              </div>
+            </div>
+
+            <!-- Dynamic Difficulty Buttons (Adapts per grade level) -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">ระดับความยาก (ประเมินเชิงตรรกะ + จำนวนเลขเริ่มต้น)</label>
+              <div class="grid grid-cols-3 gap-2" id="difficulty-buttons"></div>
+              <p id="given-info-text" class="text-xs font-medium text-indigo-600 mt-2 bg-indigo-50/80 px-3 py-1.5 rounded-lg border border-indigo-100"></p>
+            </div>
+
+            <!-- Question Count (5 - 10) -->
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label class="text-xs font-semibold text-slate-600">จำนวนข้อต่อชุด</label>
+                <span id="count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-sm">5 ข้อ</span>
+              </div>
+              <input type="range" id="exercise-count" min="5" max="10" value="5" oninput="updateCountLabel(this.value)" class="w-full accent-indigo-600 cursor-pointer h-2 bg-indigo-100 rounded-lg" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1 font-medium">
+                <span>5 ข้อ</span>
+                <span>ตามเกณฑ์ (5–10 ข้อ)</span>
+                <span>10 ข้อ</span>
+              </div>
+            </div>
+
+            <button onclick="generateExerciseSet(); scrollToBoardOnMobile();" class="w-full py-3 px-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 hover:from-indigo-700 hover:via-purple-700 hover:to-pink-600 text-white font-bold rounded-2xl shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2 text-sm active:scale-98">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              สร้างชุดแบบฝึกหัดใหม่
+            </button>
+          </div>
+        </div>
+
+        <!-- Level Specification Summary Card -->
+        <details id="spec-details-box" open class="group bg-white/95 backdrop-blur rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-white shadow-lg shadow-indigo-100/50 transition-all">
+          <summary class="list-none cursor-pointer flex items-center justify-between">
+            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+              <span id="spec-icon-badge" class="w-7 h-7 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-xs">📘</span>
+              รายละเอียดเกณฑ์ช่วงชั้นนี้
+            </h3>
+            <div class="flex items-center gap-1.5">
+              <span id="spec-time-badge" class="text-[11px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                ⏱️ 5–10 นาที/ข้อ
+              </span>
+              <span class="lg:hidden text-slate-400 group-open:rotate-180 transition-transform text-xs">▼</span>
+            </div>
+          </summary>
+
+          <div class="mt-3.5 space-y-3.5">
+            <p id="spec-description" class="text-xs text-slate-600 leading-relaxed bg-slate-50/80 p-3 rounded-xl border border-slate-100"></p>
+
+            <div class="bg-gradient-to-br from-indigo-50/70 to-purple-50/70 rounded-2xl p-3.5 border border-indigo-100/80 space-y-1.5">
+              <div class="text-xs font-bold text-indigo-900">เกณฑ์การสร้างแบบฝึก:</div>
+              <ul id="spec-criteria-list" class="text-xs text-slate-700 space-y-1 pl-4 list-disc"></ul>
+            </div>
+
+            <div>
+              <div class="text-xs font-bold text-slate-700 mb-1.5">🎯 ความสามารถที่มุ่งพัฒนา:</div>
+              <div id="spec-skills-tags" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+        </details>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Modal 1: Test Summary Modal (สรุปคะแนนสอบเมื่อทำครบชุดในโหมดทดสอบ) -->
+  <div id="test-summary-modal" class="fixed inset-0 bg-indigo-950/65 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-indigo-100">
+      <div class="p-6 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white text-center">
+        <div class="text-4xl mb-2">🏆</div>
+        <h3 class="font-bold text-xl">สรุปผลการทดสอบ Sudoku</h3>
+        <p id="test-summary-subtitle" class="text-xs text-indigo-100 mt-1"></p>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <div class="text-xs text-emerald-700 font-semibold">คะแนนเฉลี่ย</div>
+            <div id="summary-avg-score" class="text-xl font-bold text-emerald-800 mt-1">100</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200">
+            <div class="text-xs text-indigo-700 font-semibold">ทำสำเร็จ</div>
+            <div id="summary-completed" class="text-xl font-bold text-indigo-800 mt-1">5/5</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+            <div class="text-xs text-amber-700 font-semibold">เวลารวม</div>
+            <div id="summary-total-time" class="text-xl font-bold text-amber-800 mt-1">00:00</div>
+          </div>
+        </div>
+
+        <div id="summary-question-breakdown" class="max-h-48 overflow-y-auto space-y-2 text-xs"></div>
+
+        <div class="flex gap-2 pt-2">
+          <button onclick="closeTestSummaryModal(); generateExerciseSet();" class="flex-1 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md">
+            ทำแบบทดสอบชุดใหม่
+          </button>
+          <button onclick="closeTestSummaryModal()" class="px-4 py-2.5 bg-slate-200 text-slate-700 font-bold rounded-xl text-xs sm:text-sm">
+            ปิด
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Student Progress & Statistics Modal -->
+  <div id="stats-modal" class="fixed inset-0 bg-indigo-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-indigo-100">
+      <div class="px-5 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base sm:text-lg">📊 สถิติการฝึกฝนและพัฒนาการ</h3>
+          <p class="text-xs text-indigo-100">บันทึกคะแนนเต็ม 100 ต่อข้อ และแยกสถิติการใช้คำใบ้</p>
+        </div>
+        <button onclick="closeStatsModal()" class="p-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div class="p-3 rounded-2xl bg-sky-50 border border-sky-100">
+            <div class="text-[11px] text-sky-700 font-semibold">ข้อที่ทำสำเร็จ</div>
+            <div id="stat-total-solved" class="text-xl font-bold text-sky-900 mt-1">0</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-100">
+            <div class="text-[11px] text-emerald-700 font-semibold">คะแนนเฉลี่ย</div>
+            <div id="stat-avg-score" class="text-xl font-bold text-emerald-900 mt-1">0</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-100">
+            <div class="text-[11px] text-amber-700 font-semibold">ใช้คำใบ้สะสม</div>
+            <div id="stat-total-hints" class="text-xl font-bold text-amber-900 mt-1">0 ครั้ง</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-purple-50 border border-purple-100">
+            <div class="text-[11px] text-purple-700 font-semibold">ผ่านโหมดทดสอบ</div>
+            <div id="stat-test-passed" class="text-xl font-bold text-purple-900 mt-1">0 ข้อ</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-bold text-slate-700 mb-2">ประวัติการทำแบบฝึกหัดล่าสุด:</div>
+          <div id="stat-history-list" class="max-h-52 overflow-y-auto space-y-1.5 text-xs text-slate-600"></div>
+        </div>
+
+        <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+          <button onclick="resetAllStats()" class="text-xs text-rose-600 hover:underline font-semibold">ล้างสถิติทั้งหมด</button>
+          <button onclick="closeStatsModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded-xl">ปิดหน้าต่าง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Full Curriculum Specifications for Teachers/Developers -->
+  <div id="specs-modal" class="fixed inset-0 bg-indigo-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl sm:rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden border border-indigo-100">
+      <div class="px-4 sm:px-6 py-3.5 sm:py-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-bold text-base sm:text-lg">ข้อกำหนดการสร้างแบบฝึก Sudoku แยกตามระดับชั้น</h3>
+          <p class="text-[11px] sm:text-xs text-indigo-100">ครบทั้ง 4 ช่วงชั้น ระบบเรียนรู้ 3 ขั้นตอน และเกณฑ์คะแนนเต็ม 100</p>
+        </div>
+        <button onclick="closeSpecsModal()" class="p-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white transition shrink-0">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed" id="specs-document-content"></div>
+
+      <div class="px-4 sm:px-6 py-3 border-t border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <span id="copy-status" class="text-xs text-emerald-600 font-bold opacity-0 transition-opacity">✓ คัดลอกข้อความเรียบร้อยแล้ว!</span>
+        <div class="flex gap-2 ml-auto">
+          <button onclick="copyAllSpecs()" class="px-3.5 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+            คัดลอกทั้งหมด
+          </button>
+          <button onclick="closeSpecsModal()" class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded-xl transition">
+            ปิด
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CURRICULUM SPECIFICATIONS DATA (ครบทั้ง 4 ระดับชั้นตามข้อกำหนดล่าสุด)
+    // =========================================================================
+    const LEVEL_SPECS = {
+      p1_3: {
+        id: 'p1_3',
+        title: '1. ระดับประถมศึกษาตอนต้น (ป.1–ป.3)',
+        shortTitle: 'ประถมศึกษาตอนต้น (ป.1–ป.3)',
+        gameFormat: 'Sudoku ขนาด 4×4',
+        supportedSizes: [4],
+        defaultSize: 4,
+        themeColor: 'sky',
+        icon: '🐣',
+        description: 'ให้นักเรียนฝึกแก้ปัญหา Sudoku โดยใช้ตัวเลข 1–4 ในตารางขนาด 4 แถว 4 คอลัมน์ แบ่งพื้นที่ออกเป็นกล่องย่อยขนาด 2×2 โดยนักเรียนต้องเติมตัวเลขลงในช่องว่างให้ครบถ้วน โดยมีเงื่อนไขว่าตัวเลขในแต่ละแถว แต่ละคอลัมน์ และแต่ละกล่องย่อยต้องไม่ซ้ำกัน',
+        difficultiesBySize: {
+          4: {
+            easy: { label: '🌱 ง่าย', minGivens: 10, maxGivens: 12, text: 'ระดับง่าย: กำหนดตัวเลขเริ่มต้น 10–12 ตัว' },
+            medium: { label: '🌟 ปานกลาง', minGivens: 8, maxGivens: 9, text: 'ระดับปานกลาง: กำหนดตัวเลขเริ่มต้น 8–9 ตัว' },
+            hard: { label: '🔥 ท้าทาย', minGivens: 6, maxGivens: 7, text: 'ระดับท้าทาย: กำหนดตัวเลขเริ่มต้น 6–7 ตัว' }
+          }
+        },
+        exerciseCountText: 'จำนวนแบบฝึก 5–10 ข้อต่อชุด',
+        recommendedTime: '5–10 นาทีต่อข้อ',
+        skills: ['การสังเกต', 'การนับ', 'การจดจำตัวเลข', 'การคิดอย่างเป็นระบบ', 'การใช้เหตุผลเบื้องต้น'],
+        lesson: {
+          goal: 'รู้จักกติกาพื้นฐานของ Sudoku 4×4 และฝึกมองหาตัวเลขที่หายไปเพียงตัวเดียวในแถว คอลัมน์ หรือกล่องย่อย 2×2',
+          rules: [
+            'ใช้เฉพาะตัวเลข 1, 2, 3 และ 4 เท่านั้น',
+            'ในแต่ละแถวแนวนอน (4 ช่อง) ตัวเลข 1–4 ต้องไม่ซ้ำกัน',
+            'ในแต่ละคอลัมน์แนวตั้ง (4 ช่อง) ตัวเลข 1–4 ต้องไม่ซ้ำกัน',
+            'ในแต่ละกล่องย่อยขนาด 2×2 (4 ช่อง) ตัวเลข 1–4 ต้องไม่ซ้ำกัน'
+          ],
+          techniques: [
+            {
+              name: 'เทคนิคที่ 1: นับเลขที่หายไป (Last Free Cell)',
+              detail: 'มองหาแถว คอลัมน์ หรือกล่อง 2×2 ที่มีตัวเลขอยู่แล้ว 3 ตัว เช่น มี 1, 2, 4 แสดงว่าช่องที่เหลือต้องเป็นเลข 3 ทันที!'
+            },
+            {
+              name: 'เทคนิคที่ 2: กวาดสายตาแนวตั้งและแนวนอน (Cross-Hatching)',
+              detail: 'ดูว่าเลข 1 อยู่แถวไหนบ้าง เพื่อตัดช่องที่ใส่เลข 1 ไม่ได้ในกล่อง 2×2 ข้างเคียง'
+            }
+          ]
+        }
+      },
+
+      p4_6: {
+        id: 'p4_6',
+        title: '2. ระดับประถมศึกษาตอนปลาย (ป.4–ป.6)',
+        shortTitle: 'ประถมศึกษาตอนปลาย (ป.4–ป.6)',
+        gameFormat: 'Sudoku ขนาด 6×6 และ 9×9',
+        supportedSizes: [6, 9],
+        defaultSize: 6,
+        themeColor: 'emerald',
+        icon: '🚀',
+        description: 'ให้นักเรียนฝึกแก้ปัญหา Sudoku โดยเริ่มจากตาราง 6×6 ใช้ตัวเลข 1–6 แบ่งเป็นกล่องย่อยขนาด 2×3 และเพิ่มระดับความสามารถด้วยตาราง 9×9 ใช้ตัวเลข 1–9 แบ่งเป็นกล่องย่อยขนาด 3×3 นักเรียนต้องเติมตัวเลขให้ครบโดยไม่ซ้ำกันในแต่ละแถว คอลัมน์ และกล่องย่อย',
+        difficultiesBySize: {
+          6: {
+            easy: { label: '🌱 ง่าย', minGivens: 20, maxGivens: 24, text: 'ตาราง 6×6 ระดับง่าย: ตัวเลขเริ่มต้น 20–24 ตัว' },
+            medium: { label: '🌟 ปานกลาง', minGivens: 16, maxGivens: 19, text: 'ตาราง 6×6 ระดับปานกลาง: ตัวเลขเริ่มต้น 16–19 ตัว' },
+            hard: { label: '🔥 ท้าทาย', minGivens: 13, maxGivens: 15, text: 'ตาราง 6×6 ระดับท้าทาย: ตัวเลขเริ่มต้น 13–15 ตัว' }
+          },
+          9: {
+            easy: { label: '🌱 ง่าย', minGivens: 36, maxGivens: 45, text: 'ตาราง 9×9 ระดับง่าย: ตัวเลขเริ่มต้น 36–45 ตัว' },
+            medium: { label: '🌟 ปานกลาง', minGivens: 30, maxGivens: 35, text: 'ตาราง 9×9 ระดับปานกลาง: ตัวเลขเริ่มต้น 30–35 ตัว' },
+            hard: { label: '🔥 ท้าทาย', minGivens: 25, maxGivens: 29, text: 'ตาราง 9×9 ระดับท้าทาย: ตัวเลขเริ่มต้น 25–29 ตัว' }
+          }
+        },
+        exerciseCountText: 'จำนวนแบบฝึก 5–10 ข้อต่อชุด',
+        recommendedTime: '10–20 นาทีต่อข้อ',
+        skills: ['การคิดวิเคราะห์', 'การค้นหาความสัมพันธ์ของตัวเลข', 'การวางแผน', 'การแก้ปัญหาอย่างเป็นขั้นตอน'],
+        lesson: {
+          goal: 'ก้าวสู่ตาราง 6×6 (กล่อง 2×3) และตารางมาตรฐาน 9×9 (กล่อง 3×3) โดยใช้การตัดตัวเลือกอย่างเป็นระบบ',
+          rules: [
+            'ตาราง 6×6 ใช้ตัวเลข 1–6 แบ่งเป็น 6 กล่องย่อย (ขนาด 2 แถว × 3 คอลัมน์)',
+            'ตาราง 9×9 ใช้ตัวเลข 1–9 แบ่งเป็น 9 กล่องย่อย (ขนาด 3 แถว × 3 คอลัมน์)',
+            'ตัวเลขต้องไม่ซ้ำกันทั้งในแถวแนวนอน คอลัมน์แนวตั้ง และภายในกล่องย่อยเดียวกัน'
+          ],
+          techniques: [
+            {
+              name: 'เทคนิคที่ 1: การตัดตัวเลือก (Elimination)',
+              detail: 'เลือกช่องว่าง 1 ช่อง แล้วไล่ดูตัวเลขที่มีอยู่แล้วในแถว คอลัมน์ และกล่องย่อยของช่องนั้น ตัวเลขที่ขาดหายไปตัวเดียวคือคำตอบ'
+            },
+            {
+              name: 'เทคนิคที่ 2: เริ่มจากแถวหรือกล่องที่ตัวเลขแน่นที่สุด',
+              detail: 'มองหากล่องหรือแถวที่มีตัวเลขกำหนดมาให้มากที่สุดก่อน เพื่อลดจำนวนตัวเลือกที่ต้องคิด'
+            }
+          ]
+        }
+      },
+
+      m1_3: {
+        id: 'm1_3',
+        title: '3. ระดับมัธยมศึกษาตอนต้น (ม.1–ม.3)',
+        shortTitle: 'มัธยมศึกษาตอนต้น (ม.1–ม.3)',
+        gameFormat: 'Sudoku ขนาด 9×9',
+        supportedSizes: [9],
+        defaultSize: 9,
+        themeColor: 'violet',
+        icon: '🧭',
+        description: 'ให้นักเรียนฝึกแก้ปัญหา Sudoku ขนาด 9×9 โดยใช้ตัวเลข 1–9 แบ่งเป็นกล่องย่อยขนาด 3×3 โดยเน้นการคิดวิเคราะห์และการใช้เหตุผลในการหาตำแหน่งของตัวเลข นักเรียนสามารถใช้เทคนิคการแก้ปัญหาได้อย่างอิสระ เช่น การพิจารณาตัวเลขที่เป็นไปได้ในแต่ละช่อง การตัดตัวเลือก และการวิเคราะห์ความสัมพันธ์ระหว่างแถวและคอลัมน์',
+        difficultiesBySize: {
+          9: {
+            easy: { label: '🌱 ง่าย', minGivens: 36, maxGivens: 45, text: 'ระดับง่าย: ตัวเลขเริ่มต้น 36–45 ตัว' },
+            medium: { label: '🌟 ปานกลาง', minGivens: 30, maxGivens: 35, text: 'ระดับปานกลาง: ตัวเลขเริ่มต้น 30–35 ตัว' },
+            hard: { label: '🔥 ยาก', minGivens: 25, maxGivens: 29, text: 'ระดับยาก: ตัวเลขเริ่มต้น 25–29 ตัว' }
+          }
+        },
+        exerciseCountText: 'จำนวนแบบฝึก 5–10 ข้อต่อชุด',
+        recommendedTime: '10–20 นาทีต่อข้อ',
+        skills: ['การคิดเชิงตรรกะ', 'การวิเคราะห์เงื่อนไข', 'การตัดตัวเลือก', 'การแก้ปัญหาที่ซับซ้อนขึ้น'],
+        lesson: {
+          goal: 'วิเคราะห์ความสัมพันธ์ข้ามกล่องย่อย แถว และคอลัมน์ เพื่อหาตำแหน่งตัวเลขที่แน่นอนโดยไม่เดาสุ่ม',
+          rules: [
+            'ใช้ตัวเลข 1–9 ในตารางขนาด 9×9 แบ่งเป็นกล่องย่อยขนาด 3×3 จำนวน 9 กล่อง',
+            'ห้ามมีตัวเลขซ้ำกันในแถวเดียวกัน คอลัมน์เดียวกัน หรือกล่อง 3×3 เดียวกัน'
+          ],
+          techniques: [
+            {
+              name: 'Naked Single (ตัวเลขเดี่ยวที่เปิดเผย)',
+              detail: 'เมื่อพิจารณาตัวเลขที่มีอยู่ในแถว คอลัมน์ และกล่อง 3×3 รอบช่องหนึ่ง แล้วพบว่าเหลือตัวเลขที่เป็นไปได้เพียงตัวเดียว'
+            },
+            {
+              name: 'Hidden Single (ตัวเลขเดี่ยวที่ซ่อนอยู่)',
+              detail: 'ในกล่อง 3×3 หนึ่ง แม้บางช่องจะใส่ได้หลายเลข แต่มีเลขหนึ่ง (เช่น เลข 7) ที่สามารถลงได้เพียงช่องเดียวในกล่องนั้นเพราะช่องอื่นติดเลข 7 จากแถว/คอลัมน์อื่น'
+            }
+          ]
+        }
+      },
+
+      m4_6: {
+        id: 'm4_6',
+        title: '4. ระดับมัธยมศึกษาตอนปลาย (ม.4–ม.6)',
+        shortTitle: 'มัธยมศึกษาตอนปลาย (ม.4–ม.6)',
+        gameFormat: 'Sudoku ขนาด 9×9',
+        supportedSizes: [9],
+        defaultSize: 9,
+        themeColor: 'fuchsia',
+        icon: '🏆',
+        description: 'ให้นักเรียนฝึกแก้ปัญหา Sudoku ขนาด 9×9 โดยใช้ตัวเลข 1–9 แบ่งเป็นกล่องย่อยขนาด 3×3 โดยเน้นโจทย์ที่มีความซับซ้อนสูงขึ้น นักเรียนต้องใช้กระบวนการคิดอย่างมีเหตุผล วิเคราะห์ตำแหน่งที่เป็นไปได้ของตัวเลข และเลือกใช้เทคนิคการแก้ปัญหาที่เหมาะสม เช่น Naked Single, Hidden Single, Naked Pair, Hidden Pair และเทคนิคการวิเคราะห์ขั้นสูงอื่น ๆ โดยไม่จำเป็นต้องใช้การเดาสุ่ม',
+        difficultiesBySize: {
+          9: {
+            medium: { label: '🌟 ปานกลาง', minGivens: 30, maxGivens: 35, text: 'ระดับปานกลาง: ตัวเลขเริ่มต้น 30–35 ตัว' },
+            hard: { label: '🔥 ยาก', minGivens: 25, maxGivens: 29, text: 'ระดับยาก: ตัวเลขเริ่มต้น 25–29 ตัว' },
+            very_hard: { label: '💎 ยากมาก', minGivens: 22, maxGivens: 24, text: 'ระดับยากมาก: ตัวเลขเริ่มต้น 22–24 ตัว' }
+          }
+        },
+        exerciseCountText: 'จำนวนแบบฝึก 5–10 ข้อต่อชุด',
+        recommendedTime: '15–30 นาทีต่อข้อ',
+        skills: ['การคิดเชิงตรรกะขั้นสูง', 'การวางแผน', 'การวิเคราะห์หลายเงื่อนไข', 'การแก้ปัญหาอย่างเป็นระบบ'],
+        lesson: {
+          goal: 'เชี่ยวชาญเทคนิคการวิเคราะห์เชิงตรรกะขั้นสูง (Naked Pair, Hidden Pair, Pointing Pairs) เพื่อแก้โจทย์ระดับยากและยากมากโดยไม่เดาสุ่ม',
+          rules: [
+            'ใช้ตัวเลข 1–9 ในตารางขนาด 9×9 กล่องย่อย 3×3',
+            'โจทย์ทุกข้อมีคำตอบที่ถูกต้องเพียงชุดเดียว (Unique Solution) และสามารถแก้ได้ด้วยตรรกะล้วน'
+          ],
+          techniques: [
+            {
+              name: 'Naked Single & Hidden Single',
+              detail: 'พื้นฐานสำคัญในการเก็บตัวเลขที่ถูกบังคับตำแหน่งทั้งจากตัวเลือกในช่องเดียวและตำแหน่งเดียวในกลุ่ม (แถว/คอลัมน์/กล่อง)'
+            },
+            {
+              name: 'Naked Pair (คู่ตัวเลขเปิดเผย)',
+              detail: 'หากมี 2 ช่องในแถว คอลัมน์ หรือกล่องเดียวกัน ที่มีตัวเลือกที่เป็นไปได้เหมือนกันเป๊ะ 2 ตัว (เช่น {4, 8} ทั้งสองช่อง) สามารถตัดเลข 4 และ 8 ออกจากช่องอื่นในกลุ่มเดียวกันได้ทันที'
+            },
+            {
+              name: 'Hidden Pair (คู่ตัวเลขซ่อนเร้น)',
+              detail: 'หากมีตัวเลข 2 ตัว (เช่น 2 และ 9) ที่ปรากฏเป็นตัวเลือกได้เฉพาะใน 2 ช่องเดิมของกล่องหรือแถวเท่านั้น สามารถตัดตัวเลือกอื่นทั้งหมดออกจาก 2 ช่องนั้นได้ทันที'
+            }
+          ]
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & LOCALSTORAGE STATS
+    // =========================================================================
+    let currentLevelKey = 'p1_3';
+    let currentGridSize = 4;
+    let currentDifficulty = 'easy';
+    let learningMode = 'practice'; // 'learn' | 'practice' | 'test'
+    let exerciseCount = 5;
+    let exercises = [];
+    let currentIndex = 0;
+    let selectedCell = null;
+    let timerInterval = null;
+    let secondsElapsed = 0;
+
+    const STATS_STORAGE_KEY = 'sudoku_curriculum_stats_v1';
+    let userStats = loadStats();
+
+    function loadStats() {
+      try {
+        const raw = localStorage.getItem(STATS_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { totalSolved: 0, totalScoreSum: 0, totalAttempts: 0, totalHintsUsed: 0, testPassed: 0, history: [] };
+    }
+
+    function saveStats() {
+      try {
+        localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(userStats));
+      } catch (e) {}
+    }
+
+    function resetAllStats() {
+      userStats = { totalSolved: 0, totalScoreSum: 0, totalAttempts: 0, totalHintsUsed: 0, testPassed: 0, history: [] };
+      saveStats();
+      openStatsModal();
+    }
+
+    // =========================================================================
+    // 3. SUDOKU GENERATOR, UNIQUE SOLVER & LOGIC DIFFICULTY EVALUATOR
+    // =========================================================================
+    function getBoxDimensions(size) {
+      if (size === 4) return { boxRows: 2, boxCols: 2 };
+      if (size === 6) return { boxRows: 2, boxCols: 3 };
+      return { boxRows: 3, boxCols: 3 };
+    }
+
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function isValidPlacement(board, row, col, num, size, boxRows, boxCols) {
+      for (let c = 0; c < size; c++) if (board[row][c] === num) return false;
+      for (let r = 0; r < size; r++) if (board[r][col] === num) return false;
+      const startRow = Math.floor(row / boxRows) * boxRows;
+      const startCol = Math.floor(col / boxCols) * boxCols;
+      for (let r = 0; r < boxRows; r++) {
+        for (let c = 0; c < boxCols; c++) {
+          if (board[startRow + r][startCol + c] === num) return false;
+        }
+      }
+      return true;
+    }
+
+    function generateFullBoard(size, boxRows, boxCols) {
+      const board = Array.from({ length: size }, () => Array(size).fill(0));
+      const nums = Array.from({ length: size }, (_, i) => i + 1);
+
+      function solve(cellIndex) {
+        if (cellIndex === size * size) return true;
+        const row = Math.floor(cellIndex / size);
+        const col = cellIndex % size;
+        const candidates = shuffleArray(nums);
+        for (const num of candidates) {
+          if (isValidPlacement(board, row, col, num, size, boxRows, boxCols)) {
+            board[row][col] = num;
+            if (solve(cellIndex + 1)) return true;
+            board[row][col] = 0;
+          }
+        }
+        return false;
+      }
+
+      solve(0);
+      return board;
+    }
+
+    // Fast Unique Solution Counter (Uses MRV heuristic so 9x9 unique check runs in milliseconds)
+    function countSolutions(board, size, boxRows, boxCols, limit = 2) {
+      let count = 0;
+
+      function backtrack() {
+        if (count >= limit) return;
+
+        let bestRow = -1;
+        let bestCol = -1;
+        let bestCandidates = null;
+
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (board[r][c] === 0) {
+              const cands = [];
+              for (let num = 1; num <= size; num++) {
+                if (isValidPlacement(board, r, c, num, size, boxRows, boxCols)) {
+                  cands.push(num);
+                }
+              }
+              if (cands.length === 0) return; // Dead end
+              if (!bestCandidates || cands.length < bestCandidates.length) {
+                bestCandidates = cands;
+                bestRow = r;
+                bestCol = c;
+                if (cands.length === 1) break;
+              }
+            }
+          }
+          if (bestCandidates && bestCandidates.length === 1) break;
+        }
+
+        if (bestRow === -1) {
+          count++;
+          return;
+        }
+
+        for (const num of bestCandidates) {
+          board[bestRow][bestCol] = num;
+          backtrack();
+          board[bestRow][bestCol] = 0;
+          if (count >= limit) return;
+        }
+      }
+
+      backtrack();
+      return count;
+    }
+
+    // Logic Technique Evaluator (ประเมินเทคนิคที่ต้องใช้แก้โจทย์นอกเหนือจากจำนวนตัวเลขเริ่มต้น)
+    function evaluateLogicalComplexity(puzzle, size, boxRows, boxCols) {
+      const grid = puzzle.map(r => [...r]);
+      let usedNakedSingle = false;
+      let usedHiddenSingle = false;
+      let needsAdvancedLogic = false;
+
+      let progress = true;
+      while (progress) {
+        progress = false;
+
+        // 1. Check Naked Singles
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (grid[r][c] === 0) {
+              const cands = [];
+              for (let n = 1; n <= size; n++) {
+                if (isValidPlacement(grid, r, c, n, size, boxRows, boxCols)) cands.push(n);
+              }
+              if (cands.length === 1) {
+                grid[r][c] = cands[0];
+                usedNakedSingle = true;
+                progress = true;
+              }
+            }
+          }
+        }
+        if (progress) continue;
+
+        // 2. Check Hidden Singles in Boxes
+        for (let br = 0; br < size; br += boxRows) {
+          for (let bc = 0; bc < size; bc += boxCols) {
+            for (let n = 1; n <= size; n++) {
+              let places = [];
+              let alreadyPresent = false;
+              for (let r = br; r < br + boxRows; r++) {
+                for (let c = bc; c < bc + boxCols; c++) {
+                  if (grid[r][c] === n) alreadyPresent = true;
+                  else if (grid[r][c] === 0 && isValidPlacement(grid, r, c, n, size, boxRows, boxCols)) {
+                    places.push({ r, c });
+                  }
+                }
+              }
+              if (!alreadyPresent && places.length === 1) {
+                grid[places[0].r][places[0].c] = n;
+                usedHiddenSingle = true;
+                progress = true;
+              }
+            }
+          }
+        }
+      }
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (grid[r][c] === 0) needsAdvancedLogic = true;
+        }
+      }
+
+      if (needsAdvancedLogic) return 'Naked/Hidden Pair+';
+      if (usedHiddenSingle) return 'Hidden Single';
+      return 'Naked Single';
+    }
+
+    function createPuzzle(size, diffConfig) {
+      const { boxRows, boxCols } = getBoxDimensions(size);
+      const targetGivens = Math.floor(Math.random() * (diffConfig.maxGivens - diffConfig.minGivens + 1)) + diffConfig.minGivens;
+
+      const solution = generateFullBoard(size, boxRows, boxCols);
+      const puzzle = solution.map(row => [...row]);
+
+      const totalCells = size * size;
+      const positions = shuffleArray(Array.from({ length: totalCells }, (_, i) => i));
+      let currentGivens = totalCells;
+
+      // Always enforce Unique Solution across all sizes (4x4, 6x6, 9x9)
+      for (const pos of positions) {
+        if (currentGivens <= targetGivens) break;
+        const r = Math.floor(pos / size);
+        const c = pos % size;
+        const backup = puzzle[r][c];
+        puzzle[r][c] = 0;
+
+        const copyBoard = puzzle.map(row => [...row]);
+        if (countSolutions(copyBoard, size, boxRows, boxCols, 2) !== 1) {
+          puzzle[r][c] = backup;
+          continue;
+        }
+        currentGivens--;
+      }
+
+      const logicTechnique = evaluateLogicalComplexity(puzzle, size, boxRows, boxCols);
+      const emptyTotal = totalCells - currentGivens;
+
+      return {
+        puzzle,
+        solution,
+        userGrid: puzzle.map(row => [...row]),
+        cellStatus: Array.from({ length: size }, () => Array(size).fill('normal')),
+        completed: false,
+        score: 0,
+        hintsUsed: 0,
+        timeSpent: 0,
+        givensCount: currentGivens,
+        emptyTotal,
+        logicTechnique
+      };
+    }
+
+    // =========================================================================
+    // 4. RESPONSIVE HELPERS & CONFETTI
+    // =========================================================================
+    function scrollToSettings() {
+      const el = document.getElementById('settings-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function scrollToBoardOnMobile() {
+      if (window.innerWidth < 1024) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function adjustDetailsForViewport() {
+      const detailsBox = document.getElementById('spec-details-box');
+      if (!detailsBox) return;
+      if (window.innerWidth < 1024) {
+        detailsBox.removeAttribute('open');
+      } else {
+        detailsBox.setAttribute('open', '');
+      }
+    }
+
+    function triggerConfetti() {
+      const colors = ['#f43f5e', '#8b5cf6', '#3b82f6', '#10b981', '#f59e0b', '#ec4899'];
+      for (let i = 0; i < 65; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '3px';
+        piece.style.width = (Math.random() * 8 + 6) + 'px';
+        piece.style.height = (Math.random() * 8 + 6) + 'px';
+        piece.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+        piece.style.animationDelay = (Math.random() * 0.4) + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4000);
+      }
+    }
+
+    // =========================================================================
+    // 5. GRADE LEVEL, SIZE & LEARNING MODE CONTROLLERS
+    // =========================================================================
+    function selectGradeLevel(levelKey) {
+      currentLevelKey = levelKey;
+      const spec = LEVEL_SPECS[levelKey];
+      currentGridSize = spec.defaultSize;
+
+      const diffKeys = Object.keys(spec.difficultiesBySize[currentGridSize]);
+      if (!diffKeys.includes(currentDifficulty)) {
+        currentDifficulty = diffKeys[0];
+      }
+
+      const themeBorders = {
+        p1_3: 'border-sky-500 ring-2 sm:ring-4 ring-sky-100',
+        p4_6: 'border-emerald-500 ring-2 sm:ring-4 ring-emerald-100',
+        m1_3: 'border-violet-500 ring-2 sm:ring-4 ring-violet-100',
+        m4_6: 'border-fuchsia-500 ring-2 sm:ring-4 ring-fuchsia-100'
+      };
+
+      document.querySelectorAll('.level-tab').forEach(tab => {
+        tab.classList.remove('border-sky-500', 'ring-2', 'ring-4', 'ring-sky-100', 'border-emerald-500', 'ring-emerald-100', 'border-violet-500', 'ring-violet-100', 'border-fuchsia-500', 'ring-fuchsia-100', 'border-slate-200');
+        tab.classList.add('border-slate-200');
+      });
+
+      const activeTab = document.getElementById(`tab-${levelKey}`);
+      activeTab.classList.remove('border-slate-200');
+      activeTab.className += ' ' + themeBorders[levelKey];
+
+      // Show/Hide 6x6 vs 9x9 selector for ป.4–ป.6
+      const sizeBox = document.getElementById('grid-size-selector-box');
+      if (spec.supportedSizes.length > 1) {
+        sizeBox.classList.remove('hidden');
+        updateSizeSelectorUI();
+      } else {
+        sizeBox.classList.add('hidden');
+      }
+
+      updateSpecSidebar();
+      renderDifficultyButtons();
+      renderLessonView();
+      generateExerciseSet();
+    }
+
+    function setGridSize(newSize) {
+      currentGridSize = newSize;
+      const spec = LEVEL_SPECS[currentLevelKey];
+      const diffKeys = Object.keys(spec.difficultiesBySize[currentGridSize]);
+      if (!diffKeys.includes(currentDifficulty)) {
+        currentDifficulty = diffKeys[0];
+      }
+      updateSizeSelectorUI();
+      renderDifficultyButtons();
+      generateExerciseSet();
+    }
+
+    function updateSizeSelectorUI() {
+      [6, 9].forEach(sz => {
+        const btn = document.getElementById(`size-btn-${sz}`);
+        if (!btn) return;
+        if (sz === currentGridSize) {
+          btn.className = 'py-2 px-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 text-xs font-bold transition text-center shadow-sm';
+        } else {
+          btn.className = 'py-2 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs font-bold transition text-center';
+        }
+      });
+    }
+
+    function updateSpecSidebar() {
+      const spec = LEVEL_SPECS[currentLevelKey];
+      const iconBadge = document.getElementById('spec-icon-badge');
+      iconBadge.textContent = spec.icon;
+      iconBadge.className = `w-7 h-7 rounded-xl flex items-center justify-center text-sm bg-${spec.themeColor}-100 text-${spec.themeColor}-700`;
+
+      document.getElementById('spec-time-badge').textContent = `⏱️ ${spec.recommendedTime}`;
+      document.getElementById('spec-description').textContent = spec.description;
+
+      let criteriaHtml = '';
+      for (const sz of spec.supportedSizes) {
+        if (spec.supportedSizes.length > 1) {
+          criteriaHtml += `<li class="font-bold text-indigo-800 list-none -ml-4 mt-1">ตาราง ${sz}×${sz}</li>`;
+        }
+        const diffs = spec.difficultiesBySize[sz];
+        for (const k in diffs) {
+          criteriaHtml += `<li>${diffs[k].text}</li>`;
+        }
+      }
+      criteriaHtml += `<li>${spec.exerciseCountText}</li>`;
+      criteriaHtml += `<li>ใช้เวลาแนะนำ ${spec.recommendedTime}</li>`;
+
+      document.getElementById('spec-criteria-list').innerHTML = criteriaHtml;
+
+      document.getElementById('spec-skills-tags').innerHTML = spec.skills.map(skill =>
+        `<span class="text-xs font-medium px-2.5 py-1 rounded-full bg-gradient-to-r from-${spec.themeColor}-50 to-indigo-50 text-${spec.themeColor}-800 border border-${spec.themeColor}-200">${skill}</span>`
+      ).join('');
+    }
+
+    function renderDifficultyButtons() {
+      const spec = LEVEL_SPECS[currentLevelKey];
+      const diffs = spec.difficultiesBySize[currentGridSize];
+      const container = document.getElementById('difficulty-buttons');
+
+      const diffStyles = {
+        easy: 'border-emerald-500 bg-emerald-50 text-emerald-700 shadow-sm',
+        medium: 'border-amber-500 bg-amber-50 text-amber-700 shadow-sm',
+        hard: 'border-rose-500 bg-rose-50 text-rose-700 shadow-sm',
+        very_hard: 'border-purple-600 bg-purple-50 text-purple-800 shadow-sm'
+      };
+
+      container.innerHTML = Object.keys(diffs).map(k => {
+        const isActive = k === currentDifficulty;
+        const activeClass = isActive ? diffStyles[k] : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
+        return `
+          <button type="button" onclick="setDifficulty('${k}')" class="py-2 px-1.5 rounded-xl border-2 text-xs font-bold transition text-center ${activeClass}">
+            ${diffs[k].label}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('given-info-text').textContent = diffs[currentDifficulty].text;
+    }
+
+    function setDifficulty(diffKey) {
+      currentDifficulty = diffKey;
+      renderDifficultyButtons();
+      generateExerciseSet();
+    }
+
+    function setLearningMode(mode) {
+      learningMode = mode;
+
+      // Update Mode Pills UI
+      ['learn', 'practice', 'test'].forEach(m => {
+        const btn = document.getElementById(`mode-${m}`);
+        if (m === mode) {
+          btn.className = 'mode-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-sm';
+        } else {
+          btn.className = 'mode-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100';
+        }
+      });
+
+      const learnWorkspace = document.getElementById('learn-workspace');
+      const playWorkspace = document.getElementById('play-workspace');
+      const hintBtn = document.getElementById('hint-btn');
+      const hintOptionsBar = document.getElementById('hint-options-bar');
+      const hintStatPill = document.getElementById('hint-stat-pill');
+      const actionGrid = document.getElementById('action-buttons-grid');
+
+      if (mode === 'learn') {
+        learnWorkspace.classList.remove('hidden');
+        playWorkspace.classList.add('hidden');
+        clearInterval(timerInterval);
+        renderLessonView();
+      } else {
+        learnWorkspace.classList.add('hidden');
+        playWorkspace.classList.remove('hidden');
+        hintOptionsBar.classList.add('hidden');
+
+        if (mode === 'test') {
+          // โหมดทดสอบ: ปิดคำใบ้ จับเวลาจริง
+          hintBtn.classList.add('hidden');
+          hintStatPill.classList.add('hidden');
+          actionGrid.className = 'w-full max-w-xl mt-5 sm:mt-7 pt-4 sm:pt-5 border-t border-slate-100 grid grid-cols-3 gap-2 sm:gap-2.5';
+          document.getElementById('check-btn-label').textContent = 'ส่งคำตอบ';
+          generateExerciseSet();
+        } else {
+          // โหมดฝึกฝน: เปิดคำใบ้ได้
+          hintBtn.classList.remove('hidden');
+          hintStatPill.classList.remove('hidden');
+          actionGrid.className = 'w-full max-w-2xl mt-5 sm:mt-7 pt-4 sm:pt-5 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5';
+          document.getElementById('check-btn-label').textContent = 'ตรวจคำตอบ';
+          generateExerciseSet();
+        }
+      }
+    }
+
+    function renderLessonView() {
+      const spec = LEVEL_SPECS[currentLevelKey];
+      document.getElementById('learn-badge').textContent = `${spec.icon} ${spec.shortTitle} • ${spec.gameFormat}`;
+      document.getElementById('learn-title').textContent = `บทเรียน: การแก้ปัญหา ${spec.gameFormat}`;
+
+      const rulesHtml = spec.lesson.rules.map(r => `<li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">✓</span><span>${r}</span></li>`).join('');
+      const techHtml = spec.lesson.techniques.map((t, i) => `
+        <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-50/70 to-purple-50/70 border border-indigo-100">
+          <div class="font-bold text-indigo-900 text-sm mb-1">${t.name}</div>
+          <p class="text-xs sm:text-sm text-slate-600">${t.detail}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('learn-content').innerHTML = `
+        <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200">
+          <div class="font-bold text-amber-900 text-sm mb-1">🎯 เป้าหมายการเรียนรู้</div>
+          <p class="text-xs sm:text-sm text-amber-950">${spec.lesson.goal}</p>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-slate-800 text-base mb-2.5">📌 กติกาพื้นฐานที่ต้องรู้</h3>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+            ${rulesHtml}
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-slate-800 text-base mb-2.5">🧠 เทคนิคการคิดและการแก้ปัญหา</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${techHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. EXERCISE SET & BOARD INTERACTION
+    // =========================================================================
+    function updateCountLabel(val) {
+      exerciseCount = parseInt(val, 10);
+      document.getElementById('count-badge').textContent = `${exerciseCount} ข้อ`;
+    }
+
+    function generateExerciseSet() {
+      const spec = LEVEL_SPECS[currentLevelKey];
+      const diffConfig = spec.difficultiesBySize[currentGridSize][currentDifficulty];
+
+      exercises = [];
+      for (let i = 0; i < exerciseCount; i++) {
+        exercises.push(createPuzzle(currentGridSize, diffConfig));
+      }
+      currentIndex = 0;
+      selectedCell = null;
+      hideFeedback();
+      renderQuestionPills();
+      renderNumberPad();
+      loadCurrentQuestion();
+    }
+
+    function renderQuestionPills() {
+      const container = document.getElementById('question-pills');
+      container.innerHTML = exercises.map((ex, idx) => {
+        const isCurrent = idx === currentIndex;
+        const isDone = ex.completed;
+        let classes = 'w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl text-xs font-bold transition flex items-center justify-center ';
+        if (isCurrent) {
+          classes += 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-sm shadow-indigo-200 scale-105';
+        } else if (isDone) {
+          classes += 'bg-emerald-100 text-emerald-700 border border-emerald-300';
+        } else {
+          classes += 'bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600';
+        }
+        return `<button onclick="switchQuestion(${idx})" class="${classes}">${isDone && !isCurrent ? '✓' : idx + 1}</button>`;
+      }).join('');
+    }
+
+    function switchQuestion(idx) {
+      exercises[currentIndex].timeSpent = secondsElapsed;
+      currentIndex = idx;
+      selectedCell = null;
+      hideFeedback();
+      document.getElementById('hint-options-bar').classList.add('hidden');
+      renderQuestionPills();
+      loadCurrentQuestion();
+    }
+
+    function nextQuestion() {
+      exercises[currentIndex].timeSpent = secondsElapsed;
+      if (currentIndex < exercises.length - 1) {
+        switchQuestion(currentIndex + 1);
+      } else {
+        if (learningMode === 'test') {
+          openTestSummaryModal();
+        } else {
+          showFeedback('🎉 ยินดีด้วย! คุณทำครบทุกข้อในชุดแบบฝึกหัดนี้แล้ว สามารถกด "สร้างชุดแบบฝึกหัดใหม่" เพื่อฝึกต่อได้เลย', 'success');
+          triggerConfetti();
+        }
+      }
+    }
+
+    function loadCurrentQuestion() {
+      const ex = exercises[currentIndex];
+
+      document.getElementById('current-q-title').textContent = `ข้อที่ ${currentIndex + 1} / ${exercises.length}`;
+      document.getElementById('current-q-givens').textContent = `เลขเริ่มต้น: ${ex.givensCount} ตัว`;
+      document.getElementById('current-q-logic-tag').textContent = `เทคนิค: ${ex.logicTechnique}`;
+      document.getElementById('current-score-display').textContent = `${ex.score} / 100`;
+      document.getElementById('hint-count-display').textContent = ex.hintsUsed;
+
+      const nextBtnLabel = document.getElementById('next-btn-label');
+      if (currentIndex === exercises.length - 1 && learningMode === 'test') {
+        nextBtnLabel.textContent = 'สรุปผลสอบ';
+      } else {
+        nextBtnLabel.textContent = 'ข้อถัดไป';
+      }
+
+      const statusBadge = document.getElementById('status-badge');
+      if (ex.completed) {
+        statusBadge.textContent = '🌟 ผ่านแล้ว (100 คะแนน)';
+        statusBadge.className = 'text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200';
+      } else if (learningMode === 'test') {
+        statusBadge.textContent = '⏱️ โหมดทดสอบ (งดคำใบ้)';
+        statusBadge.className = 'text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200';
+      } else {
+        statusBadge.textContent = '✏️ โหมดฝึกฝน';
+        statusBadge.className = 'text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+      }
+
+      startTimer(ex.timeSpent || 0);
+      renderBoard();
+    }
+
+    function startTimer(initialSeconds = 0) {
+      clearInterval(timerInterval);
+      secondsElapsed = initialSeconds;
+      updateTimerText();
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        exercises[currentIndex].timeSpent = secondsElapsed;
+        updateTimerText();
+      }, 1000);
+    }
+
+    function updateTimerText() {
+      const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+      const secs = String(secondsElapsed % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${mins}:${secs}`;
+    }
+
+    function renderBoard(animatedCell = null) {
+      const ex = exercises[currentIndex];
+      const size = currentGridSize;
+      const { boxRows, boxCols } = getBoxDimensions(size);
+
+      const boardEl = document.getElementById('sudoku-board');
+      const maxCellPx = size === 4 ? 78 : size === 6 ? 60 : 48;
+      const fluidCellExpr = `min(${maxCellPx}px, calc((100vw - 56px) / ${size}))`;
+
+      boardEl.style.gridTemplateColumns = `repeat(${size}, ${fluidCellExpr})`;
+      boardEl.style.gridTemplateRows = `repeat(${size}, ${fluidCellExpr})`;
+
+      const selectedVal = selectedCell ? ex.userGrid[selectedCell.r][selectedCell.c] : 0;
+
+      let html = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const val = ex.userGrid[r][c];
+          const isGiven = ex.puzzle[r][c] !== 0;
+          const status = ex.cellStatus[r][c];
+
+          const boxIndex = Math.floor(r / boxRows) * (size / boxCols) + Math.floor(c / boxCols);
+          const boxTintClass = `box-tint-${boxIndex % 6}`;
+
+          let classes = `sudoku-cell ${boxTintClass} `;
+          classes += size === 4 ? 'text-2xl sm:text-3xl ' : size === 6 ? 'text-lg sm:text-2xl ' : 'text-base sm:text-xl ';
+
+          if (c < size - 1) classes += ((c + 1) % boxCols === 0) ? 'border-r-thick ' : 'border-r-thin ';
+          if (r < size - 1) classes += ((r + 1) % boxRows === 0) ? 'border-b-thick ' : 'border-b-thin ';
+
+          if (isGiven) classes += 'given given-bg ';
+          else classes += 'user-input ';
+
+          if (selectedCell) {
+            const isSameCell = selectedCell.r === r && selectedCell.c === c;
+            const sameBox = Math.floor(selectedCell.r / boxRows) === Math.floor(r / boxRows) &&
+                            Math.floor(selectedCell.c / boxCols) === Math.floor(c / boxCols);
+            if (isSameCell) classes += 'selected ';
+            else if (selectedCell.r === r || selectedCell.c === c || sameBox) classes += 'related ';
+            if (val !== 0 && val === selectedVal && !isSameCell) classes += 'same-number ';
+          }
+
+          if (status === 'error') classes += 'error ';
+          if (status === 'correct') classes += 'correct ';
+
+          const isAnimated = animatedCell && animatedCell.r === r && animatedCell.c === c && val !== 0;
+          const innerContent = val !== 0 ? `<span class="${isAnimated ? 'pop-num' : ''}">${val}</span>` : '';
+
+          html += `<div onclick="handleCellClick(${r}, ${c})" class="${classes}">${innerContent}</div>`;
+        }
+      }
+
+      boardEl.innerHTML = html;
+    }
+
+    function renderNumberPad() {
+      const padEl = document.getElementById('number-pad');
+      const size = currentGridSize;
+      let html = '';
+
+      const btnSizeClass = size <= 6
+        ? 'w-12 h-12 sm:w-14 sm:h-14 text-lg sm:text-xl'
+        : 'w-11 h-11 sm:w-13 sm:h-13 text-base sm:text-xl';
+
+      for (let num = 1; num <= size; num++) {
+        html += `
+          <button onclick="inputNumber(${num})" class="num-btn num-btn-${num} ${btnSizeClass} rounded-xl sm:rounded-2xl font-bold transition flex items-center justify-center">
+            ${num}
+          </button>
+        `;
+      }
+
+      html += `
+        <button onclick="inputNumber(0)" class="px-3.5 sm:px-4 ${size <= 6 ? 'h-12 sm:h-14' : 'h-11 sm:h-13'} rounded-xl sm:rounded-2xl bg-rose-50 border-2 border-rose-200 hover:bg-rose-100 text-rose-600 font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1 active:scale-95">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z" />
+          </svg>
+          ลบ
+        </button>
+      `;
+
+      padEl.innerHTML = html;
+    }
+
+    function handleCellClick(r, c) {
+      selectedCell = { r, c };
+      renderBoard();
+    }
+
+    function inputNumber(num) {
+      if (!selectedCell) {
+        showFeedback('กรุณาแตะเลือกช่องว่างบนตารางก่อนใส่ตัวเลขครับ', 'info');
+        return;
+      }
+      const { r, c } = selectedCell;
+      const ex = exercises[currentIndex];
+      if (ex.puzzle[r][c] !== 0) {
+        showFeedback('ช่องนี้เป็นตัวเลขเริ่มต้นที่โจทย์กำหนด ไม่สามารถแก้ไขได้ครับ', 'info');
+        return;
+      }
+
+      ex.userGrid[r][c] = num;
+      ex.cellStatus[r][c] = 'normal';
+      hideFeedback();
+      renderBoard({ r, c });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (learningMode === 'learn' || !selectedCell) return;
+      const size = currentGridSize;
+      const { r, c } = selectedCell;
+
+      if (e.key >= '1' && e.key <= String(size)) inputNumber(parseInt(e.key, 10));
+      else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') inputNumber(0);
+      else if (e.key === 'ArrowUp' && r > 0) { selectedCell = { r: r - 1, c }; renderBoard(); }
+      else if (e.key === 'ArrowDown' && r < size - 1) { selectedCell = { r: r + 1, c }; renderBoard(); }
+      else if (e.key === 'ArrowLeft' && c > 0) { selectedCell = { r, c: c - 1 }; renderBoard(); }
+      else if (e.key === 'ArrowRight' && c < size - 1) { selectedCell = { r, c: c + 1 }; renderBoard(); }
+    });
+
+    // =========================================================================
+    // 7. GRADING (100-POINT PROPORTIONAL SYSTEM) & SMART HINTS
+    // =========================================================================
+    function checkAnswers() {
+      const ex = exercises[currentIndex];
+      const size = currentGridSize;
+      const { boxRows, boxCols } = getBoxDimensions(size);
+      const grid = ex.userGrid;
+
+      let emptyCount = 0;
+      const conflictSet = new Set();
+
+      // Check rows
+      for (let r = 0; r < size; r++) {
+        const seen = {};
+        for (let c = 0; c < size; c++) {
+          const val = grid[r][c];
+          if (val === 0) emptyCount++;
+          else {
+            if (seen[val]) seen[val].push(`${r},${c}`);
+            else seen[val] = [`${r},${c}`];
+          }
+        }
+        for (const num in seen) if (seen[num].length > 1) seen[num].forEach(coord => conflictSet.add(coord));
+      }
+
+      // Check columns
+      for (let c = 0; c < size; c++) {
+        const seen = {};
+        for (let r = 0; r < size; r++) {
+          const val = grid[r][c];
+          if (val !== 0) {
+            if (seen[val]) seen[val].push(`${r},${c}`);
+            else seen[val] = [`${r},${c}`];
+          }
+        }
+        for (const num in seen) if (seen[num].length > 1) seen[num].forEach(coord => conflictSet.add(coord));
+      }
+
+      // Check sub-boxes
+      for (let br = 0; br < size; br += boxRows) {
+        for (let bc = 0; bc < size; bc += boxCols) {
+          const seen = {};
+          for (let r = br; r < br + boxRows; r++) {
+            for (let c = bc; c < bc + boxCols; c++) {
+              const val = grid[r][c];
+              if (val !== 0) {
+                if (seen[val]) seen[val].push(`${r},${c}`);
+                else seen[val] = [`${r},${c}`];
+              }
+            }
+          }
+          for (const num in seen) if (seen[num].length > 1) seen[num].forEach(coord => conflictSet.add(coord));
+        }
+      }
+
+      // Calculate Proportional Score (เต็ม 100 คะแนน ไม่หักคะแนนจากการลองผิดลองถูก)
+      let errorCount = 0;
+      let validFilledCells = 0;
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (ex.puzzle[r][c] !== 0) {
+            ex.cellStatus[r][c] = 'normal';
+            continue;
+          }
+          const val = grid[r][c];
+          if (val === 0) {
+            ex.cellStatus[r][c] = 'normal';
+          } else if (conflictSet.has(`${r},${c}`)) {
+            ex.cellStatus[r][c] = 'error';
+            errorCount++;
+          } else {
+            ex.cellStatus[r][c] = 'correct';
+            validFilledCells++;
+          }
+        }
+      }
+
+      const calculatedScore = ex.emptyTotal > 0 ? Math.round((validFilledCells / ex.emptyTotal) * 100) : 100;
+      ex.score = calculatedScore;
+      document.getElementById('current-score-display').textContent = `${ex.score} / 100`;
+
+      renderBoard();
+
+      if (errorCount === 0 && emptyCount === 0) {
+        const wasAlreadyCompleted = ex.completed;
+        ex.completed = true;
+        ex.score = 100;
+        clearInterval(timerInterval);
+        renderQuestionPills();
+        loadCurrentQuestion();
+        triggerConfetti();
+
+        if (!wasAlreadyCompleted) {
+          recordCompletionToStats(ex);
+        }
+
+        showFeedback(`🎉 ยอดเยี่ยมมาก! ได้เต็ม 100 คะแนน (ใช้คำใบ้ ${ex.hintsUsed} ครั้ง • เวลา ${document.getElementById('timer-display').textContent} นาที)`, 'success');
+      } else if (errorCount > 0) {
+        showFeedback(`ได้ ${calculatedScore} / 100 คะแนน — พบตัวเลขซ้ำ ${errorCount} ช่อง (ไฮไลต์สีแดง) แก้ไขใหม่ได้โดยไม่ถูกหักคะแนนครับ`, 'error');
+      } else {
+        showFeedback(`ได้ ${calculatedScore} / 100 คะแนน — ตัวเลขที่เติมมาถูกต้องทั้งหมด! เหลืออีก ${emptyCount} ช่อง`, 'info');
+      }
+    }
+
+    function recordCompletionToStats(ex) {
+      const spec = LEVEL_SPECS[currentLevelKey];
+      userStats.totalSolved += 1;
+      userStats.totalScoreSum += ex.score;
+      userStats.totalAttempts += 1;
+      userStats.totalHintsUsed += ex.hintsUsed;
+      if (learningMode === 'test') userStats.testPassed += 1;
+
+      userStats.history.unshift({
+        date: new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+        level: spec.shortTitle,
+        size: `${currentGridSize}×${currentGridSize}`,
+        mode: learningMode === 'test' ? 'ทดสอบ' : 'ฝึกฝน',
+        score: ex.score,
+        hints: ex.hintsUsed
+      });
+      if (userStats.history.length > 20) userStats.history.pop();
+      saveStats();
+    }
+
+    function openHintMenu() {
+      if (learningMode === 'test') return;
+      const bar = document.getElementById('hint-options-bar');
+      bar.classList.toggle('hidden');
+    }
+
+    // Hint Type 1: แนะนำแนวคิดเชิงตรรกะ (Concept Hint)
+    function giveConceptHint() {
+      const ex = exercises[currentIndex];
+      const size = currentGridSize;
+      const { boxRows, boxCols } = getBoxDimensions(size);
+
+      // Find an empty cell with fewest valid candidates (e.g. Naked Single)
+      let bestTarget = null;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (ex.puzzle[r][c] === 0 && ex.userGrid[r][c] === 0) {
+            const cands = [];
+            for (let n = 1; n <= size; n++) {
+              if (isValidPlacement(ex.userGrid, r, c, n, size, boxRows, boxCols)) cands.push(n);
+            }
+            if (!bestTarget || cands.length < bestTarget.cands.length) {
+              bestTarget = { r, c, cands };
+            }
+          }
+        }
+      }
+
+      if (!bestTarget) {
+        showFeedback('ช่องว่างถูกเติมครบแล้ว กดปุ่ม "ตรวจคำตอบ" ได้เลยครับ', 'info');
+        return;
+      }
+
+      ex.hintsUsed++;
+      document.getElementById('hint-count-display').textContent = ex.hintsUsed;
+      document.getElementById('hint-options-bar').classList.add('hidden');
+
+      selectedCell = { r: bestTarget.r, c: bestTarget.c };
+      renderBoard();
+
+      if (bestTarget.cands.length === 1) {
+        showFeedback(`🧠 แนวคิด (Naked Single): ลองสังเกตช่องที่ไฮไลต์ (แถว ${bestTarget.r + 1}, คอลัมน์ ${bestTarget.c + 1}) เมื่อตัดตัวเลขที่มีอยู่แล้วในแถว คอลัมน์ และกล่องย่อยออก จะเหลือตัวเลขที่เป็นไปได้เพียงตัวเดียว!`, 'info');
+      } else {
+        showFeedback(`🧠 แนวคิด: ลองพิจารณาช่องแถว ${bestTarget.r + 1} คอลัมน์ ${bestTarget.c + 1} ตัวเลขที่เป็นไปได้ในช่องนี้คือ {${bestTarget.cands.join(', ')}} ลองเช็กกล่องย่อยข้างเคียงเพื่อตัดตัวเลือกครับ`, 'info');
+      }
+    }
+
+    // Hint Type 2: เปิดคำตอบ 1 ช่อง (Reveal 1 Cell)
+    function giveRevealHint() {
+      const ex = exercises[currentIndex];
+      const size = currentGridSize;
+      const emptyCells = [];
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (ex.puzzle[r][c] === 0 && ex.userGrid[r][c] === 0) {
+            emptyCells.push({ r, c });
+          }
+        }
+      }
+
+      if (emptyCells.length === 0) {
+        showFeedback('ช่องว่างถูกเติมครบแล้ว ลองกดปุ่ม "ตรวจคำตอบ" ได้เลยครับ', 'info');
+        return;
+      }
+
+      ex.hintsUsed++;
+      document.getElementById('hint-count-display').textContent = ex.hintsUsed;
+      document.getElementById('hint-options-bar').classList.add('hidden');
+
+      const pick = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+      ex.userGrid[pick.r][pick.c] = ex.solution[pick.r][pick.c];
+      ex.cellStatus[pick.r][pick.c] = 'correct';
+      selectedCell = { r: pick.r, c: pick.c };
+      renderBoard(pick);
+      showFeedback(`🔓 เปิดคำตอบตัวเลข ${ex.solution[pick.r][pick.c]} ในช่องแถวที่ ${pick.r + 1} คอลัมน์ที่ ${pick.c + 1} (บันทึกการใช้คำใบ้ครั้งที่ ${ex.hintsUsed})`, 'info');
+    }
+
+    function resetCurrentBoard() {
+      const ex = exercises[currentIndex];
+      const size = currentGridSize;
+      ex.userGrid = ex.puzzle.map(row => [...row]);
+      ex.cellStatus = Array.from({ length: size }, () => Array(size).fill('normal'));
+      ex.completed = false;
+      ex.score = 0;
+      ex.timeSpent = 0;
+      selectedCell = null;
+      hideFeedback();
+      renderQuestionPills();
+      loadCurrentQuestion();
+    }
+
+    function showFeedback(message, type) {
+      const banner = document.getElementById('feedback-banner');
+      const text = document.getElementById('feedback-text');
+      banner.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-300', 'bg-rose-50', 'text-rose-800', 'border-rose-300', 'bg-indigo-50', 'text-indigo-800', 'border-indigo-300');
+      banner.classList.add('border');
+
+      if (type === 'success') banner.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-300');
+      else if (type === 'error') banner.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-300');
+      else banner.classList.add('bg-indigo-50', 'text-indigo-800', 'border-indigo-300');
+
+      text.textContent = message;
+    }
+
+    function hideFeedback() {
+      document.getElementById('feedback-banner').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 8. MODALS (TEST SUMMARY, STATS & CURRICULUM SPECS)
+    // =========================================================================
+    function openTestSummaryModal() {
+      clearInterval(timerInterval);
+      const spec = LEVEL_SPECS[currentLevelKey];
+      const totalScore = exercises.reduce((acc, item) => acc + item.score, 0);
+      const avgScore = Math.round(totalScore / exercises.length);
+      const completedCount = exercises.filter(item => item.completed).length;
+      const totalSecs = exercises.reduce((acc, item) => acc + (item.timeSpent || 0), 0);
+      const mins = String(Math.floor(totalSecs / 60)).padStart(2, '0');
+      const secs = String(totalSecs % 60).padStart(2, '0');
+
+      document.getElementById('test-summary-subtitle').textContent = `${spec.shortTitle} • ตาราง ${currentGridSize}×${currentGridSize}`;
+      document.getElementById('summary-avg-score').textContent = `${avgScore} / 100`;
+      document.getElementById('summary-completed').textContent = `${completedCount} / ${exercises.length}`;
+      document.getElementById('summary-total-time').textContent = `${mins}:${secs}`;
+
+      document.getElementById('summary-question-breakdown').innerHTML = exercises.map((ex, i) => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+          <span class="font-bold text-slate-700">ข้อที่ ${i + 1} (${ex.logicTechnique})</span>
+          <span class="font-bold ${ex.completed ? 'text-emerald-600' : 'text-amber-600'}">${ex.score} คะแนน</span>
+        </div>
+      `).join('');
+
+      document.getElementById('test-summary-modal').classList.remove('hidden');
+      if (completedCount === exercises.length) triggerConfetti();
+    }
+
+    function closeTestSummaryModal() {
+      document.getElementById('test-summary-modal').classList.add('hidden');
+    }
+
+    function openStatsModal() {
+      document.getElementById('stat-total-solved').textContent = `${userStats.totalSolved} ข้อ`;
+      const avg = userStats.totalAttempts > 0 ? Math.round(userStats.totalScoreSum / userStats.totalAttempts) : 0;
+      document.getElementById('stat-avg-score').textContent = `${avg} / 100`;
+      document.getElementById('stat-total-hints').textContent = `${userStats.totalHintsUsed} ครั้ง`;
+      document.getElementById('stat-test-passed').textContent = `${userStats.testPassed} ข้อ`;
+
+      const listEl = document.getElementById('stat-history-list');
+      if (userStats.history.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-6 text-slate-400">ยังไม่มีประวัติการทำแบบฝึกหัด เริ่มทำข้อแรกได้เลย!</div>`;
+      } else {
+        listEl.innerHTML = userStats.history.map(h => `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div>
+              <span class="font-bold text-slate-700">${h.level}</span>
+              <span class="text-slate-400 ml-1">(${h.size} • ${h.mode})</span>
+              <div class="text-[11px] text-slate-400">${h.date}</div>
+            </div>
+            <div class="text-right">
+              <div class="font-bold text-emerald-600">${h.score} คะแนน</div>
+              <div class="text-[11px] text-amber-600">คำใบ้: ${h.hints} ครั้ง</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('stats-modal').classList.remove('hidden');
+    }
+
+    function closeStatsModal() {
+      document.getElementById('stats-modal').classList.add('hidden');
+    }
+
+    function renderSpecsModalContent() {
+      const container = document.getElementById('specs-document-content');
+      const levels = [LEVEL_SPECS.p1_3, LEVEL_SPECS.p4_6, LEVEL_SPECS.m1_3, LEVEL_SPECS.m4_6];
+
+      container.innerHTML = levels.map(lvl => {
+        let diffListHtml = '';
+        for (const sz of lvl.supportedSizes) {
+          if (lvl.supportedSizes.length > 1) {
+            diffListHtml += `<li class="font-bold text-slate-800 list-none -ml-4 mt-1">ตาราง ${sz}×${sz}</li>`;
+          }
+          const diffs = lvl.difficultiesBySize[sz];
+          for (const k in diffs) {
+            diffListHtml += `<li>${diffs[k].text}</li>`;
+          }
+        }
+
+        return `
+          <div class="p-4 rounded-2xl border border-indigo-100 bg-gradient-to-br from-white to-indigo-50/40 space-y-2 shadow-sm">
+            <div class="font-bold text-sm sm:text-base text-indigo-900 flex items-center gap-2">
+              <span>${lvl.icon}</span> ${lvl.title}
+            </div>
+            <div><span class="font-semibold text-slate-800">รูปแบบเกม:</span> <span class="text-indigo-700 font-semibold">${lvl.gameFormat}</span></div>
+            <p class="text-slate-600">${lvl.description}</p>
+            <div class="pt-1">
+              <div class="font-semibold text-slate-800">เกณฑ์การสร้างแบบฝึก</div>
+              <ul class="list-disc pl-5 text-slate-600 space-y-0.5 mt-1">
+                ${diffListHtml}
+                <li>${lvl.exerciseCountText}</li>
+                <li>ใช้เวลาแนะนำ ${lvl.recommendedTime}</li>
+              </ul>
+            </div>
+            <div class="pt-1">
+              <span class="font-semibold text-slate-800">ความสามารถที่มุ่งพัฒนา:</span> ${lvl.skills.join(' ')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openSpecsModal() {
+      renderSpecsModalContent();
+      document.getElementById('specs-modal').classList.remove('hidden');
+    }
+
+    function closeSpecsModal() {
+      document.getElementById('specs-modal').classList.add('hidden');
+    }
+
+    function copyAllSpecs() {
+      const levels = [LEVEL_SPECS.p1_3, LEVEL_SPECS.p4_6, LEVEL_SPECS.m1_3, LEVEL_SPECS.m4_6];
+      let text = "ข้อกำหนดการสร้างแบบฝึก Sudoku แยกตามระดับชั้น\n\n";
+
+      levels.forEach(lvl => {
+        text += `${lvl.title}\n`;
+        text += `รูปแบบเกม: ${lvl.gameFormat}\n`;
+        text += `${lvl.description}\n`;
+        text += `เกณฑ์การสร้างแบบฝึก\n`;
+        for (const sz of lvl.supportedSizes) {
+          if (lvl.supportedSizes.length > 1) text += `ตาราง ${sz}×${sz}\n`;
+          const diffs = lvl.difficultiesBySize[sz];
+          for (const k in diffs) {
+            text += `- ${diffs[k].text}\n`;
+          }
+        }
+        text += `- ${lvl.exerciseCountText}\n`;
+        text += `- ใช้เวลาแนะนำ ${lvl.recommendedTime}\n`;
+        text += `ความสามารถที่มุ่งพัฒนา: ${lvl.skills.join(' ')}\n\n`;
+      });
+
+      navigator.clipboard.writeText(text.trim()).then(() => {
+        const status = document.getElementById('copy-status');
+        status.classList.remove('opacity-0');
+        setTimeout(() => status.classList.add('opacity-0'), 2500);
+      });
+    }
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      adjustDetailsForViewport();
+      setLearningMode('practice');
+      selectGradeLevel('p1_3');
+    });
+
+    window.addEventListener('resize', adjustDetailsForViewport);
+  </script>
+</body>
+</html>

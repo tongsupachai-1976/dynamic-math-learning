@@ -1,0 +1,2528 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5" />
+  <title>A-MATH หนูน้อยนักคิด (ป.1–ป.3) | ฝึกซ้อมแข่งขันกับ AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    * {
+      font-family: 'Prompt', sans-serif;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #dcfce7 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* ตารางกระดาน 15x15 */
+    .amath-board-wrapper {
+      width: 100%;
+      max-width: min(94vw, 560px);
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      background: #1e3a8a;
+      padding: 6px;
+      border-radius: 16px;
+      box-shadow: 0 12px 28px rgba(30, 58, 138, 0.25), inset 0 2px 4px rgba(255,255,255,0.3);
+    }
+
+    .amath-board {
+      display: grid;
+      grid-template-columns: repeat(15, minmax(0, 1fr));
+      grid-template-rows: repeat(15, minmax(0, 1fr));
+      gap: 2px;
+      width: 100%;
+      height: 100%;
+      background-color: #334155;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .board-cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      overflow: hidden;
+    }
+
+    .board-cell:hover {
+      filter: brightness(0.95);
+    }
+
+    .board-cell.drag-over {
+      outline: 3px solid #f59e0b;
+      z-index: 10;
+      transform: scale(1.06);
+    }
+
+    /* สีช่องมาตรฐาน A-MATH */
+    .cell-normal { background-color: #fffbeb; color: #94a3b8; }
+    .cell-3e { background-color: #ef4444; color: #ffffff; }
+    .cell-2e { background-color: #facc15; color: #713f12; }
+    .cell-center { background-color: #facc15; color: #b45309; }
+    .cell-3p { background-color: #1d4ed8; color: #ffffff; }
+    .cell-2p { background-color: #7dd3fc; color: #0c4a6e; }
+
+    .cell-label {
+      font-size: clamp(7px, 1.5vw, 10px);
+      line-height: 1.05;
+      text-align: center;
+      pointer-events: none;
+      letter-spacing: -0.3px;
+    }
+
+    /* ตัวเบี้ย A-MATH */
+    .tile {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #fffdf7 0%, #fde68a 100%);
+      border: 2px solid #d97706;
+      border-radius: 6px;
+      box-shadow: 0 3px 0 #b45309, 0 4px 6px rgba(0,0,0,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1e293b;
+      font-weight: 800;
+      cursor: grab;
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+    }
+
+    .tile:active { cursor: grabbing; }
+
+    /* เบี้ยคว่ำหน้าของ AI */
+    .tile.ai-hidden {
+      background: linear-gradient(145deg, #9333ea 0%, #6b21a8 100%);
+      border: 2px solid #e9d5ff;
+      box-shadow: 0 2px 0 #4c1d95;
+      color: #f3e8ff;
+      cursor: default;
+      font-size: clamp(12px, 3vw, 16px);
+    }
+
+    /* เบี้ยบนกระดาน */
+    .board-cell .tile {
+      border-width: 1.5px;
+      border-radius: 4px;
+      box-shadow: 0 1.5px 0 #b45309;
+      font-size: clamp(11px, 2.6vw, 19px);
+    }
+
+    .board-cell .tile .tile-score {
+      font-size: clamp(6px, 1.2vw, 9px);
+      bottom: 1px;
+      right: 2px;
+    }
+
+    .tile.tentative {
+      background: linear-gradient(145deg, #ecfdf5 0%, #a7f3d0 100%);
+      border-color: #059669;
+      box-shadow: 0 2px 0 #047857, 0 0 8px rgba(16, 185, 129, 0.5);
+      animation: popIn 0.2s ease-out;
+    }
+
+    .tile.ai-last-move {
+      background: linear-gradient(145deg, #f3e8ff 0%, #d8b4fe 100%);
+      border-color: #7e22ce;
+      box-shadow: 0 2px 0 #6b21a8, 0 0 8px rgba(147, 51, 234, 0.45);
+    }
+
+    .tile.special-assigned {
+      color: #dc2626;
+    }
+
+    /* เบี้ยบนแป้นของนักเรียน */
+    .rack-slot {
+      width: clamp(36px, 10vw, 54px);
+      height: clamp(40px, 11vw, 58px);
+      background: rgba(120, 53, 15, 0.25);
+      border: 2px dashed rgba(255, 255, 255, 0.45);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .rack-slot .tile {
+      font-size: clamp(17px, 4.5vw, 24px);
+      border-radius: 9px;
+      border-width: 2.5px;
+    }
+
+    .rack-slot .tile .tile-score {
+      font-size: clamp(8px, 2vw, 11px);
+      bottom: 2px;
+      right: 4px;
+    }
+
+    /* ช่องเบี้ยบนแป้นของ AI */
+    .ai-rack-slot {
+      width: clamp(26px, 7vw, 36px);
+      height: clamp(30px, 8vw, 40px);
+      background: rgba(88, 28, 135, 0.25);
+      border: 1.5px dashed rgba(233, 213, 255, 0.45);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ai-rack-slot .tile {
+      font-size: clamp(13px, 3vw, 16px);
+      border-radius: 6px;
+      border-width: 1.5px;
+      cursor: default;
+    }
+
+    .ai-rack-slot .tile .tile-score {
+      font-size: 7px;
+      bottom: 1px;
+      right: 2px;
+    }
+
+    .tile.selected-tile {
+      transform: translateY(-8px) scale(1.08);
+      border-color: #2563eb;
+      background: linear-gradient(145deg, #eff6ff 0%, #bfdbfe 100%);
+      box-shadow: 0 6px 0 #1d4ed8, 0 10px 15px rgba(37, 99, 235, 0.35);
+      z-index: 20;
+    }
+
+    .tile-score {
+      position: absolute;
+      font-weight: 700;
+      color: #78350f;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .wooden-rack {
+      background: linear-gradient(180deg, #b45309 0%, #92400e 60%, #78350f 100%);
+      border: 3px solid #fde68a;
+      box-shadow: 0 8px 18px rgba(120, 53, 15, 0.35), inset 0 2px 4px rgba(255,255,255,0.25);
+    }
+
+    .ai-rack-bar {
+      background: linear-gradient(180deg, #6b21a8 0%, #581c87 100%);
+      border: 2px solid #d8b4fe;
+      box-shadow: 0 4px 12px rgba(88, 28, 135, 0.25);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0.6; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes bounceSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .animate-bounce-slow {
+      animation: bounceSlow 2s infinite ease-in-out;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 8px; }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="bg-white/90 backdrop-blur-md shadow-md border-b-4 border-sky-400 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      
+      <div class="flex items-center gap-2">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white font-extrabold text-xl shadow-md border-2 border-white">
+          A+
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-sky-800 leading-tight">
+            A-MATH หนูน้อยนักคิด
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium">
+            ระดับประถมศึกษาตอนต้น (ป.1–ป.3) • มาตรฐาน 70 ตัวเบี้ย
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-4 mx-auto sm:mx-0">
+        <div id="playerScoreCard" class="flex items-center gap-2 bg-sky-50 border-2 border-sky-400 rounded-2xl px-3 py-1.5 shadow-sm transition-all">
+          <div class="w-8 h-8 rounded-full bg-sky-500 text-white flex items-center justify-center text-base shadow">
+            <i class="fa-solid fa-child-reaching"></i>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold text-sky-700 leading-none">นักเรียน (เรา)</div>
+            <div id="playerScoreDisplay" class="text-xl sm:text-2xl font-extrabold text-sky-900 leading-tight">0</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center justify-center bg-amber-50 border-2 border-amber-300 rounded-2xl px-3 py-1 shadow-sm">
+          <div class="flex items-center gap-1.5 text-amber-800 font-bold text-xs sm:text-sm">
+            <i class="fa-regular fa-clock text-amber-600"></i>
+            <span id="timerDisplay">15:00</span>
+          </div>
+          <button onclick="openBagModal()" title="กดเพื่อดูจำนวนเบี้ยที่เหลือในถุง" class="mt-0.5 flex items-center gap-1 text-[11px] font-bold bg-amber-200/80 hover:bg-amber-300 text-amber-900 px-2 py-0.5 rounded-full transition">
+            <i class="fa-solid fa-sack-dollar text-amber-700"></i>
+            <span>เหลือ <span id="bagCountDisplay">54</span> ตัว</span>
+          </button>
+        </div>
+
+        <div id="aiScoreCard" class="flex items-center gap-2 bg-purple-50 border-2 border-purple-300 rounded-2xl px-3 py-1.5 shadow-sm transition-all">
+          <div class="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center text-base shadow">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1">
+              <span class="text-[11px] font-bold text-purple-700 leading-none">AI</span>
+              <span id="aiLevelHeaderBadge" class="text-[10px] font-extrabold bg-purple-200 text-purple-900 px-1.5 py-0.5 rounded-full leading-none">เก่ง</span>
+            </div>
+            <div id="aiScoreDisplay" class="text-xl sm:text-2xl font-extrabold text-purple-900 leading-tight">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="soundToggleBtn" onclick="toggleSound()" title="เปิด/ปิดเสียง" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center border border-slate-300 transition">
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+        <button onclick="openHelpModal()" title="กติกาการเล่น" class="px-2.5 h-9 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs sm:text-sm flex items-center gap-1 border border-amber-300 transition">
+          <i class="fa-solid fa-circle-question"></i>
+          <span class="hidden sm:inline">กติกา</span>
+        </button>
+        <button onclick="openNewGameModal()" title="เริ่มเกมใหม่ / ปรับระดับ AI" class="px-2.5 h-9 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs sm:text-sm flex items-center gap-1 shadow-sm transition">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span class="hidden sm:inline">เกมใหม่</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-2 sm:px-4 py-2 sm:py-3 flex flex-col lg:flex-row gap-3 items-center lg:items-start justify-center">
+    
+    <!-- คอลัมน์ซ้าย: สถานะ, คำอธิบายสี, ประวัติ -->
+    <aside class="w-full lg:w-64 order-2 lg:order-1 flex flex-col gap-2.5">
+      
+      <div id="turnStatusBox" class="bg-white rounded-2xl p-3 shadow-md border-2 border-sky-300">
+        <div class="flex items-center gap-2">
+          <span id="turnIndicatorDot" class="w-3.5 h-3.5 rounded-full bg-emerald-500 animate-ping"></span>
+          <h2 id="turnStatusTitle" class="font-extrabold text-sm sm:text-base text-sky-900">ตาของนักเรียนแล้ว!</h2>
+        </div>
+        <p id="turnStatusDesc" class="text-xs text-slate-600 mt-1 leading-relaxed">
+          ลากตัวเบี้ยจากแป้นด้านล่างไปวางบนช่องดาวสีเหลืองตรงกลาง (★) เพื่อสร้างสมการแรกเลยจ้า
+        </p>
+      </div>
+
+      <div class="bg-white/95 rounded-2xl p-3 shadow-md border-2 border-amber-200">
+        <h3 class="font-bold text-xs sm:text-sm text-slate-700 mb-2 flex items-center gap-1.5">
+          <i class="fa-solid fa-palette text-amber-500"></i> สีช่องคะแนนพิเศษบนกระดาน
+        </h3>
+        <div class="grid grid-cols-2 lg:grid-cols-1 gap-1.5 text-xs">
+          <div class="flex items-center gap-2 bg-red-50 p-1.5 rounded-lg border border-red-200">
+            <span class="w-6 h-6 rounded bg-red-500 text-white font-bold flex items-center justify-center text-[10px] shrink-0">3x</span>
+            <span class="font-semibold text-red-900">คูณ 3 ทั้งสมการ</span>
+          </div>
+          <div class="flex items-center gap-2 bg-yellow-50 p-1.5 rounded-lg border border-yellow-300">
+            <span class="w-6 h-6 rounded bg-yellow-400 text-yellow-900 font-bold flex items-center justify-center text-[10px] shrink-0">2x★</span>
+            <span class="font-semibold text-yellow-900">คูณ 2 ทั้งสมการ</span>
+          </div>
+          <div class="flex items-center gap-2 bg-blue-50 p-1.5 rounded-lg border border-blue-200">
+            <span class="w-6 h-6 rounded bg-blue-700 text-white font-bold flex items-center justify-center text-[10px] shrink-0">3x</span>
+            <span class="font-semibold text-blue-900">คูณ 3 เฉพาะตัวเบี้ย</span>
+          </div>
+          <div class="flex items-center gap-2 bg-sky-50 p-1.5 rounded-lg border border-sky-200">
+            <span class="w-6 h-6 rounded bg-sky-300 text-sky-900 font-bold flex items-center justify-center text-[10px] shrink-0">2x</span>
+            <span class="font-semibold text-sky-900">คูณ 2 เฉพาะตัวเบี้ย</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white/95 rounded-2xl p-3 shadow-md border-2 border-slate-200 flex-1 max-h-56 overflow-y-auto">
+        <h3 class="font-bold text-xs sm:text-sm text-slate-700 mb-2 flex items-center justify-between">
+          <span><i class="fa-solid fa-clock-rotate-left text-sky-500 mr-1"></i> ประวัติการลงสมการ</span>
+          <span id="turnCountBadge" class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">รอบที่ 1</span>
+        </h3>
+        <div id="moveHistoryList" class="space-y-1.5 text-xs">
+          <div class="text-slate-400 text-center py-4 italic">ยังไม่มีการลงสมการ เริ่มเล่นกันเลย!</div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- คอลัมน์กลาง: แป้น AI + แถบพรีวิว + กระดาน + แป้นนักเรียน -->
+    <section class="w-full lg:flex-1 max-w-2xl order-1 lg:order-2 flex flex-col items-center gap-2">
+      
+      <!-- แป้นตัวเบี้ยของฝั่ง AI + ตัวเลือกระดับความเก่ง -->
+      <div class="w-full max-w-[560px] ai-rack-bar rounded-2xl px-3 py-1.5 flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-1.5 text-purple-100 text-xs font-bold shrink-0">
+          <i class="fa-solid fa-robot text-amber-300"></i>
+          <select id="quickAiLevelSelect" onchange="changeAiDifficulty(this.value)" title="เปลี่ยนระดับความเก่งของ AI ได้ทันที" class="bg-purple-900/90 hover:bg-purple-800 text-amber-200 border border-purple-400/60 rounded-lg px-1.5 py-0.5 text-[11px] font-extrabold outline-none cursor-pointer">
+            <option value="easy">AI: เริ่มต้น</option>
+            <option value="medium">AI: ปานกลาง</option>
+            <option value="hard" selected>AI: เก่ง</option>
+            <option value="master">AI: เซียน</option>
+          </select>
+        </div>
+        <div id="aiRack" class="flex items-center justify-center gap-1"></div>
+        <button onclick="toggleRevealAiRack()" id="btnRevealAi" title="เปิด/ปิดดูเบี้ยในมือ AI (โหมดฝึกซ้อม)" class="px-2 py-1 rounded-lg bg-purple-800 hover:bg-purple-700 text-purple-100 border border-purple-400/50 text-[11px] font-bold flex items-center gap-1 shrink-0 transition">
+          <i class="fa-solid fa-eye"></i>
+          <span class="hidden sm:inline">แอบดู</span>
+        </button>
+      </div>
+
+      <!-- แถบตรวจสอบสมการแบบเรียลไทม์ -->
+      <div id="livePreviewBar" class="w-full max-w-[560px] bg-white rounded-2xl px-3.5 py-2 shadow-sm border-2 border-slate-200 flex items-center justify-between gap-2 min-h-[44px]">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600">
+          <i class="fa-solid fa-wand-magic-sparkles text-amber-500 text-base"></i>
+          <span id="livePreviewText">เลือกตัวเบี้ยด้านล่าง แล้วแตะหรือลากวางบนกระดานได้เลย</span>
+        </div>
+        <div id="livePreviewScoreBadge" class="hidden shrink-0 px-3 py-1 rounded-full bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow">
+          +0 คะแนน
+        </div>
+      </div>
+
+      <!-- กระดาน A-MATH 15x15 -->
+      <div class="amath-board-wrapper">
+        <div id="amathBoard" class="amath-board" role="grid" aria-label="กระดานเอแม็ทขนาด 15 คูณ 15 ช่อง"></div>
+      </div>
+
+      <!-- แป้นตัวเบี้ย 8 ตัวของนักเรียน -->
+      <div class="w-full max-w-[560px] flex flex-col items-center gap-2 mt-0.5">
+        <div class="wooden-rack w-full rounded-2xl p-2 sm:p-2.5 flex items-center justify-center gap-1.5 sm:gap-2">
+          <div id="playerRack" class="flex items-center justify-center gap-1 sm:gap-2 w-full"></div>
+        </div>
+
+        <div class="w-full grid grid-cols-5 gap-1.5 sm:gap-2">
+          <button id="btnSubmitMove" onclick="submitPlayerMove()" class="col-span-2 bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 active:translate-y-0.5 text-white font-extrabold py-2.5 px-2 rounded-xl shadow-md border-b-4 border-emerald-800 flex items-center justify-center gap-1.5 text-xs sm:text-sm transition disabled:opacity-50 disabled:cursor-not-allowed">
+            <i class="fa-solid fa-circle-check text-base"></i>
+            <span>ยืนยันลงเบี้ย</span>
+          </button>
+
+          <button id="btnRecall" onclick="recallTentativeTiles()" class="bg-gradient-to-b from-amber-300 to-amber-500 hover:from-amber-400 hover:to-amber-600 active:translate-y-0.5 text-amber-950 font-bold py-2.5 px-1.5 rounded-xl shadow-md border-b-4 border-amber-700 flex flex-col sm:flex-row items-center justify-center gap-1 text-[11px] sm:text-xs transition">
+            <i class="fa-solid fa-arrow-down-short-wide"></i>
+            <span>ดึงกลับ</span>
+          </button>
+
+          <button id="btnShuffle" onclick="shufflePlayerRack()" class="bg-gradient-to-b from-sky-400 to-sky-600 hover:from-sky-500 hover:to-sky-700 active:translate-y-0.5 text-white font-bold py-2.5 px-1.5 rounded-xl shadow-md border-b-4 border-sky-800 flex flex-col sm:flex-row items-center justify-center gap-1 text-[11px] sm:text-xs transition">
+            <i class="fa-solid fa-shuffle"></i>
+            <span>สลับเบี้ย</span>
+          </button>
+
+          <div class="relative flex gap-1">
+            <button id="btnSwap" onclick="openSwapModal()" title="เปลี่ยนเบี้ยในถุง" class="flex-1 bg-gradient-to-b from-purple-400 to-purple-600 hover:from-purple-500 hover:to-purple-700 active:translate-y-0.5 text-white font-bold py-2.5 px-1 rounded-xl shadow-md border-b-4 border-purple-800 flex flex-col items-center justify-center text-[10px] sm:text-xs transition">
+              <i class="fa-solid fa-arrows-rotate"></i>
+              <span>เปลี่ยน</span>
+            </button>
+            <button id="btnPass" onclick="confirmPassTurn()" title="ผ่านรอบนี้" class="flex-1 bg-gradient-to-b from-slate-400 to-slate-600 hover:from-slate-500 hover:to-slate-700 active:translate-y-0.5 text-white font-bold py-2.5 px-1 rounded-xl shadow-md border-b-4 border-slate-800 flex flex-col items-center justify-center text-[10px] sm:text-xs transition">
+              <i class="fa-solid fa-forward"></i>
+              <span>ผ่าน</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== TOAST & MODALS ==================== -->
+  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-11/12 max-w-md"></div>
+
+  <div id="specialTileModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-4 border-amber-400">
+      <div class="text-center mb-4">
+        <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl font-extrabold mx-auto mb-2 border-2 border-amber-300">
+          <span id="specialModalIcon">?</span>
+        </div>
+        <h3 id="specialModalTitle" class="text-lg font-extrabold text-slate-800">เลือกค่าสำหรับตัวเบี้ยพิเศษ</h3>
+        <p class="text-xs text-slate-500 mt-1">แตะเลือกตัวเลขหรือเครื่องหมายที่ต้องการวางในช่องนี้</p>
+      </div>
+      <div id="specialModalOptions" class="grid grid-cols-4 gap-2 mb-4"></div>
+      <button onclick="cancelSpecialTilePlacement()" class="w-full py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm transition">
+        ยกเลิกการวางเบี้ยตัวนี้
+      </button>
+    </div>
+  </div>
+
+  <div id="swapModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-4 border-purple-400">
+      <h3 class="text-lg font-extrabold text-purple-900 text-center flex items-center justify-center gap-2">
+        <i class="fa-solid fa-arrows-rotate text-purple-600"></i> เลือกตัวเบี้ยที่ต้องการเปลี่ยน
+      </h3>
+      <p class="text-xs text-slate-600 text-center mt-1 mb-4">
+        แตะเลือกเบี้ยบนแป้นที่ต้องการคืนเข้าถุงเพื่อสุ่มหยิบใหม่ (นับเป็นการผ่านรอบนี้นะจ๊ะ)
+      </p>
+      <div id="swapTilesContainer" class="flex flex-wrap justify-center gap-2.5 mb-5 p-3 bg-purple-50 rounded-2xl border border-purple-200"></div>
+      <div class="flex gap-2">
+        <button onclick="closeSwapModal()" class="flex-1 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm">ยกเลิก</button>
+        <button onclick="executeSwapTiles()" class="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm shadow-md">
+          ยืนยันเปลี่ยนเบี้ย (<span id="selectedSwapCount">0</span>)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="passConfirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border-4 border-slate-300 text-center">
+      <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-2xl mx-auto mb-3">
+        <i class="fa-solid fa-forward"></i>
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-800">ต้องการผ่านรอบนี้ใช่ไหม?</h3>
+      <p class="text-xs text-slate-600 mt-1 mb-4">
+        หากผ่านรอบนี้ นักเรียนจะไม่ได้คะแนนในรอบนี้ และจะถึงตาของน้องโรบอท AI ทันที
+      </p>
+      <div class="flex gap-2">
+        <button onclick="closePassModal()" class="flex-1 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm">เล่นต่อดีกว่า</button>
+        <button onclick="executePassTurn()" class="flex-1 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm">ยืนยันผ่านรอบ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="bagModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl border-4 border-amber-400 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-extrabold text-amber-900 flex items-center gap-2">
+          <i class="fa-solid fa-sack-dollar text-amber-500"></i> คลังตัวเบี้ยมาตรฐาน (70 ตัว)
+        </h3>
+        <button onclick="closeBagModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="bagDistributionGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2 overflow-y-auto pr-1"></div>
+      <button onclick="closeBagModal()" class="mt-4 w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+
+  <!-- Modal เริ่มเกมใหม่ + เลือกระดับ AI -->
+  <div id="newGameModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-sky-400 text-center">
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center text-3xl mx-auto mb-3 shadow-lg">
+        <i class="fa-solid fa-trophy"></i>
+      </div>
+      <h3 class="text-xl font-extrabold text-sky-900">เริ่มการแข่งขัน A-MATH ใหม่</h3>
+      <p class="text-xs text-slate-600 mt-1 mb-4">เลือกระดับความเก่งของ AI และเวลาในการแข่งขัน</p>
+
+      <!-- เลือกระดับความเก่งของ AI -->
+      <div class="text-left mb-4">
+        <label class="block text-xs font-extrabold text-purple-900 mb-1.5">
+          <i class="fa-solid fa-robot text-purple-600 mr-1"></i> ระดับความเก่งของ AI:
+        </label>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="selectAiLevelModal('easy')" data-lvl="easy" class="lvl-btn py-2 px-2.5 rounded-xl border-2 border-slate-200 text-left transition hover:border-purple-400">
+            <div class="font-extrabold text-xs text-slate-800">🌱 เริ่มต้น</div>
+            <div class="text-[10px] text-slate-500">สมการสั้น 3-5 ตัว</div>
+          </button>
+          <button onclick="selectAiLevelModal('medium')" data-lvl="medium" class="lvl-btn py-2 px-2.5 rounded-xl border-2 border-slate-200 text-left transition hover:border-purple-400">
+            <div class="font-extrabold text-xs text-slate-800">📘 ปานกลาง</div>
+            <div class="text-[10px] text-slate-500">เริ่มต่อเลข 2 หลัก</div>
+          </button>
+          <button onclick="selectAiLevelModal('hard')" data-lvl="hard" class="lvl-btn py-2 px-2.5 rounded-xl border-2 border-purple-500 bg-purple-50 text-left transition">
+            <div class="font-extrabold text-xs text-purple-900">🔥 เก่ง (ตัวแทน)</div>
+            <div class="text-[10px] text-purple-700">ลงยาว + วางขนาน</div>
+          </button>
+          <button onclick="selectAiLevelModal('master')" data-lvl="master" class="lvl-btn py-2 px-2.5 rounded-xl border-2 border-slate-200 text-left transition hover:border-purple-400">
+            <div class="font-extrabold text-xs text-slate-800">👑 เซียน (แชมป์)</div>
+            <div class="text-[10px] text-slate-500">แต้มสูงสุด + ลุ้นบิงโก</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- เลือกระยะเวลา -->
+      <div class="text-left mb-5">
+        <label class="block text-xs font-extrabold text-sky-900 mb-1.5">
+          <i class="fa-regular fa-clock text-sky-600 mr-1"></i> เวลาในการฝึกซ้อม:
+        </label>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="selectGameDuration(10)" data-dur="10" class="dur-btn py-2 px-2 rounded-xl border-2 border-slate-200 font-bold text-xs text-slate-700 hover:border-sky-400">10 นาที</button>
+          <button onclick="selectGameDuration(15)" data-dur="15" class="dur-btn py-2 px-2 rounded-xl border-2 border-sky-500 bg-sky-50 font-bold text-xs text-sky-800">15 นาที</button>
+          <button onclick="selectGameDuration(0)" data-dur="0" class="dur-btn py-2 px-2 rounded-xl border-2 border-slate-200 font-bold text-xs text-slate-700 hover:border-sky-400">ไม่จำกัด</button>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="closeNewGameModal()" class="flex-1 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm">ยกเลิก</button>
+        <button onclick="startNewGame()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm shadow-md">เริ่มแข่งขันเลย!</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="helpModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl border-4 border-emerald-400 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-extrabold text-emerald-800 flex items-center gap-2">
+          <i class="fa-solid fa-book-open text-emerald-500"></i> กติกา A-MATH หนูน้อย ป.1–ป.3
+        </h3>
+        <button onclick="closeHelpModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-slate-700 overflow-y-auto pr-1 leading-relaxed">
+        <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200">
+          <h4 class="font-bold text-amber-900 mb-1">1. วิธีวางเบี้ยแสนง่าย</h4>
+          <p>• <b>แบบแตะ:</b> แตะเลือกเบี้ยบนแป้นด้านล่าง แล้วแตะช่องบนกระดาน<br>• <b>แบบลาก:</b> ลากเบี้ยจากแป้นไปปล่อยบนช่องกระดานได้เลย</p>
+        </div>
+        <div class="bg-sky-50 p-3 rounded-2xl border border-sky-200">
+          <h4 class="font-bold text-sky-900 mb-1">2. กฎการวางสมการบนกระดาน</h4>
+          <p>• <b>รอบแรก:</b> ต้องวางเบี้ยทับช่องดาวตรงกลาง <b>(★)</b> เสมอ<br>• <b>รอบถัดไป:</b> ต้องวางเบี้ยเชื่อมต่อกับเบี้ยเดิมที่มีอยู่บนกระดาน</p>
+        </div>
+        <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200">
+          <h4 class="font-bold text-emerald-900 mb-1">3. การสร้างสมการที่ถูกต้อง</h4>
+          <p>• ทุกสมการต้องมีเครื่องหมาย <b>=</b> และค่าทั้งสองข้างเท่ากัน เช่น <code class="bg-white px-1.5 py-0.5 rounded font-bold">3 + 4 = 7</code> หรือ <code class="bg-white px-1.5 py-0.5 rounded font-bold">- 13 + 7 = - 6</code><br>• สามารถนำเบี้ยเลขโดด 0–9 มาวางต่อกันเป็นเลข 2 หลักได้ (เช่น 1 กับ 3 เป็น 13)</p>
+        </div>
+      </div>
+      <button onclick="closeHelpModal()" class="mt-4 w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm">เข้าใจแล้ว ลุยกันเลย!</button>
+    </div>
+  </div>
+
+  <div id="endGameModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-md z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border-4 border-amber-400 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="text-center mb-4">
+        <div id="endResultBadge" class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-amber-100 text-amber-500 text-4xl mb-2 shadow-inner border-4 border-amber-300 animate-bounce-slow">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <h2 id="endResultTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-800">ยินดีด้วย! นักเรียนชนะแล้ว!</h2>
+        <p id="endResultReason" class="text-xs sm:text-sm text-slate-500 mt-1">จบการแข่งขันตามกติกา A-MATH มาตรฐาน</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <div class="bg-sky-50 border-2 border-sky-400 rounded-2xl p-3 text-center">
+          <div class="text-xs font-bold text-sky-700">คะแนนสุทธินักเรียน</div>
+          <div id="endPlayerFinalScore" class="text-3xl sm:text-4xl font-extrabold text-sky-900 my-1">0</div>
+          <div id="endPlayerBonusNote" class="text-[11px] text-sky-600 font-medium"></div>
+        </div>
+        <div class="bg-purple-50 border-2 border-purple-300 rounded-2xl p-3 text-center">
+          <div class="text-xs font-bold text-purple-700">คะแนนสุทธิน้องโรบอท AI</div>
+          <div id="endAiFinalScore" class="text-3xl sm:text-4xl font-extrabold text-purple-900 my-1">0</div>
+          <div id="endAiBonusNote" class="text-[11px] text-purple-600 font-medium"></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center">
+          <div class="text-[11px] text-slate-500 font-semibold">สมการที่สร้างได้</div>
+          <div id="statTotalEquations" class="text-lg font-extrabold text-emerald-600">0 สมการ</div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center">
+          <div class="text-[11px] text-slate-500 font-semibold">จำนวนรอบที่เล่น</div>
+          <div id="statTotalTurns" class="text-lg font-extrabold text-sky-600">0 รอบ</div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center">
+          <div class="text-[11px] text-slate-500 font-semibold">คะแนนเฉลี่ย/รอบ</div>
+          <div id="statAvgScore" class="text-lg font-extrabold text-amber-600">0.0</div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center">
+          <div class="text-[11px] text-slate-500 font-semibold">เวลาที่ใช้ทั้งหมด</div>
+          <div id="statTimeElapsed" class="text-lg font-extrabold text-purple-600">00:00</div>
+        </div>
+      </div>
+      <div class="mb-4">
+        <h4 class="font-bold text-xs sm:text-sm text-slate-700 mb-1.5 flex items-center gap-1.5">
+          <i class="fa-solid fa-star text-amber-400"></i> สมการเก่งๆ ที่นักเรียนสร้างได้ในเกมนี้:
+        </h4>
+        <div id="endPlayerEquationsList" class="flex flex-wrap gap-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200 max-h-24 overflow-y-auto text-xs"></div>
+      </div>
+      <div class="bg-gradient-to-r from-amber-50 to-emerald-50 border-2 border-amber-300 rounded-2xl p-3.5 mb-5">
+        <h4 class="font-extrabold text-sm text-amber-900 flex items-center gap-1.5 mb-1.5">
+          <i class="fa-solid fa-lightbulb text-amber-500"></i> มุมโค้ช A-MATH แนะนำวิธีคิด (ป.1–ป.3)
+        </h4>
+        <div id="coachFeedbackContent" class="text-xs text-slate-700 space-y-1.5 leading-relaxed"></div>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="closeEndGameModal()" class="flex-1 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm">ดูกระดานย้อนหลัง</button>
+        <button onclick="closeEndGameModal(); openNewGameModal();" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-sm shadow-lg">
+          <i class="fa-solid fa-rotate-right mr-1"></i> เล่นใหม่อีกรอบ!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    const PRIMARY_TILE_SPEC = [
+      { symbol: '0',   count: 4, points: 1, type: 'num' },
+      { symbol: '1',   count: 5, points: 1, type: 'num' },
+      { symbol: '2',   count: 5, points: 1, type: 'num' },
+      { symbol: '3',   count: 5, points: 1, type: 'num' },
+      { symbol: '4',   count: 4, points: 2, type: 'num' },
+      { symbol: '5',   count: 4, points: 2, type: 'num' },
+      { symbol: '6',   count: 4, points: 2, type: 'num' },
+      { symbol: '7',   count: 4, points: 2, type: 'num' },
+      { symbol: '8',   count: 4, points: 2, type: 'num' },
+      { symbol: '9',   count: 4, points: 2, type: 'num' },
+      { symbol: '10',  count: 1, points: 3, type: 'num' },
+      { symbol: '11',  count: 1, points: 4, type: 'num' },
+      { symbol: '12',  count: 1, points: 3, type: 'num' },
+      { symbol: '+',   count: 5, points: 2, type: 'op'  },
+      { symbol: '-',   count: 5, points: 2, type: 'op'  },
+      { symbol: '+/-', count: 4, points: 1, type: 'pm'  },
+      { symbol: '=',   count: 8, points: 1, type: 'eq'  },
+      { symbol: '?',   count: 2, points: 0, type: 'blank' }
+    ];
+
+    const AI_LEVEL_CONFIG = {
+      easy: {
+        label: 'เริ่มต้น',
+        maxLen: 5,
+        budgetMs: 90,
+        maxAnchors: 8,
+        useParallel: false,
+        useMultiDigit: false,
+        topPickPool: 5,
+        strategicEval: false
+      },
+      medium: {
+        label: 'ปานกลาง',
+        maxLen: 6,
+        budgetMs: 180,
+        maxAnchors: 18,
+        useParallel: false,
+        useMultiDigit: true,
+        topPickPool: 3,
+        strategicEval: false
+      },
+      hard: {
+        label: 'เก่ง',
+        maxLen: 8,
+        budgetMs: 360,
+        maxAnchors: 40,
+        useParallel: true,
+        useMultiDigit: true,
+        topPickPool: 1,
+        strategicEval: true
+      },
+      master: {
+        label: 'เซียน',
+        maxLen: 8,
+        budgetMs: 550,
+        maxAnchors: 65,
+        useParallel: true,
+        useMultiDigit: true,
+        topPickPool: 1,
+        strategicEval: true
+      }
+    };
+
+    const SPECIAL_CELLS = (() => {
+      const map = Array.from({ length: 15 }, () => Array(15).fill('normal'));
+      [[0,0],[0,7],[0,14],[7,0],[7,14],[14,0],[14,7],[14,14]].forEach(([r,c]) => map[r][c] = '3e');
+      [
+        [1,1],[2,2],[3,3],[4,4],[1,13],[2,12],[3,11],[4,10],
+        [13,1],[12,2],[11,3],[10,4],[13,13],[12,12],[11,11],[10,10]
+      ].forEach(([r,c]) => map[r][c] = '2e');
+      map[7][7] = 'center';
+      [
+        [1,5],[1,9],[5,1],[5,5],[5,9],[5,13],
+        [9,1],[9,5],[9,9],[9,13],[13,5],[13,9]
+      ].forEach(([r,c]) => map[r][c] = '3p');
+      [
+        [0,3],[0,11],[2,6],[2,8],[3,0],[3,7],[3,14],[6,2],[6,6],[6,8],[6,12],
+        [7,3],[7,11],[8,2],[8,6],[8,8],[8,12],[11,0],[11,7],[11,14],[12,6],[12,8],[14,3],[14,11]
+      ].forEach(([r,c]) => map[r][c] = '2p');
+      return map;
+    })();
+
+    let gameState = {
+      board: [],
+      bag: [],
+      playerRack: [],
+      aiRack: [],
+      aiDifficulty: 'hard',
+      revealAiRack: false,
+      playerScore: 0,
+      aiScore: 0,
+      currentTurn: 'player',
+      turnNumber: 1,
+      consecutivePasses: 0,
+      isGameOver: false,
+      selectedRackIndex: null,
+      pendingSpecialPlacement: null,
+      selectedDurationMin: 15,
+      remainingSeconds: 15 * 60,
+      elapsedSeconds: 0,
+      timerInterval: null,
+      soundEnabled: true,
+      lastAiCells: [],
+      stats: {
+        playerTurns: 0,
+        playerEquations: [],
+        aiEquations: []
+      }
+    };
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.15, delay = 0) {
+      if (!gameState.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function sfxPlace() { playTone(520, 'triangle', 0.09, 0.16); }
+    function sfxPick()  { playTone(660, 'sine', 0.07, 0.12); }
+    function sfxError() { playTone(210, 'sawtooth', 0.18, 0.12); }
+    function sfxSuccess() {
+      playTone(523.25, 'triangle', 0.12, 0.18, 0);
+      playTone(659.25, 'triangle', 0.12, 0.18, 0.09);
+      playTone(783.99, 'triangle', 0.22, 0.20, 0.18);
+    }
+    function sfxWin() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => playTone(f, 'triangle', 0.2, 0.2, idx * 0.11));
+    }
+
+    function toggleSound() {
+      gameState.soundEnabled = !gameState.soundEnabled;
+      document.getElementById('soundToggleBtn').innerHTML = gameState.soundEnabled
+        ? '<i class="fa-solid fa-volume-high"></i>'
+        : '<i class="fa-solid fa-volume-xmark text-rose-500"></i>';
+    }
+
+    function changeAiDifficulty(level) {
+      if (!AI_LEVEL_CONFIG[level]) return;
+      gameState.aiDifficulty = level;
+      const cfg = AI_LEVEL_CONFIG[level];
+      document.getElementById('aiLevelHeaderBadge').textContent = cfg.label;
+      document.getElementById('quickAiLevelSelect').value = level;
+      selectAiLevelModal(level);
+      showToast(`ปรับระดับ AI เป็น "${cfg.label}" แล้ว!`, 'ai');
+    }
+
+    function selectAiLevelModal(level) {
+      gameState.aiDifficulty = level;
+      const cfg = AI_LEVEL_CONFIG[level];
+      document.getElementById('aiLevelHeaderBadge').textContent = cfg.label;
+      document.getElementById('quickAiLevelSelect').value = level;
+      document.querySelectorAll('.lvl-btn').forEach(btn => {
+        const l = btn.dataset.lvl;
+        if (l === level) {
+          btn.className = 'lvl-btn py-2 px-2.5 rounded-xl border-2 border-purple-500 bg-purple-50 text-left transition';
+          btn.querySelector('div:first-child').className = 'font-extrabold text-xs text-purple-900';
+          btn.querySelector('div:last-child').className = 'text-[10px] text-purple-700';
+        } else {
+          btn.className = 'lvl-btn py-2 px-2.5 rounded-xl border-2 border-slate-200 text-left transition hover:border-purple-400';
+          btn.querySelector('div:first-child').className = 'font-extrabold text-xs text-slate-800';
+          btn.querySelector('div:last-child').className = 'text-[10px] text-slate-500';
+        }
+      });
+    }
+
+    function createStandardTileBag() {
+      const bag = [];
+      let idCounter = 1;
+      PRIMARY_TILE_SPEC.forEach(spec => {
+        for (let i = 0; i < spec.count; i++) {
+          bag.push({
+            id: `tile_${idCounter++}`,
+            symbol: spec.symbol,
+            assignedValue: spec.symbol,
+            points: spec.points,
+            type: spec.type
+          });
+        }
+      });
+      return shuffleArray(bag);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function drawTilesFromBag(count) {
+      const drawn = [];
+      for (let i = 0; i < count; i++) {
+        if (gameState.bag.length === 0) break;
+        const tile = gameState.bag.pop();
+        tile.assignedValue = tile.symbol;
+        drawn.push(tile);
+      }
+      return drawn;
+    }
+
+    function refillPlayerRack() {
+      for (let i = 0; i < 8; i++) {
+        if (!gameState.playerRack[i] && gameState.bag.length > 0) {
+          const next = drawTilesFromBag(1);
+          if (next.length > 0) gameState.playerRack[i] = next[0];
+        }
+      }
+    }
+
+    function refillAiRack() {
+      while (gameState.aiRack.length < 8 && gameState.bag.length > 0) {
+        const next = drawTilesFromBag(1);
+        if (next.length > 0) gameState.aiRack.push(next[0]);
+      }
+    }
+
+    function isSingleDigit(val) {
+      return /^[0-9]$/.test(val);
+    }
+
+    function isDoubleDigitTile(val) {
+      return /^(10|11|12)$/.test(val);
+    }
+
+    function isNumberToken(val) {
+      return isSingleDigit(val) || isDoubleDigitTile(val);
+    }
+
+    function isOperatorToken(val) {
+      return val === '+' || val === '-';
+    }
+
+    function evaluateSideExpression(tokens) {
+      if (!tokens || tokens.length === 0) return null;
+
+      const parsedItems = [];
+      let i = 0;
+
+      while (i < tokens.length) {
+        const tok = tokens[i];
+
+        if (isOperatorToken(tok)) {
+          parsedItems.push({ type: 'op', value: tok });
+          i++;
+        } else if (isDoubleDigitTile(tok)) {
+          if (i + 1 < tokens.length && isNumberToken(tokens[i + 1])) return null;
+          parsedItems.push({ type: 'num', value: parseInt(tok, 10) });
+          i++;
+        } else if (isSingleDigit(tok)) {
+          if (i + 1 < tokens.length && isSingleDigit(tokens[i + 1])) {
+            if (tok === '0') return null;
+            if (i + 2 < tokens.length && isNumberToken(tokens[i + 2])) return null;
+            const combinedNum = parseInt(tok + tokens[i + 1], 10);
+            parsedItems.push({ type: 'num', value: combinedNum });
+            i += 2;
+          } else if (i + 1 < tokens.length && isDoubleDigitTile(tokens[i + 1])) {
+            return null;
+          } else {
+            parsedItems.push({ type: 'num', value: parseInt(tok, 10) });
+            i++;
+          }
+        } else {
+          return null;
+        }
+      }
+
+      if (parsedItems.length === 0) return null;
+
+      let idx = 0;
+      let firstSign = 1;
+      if (parsedItems[0].type === 'op') {
+        if (parsedItems[0].value === '-') {
+          firstSign = -1;
+          idx = 1;
+        } else {
+          return null;
+        }
+      }
+
+      if (idx >= parsedItems.length || parsedItems[idx].type !== 'num') return null;
+
+      let currentTotal = firstSign * parsedItems[idx].value;
+      idx++;
+
+      while (idx < parsedItems.length) {
+        const opItem = parsedItems[idx];
+        const numItem = parsedItems[idx + 1];
+
+        if (!opItem || opItem.type !== 'op' || !numItem || numItem.type !== 'num') return null;
+
+        if (opItem.value === '+') currentTotal += numItem.value;
+        else if (opItem.value === '-') currentTotal -= numItem.value;
+        idx += 2;
+      }
+
+      return currentTotal;
+    }
+
+    function validateEquationTokens(tokens) {
+      if (!tokens || tokens.length < 3) return { valid: false, reason: 'สมการสั้นเกินไป (ต้องมีอย่างน้อย 3 ตัว)' };
+      if (!tokens.includes('=')) return { valid: false, reason: 'สมการต้องมีเครื่องหมาย = อย่างน้อย 1 ตัว' };
+
+      const sides = [];
+      let currentSide = [];
+      for (const tok of tokens) {
+        if (tok === '=') {
+          if (currentSide.length === 0) return { valid: false, reason: 'ห้ามวางเครื่องหมาย = ติดกันหรือไว้หน้าสุด' };
+          sides.push(currentSide);
+          currentSide = [];
+        } else {
+          currentSide.push(tok);
+        }
+      }
+      if (currentSide.length === 0) return { valid: false, reason: 'ห้ามลงท้ายสมการด้วยเครื่องหมาย =' };
+      sides.push(currentSide);
+
+      if (sides.length < 2) return { valid: false, reason: 'สมการต้องมีทั้งฝั่งซ้ายและฝั่งขวาของ =' };
+
+      let expectedValue = null;
+      for (let s = 0; s < sides.length; s++) {
+        const val = evaluateSideExpression(sides[s]);
+        if (val === null) return { valid: false, reason: 'การเรียงตัวเลขหรือเครื่องหมายไม่ถูกต้อง' };
+        if (expectedValue === null) expectedValue = val;
+        else if (val !== expectedValue) return { valid: false, reason: `ค่าทั้งสองข้างไม่เท่ากัน (${expectedValue} ≠ ${val})` };
+      }
+
+      return { valid: true, value: expectedValue, equationStr: tokens.join(' ') };
+    }
+
+    function evaluateBoardMove(tempBoard, isFirstTurn) {
+      const newCells = [];
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          if (tempBoard[r][c] && !tempBoard[r][c].locked) {
+            newCells.push({ r, c, cellData: tempBoard[r][c] });
+          }
+        }
+      }
+
+      if (newCells.length === 0) return { valid: false, reason: 'กรุณาวางตัวเบี้ยบนกระดานอย่างน้อย 1 ตัว' };
+
+      if (isFirstTurn) {
+        if (!newCells.some(item => item.r === 7 && item.c === 7)) {
+          return { valid: false, reason: 'รอบแรกต้องวางเบี้ยทับช่องดาวสีเหลืองตรงกลาง (★) เสมอ!' };
+        }
+        if (newCells.length < 3) {
+          return { valid: false, reason: 'สมการแรกต้องมีตัวเบี้ยอย่างน้อย 3 ตัวขึ้นไป' };
+        }
+      }
+
+      const allSameRow = newCells.every(item => item.r === newCells[0].r);
+      const allSameCol = newCells.every(item => item.c === newCells[0].c);
+
+      if (!allSameRow && !allSameCol) {
+        return { valid: false, reason: 'เบี้ยที่ลงในรอบเดียวกันต้องเรียงอยู่ในแถวเดียวกันหรือคอลัมน์เดียวกันเท่านั้น' };
+      }
+
+      let direction = 'H';
+      if (newCells.length > 1) {
+        direction = allSameRow ? 'H' : 'V';
+      } else {
+        const { r, c } = newCells[0];
+        const hasHorizontalNeighbor = (c > 0 && tempBoard[r][c - 1]) || (c < 14 && tempBoard[r][c + 1]);
+        direction = hasHorizontalNeighbor ? 'H' : 'V';
+      }
+
+      if (direction === 'H') {
+        const row = newCells[0].r;
+        const minC = Math.min(...newCells.map(x => x.c));
+        const maxC = Math.max(...newCells.map(x => x.c));
+        for (let c = minC; c <= maxC; c++) {
+          if (!tempBoard[row][c]) return { valid: false, reason: 'ตัวเบี้ยต้องวางเรียงต่อกัน ห้ามเว้นช่องว่างคั่นกลาง' };
+        }
+      } else {
+        const col = newCells[0].c;
+        const minR = Math.min(...newCells.map(x => x.r));
+        const maxR = Math.max(...newCells.map(x => x.r));
+        for (let r = minR; r <= maxR; r++) {
+          if (!tempBoard[r][col]) return { valid: false, reason: 'ตัวเบี้ยต้องวางเรียงต่อกัน ห้ามเว้นช่องว่างคั่นกลาง' };
+        }
+      }
+
+      if (!isFirstTurn) {
+        let touchesExisting = false;
+        const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+        for (const { r, c } of newCells) {
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < 15 && nc >= 0 && nc < 15 && tempBoard[nr][nc] && tempBoard[nr][nc].locked) {
+              touchesExisting = true;
+              break;
+            }
+          }
+          if (touchesExisting) break;
+        }
+        if (!touchesExisting) return { valid: false, reason: 'ต้องวางตัวเบี้ยให้เชื่อมต่อกับตัวเบี้ยเดิมบนกระดาน' };
+      }
+
+      const formedLines = [];
+      function extractLine(startR, startC, axis) {
+        let r = startR, c = startC;
+        if (axis === 'H') {
+          while (c > 0 && tempBoard[r][c - 1]) c--;
+          const cells = [];
+          while (c < 15 && tempBoard[r][c]) {
+            cells.push({ r, c, data: tempBoard[r][c] });
+            c++;
+          }
+          return cells;
+        } else {
+          while (r > 0 && tempBoard[r - 1][c]) r--;
+          const cells = [];
+          while (r < 15 && tempBoard[r][c]) {
+            cells.push({ r, c, data: tempBoard[r][c] });
+            r++;
+          }
+          return cells;
+        }
+      }
+
+      const mainLine = extractLine(newCells[0].r, newCells[0].c, direction);
+      if (mainLine.length >= 2) formedLines.push(mainLine);
+
+      const crossAxis = direction === 'H' ? 'V' : 'H';
+      for (const item of newCells) {
+        const crossLine = extractLine(item.r, item.c, crossAxis);
+        if (crossLine.length >= 2) formedLines.push(crossLine);
+      }
+
+      if (formedLines.length === 0) return { valid: false, reason: 'สมการต้องมีความยาวอย่างน้อย 3 ช่องขึ้นไป' };
+
+      let totalTurnScore = 0;
+      const validatedEquations = [];
+
+      for (const line of formedLines) {
+        const tokens = line.map(cell => cell.data.tile.assignedValue);
+        const check = validateEquationTokens(tokens);
+        if (!check.valid) return { valid: false, reason: check.reason };
+
+        let linePointsSum = 0;
+        let eqMultiplier = 1;
+
+        for (const cell of line) {
+          let piecePoints = cell.data.tile.points;
+          if (!cell.data.locked) {
+            const specialType = SPECIAL_CELLS[cell.r][cell.c];
+            if (specialType === '2p') piecePoints *= 2;
+            else if (specialType === '3p') piecePoints *= 3;
+            else if (specialType === '2e' || specialType === 'center') eqMultiplier *= 2;
+            else if (specialType === '3e') eqMultiplier *= 3;
+          }
+          linePointsSum += piecePoints;
+        }
+
+        const lineFinalScore = linePointsSum * eqMultiplier;
+        totalTurnScore += lineFinalScore;
+        validatedEquations.push({ equationStr: check.equationStr, score: lineFinalScore });
+      }
+
+      let bingoBonus = newCells.length === 8 ? 40 : 0;
+      totalTurnScore += bingoBonus;
+
+      return {
+        valid: true,
+        score: totalTurnScore,
+        bingoBonus,
+        equations: validatedEquations,
+        tilesUsedCount: newCells.length
+      };
+    }
+
+    /**
+     * ============================================================================
+     * ระบบสมองกล AI อัจฉริยะ (รองรับสมการยาว 3–8 ช่อง, เลข 2 หลัก, วางขนาน, และปรับ 4 ระดับ)
+     * ============================================================================
+     */
+    function buildTileOptionsForAi(rackTiles, allowRichBlank) {
+      // จัดลำดับความสำคัญของตัวเบี้ย: คะแนนสูงขึ้นก่อน เพื่อหาท่าแต้มสูงได้ไว
+      const indexed = rackTiles.map((t, idx) => ({ t, idx }))
+        .sort((a, b) => b.t.points - a.t.points);
+
+      return indexed.map(({ t, idx }) => {
+        if (t.type === 'pm') {
+          return ['+', '-'].map(v => ({ idx, tile: t, val: v }));
+        }
+        if (t.type === 'blank') {
+          const blankChoices = allowRichBlank
+            ? ['=', '+', '-', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']
+            : ['=', '+', '-', '1', '2', '3', '4', '5'];
+          return blankChoices.map(v => ({ idx, tile: t, val: v }));
+        }
+        return [{ idx, tile: t, val: t.symbol }];
+      });
+    }
+
+    // ตรวจสอบความเป็นไปได้เบื้องต้นของโทเคนที่กำลังต่อ (Early Pruning เพื่อความเร็วสูง)
+    function isValidPartialTokens(tokens, allowMultiDigit) {
+      const len = tokens.length;
+      if (len === 0) return true;
+      const last = tokens[len - 1];
+      const prev = len >= 2 ? tokens[len - 2] : null;
+      const prev2 = len >= 3 ? tokens[len - 3] : null;
+
+      // ตัวแรกห้ามเป็น + หรือ =
+      if (len === 1) {
+        if (last === '+' || last === '=') return false;
+        return true;
+      }
+
+      // ห้ามเครื่องหมาย + หรือ - หรือ = ติดกัน
+      if ((isOperatorToken(prev) || prev === '=') && (isOperatorToken(last) || last === '=')) {
+        // ยกเว้นหลัง = สามารถตามด้วย - (จำนวนลบ เช่น 3 - 5 = - 2)
+        if (!(prev === '=' && last === '-')) return false;
+      }
+
+      // การจัดการตัวเลขติดกัน
+      if (isNumberToken(prev) && isNumberToken(last)) {
+        if (!allowMultiDigit) return false;
+        // เบี้ย 10, 11, 12 ห้ามติดกับตัวเลขอื่น
+        if (isDoubleDigitTile(prev) || isDoubleDigitTile(last)) return false;
+        // เลข 0 นำหน้าเลขอื่นไม่ได้ (เช่น 05)
+        if (prev === '0') return false;
+        // ห้ามเลขโดดต่อกันเกิน 2 หลัก (เช่น 123)
+        if (prev2 && isNumberToken(prev2)) return false;
+      }
+
+      return true;
+    }
+
+    // สร้างชุดสมการที่ถูกต้องความยาว targetLen โดยมีช่องที่ anchorPos เป็นตัวเบี้ยบนกระดาน (หรือ null ถ้าเป็นตาแรก/วางขนาน)
+    function searchEquationsForSlot(tileOptions, targetLen, anchorPos, anchorVal, allowMultiDigit, deadlineMs, maxResults) {
+      const results = [];
+      const seen = new Set();
+      const tokens = [];
+      const chosen = [];
+      const usedIdx = new Set();
+
+      function dfs(pos, hasEq, digitRun) {
+        if (results.length >= maxResults || performance.now() > deadlineMs) return;
+
+        if (pos === targetLen) {
+          if (!hasEq) return;
+          const key = tokens.join(',');
+          if (seen.has(key)) return;
+          const check = validateEquationTokens(tokens);
+          if (check.valid) {
+            seen.add(key);
+            results.push({ length: targetLen, anchorPos, items: [...chosen] });
+          }
+          return;
+        }
+
+        // ช่องที่บังคับใช้เบี้ยบนกระดาน
+        if (pos === anchorPos) {
+          const v = anchorVal;
+          tokens.push(v);
+          if (isValidPartialTokens(tokens, allowMultiDigit)) {
+            const nextHasEq = hasEq || (v === '=');
+            const nextRun = isNumberToken(v) ? digitRun + 1 : 0;
+            chosen.push({ isAnchor: true, val: v });
+            dfs(pos + 1, nextHasEq, nextRun);
+            chosen.pop();
+          }
+          tokens.pop();
+          return;
+        }
+
+        // เหลือช่องอีกกี่ช่อง ถ้ายังไม่มี = เลย และช่องที่เหลือไม่พอใส่ = กับตัวเลขฝั่งขวา ให้ตัดกิ่งทิ้ง
+        const remAfter = targetLen - pos - 1;
+        if (!hasEq && remAfter < 1) return;
+
+        const triedSymbolsAtPos = new Set();
+
+        for (let i = 0; i < tileOptions.length; i++) {
+          if (usedIdx.has(i)) continue;
+          for (const opt of tileOptions[i]) {
+            const v = opt.val;
+            // ป้องกันการลองเบี้ยหน้าตาเหมือนกันซ้ำในตำแหน่งเดียวกัน
+            const symKey = `${v}_${opt.tile.points}`;
+            if (triedSymbolsAtPos.has(symKey)) continue;
+
+            // กฎตัดกิ่งเร็ว
+            if (pos === targetLen - 1 && (isOperatorToken(v) || v === '=')) continue;
+            if (v === '=' && pos === 0) continue;
+            if (isNumberToken(v) && digitRun >= (allowMultiDigit ? 2 : 1)) continue;
+
+            tokens.push(v);
+            if (isValidPartialTokens(tokens, allowMultiDigit)) {
+              triedSymbolsAtPos.add(symKey);
+              usedIdx.add(i);
+              chosen.push({ isAnchor: false, tile: opt.tile, val: v });
+
+              dfs(
+                pos + 1,
+                hasEq || (v === '='),
+                isNumberToken(v) ? digitRun + 1 : 0
+              );
+
+              chosen.pop();
+              usedIdx.delete(i);
+            }
+            tokens.pop();
+          }
+        }
+      }
+
+      dfs(0, false, 0);
+      return results;
+    }
+
+    // คะแนนประเมินเชิงกลยุทธ์สำหรับระดับ "เก่ง" และ "เซียน"
+    function calculateStrategicBonus(evalRes, placements, remainingRack) {
+      let bonus = 0;
+
+      // 1. โบนัสหากลงเบี้ยได้หลายตัว (หมุนเวียนเบี้ยในมือไวและเข้าใกล้บิงโก)
+      bonus += placements.length * 1.2;
+
+      // 2. ประเมินความสมดุลของเบี้ยที่เหลือบนแป้น AI (ควรเหลือเครื่องหมาย = และ + หรือ - ไว้เล่นรอบหน้า)
+      const remEq = remainingRack.filter(t => t.symbol === '=' || t.type === 'blank').length;
+      const remOp = remainingRack.filter(t => t.type === 'op' || t.type === 'pm' || t.type === 'blank').length;
+      const remNum = remainingRack.filter(t => t.type === 'num' || t.type === 'blank').length;
+
+      if (remEq >= 1) bonus += 3.0;
+      else bonus -= 4.5; // หักคะแนนถ้าใช้ = หมดมือโดยไม่จำเป็น
+
+      if (remOp >= 1) bonus += 2.0;
+      else bonus -= 3.0;
+
+      if (remNum >= 2) bonus += 1.5;
+
+      // 3. หลีกเลี่ยงการวางเบี้ยไปจ่อติดช่อง 3x สมการ (สีแดง) โดยไม่ได้ปิดช่องนั้นเอง
+      const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+      for (const p of placements) {
+        for (const [dr, dc] of dirs) {
+          const nr = p.r + dr, nc = p.c + dc;
+          if (nr >= 0 && nr < 15 && nc >= 0 && nc < 15) {
+            if (SPECIAL_CELLS[nr][nc] === '3e' && !gameState.board[nr][nc]) {
+              bonus -= 5.0; // ระวังเปิดช่องแดงให้คู่แข่ง
+            }
+          }
+        }
+      }
+
+      return bonus;
+    }
+
+    function computeBestAiMove() {
+      const cfg = AI_LEVEL_CONFIG[gameState.aiDifficulty] || AI_LEVEL_CONFIG.hard;
+      const deadlineMs = performance.now() + cfg.budgetMs;
+      const hasLockedTiles = gameState.board.some(row => row.some(cell => cell && cell.locked));
+      const validMoves = [];
+      const testedMoveSignatures = new Set();
+
+      const tileOptions = buildTileOptionsForAi(gameState.aiRack, cfg.strategicEval);
+
+      // กำหนดลำดับความยาวสมการที่จะค้นหา (ระดับเก่ง/เซียน จะลองสมการยาว 5, 7, 8, 6, 4, 3 เพื่อลุ้นบิงโกและแต้มสูง)
+      const lengthsToTry = cfg.maxLen >= 8
+        ? [5, 7, 8, 6, 4, 3]
+        : cfg.maxLen >= 6
+          ? [5, 6, 4, 3]
+          : [5, 3];
+
+      if (!hasLockedTiles) {
+        // ตาแรกของกระดาน: ต้องวางทับช่องกลาง (7,7)
+        for (const len of lengthsToTry) {
+          if (performance.now() > deadlineMs) break;
+          const eqs = searchEquationsForSlot(tileOptions, len, -1, null, cfg.useMultiDigit, deadlineMs, 25);
+
+          for (const seq of eqs) {
+            // ลองเลื่อนตำแหน่งเริ่มวางเพื่อเหยียบช่อง 2x เบี้ย (7,3) หรือ (7,11) ไปพร้อมกับ (7,7)
+            const minStartC = Math.max(0, 7 - len + 1);
+            const maxStartC = Math.min(15 - len, 7);
+
+            for (let startC = minStartC; startC <= maxStartC; startC++) {
+              const clonedBoard = cloneBoard(gameState.board);
+              const placements = [];
+              for (let k = 0; k < len; k++) {
+                const item = seq.items[k];
+                const tileCopy = { ...item.tile, assignedValue: item.val };
+                clonedBoard[7][startC + k] = { tile: tileCopy, locked: false, playedBy: 'ai' };
+                placements.push({ r: 7, c: startC + k, tile: tileCopy });
+              }
+
+              const evalRes = evaluateBoardMove(clonedBoard, true);
+              if (evalRes.valid) {
+                const usedIds = new Set(placements.map(p => p.tile.id));
+                const remRack = gameState.aiRack.filter(t => !usedIds.has(t.id));
+                const utility = evalRes.score + (cfg.strategicEval ? calculateStrategicBonus(evalRes, placements, remRack) : 0);
+                validMoves.push({ placements, evalRes, utility });
+              }
+            }
+          }
+        }
+      } else {
+        // 1. รวบรวมจุดยึด (Anchors): ทั้งเบี้ยเดิมบนกระดาน และช่องว่างข้างเคียง (สำหรับวางขนาน)
+        const hookAnchors = [];
+        const parallelAnchors = [];
+
+        for (let r = 0; r < 15; r++) {
+          for (let c = 0; c < 15; c++) {
+            if (gameState.board[r][c] && gameState.board[r][c].locked) {
+              // ให้คะแนนความสำคัญกับเบี้ยที่อยู่ใกล้ช่องโบนัสสีแดง/สีเหลือง
+              let priority = Math.random() * 2;
+              if (r <= 2 || r >= 12 || c <= 2 || c >= 12) priority += 4;
+              hookAnchors.push({ r, c, val: gameState.board[r][c].tile.assignedValue, priority });
+            } else if (cfg.useParallel) {
+              // ช่องว่างที่ติดกับเบี้ยเดิม สามารถวางสมการขนานได้
+              const hasAdj = (r > 0 && gameState.board[r-1][c]?.locked) ||
+                             (r < 14 && gameState.board[r+1][c]?.locked) ||
+                             (c > 0 && gameState.board[r][c-1]?.locked) ||
+                             (c < 14 && gameState.board[r][c+1]?.locked);
+              if (hasAdj) {
+                let priority = Math.random() * 2;
+                if (SPECIAL_CELLS[r][c] !== 'normal') priority += 5;
+                parallelAnchors.push({ r, c, priority });
+              }
+            }
+          }
+        }
+
+        hookAnchors.sort((a, b) => b.priority - a.priority);
+        const selectedHooks = hookAnchors.slice(0, cfg.maxAnchors);
+
+        // 2. ค้นหาการวางพาดผ่านเบี้ยเดิม (Hook / Cross Play)
+        for (const anchor of selectedHooks) {
+          if (performance.now() > deadlineMs) break;
+
+          for (const len of lengthsToTry) {
+            if (performance.now() > deadlineMs) break;
+
+            // ลองให้เบี้ยเดิมอยู่ได้ทุกตำแหน่งในสมการ (เช่น หัวสมการ กลางสมการ ท้ายสมการ)
+            const anchorPositions = [];
+            for (let p = 0; p < len; p++) anchorPositions.push(p);
+
+            for (const anchorPos of anchorPositions) {
+              if (performance.now() > deadlineMs) break;
+
+              // เช็กก่อนว่าแนวตั้งหรือแนวนอนวางได้จริงไหม จะได้ไม่เสียเวลาค้นหาสมการฟรี
+              const canH = (anchor.c - anchorPos >= 0) && (anchor.c - anchorPos + len - 1 < 15);
+              const canV = (anchor.r - anchorPos >= 0) && (anchor.r - anchorPos + len - 1 < 15);
+              if (!canH && !canV) continue;
+
+              const maxPerSlot = cfg.strategicEval ? 10 : 5;
+              const eqCandidates = searchEquationsForSlot(
+                tileOptions, len, anchorPos, anchor.val, cfg.useMultiDigit, deadlineMs, maxPerSlot
+              );
+
+              for (const cand of eqCandidates) {
+                for (const axis of ['H', 'V']) {
+                  if (axis === 'H' && !canH) continue;
+                  if (axis === 'V' && !canV) continue;
+
+                  const startR = axis === 'H' ? anchor.r : anchor.r - anchorPos;
+                  const startC = axis === 'H' ? anchor.c - anchorPos : anchor.c;
+
+                  // ตรวจสอบว่าช่องหัว-ท้ายไม่ชนเบี้ยเดิม และช่องที่จะลงว่างจริง
+                  if (axis === 'H') {
+                    if (startC > 0 && gameState.board[startR][startC - 1]) continue;
+                    if (startC + len < 15 && gameState.board[startR][startC + len]) continue;
+                  } else {
+                    if (startR > 0 && gameState.board[startR - 1][startC]) continue;
+                    if (startR + len < 15 && gameState.board[startR + len][startC]) continue;
+                  }
+
+                  let fitsCleanly = true;
+                  for (let k = 0; k < len; k++) {
+                    if (k === anchorPos) continue;
+                    const rr = axis === 'H' ? startR : startR + k;
+                    const cc = axis === 'H' ? startC + k : startC;
+                    if (gameState.board[rr][cc] !== null) {
+                      fitsCleanly = false;
+                      break;
+                    }
+                  }
+                  if (!fitsCleanly) continue;
+
+                  const moveSig = `${axis}:${startR},${startC}:${cand.items.map(x => x.val).join('')}`;
+                  if (testedMoveSignatures.has(moveSig)) continue;
+                  testedMoveSignatures.add(moveSig);
+
+                  const clonedBoard = cloneBoard(gameState.board);
+                  const placements = [];
+                  for (let k = 0; k < len; k++) {
+                    if (k === anchorPos) continue;
+                    const rr = axis === 'H' ? startR : startR + k;
+                    const cc = axis === 'H' ? startC + k : startC;
+                    const item = cand.items[k];
+                    const tileCopy = { ...item.tile, assignedValue: item.val };
+                    clonedBoard[rr][cc] = { tile: tileCopy, locked: false, playedBy: 'ai' };
+                    placements.push({ r: rr, c: cc, tile: tileCopy });
+                  }
+
+                  const evalRes = evaluateBoardMove(clonedBoard, false);
+                  if (evalRes.valid) {
+                    const usedIds = new Set(placements.map(p => p.tile.id));
+                    const remRack = gameState.aiRack.filter(t => !usedIds.has(t.id));
+                    const utility = evalRes.score + (cfg.strategicEval ? calculateStrategicBonus(evalRes, placements, remRack) : 0);
+                    validMoves.push({ placements, evalRes, utility });
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // 3. ค้นหาการวางขนานข้างสมการเดิม (Parallel Play) สำหรับระดับ "เก่ง" และ "เซียน"
+        if (cfg.useParallel && performance.now() < deadlineMs) {
+          parallelAnchors.sort((a, b) => b.priority - a.priority);
+          const selectedParallels = parallelAnchors.slice(0, 12);
+          const parallelLengths = [3, 5, 4];
+
+          for (const len of parallelLengths) {
+            if (performance.now() > deadlineMs) break;
+            const freeEqs = searchEquationsForSlot(tileOptions, len, -1, null, cfg.useMultiDigit, deadlineMs, 12);
+
+            for (const pAnchor of selectedParallels) {
+              if (performance.now() > deadlineMs) break;
+              for (const cand of freeEqs) {
+                for (const axis of ['H', 'V']) {
+                  // ให้ช่องกลางสมการพาดผ่านจุด pAnchor
+                  const midOffset = Math.floor(len / 2);
+                  const startR = axis === 'H' ? pAnchor.r : pAnchor.r - midOffset;
+                  const startC = axis === 'H' ? pAnchor.c - midOffset : pAnchor.c;
+                  const endR = axis === 'H' ? startR : startR + len - 1;
+                  const endC = axis === 'H' ? startC + len - 1 : startC;
+
+                  if (startR < 0 || startC < 0 || endR >= 15 || endC >= 15) continue;
+
+                  let fits = true;
+                  for (let k = 0; k < len; k++) {
+                    const rr = axis === 'H' ? startR : startR + k;
+                    const cc = axis === 'H' ? startC + k : startC;
+                    if (gameState.board[rr][cc] !== null) {
+                      fits = false;
+                      break;
+                    }
+                  }
+                  if (!fits) continue;
+
+                  const moveSig = `P:${axis}:${startR},${startC}:${cand.items.map(x => x.val).join('')}`;
+                  if (testedMoveSignatures.has(moveSig)) continue;
+                  testedMoveSignatures.add(moveSig);
+
+                  const clonedBoard = cloneBoard(gameState.board);
+                  const placements = [];
+                  for (let k = 0; k < len; k++) {
+                    const rr = axis === 'H' ? startR : startR + k;
+                    const cc = axis === 'H' ? startC + k : startC;
+                    const item = cand.items[k];
+                    const tileCopy = { ...item.tile, assignedValue: item.val };
+                    clonedBoard[rr][cc] = { tile: tileCopy, locked: false, playedBy: 'ai' };
+                    placements.push({ r: rr, c: cc, tile: tileCopy });
+                  }
+
+                  const evalRes = evaluateBoardMove(clonedBoard, false);
+                  if (evalRes.valid) {
+                    const usedIds = new Set(placements.map(p => p.tile.id));
+                    const remRack = gameState.aiRack.filter(t => !usedIds.has(t.id));
+                    const utility = evalRes.score + calculateStrategicBonus(evalRes, placements, remRack);
+                    validMoves.push({ placements, evalRes, utility });
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      if (validMoves.length === 0) return null;
+
+      // จัดเรียงตามค่าความคุ้มค่าเชิงกลยุทธ์ (utility) และคะแนนจริง
+      validMoves.sort((a, b) => {
+        if (Math.abs(b.utility - a.utility) > 0.01) return b.utility - a.utility;
+        return b.evalRes.score - a.evalRes.score;
+      });
+
+      const poolSize = Math.min(cfg.topPickPool, validMoves.length);
+      return validMoves[Math.floor(Math.random() * poolSize)];
+    }
+
+    function cloneBoard(board) {
+      return board.map(row => row.map(cell => cell ? { ...cell, tile: { ...cell.tile } } : null));
+    }
+
+    /**
+     * ============================================================================
+     * การแสดงผลกระดาน แป้นนักเรียน และแป้น AI
+     * ============================================================================
+     */
+    function initBoardDOM() {
+      const boardEl = document.getElementById('amathBoard');
+      boardEl.innerHTML = '';
+
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          const cellType = SPECIAL_CELLS[r][c];
+          const cellDiv = document.createElement('div');
+          cellDiv.className = `board-cell cell-${cellType}`;
+          cellDiv.dataset.row = r;
+          cellDiv.dataset.col = c;
+
+          const labelSpan = document.createElement('span');
+          labelSpan.className = 'cell-label';
+          if (cellType === '3e') labelSpan.innerHTML = '3x<br>สมการ';
+          else if (cellType === '2e') labelSpan.innerHTML = '2x<br>สมการ';
+          else if (cellType === 'center') labelSpan.innerHTML = '<i class="fa-solid fa-star text-xs sm:text-sm"></i>';
+          else if (cellType === '3p') labelSpan.innerHTML = '3x<br>เบี้ย';
+          else if (cellType === '2p') labelSpan.innerHTML = '2x<br>เบี้ย';
+          cellDiv.appendChild(labelSpan);
+
+          cellDiv.addEventListener('click', () => handleBoardCellClick(r, c));
+          cellDiv.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            if (!gameState.board[r][c]) cellDiv.classList.add('drag-over');
+          });
+          cellDiv.addEventListener('dragleave', () => cellDiv.classList.remove('drag-over'));
+          cellDiv.addEventListener('drop', (e) => {
+            e.preventDefault();
+            cellDiv.classList.remove('drag-over');
+            const rackIdxStr = e.dataTransfer.getData('text/rack-index');
+            const fromBoardStr = e.dataTransfer.getData('text/board-pos');
+            if (rackIdxStr !== '') placeTileFromRackToBoard(parseInt(rackIdxStr, 10), r, c);
+            else if (fromBoardStr !== '') {
+              const [oldR, oldC] = fromBoardStr.split(',').map(Number);
+              moveTentativeTileOnBoard(oldR, oldC, r, c);
+            }
+          });
+
+          boardEl.appendChild(cellDiv);
+        }
+      }
+    }
+
+    function renderBoard() {
+      const boardEl = document.getElementById('amathBoard');
+      const cells = boardEl.children;
+
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          const idx = r * 15 + c;
+          const cellDiv = cells[idx];
+          const existingTileEl = cellDiv.querySelector('.tile');
+          if (existingTileEl) existingTileEl.remove();
+
+          const data = gameState.board[r][c];
+          if (data) {
+            const tileEl = createTileElement(data.tile, {
+              isTentative: !data.locked,
+              isAiLast: gameState.lastAiCells.some(p => p.r === r && p.c === c)
+            });
+
+            if (!data.locked) {
+              tileEl.draggable = true;
+              tileEl.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/board-pos', `${r},${c}`);
+              });
+            }
+            cellDiv.appendChild(tileEl);
+          }
+        }
+      }
+      updateLiveEquationPreview();
+    }
+
+    function createTileElement(tile, opts = {}) {
+      const div = document.createElement('div');
+      let classes = 'tile';
+      if (opts.isTentative) classes += ' tentative';
+      if (opts.isAiLast) classes += ' ai-last-move';
+      if (opts.isSelected) classes += ' selected-tile';
+      if ((tile.type === 'pm' || tile.type === 'blank') && tile.assignedValue !== tile.symbol) {
+        classes += ' special-assigned';
+      }
+      div.className = classes;
+
+      const valSpan = document.createElement('span');
+      valSpan.textContent = tile.assignedValue;
+      div.appendChild(valSpan);
+
+      const scoreSpan = document.createElement('span');
+      scoreSpan.className = 'tile-score';
+      scoreSpan.textContent = tile.points;
+      div.appendChild(scoreSpan);
+
+      return div;
+    }
+
+    function renderAiRack() {
+      const aiRackEl = document.getElementById('aiRack');
+      if (!aiRackEl) return;
+
+      aiRackEl.innerHTML = '';
+
+      for (let i = 0; i < 8; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'ai-rack-slot';
+        const tile = gameState.aiRack[i];
+        if (tile) {
+          if (gameState.revealAiRack || gameState.isGameOver) {
+            slot.appendChild(createTileElement(tile));
+          } else {
+            const hiddenTile = document.createElement('div');
+            hiddenTile.className = 'tile ai-hidden';
+            hiddenTile.innerHTML = '<i class="fa-solid fa-robot text-[11px]"></i>';
+            slot.appendChild(hiddenTile);
+          }
+        }
+        aiRackEl.appendChild(slot);
+      }
+    }
+
+    function toggleRevealAiRack() {
+      gameState.revealAiRack = !gameState.revealAiRack;
+      const btn = document.getElementById('btnRevealAi');
+      btn.innerHTML = gameState.revealAiRack
+        ? '<i class="fa-solid fa-eye-slash"></i><span class="hidden sm:inline">ซ่อนเบี้ย</span>'
+        : '<i class="fa-solid fa-eye"></i><span class="hidden sm:inline">แอบดู</span>';
+      renderAiRack();
+    }
+
+    function renderPlayerRack() {
+      const rackEl = document.getElementById('playerRack');
+      rackEl.innerHTML = '';
+
+      for (let i = 0; i < 8; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'rack-slot';
+        slot.dataset.slotIndex = i;
+
+        slot.addEventListener('dragover', (e) => e.preventDefault());
+        slot.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const fromRackStr = e.dataTransfer.getData('text/rack-index');
+          const fromBoardStr = e.dataTransfer.getData('text/board-pos');
+          if (fromRackStr !== '') swapRackSlots(parseInt(fromRackStr, 10), i);
+          else if (fromBoardStr !== '') {
+            const [r, c] = fromBoardStr.split(',').map(Number);
+            returnBoardTileToRack(r, c, i);
+          }
+        });
+
+        const tile = gameState.playerRack[i];
+        if (tile) {
+          const tileEl = createTileElement(tile, { isSelected: gameState.selectedRackIndex === i });
+          tileEl.draggable = true;
+
+          tileEl.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (gameState.currentTurn !== 'player' || gameState.isGameOver) return;
+            sfxPick();
+            gameState.selectedRackIndex = gameState.selectedRackIndex === i ? null : i;
+            renderPlayerRack();
+          });
+
+          tileEl.addEventListener('dragstart', (e) => {
+            gameState.selectedRackIndex = i;
+            e.dataTransfer.setData('text/rack-index', String(i));
+          });
+
+          slot.appendChild(tileEl);
+        } else {
+          slot.addEventListener('click', () => {
+            if (gameState.selectedRackIndex !== null && gameState.playerRack[gameState.selectedRackIndex]) {
+              swapRackSlots(gameState.selectedRackIndex, i);
+              gameState.selectedRackIndex = null;
+              renderPlayerRack();
+            }
+          });
+        }
+
+        rackEl.appendChild(slot);
+      }
+    }
+
+    function swapRackSlots(idxA, idxB) {
+      if (idxA === idxB) return;
+      const temp = gameState.playerRack[idxA];
+      gameState.playerRack[idxA] = gameState.playerRack[idxB];
+      gameState.playerRack[idxB] = temp;
+      sfxPick();
+      renderPlayerRack();
+    }
+
+    function handleBoardCellClick(r, c) {
+      if (gameState.currentTurn !== 'player' || gameState.isGameOver) return;
+      const cellData = gameState.board[r][c];
+
+      if (cellData && !cellData.locked) {
+        returnBoardTileToRack(r, c);
+        return;
+      }
+      if (cellData && cellData.locked) {
+        showToast('ช่องนี้มีตัวเบี้ยวางอยู่แล้วจ้า เลือกช่องว่างน้า', 'warning');
+        sfxError();
+        return;
+      }
+      if (gameState.selectedRackIndex !== null && gameState.playerRack[gameState.selectedRackIndex]) {
+        placeTileFromRackToBoard(gameState.selectedRackIndex, r, c);
+      } else {
+        showToast('แตะเลือกตัวเบี้ยบนแป้นด้านล่างก่อน แล้วค่อยแตะช่องบนกระดานจ้า', 'info');
+      }
+    }
+
+    function placeTileFromRackToBoard(rackIdx, r, c) {
+      if (gameState.currentTurn !== 'player' || gameState.isGameOver || gameState.board[r][c] !== null) return;
+      const tile = gameState.playerRack[rackIdx];
+      if (!tile) return;
+
+      if (tile.type === 'pm' || tile.type === 'blank') {
+        gameState.pendingSpecialPlacement = { rackIdx, r, c, tile };
+        openSpecialTileModal(tile);
+        return;
+      }
+
+      gameState.playerRack[rackIdx] = null;
+      gameState.board[r][c] = { tile: { ...tile, assignedValue: tile.symbol }, locked: false, playedBy: 'player' };
+      gameState.selectedRackIndex = null;
+      sfxPlace();
+      renderPlayerRack();
+      renderBoard();
+    }
+
+    function moveTentativeTileOnBoard(oldR, oldC, newR, newC) {
+      if ((oldR === newR && oldC === newC) || gameState.board[newR][newC] !== null) return;
+      const data = gameState.board[oldR][oldC];
+      if (!data || data.locked) return;
+      gameState.board[oldR][oldC] = null;
+      gameState.board[newR][newC] = data;
+      sfxPlace();
+      renderBoard();
+    }
+
+    function returnBoardTileToRack(r, c, preferredSlot = null) {
+      const data = gameState.board[r][c];
+      if (!data || data.locked) return;
+      const restoredTile = { ...data.tile, assignedValue: data.tile.symbol };
+      gameState.board[r][c] = null;
+
+      if (preferredSlot !== null && !gameState.playerRack[preferredSlot]) {
+        gameState.playerRack[preferredSlot] = restoredTile;
+      } else {
+        const emptyIdx = gameState.playerRack.findIndex(x => x === null);
+        if (emptyIdx !== -1) gameState.playerRack[emptyIdx] = restoredTile;
+      }
+      sfxPick();
+      renderPlayerRack();
+      renderBoard();
+    }
+
+    function recallTentativeTiles() {
+      if (gameState.currentTurn !== 'player' || gameState.isGameOver) return;
+      let recalled = false;
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          const data = gameState.board[r][c];
+          if (data && !data.locked) {
+            returnBoardTileToRack(r, c);
+            recalled = true;
+          }
+        }
+      }
+      if (recalled) {
+        gameState.selectedRackIndex = null;
+        renderPlayerRack();
+        renderBoard();
+      }
+    }
+
+    function shufflePlayerRack() {
+      const nonNull = gameState.playerRack.filter(x => x !== null);
+      const shuffled = shuffleArray(nonNull);
+      const newRack = Array(8).fill(null);
+      let sIdx = 0;
+      for (let i = 0; i < 8; i++) {
+        if (gameState.playerRack[i] !== null) newRack[i] = shuffled[sIdx++];
+      }
+      gameState.playerRack = newRack;
+      gameState.selectedRackIndex = null;
+      sfxPick();
+      renderPlayerRack();
+    }
+
+    function openSpecialTileModal(tile) {
+      const modal = document.getElementById('specialTileModal');
+      document.getElementById('specialModalIcon').textContent = tile.symbol;
+      const optionsEl = document.getElementById('specialModalOptions');
+      optionsEl.innerHTML = '';
+
+      const choices = tile.type === 'pm'
+        ? ['+', '-']
+        : ['0','1','2','3','4','5','6','7','8','9','10','11','12','+','-','='];
+      document.getElementById('specialModalTitle').textContent = tile.type === 'pm'
+        ? 'เบี้ยเลือกเครื่องหมาย (+/-)'
+        : 'เบี้ยว่าง (?) แทนค่าอะไรดีจ๊ะ?';
+
+      choices.forEach(val => {
+        const btn = document.createElement('button');
+        btn.className = 'py-2.5 rounded-xl bg-amber-100 hover:bg-amber-400 hover:text-white text-amber-950 font-extrabold text-lg border-2 border-amber-300 shadow-sm transition';
+        btn.textContent = val;
+        btn.onclick = () => confirmSpecialTileChoice(val);
+        optionsEl.appendChild(btn);
+      });
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function confirmSpecialTileChoice(chosenVal) {
+      const pending = gameState.pendingSpecialPlacement;
+      if (!pending) return;
+      const { rackIdx, r, c, tile } = pending;
+      gameState.playerRack[rackIdx] = null;
+      gameState.board[r][c] = { tile: { ...tile, assignedValue: chosenVal }, locked: false, playedBy: 'player' };
+      gameState.pendingSpecialPlacement = null;
+      gameState.selectedRackIndex = null;
+      closeSpecialTileModal();
+      sfxPlace();
+      renderPlayerRack();
+      renderBoard();
+    }
+
+    function cancelSpecialTilePlacement() {
+      gameState.pendingSpecialPlacement = null;
+      closeSpecialTileModal();
+    }
+
+    function closeSpecialTileModal() {
+      const modal = document.getElementById('specialTileModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateLiveEquationPreview() {
+      const textEl = document.getElementById('livePreviewText');
+      const badgeEl = document.getElementById('livePreviewScoreBadge');
+      const barEl = document.getElementById('livePreviewBar');
+
+      let tentativeCount = 0;
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          if (gameState.board[r][c] && !gameState.board[r][c].locked) tentativeCount++;
+        }
+      }
+
+      if (tentativeCount === 0) {
+        barEl.className = 'w-full max-w-[560px] bg-white rounded-2xl px-3.5 py-2 shadow-sm border-2 border-slate-200 flex items-center justify-between gap-2 min-h-[44px]';
+        textEl.innerHTML = gameState.currentTurn === 'player'
+          ? 'แตะตัวเบี้ยด้านล่าง แล้วแตะช่องบนกระดานเพื่อสร้างสมการได้เลย'
+          : 'น้องโรบอท AI กำลังวิเคราะห์กระดาน... รอสักครู่นะจ๊ะ';
+        badgeEl.classList.add('hidden');
+        return;
+      }
+
+      const isFirstTurn = !gameState.board.some(row => row.some(cell => cell && cell.locked));
+      const evalRes = evaluateBoardMove(gameState.board, isFirstTurn);
+
+      if (evalRes.valid) {
+        const eqSummary = evalRes.equations.map(e => e.equationStr).join(' , ');
+        barEl.className = 'w-full max-w-[560px] bg-emerald-50 rounded-2xl px-3.5 py-2 shadow-sm border-2 border-emerald-400 flex items-center justify-between gap-2 min-h-[44px]';
+        textEl.innerHTML = `<span class="text-emerald-800 font-extrabold">สมการถูกต้อง: ${eqSummary}</span>` +
+          (evalRes.bingoBonus > 0 ? ' <span class="text-amber-600 font-bold">(บิงโก +40!)</span>' : '');
+        badgeEl.textContent = `+${evalRes.score} คะแนน`;
+        badgeEl.classList.remove('hidden');
+      } else {
+        barEl.className = 'w-full max-w-[560px] bg-amber-50 rounded-2xl px-3.5 py-2 shadow-sm border-2 border-amber-300 flex items-center justify-between gap-2 min-h-[44px]';
+        textEl.innerHTML = `<span class="text-amber-900 font-semibold">${evalRes.reason}</span>`;
+        badgeEl.classList.add('hidden');
+      }
+    }
+
+    function submitPlayerMove() {
+      if (gameState.currentTurn !== 'player' || gameState.isGameOver) return;
+
+      const isFirstTurn = !gameState.board.some(row => row.some(cell => cell && cell.locked));
+      const evalRes = evaluateBoardMove(gameState.board, isFirstTurn);
+
+      if (!evalRes.valid) {
+        sfxError();
+        showToast(evalRes.reason, 'error');
+        return;
+      }
+
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          if (gameState.board[r][c] && !gameState.board[r][c].locked) {
+            gameState.board[r][c].locked = true;
+            gameState.board[r][c].turnNum = gameState.turnNumber;
+          }
+        }
+      }
+
+      gameState.playerScore += evalRes.score;
+      gameState.consecutivePasses = 0;
+      gameState.stats.playerTurns++;
+      evalRes.equations.forEach(eq => {
+        gameState.stats.playerEquations.push({ eq: eq.equationStr, score: eq.score, turn: gameState.turnNumber });
+      });
+
+      sfxSuccess();
+      const eqStrings = evalRes.equations.map(e => e.equationStr).join(', ');
+      addMoveHistory('player', eqStrings, evalRes.score, evalRes.bingoBonus > 0);
+      showToast(`เยี่ยมมาก! "${eqStrings}" ได้ +${evalRes.score} คะแนน!`, 'success');
+
+      refillPlayerRack();
+      updateHeaderStats();
+      renderPlayerRack();
+      renderBoard();
+
+      const remainingOnRack = gameState.playerRack.filter(x => x !== null).length;
+      if (gameState.bag.length === 0 && remainingOnRack === 0) {
+        finishGame('out_of_tiles_player');
+        return;
+      }
+
+      switchToAiTurn();
+    }
+
+    function switchToAiTurn() {
+      gameState.currentTurn = 'ai';
+      gameState.selectedRackIndex = null;
+      updateTurnStatusUI();
+      updateLiveEquationPreview();
+
+      setTimeout(() => {
+        if (gameState.isGameOver) return;
+        try {
+          executeAiTurn();
+        } catch (err) {
+          console.error('AI Error:', err);
+          gameState.consecutivePasses++;
+          gameState.turnNumber++;
+          gameState.currentTurn = 'player';
+          updateTurnStatusUI();
+          updateLiveEquationPreview();
+        }
+      }, 450);
+    }
+
+    function executeAiTurn() {
+      const aiMove = computeBestAiMove();
+
+      if (aiMove) {
+        const { placements, evalRes } = aiMove;
+        gameState.lastAiCells = placements.map(p => ({ r: p.r, c: p.c }));
+
+        for (const p of placements) {
+          gameState.board[p.r][p.c] = {
+            tile: p.tile,
+            locked: true,
+            playedBy: 'ai',
+            turnNum: gameState.turnNumber
+          };
+          const idxInAiRack = gameState.aiRack.findIndex(t => t.id === p.tile.id);
+          if (idxInAiRack !== -1) gameState.aiRack.splice(idxInAiRack, 1);
+        }
+
+        gameState.aiScore += evalRes.score;
+        gameState.consecutivePasses = 0;
+        evalRes.equations.forEach(eq => {
+          gameState.stats.aiEquations.push({ eq: eq.equationStr, score: eq.score, turn: gameState.turnNumber });
+        });
+
+        const eqStrings = evalRes.equations.map(e => e.equationStr).join(', ');
+        addMoveHistory('ai', eqStrings, evalRes.score, evalRes.bingoBonus > 0);
+        showToast(`AI ลง "${eqStrings}" (+${evalRes.score} คะแนน)${evalRes.bingoBonus > 0 ? ' BINGO!' : ''}`, 'ai');
+
+        refillAiRack();
+        renderAiRack();
+        updateHeaderStats();
+        renderBoard();
+
+        if (gameState.bag.length === 0 && gameState.aiRack.length === 0) {
+          finishGame('out_of_tiles_ai');
+          return;
+        }
+      } else {
+        if (gameState.bag.length >= 8 && gameState.aiRack.length > 0) {
+          // เลือกเปลี่ยนตัวเบี้ยที่ซ้ำหรือใช้ยากออกอย่างฉลาด
+          const sortedForSwap = [...gameState.aiRack].sort((a, b) => {
+            const countA = gameState.aiRack.filter(x => x.symbol === a.symbol).length;
+            const countB = gameState.aiRack.filter(x => x.symbol === b.symbol).length;
+            return countB - countA;
+          });
+          const swapIds = new Set(sortedForSwap.slice(0, Math.min(4, sortedForSwap.length)).map(t => t.id));
+          const toSwap = gameState.aiRack.filter(t => swapIds.has(t.id));
+          gameState.aiRack = gameState.aiRack.filter(t => !swapIds.has(t.id));
+
+          gameState.bag.push(...toSwap);
+          gameState.bag = shuffleArray(gameState.bag);
+          refillAiRack();
+          renderAiRack();
+          addMoveHistory('ai', 'เปลี่ยนตัวเบี้ยในถุง', 0, false);
+          showToast('AI ขอเปลี่ยนตัวเบี้ยในถุง', 'ai');
+        } else {
+          addMoveHistory('ai', 'ผ่านรอบนี้', 0, false);
+          showToast('AI ขอผ่านรอบนี้', 'ai');
+        }
+        gameState.consecutivePasses++;
+        updateHeaderStats();
+
+        if (gameState.consecutivePasses >= 4) {
+          finishGame('consecutive_passes');
+          return;
+        }
+      }
+
+      gameState.turnNumber++;
+      gameState.currentTurn = 'player';
+      updateTurnStatusUI();
+      updateLiveEquationPreview();
+    }
+
+    let selectedIndicesForSwap = new Set();
+
+    function openSwapModal() {
+      if (gameState.currentTurn !== 'player' || gameState.isGameOver) return;
+      if (gameState.bag.length < 8) {
+        showToast('เปลี่ยนเบี้ยไม่ได้แล้วจ้า เพราะเบี้ยในถุงเหลือน้อยกว่า 8 ตัวตามกติกา', 'warning');
+        sfxError();
+        return;
+      }
+
+      recallTentativeTiles();
+      selectedIndicesForSwap.clear();
+      const container = document.getElementById('swapTilesContainer');
+      container.innerHTML = '';
+
+      gameState.playerRack.forEach((tile, idx) => {
+        if (!tile) return;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'w-12 h-14 cursor-pointer transition transform hover:scale-105';
+        const tileEl = createTileElement(tile);
+        wrapper.appendChild(tileEl);
+
+        wrapper.onclick = () => {
+          sfxPick();
+          if (selectedIndicesForSwap.has(idx)) {
+            selectedIndicesForSwap.delete(idx);
+            tileEl.classList.remove('selected-tile');
+          } else {
+            selectedIndicesForSwap.add(idx);
+            tileEl.classList.add('selected-tile');
+          }
+          document.getElementById('selectedSwapCount').textContent = selectedIndicesForSwap.size;
+        };
+
+        container.appendChild(wrapper);
+      });
+
+      document.getElementById('selectedSwapCount').textContent = '0';
+      const modal = document.getElementById('swapModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSwapModal() {
+      const modal = document.getElementById('swapModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function executeSwapTiles() {
+      if (selectedIndicesForSwap.size === 0) {
+        showToast('กรุณาแตะเลือกเบี้ยอย่างน้อย 1 ตัวที่ต้องการเปลี่ยน', 'warning');
+        return;
+      }
+
+      const returnedTiles = [];
+      selectedIndicesForSwap.forEach(idx => {
+        if (gameState.playerRack[idx]) {
+          returnedTiles.push(gameState.playerRack[idx]);
+          gameState.playerRack[idx] = null;
+        }
+      });
+
+      gameState.bag.push(...returnedTiles);
+      gameState.bag = shuffleArray(gameState.bag);
+      refillPlayerRack();
+
+      closeSwapModal();
+      sfxPick();
+      renderPlayerRack();
+      updateHeaderStats();
+
+      gameState.consecutivePasses++;
+      addMoveHistory('player', `เปลี่ยนเบี้ย ${returnedTiles.length} ตัว`, 0, false);
+      showToast(`เปลี่ยนเบี้ย ${returnedTiles.length} ตัวเรียบร้อย!`, 'info');
+
+      if (gameState.consecutivePasses >= 4) {
+        finishGame('consecutive_passes');
+        return;
+      }
+
+      switchToAiTurn();
+    }
+
+    function confirmPassTurn() {
+      if (gameState.currentTurn !== 'player' || gameState.isGameOver) return;
+      recallTentativeTiles();
+      const modal = document.getElementById('passConfirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePassModal() {
+      const modal = document.getElementById('passConfirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function executePassTurn() {
+      closePassModal();
+      gameState.consecutivePasses++;
+      addMoveHistory('player', 'ผ่านรอบนี้', 0, false);
+      showToast('นักเรียนผ่านรอบนี้', 'info');
+
+      if (gameState.consecutivePasses >= 4) {
+        finishGame('consecutive_passes');
+        return;
+      }
+
+      switchToAiTurn();
+    }
+
+    function finishGame(reasonKey) {
+      if (gameState.isGameOver) return;
+      gameState.isGameOver = true;
+      if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+
+      recallTentativeTiles();
+      renderAiRack();
+
+      const playerRemPoints = gameState.playerRack.reduce((sum, t) => sum + (t ? t.points : 0), 0);
+      const aiRemPoints = gameState.aiRack.reduce((sum, t) => sum + (t ? t.points : 0), 0);
+
+      let playerEndAdj = 0;
+      let aiEndAdj = 0;
+      let reasonText = '';
+
+      if (reasonKey === 'out_of_tiles_player') {
+        reasonText = 'เบี้ยในคลังหมด และนักเรียนลงตัวเบี้ยหมดแป้นก่อน!';
+        playerEndAdj = aiRemPoints * 2;
+        aiEndAdj = -aiRemPoints;
+      } else if (reasonKey === 'out_of_tiles_ai') {
+        reasonText = 'เบี้ยในคลังหมด และน้องโรบอทลงตัวเบี้ยหมดแป้นก่อน!';
+        aiEndAdj = playerRemPoints * 2;
+        playerEndAdj = -playerRemPoints;
+      } else if (reasonKey === 'time_up') {
+        reasonText = 'หมดเวลาการแข่งขัน!';
+        playerEndAdj = -playerRemPoints;
+        aiEndAdj = -aiRemPoints;
+      } else {
+        reasonText = 'ทั้งสองฝ่ายผ่านรอบติดต่อกันครบตามกติกา!';
+        playerEndAdj = -playerRemPoints;
+        aiEndAdj = -aiRemPoints;
+      }
+
+      const finalPlayerScore = Math.max(0, gameState.playerScore + playerEndAdj);
+      const finalAiScore = Math.max(0, gameState.aiScore + aiEndAdj);
+
+      gameState.playerScore = finalPlayerScore;
+      gameState.aiScore = finalAiScore;
+      updateHeaderStats();
+      updateTurnStatusUI();
+
+      const badgeEl = document.getElementById('endResultBadge');
+      const titleEl = document.getElementById('endResultTitle');
+
+      if (finalPlayerScore > finalAiScore) {
+        sfxWin();
+        badgeEl.innerHTML = '<i class="fa-solid fa-trophy"></i>';
+        titleEl.textContent = 'เก่งมากๆ เลย! นักเรียนชนะแล้ว!';
+        titleEl.className = 'text-2xl sm:text-3xl font-extrabold text-emerald-700';
+      } else if (finalPlayerScore === finalAiScore) {
+        sfxSuccess();
+        badgeEl.innerHTML = '<i class="fa-solid fa-handshake"></i>';
+        titleEl.textContent = 'เสมอกัน! สู้กันได้สูสีสุดๆ!';
+        titleEl.className = 'text-2xl sm:text-3xl font-extrabold text-sky-800';
+      } else {
+        badgeEl.innerHTML = '<i class="fa-solid fa-medal"></i>';
+        titleEl.textContent = 'พยายามได้ดีมาก! ฝึกซ้อมอีกครั้งนะจ๊ะ';
+        titleEl.className = 'text-2xl sm:text-3xl font-extrabold text-purple-800';
+      }
+
+      document.getElementById('endResultReason').textContent = reasonText;
+      document.getElementById('endPlayerFinalScore').textContent = finalPlayerScore;
+      document.getElementById('endAiFinalScore').textContent = finalAiScore;
+
+      document.getElementById('endPlayerBonusNote').textContent =
+        playerEndAdj >= 0 ? `โบนัสเบี้ยหมดแป้น +${playerEndAdj} คะแนน` : `หักเบี้ยเหลือบนแป้น ${playerEndAdj} คะแนน`;
+      document.getElementById('endAiBonusNote').textContent =
+        aiEndAdj >= 0 ? `โบนัสเบี้ยหมดแป้น +${aiEndAdj} คะแนน` : `หักเบี้ยเหลือบนแป้น ${aiEndAdj} คะแนน`;
+
+      const eqCount = gameState.stats.playerEquations.length;
+      const turnsPlayed = Math.max(1, gameState.stats.playerTurns);
+      const avgScore = (finalPlayerScore / turnsPlayed).toFixed(1);
+
+      document.getElementById('statTotalEquations').textContent = `${eqCount} สมการ`;
+      document.getElementById('statTotalTurns').textContent = `${gameState.stats.playerTurns} รอบ`;
+      document.getElementById('statAvgScore').textContent = `${avgScore} คะแนน`;
+      document.getElementById('statTimeElapsed').textContent = formatSeconds(gameState.elapsedSeconds);
+
+      const eqListEl = document.getElementById('endPlayerEquationsList');
+      if (eqCount === 0) {
+        eqListEl.innerHTML = '<span class="text-slate-400 italic">ยังไม่ได้ลงสมการในเกมนี้ รอบหน้าลองสร้างสมการบวก-ลบง่ายๆ ดูนะจ๊ะ</span>';
+      } else {
+        eqListEl.innerHTML = gameState.stats.playerEquations.map(item =>
+          `<span class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-900 font-bold shadow-xs">
+            ${item.eq} <span class="text-emerald-600 text-[11px]">(+${item.score})</span>
+          </span>`
+        ).join('');
+      }
+
+      const coachEl = document.getElementById('coachFeedbackContent');
+      coachEl.innerHTML = `
+        <p>• <b>ยอดเยี่ยม!</b> เกมนี้หนูสร้างสมการที่ถูกต้องได้ <b>${eqCount} สมการ</b> (เฉลี่ยรอบละ ${avgScore} คะแนน)</p>
+        <p>• <b>เทคนิคการใช้ช่องสีพิเศษ:</b> พยายามวางเบี้ยคะแนนสูงลงบนช่อง <b>สีฟ้า (2x เบี้ย)</b> หรือ <b>สีน้ำเงิน (3x เบี้ย)</b> และลากสมการผ่านช่อง <b>สีเหลือง/สีแดง</b></p>
+      `;
+
+      const modal = document.getElementById('endGameModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEndGameModal() {
+      const modal = document.getElementById('endGameModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('playerScoreDisplay').textContent = gameState.playerScore;
+      document.getElementById('aiScoreDisplay').textContent = gameState.aiScore;
+      document.getElementById('bagCountDisplay').textContent = gameState.bag.length;
+      document.getElementById('turnCountBadge').textContent = `รอบที่ ${gameState.turnNumber}`;
+    }
+
+    function updateTurnStatusUI() {
+      const titleEl = document.getElementById('turnStatusTitle');
+      const descEl = document.getElementById('turnStatusDesc');
+      const dotEl = document.getElementById('turnIndicatorDot');
+      const boxEl = document.getElementById('turnStatusBox');
+      const submitBtn = document.getElementById('btnSubmitMove');
+
+      if (gameState.isGameOver) {
+        boxEl.className = 'bg-amber-50 rounded-2xl p-3 shadow-md border-2 border-amber-400';
+        dotEl.className = 'w-3.5 h-3.5 rounded-full bg-amber-500';
+        titleEl.textContent = 'จบการแข่งขันแล้ว!';
+        descEl.textContent = 'สามารถกดปุ่ม "เกมใหม่" ด้านบนเพื่อเริ่มฝึกซ้อมรอบต่อไปได้เลยจ้า';
+        submitBtn.disabled = true;
+        return;
+      }
+
+      if (gameState.currentTurn === 'player') {
+        boxEl.className = 'bg-white rounded-2xl p-3 shadow-md border-2 border-sky-400';
+        dotEl.className = 'w-3.5 h-3.5 rounded-full bg-emerald-500 animate-ping';
+        titleEl.textContent = 'ตาของนักเรียนแล้ว!';
+        const hasLocked = gameState.board.some(r => r.some(c => c && c.locked));
+        descEl.textContent = hasLocked
+          ? 'วางตัวเบี้ยเชื่อมต่อกับสมการเดิมบนกระดาน แล้วกดปุ่มสีเขียว "ยืนยันลงเบี้ย"'
+          : 'ลากตัวเบี้ยไปวางทับช่องดาวสีเหลืองตรงกลาง (★) เพื่อสร้างสมการแรกเลยจ้า';
+        submitBtn.disabled = false;
+      } else {
+        boxEl.className = 'bg-purple-50 rounded-2xl p-3 shadow-md border-2 border-purple-400';
+        dotEl.className = 'w-3.5 h-3.5 rounded-full bg-purple-600 animate-bounce';
+        titleEl.textContent = `AI (${AI_LEVEL_CONFIG[gameState.aiDifficulty].label}) กำลังคิด...`;
+        descEl.textContent = 'น้องโรบอทกำลังวิเคราะห์ตัวเบี้ยและหาสมการแต้มสูงมาเชื่อมต่อกับกระดาน รอแป๊บเดียวนะจ๊ะ';
+        submitBtn.disabled = true;
+      }
+    }
+
+    function addMoveHistory(who, eqText, score, isBingo) {
+      const listEl = document.getElementById('moveHistoryList');
+      if (listEl.querySelector('.italic')) listEl.innerHTML = '';
+
+      const item = document.createElement('div');
+      const isPlayer = who === 'player';
+      item.className = `p-2 rounded-xl border ${isPlayer ? 'bg-sky-50 border-sky-200' : 'bg-purple-50 border-purple-200'} flex items-center justify-between gap-2`;
+      item.innerHTML = `
+        <div class="truncate">
+          <span class="font-bold ${isPlayer ? 'text-sky-800' : 'text-purple-800'}">${isPlayer ? 'เรา' : 'AI'}:</span>
+          <span class="font-semibold text-slate-700">${eqText}</span>
+          ${isBingo ? '<span class="ml-1 text-[10px] bg-amber-400 text-amber-950 px-1.5 py-0.5 rounded font-extrabold">BINGO!</span>' : ''}
+        </div>
+        <span class="shrink-0 font-extrabold ${score > 0 ? 'text-emerald-600' : 'text-slate-400'}">${score > 0 ? `+${score}` : '0'}</span>
+      `;
+      listEl.prepend(item);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+
+      let styleClass = 'bg-slate-800 text-white border-slate-600';
+      let iconHtml = '<i class="fa-solid fa-circle-info text-sky-400"></i>';
+
+      if (type === 'success') {
+        styleClass = 'bg-emerald-600 text-white border-emerald-300';
+        iconHtml = '<i class="fa-solid fa-circle-check text-yellow-200"></i>';
+      } else if (type === 'error') {
+        styleClass = 'bg-rose-600 text-white border-rose-300';
+        iconHtml = '<i class="fa-solid fa-circle-exclamation text-amber-200"></i>';
+      } else if (type === 'warning') {
+        styleClass = 'bg-amber-500 text-amber-950 border-amber-200';
+        iconHtml = '<i class="fa-solid fa-triangle-exclamation text-amber-900"></i>';
+      } else if (type === 'ai') {
+        styleClass = 'bg-purple-700 text-white border-purple-300';
+        iconHtml = '<i class="fa-solid fa-robot text-purple-200"></i>';
+      }
+
+      toast.className = `${styleClass} px-4 py-2.5 rounded-2xl shadow-xl border-2 text-xs sm:text-sm font-bold flex items-center gap-2 animate-[popIn_0.2s_ease-out] text-center`;
+      toast.innerHTML = `${iconHtml} <span>${message}</span>`;
+
+      container.innerHTML = '';
+      container.appendChild(toast);
+
+      setTimeout(() => { if (toast.parentNode) toast.remove(); }, 3200);
+    }
+
+    function openBagModal() {
+      const grid = document.getElementById('bagDistributionGrid');
+      grid.innerHTML = '';
+      const unseenTiles = [...gameState.bag, ...gameState.aiRack];
+      const counts = {};
+      unseenTiles.forEach(t => { counts[t.symbol] = (counts[t.symbol] || 0) + 1; });
+
+      PRIMARY_TILE_SPEC.forEach(spec => {
+        const rem = counts[spec.symbol] || 0;
+        const card = document.createElement('div');
+        card.className = `p-2 rounded-xl border ${rem > 0 ? 'bg-amber-50 border-amber-300' : 'bg-slate-100 border-slate-200 opacity-50'} flex flex-col items-center`;
+        card.innerHTML = `
+          <div class="w-9 h-10 rounded-lg bg-white border-2 border-amber-500 flex items-center justify-center font-extrabold text-base text-slate-800 relative shadow-xs">
+            ${spec.symbol}
+            <span class="absolute bottom-0.5 right-1 text-[8px] font-bold text-amber-800">${spec.points}</span>
+          </div>
+          <div class="mt-1 text-[11px] font-bold text-slate-700">เหลือ ${rem}/${spec.count}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      const modal = document.getElementById('bagModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBagModal() {
+      const modal = document.getElementById('bagModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openHelpModal() {
+      const modal = document.getElementById('helpModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeHelpModal() {
+      const modal = document.getElementById('helpModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openNewGameModal() {
+      selectAiLevelModal(gameState.aiDifficulty);
+      const modal = document.getElementById('newGameModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeNewGameModal() {
+      const modal = document.getElementById('newGameModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function selectGameDuration(mins) {
+      gameState.selectedDurationMin = mins;
+      document.querySelectorAll('.dur-btn').forEach(btn => {
+        const d = parseInt(btn.dataset.dur, 10);
+        btn.className = d === mins
+          ? 'dur-btn py-2 px-2 rounded-xl border-2 border-sky-500 bg-sky-50 font-bold text-xs text-sky-800'
+          : 'dur-btn py-2 px-2 rounded-xl border-2 border-slate-200 font-bold text-xs text-slate-700 hover:border-sky-400';
+      });
+    }
+
+    function startTimer() {
+      if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+      gameState.elapsedSeconds = 0;
+
+      if (gameState.selectedDurationMin > 0) {
+        gameState.remainingSeconds = gameState.selectedDurationMin * 60;
+        document.getElementById('timerDisplay').textContent = formatSeconds(gameState.remainingSeconds);
+      } else {
+        document.getElementById('timerDisplay').textContent = '00:00';
+      }
+
+      gameState.timerInterval = setInterval(() => {
+        if (gameState.isGameOver) return;
+        gameState.elapsedSeconds++;
+        if (gameState.selectedDurationMin > 0) {
+          gameState.remainingSeconds--;
+          document.getElementById('timerDisplay').textContent = formatSeconds(Math.max(0, gameState.remainingSeconds));
+          if (gameState.remainingSeconds <= 0) finishGame('time_up');
+        } else {
+          document.getElementById('timerDisplay').textContent = formatSeconds(gameState.elapsedSeconds);
+        }
+      }, 1000);
+    }
+
+    function formatSeconds(totalSec) {
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function startNewGame() {
+      closeNewGameModal();
+      closeEndGameModal();
+
+      gameState.board = Array.from({ length: 15 }, () => Array(15).fill(null));
+      gameState.bag = createStandardTileBag();
+      gameState.playerRack = drawTilesFromBag(8);
+      gameState.aiRack = drawTilesFromBag(8);
+      gameState.playerScore = 0;
+      gameState.aiScore = 0;
+      gameState.currentTurn = 'player';
+      gameState.turnNumber = 1;
+      gameState.consecutivePasses = 0;
+      gameState.isGameOver = false;
+      gameState.selectedRackIndex = null;
+      gameState.pendingSpecialPlacement = null;
+      gameState.lastAiCells = [];
+      gameState.stats = { playerTurns: 0, playerEquations: [], aiEquations: [] };
+
+      document.getElementById('moveHistoryList').innerHTML =
+        '<div class="text-slate-400 text-center py-4 italic">ยังไม่มีการลงสมการ เริ่มเล่นกันเลย!</div>';
+
+      updateHeaderStats();
+      updateTurnStatusUI();
+      renderAiRack();
+      renderPlayerRack();
+      renderBoard();
+      startTimer();
+      showToast(`เริ่มเกมใหม่ (AI ระดับ: ${AI_LEVEL_CONFIG[gameState.aiDifficulty].label}) ลุยเลย!`, 'success');
+    }
+
+    window.onload = function () {
+      initBoardDOM();
+      startNewGame();
+    };
+  </script>
+</body>
+</html>
