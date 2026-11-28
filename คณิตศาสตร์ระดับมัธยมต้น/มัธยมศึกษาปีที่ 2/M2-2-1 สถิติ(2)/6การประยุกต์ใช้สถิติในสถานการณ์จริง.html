@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เรื่องที่ 6 การประยุกต์ใช้สถิติในสถานการณ์จริง (Applying Statistics in Real-World Scenarios)</title>
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            heading: ['Prompt', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+              950: '#052e16'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+    .custom-pop {
+      animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      transform-origin: center;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.6); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    /* Smooth Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased text-slate-800">
+
+  <!-- Header Banner -->
+  <header class="bg-gradient-to-r from-slate-900 via-teal-950 to-slate-900 text-white shadow-lg border-b border-teal-800/40">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-semibold tracking-wide border border-emerald-400/30 mb-3">
+            <i class="fa-solid fa-graduation-cap text-amber-400"></i> สถิติศาสตร์เบื้องต้น ม.ปลาย / ม.ต้น
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
+            เรื่องที่ 6 การประยุกต์ใช้สถิติในสถานการณ์จริง <span class="text-emerald-300 font-normal">(Applying Statistics in Real-World Scenarios)</span>
+          </h1>
+          <p class="mt-2 text-sm sm:text-base text-teal-100 max-w-2xl font-light">
+            กระบวนการทำโครงงานสำรวจข้อมูล (PPDAC Cycle) ตั้งแต่การตั้งคำถาม รวบรวมข้อมูล จัดระเบียบ เลือกแผนภาพ คำนวณค่ากลาง สรุปผล และสื่อสารข้อค้นพบอย่างมีเหตุผล
+          </p>
+        </div>
+        <div class="flex items-center gap-2 self-start md:self-center">
+          <a href="#simulator" class="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl font-heading font-bold text-sm shadow-md transition-all flex items-center gap-2">
+            <i class="fa-solid fa-diagram-project"></i> เริ่มทำโครงงานจำลอง
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Sub-Nav -->
+  <div class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+      <nav class="flex items-center space-x-1 sm:space-x-4 overflow-x-auto py-2.5 text-xs sm:text-sm font-heading font-medium no-scrollbar">
+        <a href="#objectives" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-teal-700 hover:bg-teal-50 whitespace-nowrap transition-colors">1. วัตถุประสงค์</a>
+        <a href="#content" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-teal-700 hover:bg-teal-50 whitespace-nowrap transition-colors">2. เนื้อหาหลัก</a>
+        <a href="#simulator" class="px-3 py-1.5 rounded-lg text-teal-900 bg-teal-50 hover:bg-teal-100 whitespace-nowrap transition-colors font-bold">3. จำลองโครงงานสำรวจ</a>
+        <a href="#discovery" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-teal-700 hover:bg-teal-50 whitespace-nowrap transition-colors">4. คำถามนำเพื่อค้นพบ</a>
+        <a href="#exercises" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-teal-700 hover:bg-teal-50 whitespace-nowrap transition-colors">5. แบบฝึกหัดทดสอบ</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Main Container: Constant Width (1,152px) -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-12">
+
+    <!-- Section 1: Learning Objectives -->
+    <section id="objectives" class="scroll-mt-16">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-lg font-bold">
+            1
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">วัตถุประสงค์การเรียนรู้</h2>
+            <p class="text-xs sm:text-sm text-slate-500">เป้าหมายสมรรถนะที่นักเรียนจะสามารถปฏิบัติได้หลังจบบทเรียนนี้</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-4 rounded-xl bg-teal-50/70 border border-teal-100 flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="text-teal-600 text-2xl mb-3"><i class="fa-solid fa-earth-asia"></i></div>
+            <div>
+              <span class="text-xs font-semibold text-teal-800 uppercase block mb-1">การประยุกต์ใช้</span>
+              <p class="font-medium text-slate-800 text-sm">นำความรู้ทางสถิติไปใช้กับสถานการณ์จริงได้</p>
+            </div>
+            <div class="mt-3 text-xs text-slate-500">แก้ปัญหาในชีวิตประจำวันและบริบทในโรงเรียนได้อย่างเป็นระบบ</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="text-emerald-600 text-2xl mb-3"><i class="fa-solid fa-chart-pie"></i></div>
+            <div>
+              <span class="text-xs font-semibold text-emerald-800 uppercase block mb-1">การเลือกเครื่องมือ</span>
+              <p class="font-medium text-slate-800 text-sm">เลือกวิธีนำเสนอข้อมูลได้เหมาะสม</p>
+            </div>
+            <div class="mt-3 text-xs text-slate-500">เลือกใช้แผนภาพจุด ต้น–ใบ หรือฮิสโทแกรมให้ตรงตามชนิดและขนาดข้อมูล</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-cyan-50/70 border border-cyan-100 flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="text-cyan-600 text-2xl mb-3"><i class="fa-solid fa-brain"></i></div>
+            <div>
+              <span class="text-xs font-semibold text-cyan-800 uppercase block mb-1">การวิเคราะห์</span>
+              <p class="font-medium text-slate-800 text-sm">วิเคราะห์ข้อมูลและสรุปผลได้</p>
+            </div>
+            <div class="mt-3 text-xs text-slate-500">สกัดความหมายจากค่ากลาง การกระจายตัว และรูปแบบแผนภาพ</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100 flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="text-indigo-600 text-2xl mb-3"><i class="fa-solid fa-comments"></i></div>
+            <div>
+              <span class="text-xs font-semibold text-indigo-800 uppercase block mb-1">การสื่อสาร</span>
+              <p class="font-medium text-slate-800 text-sm">สื่อสารข้อค้นพบได้อย่างมีเหตุผล</p>
+            </div>
+            <div class="mt-3 text-xs text-slate-500">เขียนรายงานและอภิปรายโดยมีข้อมูลสถิติรองรับอย่างน่าเชื่อถือ</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Core Content -->
+    <section id="content" class="scroll-mt-16 space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-lg font-bold">
+          2
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">เนื้อหาหลัก (Core Content)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">วงจรการแก้ปัญหาทางสถิติ 7 ขั้นตอน (Statistical Investigation Process / PPDAC)</p>
+        </div>
+      </div>
+
+      <!-- 7 Steps Workflow -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="w-7 h-7 rounded-lg bg-teal-600 text-white font-bold flex items-center justify-center text-xs mb-2">1</div>
+              <h4 class="font-heading font-bold text-slate-800 text-sm mb-1">การกำหนดประเด็นสำรวจ</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                ตั้งคำถามที่ชัดเจนและวัดผลได้ เช่น "นักเรียน ม.ปลาย ใช้เวลาเดินทางมาโรงเรียนเฉลี่ยกี่นาที?" และกำหนดประชากรเป้าหมาย
+              </p>
+            </div>
+            <span class="mt-3 text-[11px] text-teal-700 font-semibold">ระบุตัวแปรและหน่วยวัด</span>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="w-7 h-7 rounded-lg bg-teal-600 text-white font-bold flex items-center justify-center text-xs mb-2">2</div>
+              <h4 class="font-heading font-bold text-slate-800 text-sm mb-1">การเก็บรวบรวมข้อมูล</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                ออกแบบวิธีเก็บ เช่น แบบสอบถาม การสัมภาษณ์ การสังเกต หรือการใช้แบบฟอร์มออนไลน์ โดยเลือกกลุ่มตัวอย่างที่เป็นตัวแทนที่ดี
+              </p>
+            </div>
+            <span class="mt-3 text-[11px] text-teal-700 font-semibold">เก็บอย่างเป็นกลาง ไม่ชี้นำ</span>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="w-7 h-7 rounded-lg bg-teal-600 text-white font-bold flex items-center justify-center text-xs mb-2">3</div>
+              <h4 class="font-heading font-bold text-slate-800 text-sm mb-1">การจัดระเบียบข้อมูล</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                คัดกรองข้อมูลที่ผิดพลาด เรียงลำดับจากน้อยไปหามาก และจัดทำตารางบันทึกหรือตารางแจกแจงความถี่
+              </p>
+            </div>
+            <span class="mt-3 text-[11px] text-teal-700 font-semibold">ตรวจทานค่าที่ตกหล่น</span>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="w-7 h-7 rounded-lg bg-teal-600 text-white font-bold flex items-center justify-center text-xs mb-2">4</div>
+              <h4 class="font-heading font-bold text-slate-800 text-sm mb-1">การเลือกแผนภาพสถิติ</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                เลือกแผนภาพให้เหมาะกับขนาดข้อมูล: แผนภาพจุด (ข้อมูลน้อย), แผนภาพต้น-ใบ (ต้องการเห็นค่าจริง), ฮิสโทแกรม (ข้อมูลกลุ่มใหญ่)
+              </p>
+            </div>
+            <span class="mt-3 text-[11px] text-teal-700 font-semibold">สื่อความหมายได้ทันที</span>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center text-xs mb-2">5</div>
+              <h4 class="font-heading font-bold text-slate-800 text-sm mb-1">การหาค่ากลาง</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                คำนวณค่าเฉลี่ย มัธยฐาน และฐานนิยม พิจารณาว่ามีค่าผิดปกติ (Outlier) หรือไม่ เพื่อเลือกตัวแทนที่เหมาะสมที่สุด
+              </p>
+            </div>
+            <span class="mt-3 text-[11px] text-emerald-700 font-semibold">ค่าเฉลี่ย vs มัธยฐาน</span>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center text-xs mb-2">6</div>
+              <h4 class="font-heading font-bold text-slate-800 text-sm mb-1">การวิเคราะห์และสรุปผล</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                นำค่าสถิติและการกระจายตัวมาตีความตอบคำถามตั้งต้น เช่น คนส่วนใหญ่เกาะกลุ่มที่จุดใด และมีความสม่ำเสมอเพียงใด
+              </p>
+            </div>
+            <span class="mt-3 text-[11px] text-emerald-700 font-semibold">อิงหลักฐานเชิงประจักษ์</span>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between md:col-span-2">
+            <div>
+              <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center text-xs mb-2">7</div>
+              <h4 class="font-heading font-bold text-slate-800 text-sm mb-1">การนำเสนอผลการศึกษา (Reporting)</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                สรุปเป็นรายงานหรืออินโฟกราฟิก โดยมีโครงสร้าง: ที่มาของปัญหา &rarr; วิธีการเก็บรวบรวม &rarr; แผนภาพพร้อมตารางสถิติ &rarr; ข้อสรุปและการนำไปใช้ประโยชน์ในโรงเรียน
+              </p>
+            </div>
+            <span class="mt-3 text-[11px] text-indigo-700 font-semibold">สื่อสารชัดเจน ตรงประเด็น ปราศจากอคติ</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Diagram Selection Guide -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 text-teal-800 font-heading font-bold text-sm mb-2">
+              <i class="fa-regular fa-circle-dot text-teal-600 text-base"></i> แผนภาพจุด (Dot Plot)
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-3">
+              เหมาะสำหรับข้อมูลเชิงปริมาณที่มีขนาดไม่เกิน 30-40 ตัว ช่วงข้อมูลแคบ เห็นข้อมูลดิบทุกตัวได้โดยตรง มองเห็นฐานนิยมและการกระจุกตัวได้ทันที
+            </p>
+          </div>
+          <div class="p-2.5 bg-teal-50 rounded-xl text-[11px] text-teal-900 font-semibold">
+            ตัวอย่าง: จำนวนหนังสือที่อ่านต่อเดือน, พี่น้อง
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 text-indigo-800 font-heading font-bold text-sm mb-2">
+              <i class="fa-solid fa-tree text-indigo-600 text-base"></i> แผนภาพต้น–ใบ (Stem & Leaf)
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-3">
+              เหมาะสำหรับข้อมูลขนาดปานกลาง (30-60 ตัว) เช่น เลข 2-3 หลัก ช่วยจัดกลุ่มตามหลักสิบ/ร้อยโดยที่ตัวเลขข้อมูลเดิมไม่สูญหายไป
+            </p>
+          </div>
+          <div class="p-2.5 bg-indigo-50 rounded-xl text-[11px] text-indigo-900 font-semibold">
+            ตัวอย่าง: คะแนนสอบย่อย, ส่วนสูงนักเรียน
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 text-cyan-800 font-heading font-bold text-sm mb-2">
+              <i class="fa-solid fa-chart-column text-cyan-600 text-base"></i> ฮิสโทแกรม (Histogram)
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-3">
+              เหมาะสำหรับข้อมูลต่อเนื่องหรือข้อมูลขนาดใหญ่ (มากกว่า 50-100 ตัวขึ้นไป) โดยแบ่งเป็นอันตรภาคชั้นเพื่อดูรูปทรงความสมมาตรหรือความเบ้
+            </p>
+          </div>
+          <div class="p-2.5 bg-cyan-50 rounded-xl text-[11px] text-cyan-900 font-semibold">
+            ตัวอย่าง: เวลาเดินทางมาโรงเรียน, ค่าใช้จ่าย
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive School Survey Project Simulator -->
+    <section id="simulator" class="scroll-mt-16">
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-md border border-teal-100">
+        
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center text-lg font-bold shadow-md shadow-teal-200">
+              3
+            </div>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+                แบบจำลองโต้ตอบ: โครงงานสำรวจสถิติในโรงเรียน
+                <span class="text-xs bg-teal-100 text-teal-800 font-semibold px-2.5 py-0.5 rounded-full">Interactive Project</span>
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500">เลือกหัวข้อ กำหนดตัวแปร สร้างแผนภาพ คำนวณค่าสถิติ และสร้างรายงานสรุปผล</p>
+            </div>
+          </div>
+          <span class="text-xs font-mono font-bold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 self-start sm:self-auto border border-slate-200">
+            ขั้นตอนที่ <span id="currentStepBadge" class="text-teal-700">1</span> / 4
+          </span>
+        </div>
+
+        <!-- 5 Topic Selector Buttons -->
+        <div class="mt-6">
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-2">
+            <i class="fa-solid fa-list-check text-teal-600 mr-1"></i> เลือกหัวข้อโครงงานที่ต้องการศึกษา:
+          </label>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+            <button onclick="selectTopic('commute')" id="btnTopic-commute" class="topic-btn p-3 rounded-xl border border-teal-500 bg-teal-50 text-teal-900 font-heading font-semibold text-xs text-left transition-all">
+              <i class="fa-solid fa-bus text-teal-600 block text-base mb-1"></i>
+              เวลาเดินทางมาโรงเรียน
+            </button>
+            <button onclick="selectTopic('lunch')" id="btnTopic-lunch" class="topic-btn p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-heading font-semibold text-xs text-left transition-all">
+              <i class="fa-solid fa-utensils text-slate-500 block text-base mb-1"></i>
+              ค่าอาหารกลางวัน
+            </button>
+            <button onclick="selectTopic('exam')" id="btnTopic-exam" class="topic-btn p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-heading font-semibold text-xs text-left transition-all">
+              <i class="fa-solid fa-pen-ruler text-slate-500 block text-base mb-1"></i>
+              คะแนนสอบคณิตศาสตร์
+            </button>
+            <button onclick="selectTopic('study')" id="btnTopic-study" class="topic-btn p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-heading font-semibold text-xs text-left transition-all">
+              <i class="fa-solid fa-clock text-slate-500 block text-base mb-1"></i>
+              ชั่วโมงอ่านหนังสือ/สัปดาห์
+            </button>
+            <button onclick="selectTopic('books')" id="btnTopic-books" class="topic-btn p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-heading font-semibold text-xs text-left transition-all col-span-2 sm:col-span-1">
+              <i class="fa-solid fa-book text-slate-500 block text-base mb-1"></i>
+              จำนวนหนังสือต่อเดือน
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Steps Interactive Wizard -->
+        <div class="mt-8 space-y-6">
+
+          <!-- STEP 1: Variable & Data Definition -->
+          <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200">
+              <span class="text-xs font-bold text-teal-800 uppercase flex items-center gap-1.5 font-heading">
+                <span class="w-5 h-5 rounded-full bg-teal-600 text-white flex items-center justify-center text-xs">1</span>
+                ขั้นที่ 1: กำหนดตัวแปรและข้อมูลดิบ
+              </span>
+              <button onclick="regenerateRandomData()" class="px-3 py-1 bg-white hover:bg-slate-100 text-teal-800 rounded-lg text-xs font-bold border border-slate-300 transition-colors flex items-center gap-1.5">
+                <i class="fa-solid fa-dice"></i> สุ่มข้อมูลใหม่
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs mb-3">
+              <div class="p-2.5 bg-white rounded-xl border border-slate-200">
+                <span class="text-slate-400 block text-[11px]">ตัวแปรที่ศึกษา:</span>
+                <span class="font-bold text-slate-800 text-sm" id="labelVariableName">เวลาเดินทางมาโรงเรียน</span>
+              </div>
+              <div class="p-2.5 bg-white rounded-xl border border-slate-200">
+                <span class="text-slate-400 block text-[11px]">หน่วยวัด:</span>
+                <span class="font-bold text-teal-700 text-sm" id="labelVariableUnit">นาที</span>
+              </div>
+              <div class="p-2.5 bg-white rounded-xl border border-slate-200">
+                <span class="text-slate-400 block text-[11px]">ขนาดกลุ่มตัวอย่าง:</span>
+                <span class="font-bold text-teal-700 text-sm" id="labelSampleCount">35 คน</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="datasetInputText" class="block text-xs font-semibold text-slate-600 mb-1">
+                ชุดข้อมูลตัวเลข (แก้ไข เพิ่มเติม หรือคั่นด้วยเครื่องหมายจุลภาค , หรือเว้นวรรค):
+              </label>
+              <textarea id="datasetInputText" rows="2"
+                class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono"></textarea>
+            </div>
+            <div class="mt-2 flex justify-end">
+              <button onclick="applyUserData()" class="px-4 py-1.5 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-xs font-bold transition-colors">
+                บันทึกและประมวลผลข้อมูล
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 2: Diagram Selection -->
+          <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200">
+              <span class="text-xs font-bold text-teal-800 uppercase flex items-center gap-1.5 font-heading">
+                <span class="w-5 h-5 rounded-full bg-teal-600 text-white flex items-center justify-center text-xs">2</span>
+                ขั้นที่ 2: เลือกแผนภาพทางสถิติที่เหมาะสม
+              </span>
+              <span id="diagramAdviceBadge" class="text-xs text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full font-semibold">
+                คำแนะนำ: เหมาะกับฮิสโทแกรม
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+              <button onclick="setProjectDiagram('dot')" id="btnDiag-dot" class="diag-sel-btn p-3 rounded-xl border border-slate-200 bg-white text-left text-xs transition-all">
+                <div class="font-bold text-slate-800 mb-1 flex items-center gap-1.5">
+                  <i class="fa-regular fa-circle-dot text-teal-600"></i> แผนภาพจุด
+                </div>
+                <div class="text-[11px] text-slate-500">เหมาะกับข้อมูลน้อย (ไม่เกิน 30 ตัว) ค่าไม่กระจายกว้าง</div>
+              </button>
+
+              <button onclick="setProjectDiagram('stem')" id="btnDiag-stem" class="diag-sel-btn p-3 rounded-xl border border-slate-200 bg-white text-left text-xs transition-all">
+                <div class="font-bold text-slate-800 mb-1 flex items-center gap-1.5">
+                  <i class="fa-solid fa-tree text-indigo-600"></i> แผนภาพต้น–ใบ
+                </div>
+                <div class="text-[11px] text-slate-500">เหมาะกับเลข 2 หลัก เก็บข้อมูลดิบครบทุกตัว</div>
+              </button>
+
+              <button onclick="setProjectDiagram('hist')" id="btnDiag-hist" class="diag-sel-btn p-3 rounded-xl border border-teal-500 bg-teal-50 text-left text-xs transition-all">
+                <div class="font-bold text-teal-900 mb-1 flex items-center gap-1.5">
+                  <i class="fa-solid fa-chart-column text-teal-600"></i> ฮิสโทแกรม
+                </div>
+                <div class="text-[11px] text-slate-600">เหมาะกับข้อมูลต่อเนื่อง หรือจำนวนมาก (30+ ตัว)</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 3: Live Visualizer & Statistical Metrics -->
+          <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 text-white border border-slate-800 shadow-inner">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 text-xs pb-3 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-slate-300 font-mono" id="projectDiagramTitle">การแสดงผล: ฮิสโทแกรม</span>
+              </div>
+              <div class="text-xs text-slate-400 font-sans">
+                หน่วย: <span id="diagramUnitLabel" class="text-emerald-400 font-bold">นาที</span>
+              </div>
+            </div>
+
+            <!-- SVG Diagram Board -->
+            <div id="projectDiagramContainer" class="w-full overflow-x-auto min-h-[250px] flex items-center justify-center">
+              <!-- Dynamically populated -->
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="mt-4 pt-4 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
+              <div class="p-2 bg-slate-800/90 rounded-xl border border-slate-700">
+                <span class="text-slate-400 block text-[10px]">ค่าเฉลี่ยเลขคณิต</span>
+                <span class="text-sm font-bold text-emerald-400 font-mono" id="statMean">-</span>
+              </div>
+              <div class="p-2 bg-slate-800/90 rounded-xl border border-slate-700">
+                <span class="text-slate-400 block text-[10px]">มัธยฐาน</span>
+                <span class="text-sm font-bold text-emerald-400 font-mono" id="statMedian">-</span>
+              </div>
+              <div class="p-2 bg-slate-800/90 rounded-xl border border-slate-700">
+                <span class="text-slate-400 block text-[10px]">ฐานนิยม</span>
+                <span class="text-sm font-bold text-amber-300 font-mono" id="statMode">-</span>
+              </div>
+              <div class="p-2 bg-slate-800/90 rounded-xl border border-slate-700">
+                <span class="text-slate-400 block text-[10px]">ต่ำสุด - สูงสุด</span>
+                <span class="text-sm font-bold text-slate-200 font-mono" id="statMinMax">-</span>
+              </div>
+              <div class="p-2 bg-slate-800/90 rounded-xl border border-slate-700 col-span-2 sm:col-span-1">
+                <span class="text-slate-400 block text-[10px]">พิสัย (การกระจาย)</span>
+                <span class="text-sm font-bold text-cyan-300 font-mono" id="statRange">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 4: Report Builder & Decision Making -->
+          <div class="bg-gradient-to-br from-teal-950 via-slate-900 to-slate-950 text-white rounded-2xl p-5 sm:p-7 border border-teal-800/50 shadow-md">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-teal-800/60">
+              <span class="text-xs font-bold text-amber-300 uppercase flex items-center gap-1.5 font-heading">
+                <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center text-xs font-bold">4</span>
+                ขั้นที่ 4: ห้องทดลองเขียนและสรุปรายงานโครงงาน
+              </span>
+              <button onclick="autoFillReport()" class="px-3 py-1 bg-teal-800/60 hover:bg-teal-700 rounded-lg text-xs text-teal-200 font-semibold border border-teal-600/50 transition-colors">
+                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> เติมข้อสรุปอัตโนมัติ
+              </button>
+            </div>
+
+            <!-- Dynamic Generated Report View -->
+            <div class="bg-slate-900/90 p-4 sm:p-5 rounded-xl border border-slate-700/80 font-sans text-xs sm:text-sm text-slate-200 space-y-3 leading-relaxed">
+              <div class="text-center pb-2 border-b border-slate-800">
+                <h3 class="font-heading font-bold text-base text-amber-300" id="reportHeaderTitle">
+                  รายงานสรุปผลการสำรวจ: เวลาเดินทางมาโรงเรียนของนักเรียน
+                </h3>
+                <span class="text-[11px] text-slate-400">โครงงานสำรวจข้อมูลเชิงสถิติในโรงเรียน</span>
+              </div>
+
+              <div>
+                <strong class="text-teal-300">1. วัตถุประสงค์และตัวแปร:</strong>
+                <p id="reportSec1" class="text-slate-300 mt-0.5">เพื่อศึกษาเวลาที่นักเรียนใช้ในการเดินทางมาโรงเรียน (นาที) จากกลุ่มตัวอย่าง 35 คน</p>
+              </div>
+
+              <div>
+                <strong class="text-teal-300">2. ผลการวิเคราะห์ค่ากลางและการกระจาย:</strong>
+                <p id="reportSec2" class="text-slate-300 mt-0.5">...</p>
+              </div>
+
+              <div>
+                <strong class="text-teal-300">3. ข้อสรุปและการนำไปใช้ประโยชน์ในโรงเรียน:</strong>
+                <div class="mt-1">
+                  <textarea id="reportUserConclusion" rows="2"
+                    class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-teal-400 font-sans"
+                    placeholder="พิมพ์ข้อสรุปและข้อเสนอแนะของคุณที่นี่..."></textarea>
+                </div>
+              </div>
+
+              <div class="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-slate-400">สถานะ: <span class="text-emerald-400 font-bold">พร้อมนำเสนอ</span></span>
+                <button onclick="copyReportText()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold transition-all flex items-center gap-1.5 shadow-sm">
+                  <i class="fa-solid fa-copy"></i> คัดลอกรายงานสรุปผล
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Section 4: Guided Discovery Questions -->
+    <section id="discovery" class="scroll-mt-16 space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-lg font-bold">
+          4
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามนำเพื่อค้นพบ (Guided Discovery Questions)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">สังเกตและคิดวิเคราะห์เชิงลึกสำหรับการทำโครงงานสถิติ (คลิกที่การ์ดเพื่อเปิดดูแนวคิดและคำเฉลย)</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Q1 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-teal-400 transition-all cursor-pointer group" onclick="toggleDiscoveryCard('disc6Ans1', this)">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-teal-50 group-hover:bg-teal-600 group-hover:text-white text-teal-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+                Q1
+              </span>
+              <div>
+                <h3 class="font-heading font-semibold text-slate-800 text-sm">
+                  ข้อมูลประเภทใดเหมาะกับแผนภาพจุด?
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">คลิกเพื่อดูแนวทางและตัวอย่าง</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform group-[.active]:rotate-180"></i>
+          </div>
+          <div id="disc6Ans1" class="hidden mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed bg-teal-50/50 p-3 rounded-xl border-l-4 border-l-teal-600">
+            <p class="font-semibold text-teal-950 mb-1">คำตอบ:</p>
+            ข้อมูลเชิงปริมาณที่เป็น <strong>จำนวนนับ ไม่ต่อเนื่อง และมีขนาดชุดข้อมูลขนาดเล็กถึงปานกลาง</strong> (ประมาณ 10-35 ตัว) เช่น จำนวนพี่น้อง จำนวนหนังสือที่อ่านต่อสัปดาห์ หรือคะแนนสอบย่อยเต็ม 10 คะแนน เนื่องจากแผนภาพจุดจะแสดงข้อมูลดิบทุกตัวได้อย่างชัดเจนโดยไม่ซ้อนทับจนแน่นเกินไป
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-teal-400 transition-all cursor-pointer group" onclick="toggleDiscoveryCard('disc6Ans2', this)">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-teal-50 group-hover:bg-teal-600 group-hover:text-white text-teal-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+                Q2
+              </span>
+              <div>
+                <h3 class="font-heading font-semibold text-slate-800 text-sm">
+                  ข้อมูลจำนวนมากควรนำเสนอด้วยวิธีใด?
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">คลิกเพื่อดูการเลือกใช้แผนภาพ</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform group-[.active]:rotate-180"></i>
+          </div>
+          <div id="disc6Ans2" class="hidden mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed bg-teal-50/50 p-3 rounded-xl border-l-4 border-l-teal-600">
+            <p class="font-semibold text-teal-950 mb-1">คำตอบ:</p>
+            ควรนำเสนอด้วย <strong>ฮิสโทแกรม (Histogram)</strong> หรือตารางแจกแจงความถี่แบบอันตรภาคชั้น เพราะเมื่อข้อมูลมีจำนวนมาก (เช่น 50-100 คนขึ้นไป) การลงจุดทีละตัวจะกินพื้นที่และรกตา การจัดกลุ่มเป็นช่วงชั้นจะทำให้เห็นรูปทรงการกระจายตัว (สมมาตร เบ้ซ้าย หรือเบ้ขวา) ได้ง่ายและรวดเร็วกว่า
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-teal-400 transition-all cursor-pointer group" onclick="toggleDiscoveryCard('disc6Ans3', this)">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-teal-50 group-hover:bg-teal-600 group-hover:text-white text-teal-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+                Q3
+              </span>
+              <div>
+                <h3 class="font-heading font-semibold text-slate-800 text-sm">
+                  การเลือกค่ากลางผิดประเภทอาจทำให้เข้าใจข้อมูลคลาดเคลื่อนหรือไม่?
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">คลิกเพื่อดูตัวอย่างความคลาดเคลื่อน</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform group-[.active]:rotate-180"></i>
+          </div>
+          <div id="disc6Ans3" class="hidden mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed bg-teal-50/50 p-3 rounded-xl border-l-4 border-l-teal-600">
+            <p class="font-semibold text-teal-950 mb-1">คำตอบ: คลาดเคลื่อนอย่างรุนแรง!</p>
+            ตัวอย่างเช่น การสำรวจค่าใช้จ่ายอาหารกลางวัน หากนักเรียนส่วนใหญ่ใช้เงิน 40-50 บาท แต่มีนักเรียน 2 คนใช้เงิน 500 บาท ค่าเฉลี่ยจะพุ่งขึ้นเป็น 80 บาททันที หากโรงเรียนสรุปว่า "นักเรียนใช้เงินเฉลี่ย 80 บาท" จะคลาดเคลื่อนจากความเป็นจริงของคนส่วนใหญ่ ในกรณีนี้จึงต้องใช้ <strong>มัธยฐาน</strong> เป็นตัวแทน
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-teal-400 transition-all cursor-pointer group" onclick="toggleDiscoveryCard('disc6Ans4', this)">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-teal-50 group-hover:bg-teal-600 group-hover:text-white text-teal-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+                Q4
+              </span>
+              <div>
+                <h3 class="font-heading font-semibold text-slate-800 text-sm">
+                  ข้อสรุปทางสถิติที่ดีควรมีหลักฐานใดสนับสนุน?
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">คลิกเพื่อดูองค์ประกอบของข้อสรุปที่ดี</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform group-[.active]:rotate-180"></i>
+          </div>
+          <div id="disc6Ans4" class="hidden mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed bg-teal-50/50 p-3 rounded-xl border-l-4 border-l-teal-600">
+            <p class="font-semibold text-teal-950 mb-1">องค์ประกอบหลักฐาน 4 ส่วน:</p>
+            1. <strong>ขนาดกลุ่มตัวอย่าง (n):</strong> บอกว่าเก็บข้อมูลมากี่คน<br>
+            2. <strong>ค่ากลาง (มัธยฐานหรือค่าเฉลี่ย):</strong> อ้างอิงตัวเลขจุดศูนย์กลาง<br>
+            3. <strong>การกระจายตัว (พิสัย หรือช่วงคะแนน):</strong> อธิบายว่าเกาะกลุ่มหรือห่างกันเท่าใด<br>
+            4. <strong>แผนภาพอ้างอิง:</strong> มีภาพประกอบที่ยืนยันรูปทรงของข้อมูล
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Student Exercises & Quiz -->
+    <section id="exercises" class="scroll-mt-16 space-y-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-lg font-bold">
+            5
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">แบบฝึกหัดสำหรับนักเรียน (Student Exercises)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ฝึกออกแบบการสำรวจ เลือกแผนภาพ และเขียนข้อสรุป มีระบบตรวจทันที</p>
+          </div>
+        </div>
+        <div class="text-xs font-semibold px-3 py-1 bg-slate-100 text-slate-700 rounded-lg border border-slate-200" id="quizScoreTracker">
+          คะแนนที่ได้: 0 / 5 ข้อ
+        </div>
+      </div>
+
+      <div class="space-y-6">
+        
+        <!-- Exercise 1 -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="exBox1">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+            <span class="text-xs font-bold text-teal-700 uppercase bg-teal-50 px-2.5 py-1 rounded-md">ข้อที่ 1: การออกแบบการสำรวจข้อมูล</span>
+            <span id="badgeEx1" class="text-xs font-medium text-slate-400">ยังไม่ตอบ</span>
+          </div>
+
+          <p class="text-sm sm:text-base font-semibold text-slate-800 mb-2">
+            นักเรียนต้องการสำรวจ "เวลาที่นักเรียนใช้ในการทำการบ้านในแต่ละวัน" เพื่อเสนอให้โรงเรียนปรับลดการบ้าน ขั้นตอนแรกที่ถูกต้องที่สุดในการดำเนินการตามกระบวนการทางสถิติคือข้อใด?
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm mt-3">
+            <button onclick="checkEx1(1, this)" class="q1-btn p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ก. แจกแบบสอบถามทันทีกับเพื่อนสนิทในห้อง 5 คน
+            </button>
+            <button onclick="checkEx1(2, this)" class="q1-btn p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ข. กำหนดคำถามในการสำรวจ นิยามตัวแปร (เวลาเป็นนาที) และกำหนดกลุ่มตัวอย่างที่ครอบคลุมทุกระดับชั้น
+            </button>
+            <button onclick="checkEx1(3, this)" class="q1-btn p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ค. วาดฮิสโทแกรมขึ้นมาก่อนแล้วค่อยใส่ตัวเลขภายหลัง
+            </button>
+            <button onclick="checkEx1(4, this)" class="q1-btn p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ง. หาค่าเฉลี่ยของเวลาทำการบ้านโดยการประมาณการเอาเอง
+            </button>
+          </div>
+          <div id="feedbackEx1" class="hidden mt-4 p-3 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Exercise 2 -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="exBox2">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+            <span class="text-xs font-bold text-teal-700 uppercase bg-teal-50 px-2.5 py-1 rounded-md">ข้อที่ 2: การเลือกแผนภาพทางสถิติที่เหมาะสม</span>
+            <span id="badgeEx2" class="text-xs font-medium text-slate-400">ยังไม่ตอบ</span>
+          </div>
+
+          <p class="text-sm sm:text-base font-semibold text-slate-800 mb-2">
+            ชมรมห้องสมุดสำรวจ "จำนวนหนังสือที่นักเรียนอ่านใน 1 เดือน" จากสมาชิก 25 คน พบว่าตัวเลขอยู่ในช่วง 0 ถึง 6 เล่ม ควรเลือกใช้แผนภาพใดจึงจะเหมาะสมและมองเห็นความถี่ของแต่ละจำนวนได้ชัดเจนที่สุด?
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm mt-3">
+            <button onclick="checkEx2(1, this)" class="q2-btn p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              A. แผนภาพจุด (Dot Plot)
+            </button>
+            <button onclick="checkEx2(2, this)" class="q2-btn p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              B. ฮิสโทแกรมแบบ 10 อันตรภาคชั้น
+            </button>
+            <button onclick="checkEx2(3, this)" class="q2-btn p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              C. แผนภาพต้น-ใบแบบ 3 หลัก
+            </button>
+            <button onclick="checkEx2(4, this)" class="q2-btn p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              D. กราฟวงกลมแสดงรายชื่อนักเรียนทีละคน
+            </button>
+          </div>
+          <div id="feedbackEx2" class="hidden mt-4 p-3 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Exercise 3 -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="exBox3">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+            <span class="text-xs font-bold text-teal-700 uppercase bg-teal-50 px-2.5 py-1 rounded-md">ข้อที่ 3: การคำนวณและเลือกค่ากลางในชีวิตจริง</span>
+            <span id="badgeEx3" class="text-xs font-medium text-slate-400">ยังไม่ตอบ</span>
+          </div>
+
+          <p class="text-sm sm:text-base font-semibold text-slate-800 mb-2">
+            ข้อมูลค่าอาหารกลางวัน (บาท) ของนักเรียน 7 คน: 40, 45, 45, 50, 50, 55, 200 ค่ากลางชนิดใดเป็นตัวแทนที่ดีที่สุด และมีค่าเท่าใด?
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm mt-3">
+            <button onclick="checkEx3(1, this)" class="q3-btn p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              1. ค่าเฉลี่ยเลขคณิต มีค่าเท่ากับ 69.29 บาท
+            </button>
+            <button onclick="checkEx3(2, this)" class="q3-btn p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              2. มัธยฐาน มีค่าเท่ากับ 50 บาท (เนื่องจากมีค่าผิดปกติ 200 บาท)
+            </button>
+            <button onclick="checkEx3(3, this)" class="q3-btn p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              3. พิสัย มีค่าเท่ากับ 160 บาท
+            </button>
+            <button onclick="checkEx3(4, this)" class="q3-btn p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              4. ค่าเฉลี่ย มีค่าเท่ากับ 50 บาท
+            </button>
+          </div>
+          <div id="feedbackEx3" class="hidden mt-4 p-3 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Exercise 4 -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="exBox4">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+            <span class="text-xs font-bold text-teal-700 uppercase bg-teal-50 px-2.5 py-1 rounded-md">ข้อที่ 4: การวิเคราะห์และเขียนข้อสรุปที่น่าเชื่อถือ</span>
+            <span id="badgeEx4" class="text-xs font-medium text-slate-400">ยังไม่ตอบ</span>
+          </div>
+
+          <p class="text-sm sm:text-base font-semibold text-slate-800 mb-2">
+            ข้อสรุปผลการสำรวจข้อใดต่อไปนี้เขียนได้อย่างถูกต้องตามหลักสถิติและมีหลักฐานสนับสนุนดีที่สุด?
+          </p>
+
+          <div class="space-y-2 text-xs sm:text-sm mt-3">
+            <button onclick="checkEx4(1, this)" class="q4-btn w-full p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ก. "นักเรียนทุกคนในโรงเรียนเดินทางมาโรงเรียนสายอย่างแน่นอน เพราะรถติดมาก"
+            </button>
+            <button onclick="checkEx4(2, this)" class="q4-btn w-full p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ข. "จากการสำรวจกลุ่มตัวอย่างนักเรียน 40 คน พบว่ามัธยฐานของเวลาเดินทางคือ 25 นาที และร้อยละ 75 ใช้เวลาไม่เกิน 35 นาที แสดงว่านักเรียนส่วนใหญ่ใช้เวลาเดินทางอยู่ในเกณฑ์ปกติ"
+            </button>
+            <button onclick="checkEx4(3, this)" class="q4-btn w-full p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ค. "เวลาเดินทางเฉลี่ยคือ 30 นาที ดังนั้นทุกคนเดินทางคนละ 30 นาทีเท่ากัน"
+            </button>
+          </div>
+          <div id="feedbackEx4" class="hidden mt-4 p-3 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Exercise 5 -->
+        <div class="bg-gradient-to-br from-slate-900 via-teal-950 to-slate-950 text-white rounded-3xl p-6 sm:p-8 shadow-lg" id="exBox5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-teal-800/80">
+            <div>
+              <span class="text-xs font-bold text-amber-400 uppercase tracking-wider block">ข้อที่ 5: การแก้ปัญหาเชิงนโยบายในโรงเรียน</span>
+              <h3 class="text-lg sm:text-xl font-bold mt-1">ข้อเสนอแนะในการจัดสรรเวลาทำการบ้าน</h3>
+            </div>
+            <span id="badgeEx5" class="text-xs px-2.5 py-1 bg-teal-800/60 rounded-lg text-teal-200 font-mono">สถานการณ์บูรณาการ</span>
+          </div>
+
+          <p class="text-xs sm:text-sm text-teal-100 mb-4 leading-relaxed">
+            ผลการสำรวจเวลาทำการบ้านของนักเรียน ม.3 (n = 50 คน) พบว่า: มัธยฐาน = 120 นาที (2 ชั่วโมง), ค่าต่ำสุด = 60 นาที, ค่าสูงสุด = 240 นาที (4 ชั่วโมง) และมีนักเรียนเกินครึ่งหนึ่งที่ต้องทำการบ้านมากกว่า 2 ชั่วโมงต่อวัน ข้อเสนอแนะใดที่สอดคล้องกับข้อมูลสถิติชุดนี้มากที่สุด?
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <button onclick="checkEx5(1, this)" class="q5-btn p-3.5 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition-colors">
+              A. เสนอให้โรงเรียนประสานงานระหว่างกลุ่มสาระ เพื่อบูรณาการการบ้านและลดภาระงาน เนื่องจากมัธยฐานชี้ว่านักเรียนครึ่งหนึ่งใช้เวลามากกว่า 2 ชั่วโมง ซึ่งอาจกระทบต่อเวลาพักผ่อน
+            </button>
+            <button onclick="checkEx5(2, this)" class="q5-btn p-3.5 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition-colors">
+              B. เสนอให้ยกเลิกการบ้านทั้งหมดทันทีโดยไม่ต้องดูสถิติอื่น
+            </button>
+            <button onclick="checkEx5(3, this)" class="q5-btn p-3.5 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition-colors">
+              C. เพิ่มการบ้านเป็น 5 ชั่วโมงเพื่อให้ทุกคนได้คะแนนเท่ากัน
+            </button>
+            <button onclick="checkEx5(4, this)" class="q5-btn p-3.5 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition-colors">
+              D. สรุปว่านักเรียนทุกคนใช้เวลาทำการบ้านเท่ากันหมดคือ 120 นาที
+            </button>
+          </div>
+          <div id="feedbackEx5" class="hidden mt-4 p-3 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Footer Summary Section -->
+    <footer class="pt-8 border-t border-slate-200 text-center text-slate-500 text-xs sm:text-sm space-y-2">
+      <p class="font-heading font-semibold text-slate-700">สื่อการเรียนการสอนรายวิชาคณิตศาสตร์: เรื่องที่ 6 การประยุกต์ใช้สถิติในสถานการณ์จริง</p>
+      <p class="text-xs text-slate-400">พัฒนาตามหลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน (กลุ่มสาระการเรียนรู้คณิตศาสตร์)</p>
+    </footer>
+
+  </main>
+
+  <!-- Interactive JavaScript Engine -->
+  <script>
+    // State of Interactive Project
+    const projectTopics = {
+      commute: {
+        title: 'เวลาเดินทางมาโรงเรียน',
+        unit: 'นาที',
+        advice: 'เหมาะกับฮิสโทแกรม (ข้อมูลต่อเนื่อง)',
+        recommendedDiagram: 'hist',
+        defaultData: [15, 20, 20, 25, 25, 25, 30, 30, 35, 35, 40, 45, 50, 55, 60, 20, 25, 30, 35, 40, 45, 50, 25, 30, 35, 40, 30, 35, 20, 25, 30, 45, 50, 60, 75],
+        conclusionSample: 'นักเรียนส่วนใหญ่ใช้เวลาเดินทางมาโรงเรียนประมาณ 30-35 นาที โดยมีผู้ที่เดินทางไกลสุด 75 นาที โรงเรียนควรพิจารณาปรับเวลาเข้าแถวในวันที่มีกิจกรรมพิเศษเพื่อลดปัญหาการมาสาย'
+      },
+      lunch: {
+        title: 'ค่าใช้จ่ายในการซื้ออาหารกลางวัน',
+        unit: 'บาท',
+        advice: 'เหมาะกับฮิสโทแกรม หรือแผนภาพต้น-ใบ',
+        recommendedDiagram: 'hist',
+        defaultData: [40, 40, 45, 45, 50, 50, 50, 50, 55, 55, 60, 60, 65, 70, 75, 45, 50, 50, 55, 60, 40, 45, 50, 55, 60, 70, 80, 50, 50, 60, 150],
+        conclusionSample: 'มัธยฐานของค่าอาหารกลางวันอยู่ที่ 50-55 บาท มีนักเรียนส่วนน้อยที่ใช้จ่ายเกิน 100 บาท โรงเรียนสามารถนำข้อมูลนี้ไปกำหนดราคาอาหารมาตรฐานในโรงอาหารให้สอดคล้องกับค่าครองชีพของนักเรียน'
+      },
+      exam: {
+        title: 'คะแนนสอบคณิตศาสตร์',
+        unit: 'คะแนน',
+        advice: 'เหมาะกับแผนภาพต้น–ใบ (เลขสองหลัก)',
+        recommendedDiagram: 'stem',
+        defaultData: [42, 45, 48, 52, 54, 55, 58, 60, 62, 65, 68, 70, 72, 75, 78, 80, 82, 85, 88, 92, 55, 62, 65, 70, 74, 78, 82, 85, 88, 95],
+        conclusionSample: 'คะแนนสอบกระจุกตัวอยู่ที่ช่วง 60-78 คะแนน คะแนนเฉลี่ยและมัธยฐานใกล้เคียงกัน แสดงว่าข้อสอบมีความยากง่ายในระดับเหมาะสม มีนักเรียนส่วนน้อยที่ยังต้องได้รับการซ่อมเสริม'
+      },
+      study: {
+        title: 'จำนวนชั่วโมงการอ่านหนังสือต่อสัปดาห์',
+        unit: 'ชั่วโมง',
+        advice: 'เหมาะกับแผนภาพจุด หรือฮิสโทแกรม',
+        recommendedDiagram: 'dot',
+        defaultData: [2, 3, 4, 4, 5, 5, 5, 6, 6, 7, 7, 8, 8, 9, 10, 12, 14, 4, 5, 6, 6, 7, 8, 8, 10, 12],
+        conclusionSample: 'นักเรียนใช้เวลาอ่านหนังสือทบทวนมัธยฐานอยู่ที่ประมาณ 6-7 ชั่วโมงต่อสัปดาห์ ครูแนะแนวสามารถใช้ข้อมูลนี้ส่งเสริมตารางการจัดสรรเวลาอ่านหนังสืออย่างมีประสิทธิภาพ'
+      },
+      books: {
+        title: 'จำนวนหนังสือที่อ่านในแต่ละเดือน',
+        unit: 'เล่ม',
+        advice: 'เหมาะกับแผนภาพจุด (จำนวนนับ)',
+        recommendedDiagram: 'dot',
+        defaultData: [0, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 1, 2, 2, 3, 3, 4, 5, 1, 2, 3, 8],
+        conclusionSample: 'นักเรียนส่วนใหญ่อ่านหนังสือเดือนละ 2-3 เล่ม ห้องสมุดสามารถจัดกิจกรรมส่งเสริมการอ่านและแนะนำหนังสือใหม่เพื่อกระตุ้นให้นักเรียนที่อ่านน้อยกว่า 2 เล่มสนใจเข้ามาใช้บริการมากขึ้น'
+      }
+    };
+
+    let activeTopicKey = 'commute';
+    let currentProjectData = [...projectTopics.commute.defaultData];
+    let selectedDiagram = 'hist';
+    let quizScores = { q1: 0, q2: 0, q3: 0, q4: 0, q5: 0 };
+
+    window.onload = function() {
+      selectTopic('commute');
+    };
+
+    // Topic Selection
+    function selectTopic(key) {
+      activeTopicKey = key;
+      const topic = projectTopics[key];
+
+      // Update button highlights
+      document.querySelectorAll('.topic-btn').forEach(btn => {
+        btn.className = 'topic-btn p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-heading font-semibold text-xs text-left transition-all';
+        const icon = btn.querySelector('i');
+        if (icon) icon.className = icon.className.replace('text-teal-600', 'text-slate-500');
+      });
+
+      const selectedBtn = document.getElementById(`btnTopic-${key}`);
+      if (selectedBtn) {
+        selectedBtn.className = 'topic-btn p-3 rounded-xl border border-teal-500 bg-teal-50 text-teal-900 font-heading font-semibold text-xs text-left transition-all';
+        const icon = selectedBtn.querySelector('i');
+        if (icon) icon.className = icon.className.replace('text-slate-500', 'text-teal-600');
+      }
+
+      currentProjectData = [...topic.defaultData];
+      selectedDiagram = topic.recommendedDiagram;
+
+      // Update Step 1 Meta
+      document.getElementById('labelVariableName').innerText = topic.title;
+      document.getElementById('labelVariableUnit').innerText = topic.unit;
+      document.getElementById('diagramUnitLabel').innerText = topic.unit;
+      document.getElementById('datasetInputText').value = currentProjectData.join(', ');
+      document.getElementById('diagramAdviceBadge').innerText = topic.advice;
+
+      // Update Diagram Buttons
+      setProjectDiagram(selectedDiagram);
+      calculateAndRenderProject();
+    }
+
+    // Set Diagram Type
+    function setProjectDiagram(type) {
+      selectedDiagram = type;
+      document.querySelectorAll('.diag-sel-btn').forEach(btn => {
+        btn.className = 'diag-sel-btn p-3 rounded-xl border border-slate-200 bg-white text-left text-xs transition-all';
+      });
+
+      const activeBtn = document.getElementById(`btnDiag-${type}`);
+      if (activeBtn) {
+        activeBtn.className = 'diag-sel-btn p-3 rounded-xl border border-teal-500 bg-teal-50 text-left text-xs transition-all';
+      }
+
+      const names = {
+        dot: 'การแสดงผล: แผนภาพจุด (Dot Plot)',
+        stem: 'การแสดงผล: แผนภาพต้น–ใบ (Stem & Leaf)',
+        hist: 'การแสดงผล: ฮิสโทแกรม (Histogram)'
+      };
+      document.getElementById('projectDiagramTitle').innerText = names[type];
+      calculateAndRenderProject();
+    }
+
+    // Apply manual textarea data
+    function applyUserData() {
+      const text = document.getElementById('datasetInputText').value;
+      const parsed = text.split(/[,\s]+/)
+        .map(x => parseFloat(x.trim()))
+        .filter(x => !isNaN(x));
+
+      if (parsed.length >= 5) {
+        currentProjectData = parsed;
+        calculateAndRenderProject();
+      }
+    }
+
+    // Randomize sample data
+    function regenerateRandomData() {
+      const topic = projectTopics[activeTopicKey];
+      const count = Math.floor(Math.random() * 16) + 25; // 25-40 items
+      const newArr = [];
+
+      if (activeTopicKey === 'commute') {
+        for (let i = 0; i < count; i++) {
+          newArr.push(Math.round((Math.random() * 45 + 15) / 5) * 5);
+        }
+      } else if (activeTopicKey === 'lunch') {
+        for (let i = 0; i < count; i++) {
+          newArr.push(Math.round((Math.random() * 40 + 35) / 5) * 5);
+        }
+      } else if (activeTopicKey === 'exam') {
+        for (let i = 0; i < count; i++) {
+          newArr.push(Math.floor(Math.random() * 50 + 45));
+        }
+      } else if (activeTopicKey === 'study') {
+        for (let i = 0; i < count; i++) {
+          newArr.push(Math.floor(Math.random() * 12 + 2));
+        }
+      } else if (activeTopicKey === 'books') {
+        for (let i = 0; i < count; i++) {
+          newArr.push(Math.floor(Math.random() * 7));
+        }
+      }
+
+      currentProjectData = newArr;
+      document.getElementById('datasetInputText').value = currentProjectData.join(', ');
+      calculateAndRenderProject();
+    }
+
+    // Main Compute and Render
+    function calculateAndRenderProject() {
+      const arr = currentProjectData;
+      const n = arr.length;
+      document.getElementById('labelSampleCount').innerText = `${n} คน`;
+
+      if (n === 0) return;
+
+      const sorted = [...arr].sort((a, b) => a - b);
+      const sum = sorted.reduce((a, b) => a + b, 0);
+      const mean = (sum / n).toFixed(1);
+      const min = sorted[0];
+      const max = sorted[n - 1];
+      const range = max - min;
+
+      // Median
+      let median = 0;
+      if (n % 2 === 1) {
+        median = sorted[Math.floor(n / 2)];
+      } else {
+        median = ((sorted[n / 2 - 1] + sorted[n / 2]) / 2).toFixed(1);
+      }
+
+      // Mode
+      const counts = {};
+      sorted.forEach(x => counts[x] = (counts[x] || 0) + 1);
+      let maxC = 0;
+      for (let k in counts) {
+        if (counts[k] > maxC) maxC = counts[k];
+      }
+      let modes = [];
+      if (maxC > 1) {
+        for (let k in counts) {
+          if (counts[k] === maxC) modes.push(k);
+        }
+      }
+      const modeStr = modes.length > 0 ? modes.join(', ') : 'ไม่มี';
+
+      // Update Stats Bar
+      const unit = projectTopics[activeTopicKey].unit;
+      document.getElementById('statMean').innerText = `${mean} ${unit}`;
+      document.getElementById('statMedian').innerText = `${median} ${unit}`;
+      document.getElementById('statMode').innerText = modeStr !== 'ไม่มี' ? `${modeStr} ${unit}` : 'ไม่มี';
+      document.getElementById('statMinMax').innerText = `${min} - ${max} ${unit}`;
+      document.getElementById('statRange').innerText = `${range} ${unit}`;
+
+      // Render Visual Diagram
+      const container = document.getElementById('projectDiagramContainer');
+      if (selectedDiagram === 'dot') {
+        renderDotPlot(container, sorted);
+      } else if (selectedDiagram === 'stem') {
+        renderStemPlot(container, sorted);
+      } else {
+        renderHistogramPlot(container, sorted);
+      }
+
+      // Update Report Preview
+      updateReportPreview(n, mean, median, min, max, range, unit);
+    }
+
+    // 1. Render Dot Plot (SVG)
+    function renderDotPlot(container, sorted) {
+      const width = 800;
+      const height = 240;
+      const min = sorted[0];
+      const max = sorted[sorted.length - 1];
+      const span = max - min;
+      const padX = 60;
+      const axisY = 180;
+      const dotR = 6.5;
+
+      const domMin = min - 1;
+      const domMax = max + 1;
+      const scaleX = (val) => padX + ((val - domMin) / (domMax - domMin)) * (width - 2 * padX);
+
+      let svg = `
+        <svg class="w-full min-w-[580px] h-[240px] select-none block" viewBox="0 0 ${width} ${height}">
+          <line x1="${padX - 20}" y1="${axisY}" x2="${width - padX + 20}" y2="${axisY}" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+      `;
+
+      // Scale Ticks
+      const step = span <= 15 ? 1 : Math.ceil(span / 12);
+      for (let v = domMin; v <= domMax; v += step) {
+        const x = scaleX(v);
+        svg += `
+          <line x1="${x}" y1="${axisY}" x2="${x}" y2="${axisY + 6}" stroke="#64748b" stroke-width="1.5"/>
+          <text x="${x}" y="${axisY + 20}" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="Prompt">${v}</text>
+        `;
+      }
+
+      // Dots Stack
+      const stack = {};
+      sorted.forEach(val => {
+        const c = stack[val] || 0;
+        stack[val] = c + 1;
+        const cx = scaleX(val);
+        const cy = axisY - 10 - (c * 15);
+        svg += `<circle cx="${cx}" cy="${cy}" r="${dotR}" fill="#22c55e" stroke="#ffffff" stroke-width="1" class="custom-pop cursor-pointer hover:fill-emerald-300"><title>ข้อมูล: ${val}</title></circle>`;
+      });
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    // 2. Render Stem and Leaf (HTML Grid)
+    function renderStemPlot(container, sorted) {
+      const map = {};
+      sorted.forEach(num => {
+        const stem = Math.floor(Math.abs(num) / 10);
+        const leaf = Math.abs(num) % 10;
+        if (!map[stem]) map[stem] = [];
+        map[stem].push(leaf);
+      });
+
+      const stems = Object.keys(map).map(Number).sort((a, b) => a - b);
+      if (stems.length === 0) return;
+
+      let minStem = stems[0];
+      let maxStem = stems[stems.length - 1];
+
+      let html = `
+        <div class="w-full max-w-lg mx-auto font-mono text-sm py-2">
+          <div class="grid grid-cols-12 pb-2 mb-2 border-b border-slate-700 font-sans text-xs font-bold text-slate-400">
+            <div class="col-span-3 text-right pr-4 text-emerald-400">ต้น (Stem)</div>
+            <div class="col-span-9 pl-4 text-emerald-400">ใบ (Leaf)</div>
+          </div>
+          <div class="space-y-1.5">
+      `;
+
+      for (let s = minStem; s <= maxStem; s++) {
+        const leaves = map[s] ? map[s].sort((a, b) => a - b) : [];
+        html += `
+          <div class="grid grid-cols-12 items-center hover:bg-slate-800/60 rounded-lg py-1 transition-colors">
+            <div class="col-span-3 text-right pr-4 font-bold text-base text-white border-r-2 border-emerald-500">
+              ${s}
+            </div>
+            <div class="col-span-9 pl-4 flex flex-wrap gap-1.5 items-center">
+        `;
+
+        if (leaves.length === 0) {
+          html += `<span class="text-slate-600 text-xs italic">-</span>`;
+        } else {
+          leaves.forEach(lf => {
+            html += `<span class="inline-flex items-center justify-center w-6 h-6 rounded bg-emerald-950 text-emerald-300 font-bold border border-emerald-500/50 text-xs shadow-xs">${lf}</span>`;
+          });
+        }
+
+        html += `</div></div>`;
+      }
+
+      html += `
+          </div>
+          <div class="mt-3 text-center text-xs text-amber-300 font-sans font-semibold">
+            กุญแจ: ${minStem} | ${map[minStem] ? map[minStem][0] : 0} หมายถึง ${minStem * 10 + (map[minStem] ? map[minStem][0] : 0)} ${projectTopics[activeTopicKey].unit}
+          </div>
+        </div>
+      `;
+      container.innerHTML = html;
+    }
+
+    // 3. Render Histogram (SVG)
+    function renderHistogramPlot(container, sorted) {
+      const width = 800;
+      const height = 240;
+      const min = sorted[0];
+      const max = sorted[sorted.length - 1];
+      const numBins = 6;
+      let binWidth = Math.ceil((max - min + 1) / numBins);
+      if (binWidth === 0) binWidth = 1;
+
+      const bins = [];
+      let cur = Math.floor(min);
+      for (let i = 0; i < numBins; i++) {
+        let hi = cur + binWidth - 1;
+        bins.push({ low: cur, high: hi, count: 0 });
+        cur = hi + 1;
+      }
+
+      sorted.forEach(v => {
+        for (let b of bins) {
+          if (v >= b.low && v <= b.high) {
+            b.count++;
+            break;
+          }
+        }
+      });
+
+      const maxCount = Math.max(...bins.map(b => b.count), 1);
+      const padL = 50;
+      const padR = 30;
+      const padB = 40;
+      const padT = 25;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+      const barW = plotW / bins.length;
+
+      let svg = `
+        <svg class="w-full min-w-[580px] h-[240px] select-none block" viewBox="0 0 ${width} ${height}">
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="${padL}" y1="${padT + plotH}" x2="${width - padR}" y2="${padT + plotH}" stroke="#64748b" stroke-width="1.5"/>
+      `;
+
+      // Y-axis grid
+      for (let s = 0; s <= 4; s++) {
+        const val = Math.round((maxCount / 4) * s);
+        const y = padT + plotH - (val / maxCount) * plotH;
+        svg += `
+          <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#334155" stroke-dasharray="2 2"/>
+          <text x="${padL - 8}" y="${y + 4}" fill="#94a3b8" font-size="10" text-anchor="end">${val}</text>
+        `;
+      }
+
+      // Draw Bars
+      bins.forEach((b, i) => {
+        const x = padL + i * barW;
+        const h = (b.count / maxCount) * plotH;
+        const y = padT + plotH - h;
+
+        svg += `
+          <rect x="${x + 2}" y="${y}" width="${barW - 4}" height="${h}" fill="#10b981" stroke="#ffffff" stroke-width="0.8" class="hover:fill-emerald-400">
+            <title>ช่วง ${b.low}-${b.high}: ${b.count} คน</title>
+          </rect>
+          <text x="${x + barW / 2}" y="${y - 4}" fill="#facc15" font-size="10" font-weight="bold" text-anchor="middle">${b.count > 0 ? b.count : ''}</text>
+          <text x="${x + barW / 2}" y="${padT + plotH + 16}" fill="#94a3b8" font-size="9.5" text-anchor="middle" font-family="Prompt">${b.low}-${b.high}</text>
+        `;
+      });
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    // Update Report Output
+    function updateReportPreview(n, mean, median, min, max, range, unit) {
+      const topic = projectTopics[activeTopicKey];
+      document.getElementById('reportHeaderTitle').innerText = `รายงานสรุปผลการสำรวจ: ${topic.title}`;
+      document.getElementById('reportSec1').innerText = `เพื่อศึกษา${topic.title} (${unit}) ของนักเรียนในโรงเรียน จากกลุ่มตัวอย่างทั้งหมด ${n} คน`;
+      document.getElementById('reportSec2').innerText = `จากการคำนวณพบว่า มีค่าเฉลี่ยเท่ากับ ${mean} ${unit} และมัธยฐานเท่ากับ ${median} ${unit} โดยมีค่าต่ำสุดคือ ${min} ${unit} และค่าสูงสุดคือ ${max} ${unit} คิดเป็นพิสัยการกระจายตัวเท่ากับ ${range} ${unit}`;
+      document.getElementById('reportUserConclusion').value = topic.conclusionSample;
+    }
+
+    function autoFillReport() {
+      const topic = projectTopics[activeTopicKey];
+      document.getElementById('reportUserConclusion').value = topic.conclusionSample;
+    }
+
+    function copyReportText() {
+      const title = document.getElementById('reportHeaderTitle').innerText;
+      const s1 = document.getElementById('reportSec1').innerText;
+      const s2 = document.getElementById('reportSec2').innerText;
+      const s3 = document.getElementById('reportUserConclusion').value;
+
+      const fullText = `${title}\n\n1. วัตถุประสงค์และตัวแปร:\n${s1}\n\n2. ผลการวิเคราะห์ค่าสถิติ:\n${s2}\n\n3. ข้อสรุปและการนำไปใช้:\n${s3}`;
+
+      // Clipboard copy using fallback execCommand
+      const tempInput = document.createElement('textarea');
+      tempInput.value = fullText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      alert('คัดลอกรายงานสรุปผลเรียบร้อยแล้ว!');
+    }
+
+    // Toggle discovery cards
+    function toggleDiscoveryCard(id, el) {
+      const box = document.getElementById(id);
+      if (box.classList.contains('hidden')) {
+        box.classList.remove('hidden');
+        el.classList.add('active', 'border-teal-400');
+      } else {
+        box.classList.add('hidden');
+        el.classList.remove('active', 'border-teal-400');
+      }
+    }
+
+    // Exercise Evaluation System
+    function updateQuizScoreUI() {
+      const total = quizScores.q1 + quizScores.q2 + quizScores.q3 + quizScores.q4 + quizScores.q5;
+      document.getElementById('quizScoreTracker').innerText = `คะแนนที่ได้: ${total} / 5 ข้อ`;
+    }
+
+    function checkEx1(opt, btn) {
+      const fb = document.getElementById('feedbackEx1');
+      const badge = document.getElementById('badgeEx1');
+      document.querySelectorAll('.q1-btn').forEach(b => b.classList.remove('bg-teal-50', 'border-teal-500', 'bg-rose-50', 'border-rose-400'));
+      fb.classList.remove('hidden', 'bg-teal-50', 'text-teal-900', 'border-teal-200', 'bg-rose-50', 'text-rose-900', 'border-rose-200');
+      fb.classList.add('border');
+
+      if (opt === 2) {
+        btn.classList.add('bg-teal-50', 'border-teal-500');
+        badge.innerHTML = '<span class="text-teal-600 font-bold">✓ ถูกต้อง</span>';
+        fb.classList.add('bg-teal-50', 'text-teal-900', 'border-teal-200');
+        fb.innerHTML = '<strong>ถูกต้องสมบูรณ์! 👏</strong> ขั้นแรกของกระบวนการทางสถิติคือการกำหนดคำถาม นิยามตัวแปร และวางแผนกลุ่มตัวอย่างให้เป็นตัวแทนที่ดี เพื่อให้ข้อมูลที่ได้มีความน่าเชื่อถือ';
+        quizScores.q1 = 1;
+      } else {
+        btn.classList.add('bg-rose-50', 'border-rose-400');
+        badge.innerHTML = '<span class="text-rose-600 font-bold">✗ ยังไม่ถูก</span>';
+        fb.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-200');
+        fb.innerHTML = '<strong>ยังไม่ถูกต้องครับ</strong> การเก็บข้อมูลจากเพื่อนสนิทเพียง 5 คน หรือการประมาณการเอาเอง จะทำให้เกิดอคติ (Bias) ต้องเริ่มจากการวางแผนตัวแปรและกลุ่มตัวอย่างก่อน';
+        quizScores.q1 = 0;
+      }
+      updateQuizScoreUI();
+    }
+
+    function checkEx2(opt, btn) {
+      const fb = document.getElementById('feedbackEx2');
+      const badge = document.getElementById('badgeEx2');
+      document.querySelectorAll('.q2-btn').forEach(b => b.classList.remove('bg-teal-50', 'border-teal-500', 'bg-rose-50', 'border-rose-400'));
+      fb.classList.remove('hidden', 'bg-teal-50', 'text-teal-900', 'border-teal-200', 'bg-rose-50', 'text-rose-900', 'border-rose-200');
+      fb.classList.add('border');
+
+      if (opt === 1) {
+        btn.classList.add('bg-teal-50', 'border-teal-500');
+        badge.innerHTML = '<span class="text-teal-600 font-bold">✓ ถูกต้อง</span>';
+        fb.classList.add('bg-teal-50', 'text-teal-900', 'border-teal-200');
+        fb.innerHTML = '<strong>ยอดเยี่ยม! 🌟</strong> เนื่องจากข้อมูลมีขนาดเล็ก (25 คน) และช่วงตัวเลขแคบ (0-6 เล่ม) แผนภาพจุดจะแสดงข้อมูลดิบและความถี่ของแต่ละตัวเลขได้อย่างชัดเจนที่สุด';
+        quizScores.q2 = 1;
+      } else {
+        btn.classList.add('bg-rose-50', 'border-rose-400');
+        badge.innerHTML = '<span class="text-rose-600 font-bold">✗ ยังไม่ถูก</span>';
+        fb.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-200');
+        fb.innerHTML = '<strong>ยังไม่ตรงครับ</strong> ตัวเลข 0 ถึง 6 มีความกว้างน้อยมาก หากใช้ฮิสโทแกรม 10 ชั้น หรือต้น-ใบ จะไม่เหมาะสม แผนภาพจุดเป็นตัวเลือกที่ดีที่สุด';
+        quizScores.q2 = 0;
+      }
+      updateQuizScoreUI();
+    }
+
+    function checkEx3(opt, btn) {
+      const fb = document.getElementById('feedbackEx3');
+      const badge = document.getElementById('badgeEx3');
+      document.querySelectorAll('.q3-btn').forEach(b => b.classList.remove('bg-teal-50', 'border-teal-500', 'bg-rose-50', 'border-rose-400'));
+      fb.classList.remove('hidden', 'bg-teal-50', 'text-teal-900', 'border-teal-200', 'bg-rose-50', 'text-rose-900', 'border-rose-200');
+      fb.classList.add('border');
+
+      if (opt === 2) {
+        btn.classList.add('bg-teal-50', 'border-teal-500');
+        badge.innerHTML = '<span class="text-teal-600 font-bold">✓ ถูกต้อง</span>';
+        fb.classList.add('bg-teal-50', 'text-teal-900', 'border-teal-200');
+        fb.innerHTML = '<strong>วิเคราะห์ได้แม่นยำมาก! 🏆</strong> ข้อมูลชุดนี้มีค่าผิดปกติ (200 บาท) ซึ่งจะดึงค่าเฉลี่ยให้สูงเกินจริง (69.29 บาท) มัธยฐานซึ่งเท่ากับ 50 บาท จึงเป็นตัวแทนที่สะท้อนระดับค่าใช้จ่ายของคนส่วนใหญ่ได้ดีที่สุด';
+        quizScores.q3 = 1;
+      } else {
+        btn.classList.add('bg-rose-50', 'border-rose-400');
+        badge.innerHTML = '<span class="text-rose-600 font-bold">✗ ยังไม่ถูก</span>';
+        fb.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-200');
+        fb.innerHTML = '<strong>ยังไม่ถูกต้องครับ</strong> สังเกตตัวเลข 200 บาทที่โดดเด่นมาก หากใช้ค่าเฉลี่ยจะทำให้เข้าใจผิดว่านักเรียนใช้เงินเกือบ 70 บาท มัธยฐานจึงเหมาะสมที่สุด';
+        quizScores.q3 = 0;
+      }
+      updateQuizScoreUI();
+    }
+
+    function checkEx4(opt, btn) {
+      const fb = document.getElementById('feedbackEx4');
+      const badge = document.getElementById('badgeEx4');
+      document.querySelectorAll('.q4-btn').forEach(b => b.classList.remove('bg-teal-50', 'border-teal-500', 'bg-rose-50', 'border-rose-400'));
+      fb.classList.remove('hidden', 'bg-teal-50', 'text-teal-900', 'border-teal-200', 'bg-rose-50', 'text-rose-900', 'border-rose-200');
+      fb.classList.add('border');
+
+      if (opt === 2) {
+        btn.classList.add('bg-teal-50', 'border-teal-500');
+        badge.innerHTML = '<span class="text-teal-600 font-bold">✓ ถูกต้อง</span>';
+        fb.classList.add('bg-teal-50', 'text-teal-900', 'border-teal-200');
+        fb.innerHTML = '<strong>ถูกต้องชัดเจน! 🌟</strong> ข้อ ข ระบุขนาดกลุ่มตัวอย่าง (40 คน) อ้างอิงสถิติมัธยฐาน (25 นาที) และมีการระบุสัดส่วนร้อยละรองรับ เป็นข้อสรุปเชิงสถิติที่น่าเชื่อถือและเป็นกลาง';
+        quizScores.q4 = 1;
+      } else {
+        btn.classList.add('bg-rose-50', 'border-rose-400');
+        badge.innerHTML = '<span class="text-rose-600 font-bold">✗ ยังไม่ถูก</span>';
+        fb.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-200');
+        fb.innerHTML = '<strong>ยังไม่ถูกครับ</strong> ข้อสรุปทางสถิติที่ดีต้องไม่ด่วนสรุปเกินจริง (Over-generalization) เช่น การอ้างว่า "ทุกคน" และต้องมีตัวเลขสถิติสนับสนุน';
+        quizScores.q4 = 0;
+      }
+      updateQuizScoreUI();
+    }
+
+    function checkEx5(opt, btn) {
+      const fb = document.getElementById('feedbackEx5');
+      const badge = document.getElementById('badgeEx5');
+      document.querySelectorAll('.q5-btn').forEach(b => b.classList.remove('bg-teal-500/20', 'border-teal-400', 'bg-rose-500/20', 'border-rose-400'));
+      fb.classList.remove('hidden');
+
+      if (opt === 1) {
+        btn.classList.add('bg-teal-500/20', 'border-teal-400');
+        badge.innerHTML = '<span class="text-teal-300 font-bold">✓ ถูกต้อง</span>';
+        fb.className = 'mt-4 p-3 rounded-xl text-xs sm:text-sm bg-teal-500/20 text-teal-200 border border-teal-400/50';
+        fb.innerHTML = '<strong>ตอบได้ยอดเยี่ยมมาก! 🏆</strong> นี่คือหัวใจของการประยุกต์ใช้สถิติในชีวิตจริง คือการนำตัวเลขเชิงประจักษ์ (มัธยฐาน 2 ชั่วโมง และพิสัย 4 ชั่วโมง) ไปสู่ข้อเสนอแนะเชิงนโยบายที่สร้างสรรค์และเป็นประโยชน์ต่อโรงเรียน';
+        quizScores.q5 = 1;
+      } else {
+        btn.classList.add('bg-rose-500/20', 'border-rose-400');
+        badge.innerHTML = '<span class="text-rose-300 font-bold">✗ ยังไม่ถูก</span>';
+        fb.className = 'mt-4 p-3 rounded-xl text-xs sm:text-sm bg-rose-500/20 text-rose-200 border border-rose-400/50';
+        fb.innerHTML = '<strong>ยังไม่ตรงตามหลักการครับ</strong> การนำสถิติไปใช้ประโยชน์ต้องสมเหตุสมผลและสอดคล้องกับความเป็นจริงของระบบโรงเรียน';
+        quizScores.q5 = 0;
+      }
+      updateQuizScoreUI();
+    }
+  </script>
+</body>
+</html>

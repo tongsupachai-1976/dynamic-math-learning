@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เรื่องที่ 2 ความเท่ากันทุกประการของรูปสามเหลี่ยม</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Sarabun & Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- KaTeX for crisp mathematical formulas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" 
+          onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}]});"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+    .custom-shadow {
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    }
+    #simSvg {
+      touch-action: none;
+      user-select: none;
+    }
+    .vertex-handle {
+      cursor: grab;
+      transition: r 0.15s ease, filter 0.15s ease;
+    }
+    .vertex-handle:hover {
+      r: 10;
+      filter: drop-shadow(0 0 6px rgba(79, 70, 229, 0.8));
+    }
+    .vertex-handle:active {
+      cursor: grabbing;
+      r: 11;
+    }
+    @keyframes glowSuccess {
+      0%, 100% { filter: drop-shadow(0 0 5px rgba(16, 185, 129, 0.7)); }
+      50% { filter: drop-shadow(0 0 15px rgba(16, 185, 129, 1)); }
+    }
+    .glow-congruent {
+      animation: glowSuccess 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Main Container: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 (Max 1,152px) -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10">
+
+    <!-- Header Banner -->
+    <header class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-teal-700 via-emerald-600 to-indigo-700 p-6 sm:p-10 text-white shadow-xl shadow-emerald-900/10">
+      <div class="relative z-10">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/20 text-emerald-50 backdrop-blur-md mb-3 border border-white/20">
+          <i class="fa-solid fa-draw-polygon"></i> สาระคณิตศาสตร์พื้นฐาน ม.2
+        </span>
+        <h1 class="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight mb-3">
+          เรื่องที่ 2: ความเท่ากันทุกประการของรูปสามเหลี่ยม
+        </h1>
+        <p class="text-emerald-100 text-sm sm:text-lg max-w-3xl font-light leading-relaxed">
+          เจาะลึก 6 องค์ประกอบหลัก (ด้าน 3 ด้าน และมุม 3 มุม) การจับคู่ด้านคู่สมนัย มุมคู่สมนัย และเหตุผลสำคัญที่ลำดับจุดยอดกำหนดความถูกต้องทางคณิตศาสตร์
+        </p>
+      </div>
+      <div class="absolute -right-10 -bottom-10 opacity-15 pointer-events-none text-9xl">
+        <i class="fa-solid fa-play"></i>
+      </div>
+    </header>
+
+    <!-- SECTION 1: วัตถุประสงค์การเรียนรู้ -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 custom-shadow">
+      <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 text-lg">
+          <i class="fa-solid fa-bullseye"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">1. วัตถุประสงค์การเรียนรู้</h2>
+          <p class="text-xs sm:text-sm text-slate-500">ทักษะและผลการเรียนรู้ที่นักเรียนจะได้รับหลังศึกษาบทเรียนนี้</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-100 hover:border-emerald-200 hover:bg-emerald-50/30 transition">
+          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center mb-3">1</div>
+          <h3 class="font-semibold text-slate-900 mb-1">อธิบายความหมาย</h3>
+          <p class="text-sm text-slate-600">อธิบายความหมายของรูปสามเหลี่ยมสองรูปที่เท่ากันทุกประการได้อย่างลึกซึ้งและถูกต้อง</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-100 hover:border-indigo-200 hover:bg-indigo-50/30 transition">
+          <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center mb-3">2</div>
+          <h3 class="font-semibold text-slate-900 mb-1">ระบุด้านและมุมคู่สมนัย</h3>
+          <p class="text-sm text-slate-600">จับคู่ด้านที่สมนัยกันและมุมที่สมนัยกันของรูปสามเหลี่ยมทั้งสองรูปได้อย่างแม่นยำ</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-100 hover:border-sky-200 hover:bg-sky-50/30 transition">
+          <div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 font-bold flex items-center justify-center mb-3">3</div>
+          <h3 class="font-semibold text-slate-900 mb-1">วิเคราะห์ข้อมูลด้านและมุม</h3>
+          <p class="text-sm text-slate-600">วิเคราะห์ขนาดของมุมและความยาวของด้านทั้ง 6 องค์ประกอบของรูปสามเหลี่ยมได้</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-100 hover:border-amber-200 hover:bg-amber-50/30 transition">
+          <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 font-bold flex items-center justify-center mb-3">4</div>
+          <h3 class="font-semibold text-slate-900 mb-1">อธิบายความสัมพันธ์และเขียนสัญลักษณ์</h3>
+          <p class="text-sm text-slate-600">อธิบายความสัมพันธ์และเขียนสัญลักษณ์ \(\cong\) เรียงลำดับจุดยอดตรงกันตามหลักเกณฑ์</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: เนื้อหาหลัก -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 custom-shadow space-y-8">
+      <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+        <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-lg">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">2. เนื้อหาหลัก (Core Concepts)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">บทนิยาม องค์ประกอบทั้ง 6 และกฎเหล็กของลำดับจุดยอด</p>
+        </div>
+      </div>
+
+      <!-- ข้อความนิยาม 2 ส่วน -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-50/70 to-white border border-emerald-100">
+          <div class="flex items-center gap-2 text-emerald-800 font-semibold mb-2">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>ความหมายของรูปสามเหลี่ยมที่เท่ากันทุกประการ</span>
+          </div>
+          <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+            รูปสามเหลี่ยมสองรูปจะ <strong class="text-emerald-900">เท่ากันทุกประการ</strong> ก็ต่อเมื่อ 
+            <span class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-medium">สามารถยกรูปหนึ่งไปทับอีกรูปหนึ่งได้สนิทพอดี</span> 
+            ซึ่งหมายความว่า ด้านทั้งสามด้านมีความยาวเท่ากันเป็นคู่ๆ และมุมทั้งสามมุมมีขนาดเท่ากันเป็นคู่ๆ รวมเป็น <strong class="text-slate-900">6 องค์ประกอบที่สมนัยกัน</strong>
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-gradient-to-br from-indigo-50/70 to-white border border-indigo-100">
+          <div class="flex items-center gap-2 text-indigo-800 font-semibold mb-2">
+            <i class="fa-solid fa-shapes"></i>
+            <span>องค์ประกอบทั้ง 6 ของรูปสามเหลี่ยม</span>
+          </div>
+          <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+            รูปสามเหลี่ยมแต่ละรูปประกอบด้วย <strong>ด้าน 3 ด้าน</strong> และ <strong>มุมภายใน 3 มุม</strong> เมื่อรูปสามเหลี่ยมสองรูปเท่ากันทุกประการ เราจะจับคู่แบบ 1 ต่อ 1 ได้แก่:
+          </p>
+          <ul class="text-xs sm:text-sm text-slate-600 mt-2 space-y-1">
+            <li class="flex items-center gap-2"><i class="fa-solid fa-minus text-indigo-500"></i> ด้านคู่ที่สมนัยกันมีความยาวเท่ากัน 3 คู่</li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-chevron-right text-emerald-500"></i> มุมคู่ที่สมนัยกันมีขนาดเท่ากัน 3 คู่</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- สัญลักษณ์ ความสัมพันธ์ 6 คู่สมนัย -->
+      <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200">
+        <div class="text-center py-4 bg-white rounded-xl border border-slate-200/80 mb-6 shadow-sm">
+          <span class="text-xs uppercase tracking-wider text-slate-500 font-medium">เมื่อกำหนดให้รูปสามเหลี่ยมเท่ากันทุกประการ</span>
+          <div class="text-2xl sm:text-3xl text-emerald-700 font-bold tracking-wide mt-1">
+            \[ \triangle ABC \cong \triangle DEF \]
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 mt-2">
+            จะเกิดผลลัพธ์ของความสัมพันธ์ด้านและมุมที่สมนัยกันทันที 6 ประการ ดังนี้:
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- ด้านสมนัย 3 คู่ -->
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">ด้านคู่ที่สมนัยกัน (ยาวเท่ากัน)</span>
+              <span class="text-xs bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-mono">3 ด้าน</span>
+            </div>
+            <div class="space-y-2 text-sm">
+              <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <span class="font-medium text-slate-700">ด้านที่ 1:</span>
+                <span class="font-bold text-indigo-700 font-mono text-base">\(AB = DE\)</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <span class="font-medium text-slate-700">ด้านที่ 2:</span>
+                <span class="font-bold text-indigo-700 font-mono text-base">\(BC = EF\)</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <span class="font-medium text-slate-700">ด้านที่ 3:</span>
+                <span class="font-bold text-indigo-700 font-mono text-base">\(AC = DF\)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- มุมสมนัย 3 คู่ -->
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">มุมคู่ที่สมนัยกัน (ขนาดเท่ากัน)</span>
+              <span class="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-mono">3 มุม</span>
+            </div>
+            <div class="space-y-2 text-sm">
+              <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <span class="font-medium text-slate-700">มุมที่ 1:</span>
+                <span class="font-bold text-emerald-700 font-mono text-base">\(\angle A = \angle D\)</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <span class="font-medium text-slate-700">มุมที่ 2:</span>
+                <span class="font-bold text-emerald-700 font-mono text-base">\(\angle B = \angle E\)</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <span class="font-medium text-slate-700">มุมที่ 3:</span>
+                <span class="font-bold text-emerald-700 font-mono text-base">\(\angle C = \angle F\)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Highlight Warning: Order of Vertices -->
+        <div class="mt-6 p-4 sm:p-5 rounded-2xl bg-amber-50 border border-amber-200">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-amber-200 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="space-y-1.5">
+              <h4 class="font-bold text-amber-900 text-sm sm:text-base">กฎเหล็กสำคัญ: ลำดับของจุดยอดบอกคู่สมนัยเสมอ!</h4>
+              <p class="text-xs sm:text-sm text-amber-800 leading-relaxed">
+                การเขียนสัญลักษณ์แสดงความเท่ากันทุกประการ <strong>ลำดับของตัวอักษรไม่ใช่เรื่องบังเอิญ</strong> ตัวอักษรตัวที่ 1 ต้องสมนัยกับตัวที่ 1, ตัวที่ 2 สมนัยกับตัวที่ 2 และตัวที่ 3 สมนัยกับตัวที่ 3
+              </p>
+              <div class="mt-2 text-xs sm:text-sm bg-white/80 p-3 rounded-xl border border-amber-200/80 text-slate-800 flex flex-wrap items-center gap-x-6 gap-y-2">
+                <div>
+                  <span class="text-emerald-700 font-bold"><i class="fa-solid fa-check"></i> ถูกต้อง:</span> \(\triangle ABC \cong \triangle DEF\) (แปลว่า \(A \leftrightarrow D, B \leftrightarrow E, C \leftrightarrow F\))
+                </div>
+                <div>
+                  <span class="text-red-600 font-bold"><i class="fa-solid fa-xmark"></i> ผิดหลักการ:</span> \(\triangle ABC \cong \triangle DFE\) (เพราะแปลว่า \(B\) ต้องไปเท่ากับ \(F\) ซึ่งไม่ตรงกับรูปจริง)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: แบบจำลองโต้ตอบ (Interactive Triangle Congruence Simulator) -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 custom-shadow space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 text-lg">
+            <i class="fa-solid fa-compass-drafting"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">3. แบบจำลองโต้ตอบ (Interactive Triangle Sandbox)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ลากจุดยอด A, B, C เพื่อเปลี่ยนรูปทรง และควบคุมรูปสามเหลี่ยม DEF ให้ทับกันสนิท</p>
+          </div>
+        </div>
+
+        <!-- Mode Buttons -->
+        <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200 self-start sm:self-auto text-xs sm:text-sm">
+          <button id="modeCongruentBtn" onclick="setTriangleMode('congruent')" class="px-3 py-1.5 rounded-lg font-medium transition bg-white text-emerald-700 shadow-sm">
+            โหมดเท่ากันทุกประการ (1:1)
+          </button>
+          <button id="modeFreeformBtn" onclick="setTriangleMode('freeform')" class="px-3 py-1.5 rounded-lg font-medium text-slate-600 transition hover:text-slate-900">
+            โหมดอิสระ (ไม่เท่ากัน)
+          </button>
+        </div>
+      </div>
+
+      <!-- Simulator Layout Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Controls Column (4 cols) -->
+        <div class="lg:col-span-4 flex flex-col gap-4">
+          <!-- Transform Controls -->
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                <i class="fa-solid fa-arrows-rotate mr-1 text-emerald-600"></i> ควบคุมรูป \(\triangle DEF\)
+              </h4>
+              <span id="rotationDisplay" class="text-xs font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">0°</span>
+            </div>
+
+            <!-- Rotation Slider -->
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">หมุนรอบจุดศูนย์กลางรูป (Rotation):</label>
+              <input type="range" id="triangleRotateSlider" min="0" max="360" value="0" step="5"
+                     class="w-full accent-emerald-600 cursor-pointer h-2 bg-slate-200 rounded-lg"
+                     oninput="onRotateInput(this.value)">
+              <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                <span>0°</span>
+                <span>90°</span>
+                <span>180°</span>
+                <span>270°</span>
+                <span>360°</span>
+              </div>
+            </div>
+
+            <!-- Flip / Reflection -->
+            <div>
+              <span class="block text-xs font-medium text-slate-600 mb-1.5">การสะท้อน (Flip / Reflection):</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="toggleFlipHorizontal()" id="btnFlipH" class="py-2 px-3 text-xs font-medium rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-arrows-left-right text-emerald-600"></i> พลิกแนวนอน
+                </button>
+                <button onclick="toggleFlipVertical()" id="btnFlipV" class="py-2 px-3 text-xs font-medium rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-arrows-up-down text-emerald-600"></i> พลิกแนวตั้ง
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Action Buttons -->
+            <div class="pt-2 border-t border-slate-200 space-y-2">
+              <button onclick="animateOverlapTest()" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-medium text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-layer-group"></i> ทดสอบการทับกันสนิท (Overlap Test)
+              </button>
+              <button onclick="resetSimulator()" class="w-full py-2 px-4 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl font-medium text-xs transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-rotate-left"></i> รีเซ็ตตำแหน่งและมุม
+              </button>
+            </div>
+          </div>
+
+          <!-- Display Toggles -->
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+            <span class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+              <i class="fa-solid fa-sliders mr-1 text-emerald-600"></i> ตัวเลือกแสดงรายละเอียด
+            </span>
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input type="checkbox" id="chkShowSideLengths" checked onchange="drawTriangles()" class="rounded text-emerald-600 focus:ring-emerald-500">
+              <span>แสดงตัวเลขความยาวด้าน (หน่วย ซม.)</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input type="checkbox" id="chkShowAngleDegrees" checked onchange="drawTriangles()" class="rounded text-emerald-600 focus:ring-emerald-500">
+              <span>แสดงขนาดมุมภายใน (&deg;)</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input type="checkbox" id="chkHighlightColors" checked onchange="drawTriangles()" class="rounded text-emerald-600 focus:ring-emerald-500">
+              <span>ใช้สีแยกคู่สมนัย 3 สี (น้ำเงิน, ส้ม, ชมพู)</span>
+            </label>
+          </div>
+
+          <!-- Tips Banner -->
+          <div class="p-3 bg-indigo-50/70 border border-indigo-100 rounded-xl text-xs text-indigo-900 leading-relaxed">
+            <i class="fa-solid fa-lightbulb text-indigo-600 mr-1"></i>
+            <strong>คำแนะนำ:</strong> สามารถ <strong>ลากจุดยอดสีน้ำเงิน A, B, C</strong> ได้อย่างอิสระเพื่อสร้างรูปสามเหลี่ยมแบบใดก็ได้! และสามารถ <strong>ลากที่ตัวรูปสีส้ม DEF</strong> เพื่อเลื่อนขนานได้โดยตรง
+          </div>
+        </div>
+
+        <!-- Canvas/SVG Arena (8 cols) -->
+        <div class="lg:col-span-8 flex flex-col">
+          
+          <!-- Status Banner -->
+          <div id="simStatusBanner" class="p-3.5 mb-3 rounded-xl border transition-all duration-300 flex items-center justify-between text-xs sm:text-sm bg-slate-100 border-slate-200 text-slate-700">
+            <div class="flex items-center gap-2">
+              <span id="simStatusIcon"><i class="fa-solid fa-arrows-up-down-left-right text-emerald-600"></i></span>
+              <span id="simStatusText" class="font-medium">ลากจุด A, B, C เพื่อดัดรูปทรง หรือเลื่อน \(\triangle DEF\) มาทับ \(\triangle ABC\)</span>
+            </div>
+            <span id="simMatchIndicator" class="text-[11px] font-mono bg-white px-2 py-0.5 rounded border border-slate-200">
+              ยังไม่ทับกัน
+            </span>
+          </div>
+
+          <!-- Interactive SVG Screen -->
+          <div class="relative w-full aspect-[4/3] bg-white rounded-2xl border border-slate-200 shadow-inner overflow-hidden flex items-center justify-center">
+            
+            <!-- Grid Background Overlay -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-20" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <pattern id="triSmallGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#94a3b8" stroke-width="0.5"/>
+                </pattern>
+                <pattern id="triBigGrid" width="100" height="100" patternUnits="userSpaceOnUse">
+                  <rect width="100" height="100" fill="url(#triSmallGrid)"/>
+                  <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#64748b" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#triBigGrid)" />
+            </svg>
+
+            <!-- Main Interactive SVG -->
+            <svg id="simSvg" viewBox="0 0 800 550" class="w-full h-full">
+              <!-- Triangle ABC (Fixed Anchor / Modifiable via dragging vertices) -->
+              <g id="groupTriangleABC"></g>
+
+              <!-- Triangle DEF (Transformable / Draggable body) -->
+              <g id="groupTriangleDEF"></g>
+
+              <!-- Drag Handles Layer for ABC -->
+              <g id="groupHandles"></g>
+            </svg>
+
+            <!-- Floating Legend -->
+            <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-md px-3 py-2 rounded-xl border border-slate-200 text-[11px] space-y-1 shadow-sm pointer-events-none">
+              <div class="flex items-center gap-2">
+                <span class="w-3.5 h-3.5 rounded bg-indigo-500/20 border-2 border-indigo-600 inline-block"></span>
+                <span class="text-slate-700 font-medium">\(\triangle ABC\) (รูปต้นแบบ - ดึงจุดยอดได้)</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-3.5 h-3.5 rounded bg-amber-500/25 border-2 border-amber-600 border-dashed inline-block"></span>
+                <span class="text-slate-700 font-medium">\(\triangle DEF\) (รูปเลื่อน/หมุน/สะท้อน - ลากที่รูปได้)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-Time Metrics & Matching Table -->
+          <div class="mt-4 p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                การวิเคราะห์ข้อมูลความยาวด้านและขนาดมุมคู่สมนัยแบบเรียลไทม์
+              </h4>
+              <span id="congruenceFormulaTag" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                \[ \triangle ABC \cong \triangle DEF \]
+              </span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left text-slate-600">
+                <thead class="bg-slate-200/80 text-slate-800 uppercase font-semibold">
+                  <tr>
+                    <th class="px-3 py-2 rounded-l-lg">คู่สมนัย</th>
+                    <th class="px-3 py-2">ความยาวด้านของ \(\triangle ABC\)</th>
+                    <th class="px-3 py-2">ความยาวด้านของ \(\triangle DEF\)</th>
+                    <th class="px-3 py-2">ขนาดมุมของ \(\triangle ABC\)</th>
+                    <th class="px-3 py-2 rounded-r-lg">ขนาดมุมของ \(\triangle DEF\)</th>
+                  </tr>
+                </thead>
+                <tbody id="metricsTableBody" class="divide-y divide-slate-200">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: คำถามนำเพื่อค้นพบ (Guided Discovery Questions) -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 custom-shadow space-y-6">
+      <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+        <div class="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600 text-lg">
+          <i class="fa-solid fa-lightbulb"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">4. คำถามนำเพื่อค้นพบ (Guided Discovery)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">คลิกที่คำถามเพื่อท้าทายความคิดและเปิดดูคำอธิบายทางเรขาคณิต</p>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Question 1 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden transition-all">
+          <button onclick="toggleAccordion('disc1')" class="w-full p-4 sm:p-5 text-left font-semibold text-slate-900 bg-slate-50/80 hover:bg-slate-100 flex items-center justify-between transition">
+            <span class="flex items-center gap-3 text-sm sm:text-base">
+              <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 text-xs flex items-center justify-center font-bold">1</span>
+              หากรูปสามเหลี่ยมสองรูปมีด้านยาวเท่ากันเพียงหนึ่งคู่ สามารถสรุปว่าเท่ากันทุกประการได้หรือไม่?
+            </span>
+            <i id="discIcon1" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="disc1" class="hidden p-5 bg-white border-t border-slate-100 text-sm text-slate-700 leading-relaxed">
+            <div class="p-3 bg-red-50 text-red-900 rounded-lg border border-red-100 font-semibold mb-2">
+              <i class="fa-solid fa-xmark text-red-600 mr-1.5"></i> คำตอบ: ไม่สามารถสรุปได้เด็ดขาด
+            </div>
+            <p>
+              <strong>คำอธิบาย:</strong> รูปสามเหลี่ยมมีองค์ประกอบทั้งหมด 6 ส่วน (ด้าน 3 ด้าน และมุม 3 มุม) การที่มีด้านเท่ากันเพียงคู่เดียว (เช่น \(AB = DE = 5\) ซม.) อีก 2 ด้านที่เหลือและมุมทั้ง 3 มุมอาจมีขนาดต่างกันอย่างสิ้นเชิง เช่น รูปหนึ่งอาจเป็นสามเหลี่ยมมุมฉากขนาดยักษ์ ขณะที่อีกรูปเป็นสามเหลี่ยมด้านเท่าขนาดเล็ก ทั้งสองรูปจึงไม่สามารถนำไปทับกันสนิทได้
+            </p>
+          </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden transition-all">
+          <button onclick="toggleAccordion('disc2')" class="w-full p-4 sm:p-5 text-left font-semibold text-slate-900 bg-slate-50/80 hover:bg-slate-100 flex items-center justify-between transition">
+            <span class="flex items-center gap-3 text-sm sm:text-base">
+              <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 text-xs flex items-center justify-center font-bold">2</span>
+              หากมีมุมเท่ากันครบทั้งสามคู่ (ม-ม-ม / AAA) จะสรุปได้หรือไม่ว่ารูปสามเหลี่ยมเท่ากันทุกประการ?
+            </span>
+            <i id="discIcon2" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="disc2" class="hidden p-5 bg-white border-t border-slate-100 text-sm text-slate-700 leading-relaxed space-y-2">
+            <div class="p-3 bg-amber-50 text-amber-900 rounded-lg border border-amber-200 font-semibold mb-2">
+              <i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1.5"></i> คำตอบ: สรุปไม่ได้! (เป็นเพียงรูปคล้ายกัน แต่ไม่เท่ากันทุกประการเสมอไป)
+            </div>
+            <p>
+              <strong>คำอธิบาย:</strong> การมีมุมเท่ากันทั้ง 3 มุมการันตีเฉพาะ <strong>"รูปร่างที่เหมือนกัน (Same Shape)"</strong> แต่ไม่ได้การันตี <strong>"ขนาดที่เท่ากัน (Same Size)"</strong>
+            </p>
+            <p class="text-xs bg-slate-50 p-3 rounded-lg border border-slate-200">
+              <strong>ตัวอย่างคลาสสิก:</strong> รูปสามเหลี่ยมด้านเท่าขนาดเล็ก (ความยาวด้านละ 2 ซม.) กับรูปสามเหลี่ยมด้านเท่าขนาดใหญ่ (ความยาวด้านละ 10 ซม.) ทั้งสองรูปมีมุมภายในเท่ากับ \(60^\circ, 60^\circ, 60^\circ\) เท่ากันทุกมุม แต่ขนาดต่างกันถึง 5 เท่า จึงนำไปวางทับกันไม่สนิทอย่างแน่นอน
+            </p>
+          </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden transition-all">
+          <button onclick="toggleAccordion('disc3')" class="w-full p-4 sm:p-5 text-left font-semibold text-slate-900 bg-slate-50/80 hover:bg-slate-100 flex items-center justify-between transition">
+            <span class="flex items-center gap-3 text-sm sm:text-base">
+              <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 text-xs flex items-center justify-center font-bold">3</span>
+              การจับคู่จุดยอดผิดลำดับ ส่งผลเสียต่อการเขียนความสัมพันธ์ทางคณิตศาสตร์อย่างไร?
+            </span>
+            <i id="discIcon3" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="disc3" class="hidden p-5 bg-white border-t border-slate-100 text-sm text-slate-700 leading-relaxed space-y-2">
+            <div class="p-3 bg-red-50 text-red-900 rounded-lg border border-red-100 font-semibold mb-2">
+              <i class="fa-solid fa-triangle-exclamation text-red-600 mr-1.5"></i> ข้อสรุป: ทำให้เกิดสมการความสัมพันธ์ของด้านและมุมที่เป็นเท็จ (ข้อมูลผิดพลาดทั้งหมด)
+            </div>
+            <p>
+              ตามหลักสากลของเรขาคณิต การเขียน \(\triangle ABC \cong \triangle XYZ\) จะเป็นตัวกำหนดอัตโนมัติว่า:
+            </p>
+            <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-600">
+              <li>ด้าน \(AB = XY, BC = YZ, CA = ZX\)</li>
+              <li>มุม \(\angle A = \angle X, \angle B = \angle Y, \angle C = \angle Z\)</li>
+            </ul>
+            <p>
+              หากเราเขียนสลับเป็น \(\triangle ABC \cong \triangle ZYX\) จะแปลว่า \(AB = ZY\) และ \(\angle A = \angle Z\) ทันที ซึ่งหากรูปจริงด้านนั้นไม่ได้เท่ากัน การคำนวณและการพิสูจน์ในขั้นต่อไปจะพังทลายลงทั้งหมด
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: แบบฝึกหัดสำหรับนักเรียน (Student Practice & Assessment) -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 custom-shadow space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 text-lg">
+            <i class="fa-solid fa-pen-ruler"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">5. แบบฝึกหัดสำหรับนักเรียน</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ทดสอบความเข้าใจ 4 ข้อ พร้อมระบบประเมินคะแนนและเฉลยละเอียด</p>
+          </div>
+        </div>
+
+        <div id="quizScoreBadge" class="hidden px-4 py-2 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-sm font-semibold">
+          คะแนนรวม: <span id="quizScoreNumber" class="text-lg font-bold text-emerald-600">0</span> / 4 คะแนน
+        </div>
+      </div>
+
+      <form id="triangleQuizForm" onsubmit="event.preventDefault(); evaluateQuiz();" class="space-y-6">
+        
+        <!-- ข้อ 1 -->
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">
+              ข้อ 1. กำหนดให้ \(\triangle MNP \cong \triangle RST\) ข้อใดระบุคู่ด้านและคู่มุมที่สมนัยกันได้ <strong>ถูกต้องทั้งหมด</strong>?
+            </h3>
+            <span class="text-xs font-bold text-slate-400 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="space-y-2 text-sm text-slate-700 pt-1">
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="radio" name="q1" value="A" class="text-emerald-600 focus:ring-emerald-500">
+              <span>ก. \(MN = ST\) และ \(\angle M = \angle T\)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="radio" name="q1" value="B" class="text-emerald-600 focus:ring-emerald-500">
+              <span>ข. \(NP = ST\) และ \(\angle N = \angle S\)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="radio" name="q1" value="C" class="text-emerald-600 focus:ring-emerald-500">
+              <span>ค. \(MP = RT\) และ \(\angle P = \angle T\)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="radio" name="q1" value="D" class="text-emerald-600 focus:ring-emerald-500">
+              <span>ง. \(MN = RS\) และ \(\angle P = \angle R\)</span>
+            </label>
+          </div>
+          <div id="q1_fb" class="hidden text-xs sm:text-sm p-3 rounded-lg mt-2"></div>
+        </div>
+
+        <!-- ข้อ 2 -->
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">
+              ข้อ 2. รูปสามเหลี่ยมสองรูปเท่ากันทุกประการ โดยมีจุดคู่สมนัยคือ \(A \leftrightarrow Z\), \(B \leftrightarrow Y\), และ \(C \leftrightarrow X\) ข้อใดเขียนสัญลักษณ์แสดงความเท่ากันทุกประการได้ถูกต้อง?
+            </h3>
+            <span class="text-xs font-bold text-slate-400 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="space-y-2 text-sm text-slate-700 pt-1">
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="radio" name="q2" value="A" class="text-emerald-600 focus:ring-emerald-500">
+              <span>ก. \(\triangle ABC \cong \triangle XYZ\)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="radio" name="q2" value="B" class="text-emerald-600 focus:ring-emerald-500">
+              <span>ข. \(\triangle ABC \cong \triangle ZYX\)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="radio" name="q2" value="C" class="text-emerald-600 focus:ring-emerald-500">
+              <span>ค. \(\triangle BAC \cong \triangle ZYX\)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="radio" name="q2" value="D" class="text-emerald-600 focus:ring-emerald-500">
+              <span>ง. \(\triangle CAB \cong \triangle YZX\)</span>
+            </label>
+          </div>
+          <div id="q2_fb" class="hidden text-xs sm:text-sm p-3 rounded-lg mt-2"></div>
+        </div>
+
+        <!-- ข้อ 3 -->
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">
+              ข้อ 3. กำหนดให้ \(\triangle ABC \cong \triangle DEF\) โดย \(AB = 7\) ซม., \(BC = 9\) ซม., \(\angle B = 65^\circ\) และ \(\angle C = 45^\circ\) ข้อความใดต่อไปนี้เป็นจริง?
+            </h3>
+            <span class="text-xs font-bold text-slate-400 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="space-y-2 text-sm text-slate-700 pt-1">
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="radio" name="q3" value="A" class="text-emerald-600 focus:ring-emerald-500">
+              <span>ก. \(EF = 9\) ซม. และ \(\angle E = 65^\circ\)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="radio" name="q3" value="B" class="text-emerald-600 focus:ring-emerald-500">
+              <span>ข. \(DE = 9\) ซม. และ \(\angle D = 65^\circ\)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="radio" name="q3" value="C" class="text-emerald-600 focus:ring-emerald-500">
+              <span>ค. \(DF = 7\) ซม. และ \(\angle F = 70^\circ\)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="radio" name="q3" value="D" class="text-emerald-600 focus:ring-emerald-500">
+              <span>ง. \(EF = 7\) ซม. และ \(\angle D = 45^\circ\)</span>
+            </label>
+          </div>
+          <div id="q3_fb" class="hidden text-xs sm:text-sm p-3 rounded-lg mt-2"></div>
+        </div>
+
+        <!-- ข้อ 4 -->
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">
+              ข้อ 4. นักเรียนบันทึกว่า \(\triangle GHK \cong \triangle PQR\) แต่เมื่อครูมาตรวจสอบ พบว่าแท้จริงแล้วจุด \(G \leftrightarrow Q\), \(H \leftrightarrow P\), และ \(K \leftrightarrow R\) ข้อความใดแสดงข้อผิดพลาดจากการเขียนของนักเรียนคนนี้?
+            </h3>
+            <span class="text-xs font-bold text-slate-400 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="space-y-2 text-sm text-slate-700 pt-1">
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="radio" name="q4" value="A" class="text-emerald-600 focus:ring-emerald-500">
+              <span>ก. เขียนถูกแล้ว ไม่มีความผิดพลาดใดๆ เพราะสามเหลี่ยมเป็นรูปเดียวกัน</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="radio" name="q4" value="B" class="text-emerald-600 focus:ring-emerald-500">
+              <span>ข. ผิดพลาด เพราะข้อความเดิมจะสื่อว่า \(GH = PQ\) ทั้งที่ด้านที่เท่ากันจริงๆ คือ \(GH = QP\) และมุม \(\angle G\) ไปเท่ากับ \(\angle P\) ทั้งที่ควรเท่ากับ \(\angle Q\)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="radio" name="q4" value="C" class="text-emerald-600 focus:ring-emerald-500">
+              <span>ค. ผิดพลาด เพราะชื่อรูปสามเหลี่ยมต้องเรียงตามตัวอักษรภาษาอังกฤษ \(G, H, K\) คู่กับ \(P, Q, R\) เสมอไม่ว่าจะหมุนแบบใด</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50/40 cursor-pointer transition">
+              <input type="radio" name="q4" value="D" class="text-emerald-600 focus:ring-emerald-500">
+              <span>ง. ผิดพลาด เพราะไม่สามารถนำรูปสามเหลี่ยมสองรูปนี้มาเขียนเครื่องหมายเท่ากันทุกประการได้</span>
+            </label>
+          </div>
+          <div id="q4_fb" class="hidden text-xs sm:text-sm p-3 rounded-lg mt-2"></div>
+        </div>
+
+        <!-- Submit Buttons -->
+        <div class="flex items-center gap-3 pt-2">
+          <button type="submit" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold shadow-md shadow-emerald-100 transition flex items-center gap-2 text-sm">
+            <i class="fa-solid fa-check"></i> ตรวจคำตอบและดูผลการประเมิน
+          </button>
+          <button type="button" onclick="resetTriangleQuiz()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-medium transition text-sm">
+            ทำแบบฝึกหัดใหม่
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-slate-400 py-6 border-t border-slate-200">
+      สื่อการเรียนรู้ออนไลน์ เรื่อง ความเท่ากันทุกประการของรูปสามเหลี่ยม • สาระการเรียนรู้คณิตศาสตร์
+    </footer>
+
+  </main>
+
+  <!-- Interactive JavaScript Engine -->
+  <script>
+    /* -------------------------------------------------------------
+       STATE MANAGEMENT FOR TRIANGLE CONGRUENCE SANDBOX
+    ------------------------------------------------------------- */
+    const simState = {
+      mode: 'congruent', // 'congruent' | 'freeform'
+      
+      // Triangle ABC Vertex Positions (draggable)
+      A: { x: 230, y: 130 },
+      B: { x: 330, y: 350 },
+      C: { x: 120, y: 330 },
+
+      // Freeform DEF custom vertices if in freeform mode
+      freeD: { x: 570, y: 160 },
+      freeE: { x: 670, y: 360 },
+      freeF: { x: 480, y: 320 },
+
+      // DEF Transformation relative to center
+      defPos: { x: 570, y: 260 },
+      rotation: 0, // degrees
+      flipH: 1,    // 1 or -1
+      flipV: 1,    // 1 or -1
+
+      // Drag state
+      activeHandle: null, // 'A' | 'B' | 'C' | 'DEF_BODY'
+      dragOffset: { x: 0, y: 0 },
+      isSnapped: false
+    };
+
+    // Color definitions for corresponding sides & vertices
+    const MATCH_COLORS = {
+      side1: '#4f46e5', // Indigo (Side AB & DE)
+      side2: '#f59e0b', // Amber  (Side BC & EF)
+      side3: '#ec4899', // Pink   (Side CA & FD)
+      vertexA: '#4338ca',
+      vertexB: '#d97706',
+      vertexC: '#be185d'
+    };
+
+    /* -------------------------------------------------------------
+       INITIALIZATION
+    ------------------------------------------------------------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      initSvgEvents();
+      drawTriangles();
+    });
+
+    function initSvgEvents() {
+      const svg = document.getElementById('simSvg');
+
+      const getSvgCoordinates = (e) => {
+        const pt = svg.createSVGPoint();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        pt.x = clientX;
+        pt.y = clientY;
+        return pt.matrixTransform(svg.getScreenCTM().inverse());
+      };
+
+      const onPointerDown = (e) => {
+        const p = getSvgCoordinates(e);
+
+        // Check handle click for A, B, C
+        const handles = ['A', 'B', 'C'];
+        for (const h of handles) {
+          const pt = simState[h];
+          if (Math.hypot(p.x - pt.x, p.y - pt.y) <= 22) {
+            simState.activeHandle = h;
+            simState.dragOffset.x = p.x - pt.x;
+            simState.dragOffset.y = p.y - pt.y;
+            return;
+          }
+        }
+
+        // Check if clicked inside DEF body to drag triangle DEF
+        const distToDefCenter = Math.hypot(p.x - simState.defPos.x, p.y - simState.defPos.y);
+        if (distToDefCenter <= 120) {
+          simState.activeHandle = 'DEF_BODY';
+          simState.dragOffset.x = p.x - simState.defPos.x;
+          simState.dragOffset.y = p.y - simState.defPos.y;
+        }
+      };
+
+      const onPointerMove = (e) => {
+        if (!simState.activeHandle) return;
+        e.preventDefault();
+        const p = getSvgCoordinates(e);
+
+        if (simState.activeHandle === 'A' || simState.activeHandle === 'B' || simState.activeHandle === 'C') {
+          simState[simState.activeHandle].x = Math.max(50, Math.min(420, p.x - simState.dragOffset.x));
+          simState[simState.activeHandle].y = Math.max(50, Math.min(480, p.y - simState.dragOffset.y));
+        } else if (simState.activeHandle === 'DEF_BODY') {
+          simState.defPos.x = Math.max(80, Math.min(720, p.x - simState.dragOffset.x));
+          simState.defPos.y = Math.max(80, Math.min(480, p.y - simState.dragOffset.y));
+        }
+
+        checkCongruenceAndOverlay();
+        drawTriangles();
+      };
+
+      const onPointerUp = () => {
+        simState.activeHandle = null;
+      };
+
+      svg.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+
+      svg.addEventListener('touchstart', onPointerDown, { passive: false });
+      window.addEventListener('touchmove', onPointerMove, { passive: false });
+      window.addEventListener('touchend', onPointerUp);
+    }
+
+    /* -------------------------------------------------------------
+       MATH & GEOMETRY UTILITIES
+    ------------------------------------------------------------- */
+    function getTriangleCenter(p1, p2, p3) {
+      return {
+        x: (p1.x + p2.x + p3.x) / 3,
+        y: (p1.y + p2.y + p3.y) / 3
+      };
+    }
+
+    function distance(p1, p2) {
+      return Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    }
+
+    // Returns angle in degrees at vertex B formed by rays BA and BC
+    function calculateAngleDegrees(a, b, c) {
+      const v1 = { x: a.x - b.x, y: a.y - b.y };
+      const v2 = { x: c.x - b.x, y: c.y - b.y };
+      const dot = v1.x * v2.x + v1.y * v2.y;
+      const mag1 = Math.hypot(v1.x, v1.y);
+      const mag2 = Math.hypot(v2.x, v2.y);
+      if (mag1 === 0 || mag2 === 0) return 0;
+      const cosTheta = Math.max(-1, Math.min(1, dot / (mag1 * mag2)));
+      return (Math.acos(cosTheta) * 180) / Math.PI;
+    }
+
+    function getDEFVertices() {
+      if (simState.mode === 'freeform') {
+        return [
+          { ...simState.freeD },
+          { ...simState.freeE },
+          { ...simState.freeF }
+        ];
+      }
+
+      // Congruent mode: DEF is derived from ABC via center transformation
+      const cABC = getTriangleCenter(simState.A, simState.B, simState.C);
+      const rad = (simState.rotation * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+
+      const transformPoint = (p) => {
+        // Center-relative
+        let relX = (p.x - cABC.x) * simState.flipH;
+        let relY = (p.y - cABC.y) * simState.flipV;
+
+        // Rotate
+        let rx = relX * cos - relY * sin;
+        let ry = relX * sin + relY * cos;
+
+        // Position at DEF position
+        return {
+          x: rx + simState.defPos.x,
+          y: ry + simState.defPos.y
+        };
+      };
+
+      return [
+        transformPoint(simState.A), // D corresponds to A
+        transformPoint(simState.B), // E corresponds to B
+        transformPoint(simState.C)  // F corresponds to C
+      ];
+    }
+
+    /* -------------------------------------------------------------
+       SIMULATOR CONTROLS
+    ------------------------------------------------------------- */
+    function setTriangleMode(mode) {
+      simState.mode = mode;
+      const bCongruent = document.getElementById('modeCongruentBtn');
+      const bFreeform = document.getElementById('modeFreeformBtn');
+
+      if (mode === 'congruent') {
+        bCongruent.className = "px-3 py-1.5 rounded-lg font-medium transition bg-white text-emerald-700 shadow-sm";
+        bFreeform.className = "px-3 py-1.5 rounded-lg font-medium text-slate-600 transition hover:text-slate-900";
+      } else {
+        bFreeform.className = "px-3 py-1.5 rounded-lg font-medium transition bg-white text-emerald-700 shadow-sm";
+        bCongruent.className = "px-3 py-1.5 rounded-lg font-medium text-slate-600 transition hover:text-slate-900";
+      }
+
+      checkCongruenceAndOverlay();
+      drawTriangles();
+    }
+
+    function onRotateInput(val) {
+      simState.rotation = parseFloat(val);
+      document.getElementById('rotationDisplay').innerText = `${val}°`;
+      checkCongruenceAndOverlay();
+      drawTriangles();
+    }
+
+    function toggleFlipHorizontal() {
+      simState.flipH *= -1;
+      const btn = document.getElementById('btnFlipH');
+      if (simState.flipH === -1) {
+        btn.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-700');
+      } else {
+        btn.classList.remove('bg-emerald-50', 'border-emerald-300', 'text-emerald-700');
+      }
+      checkCongruenceAndOverlay();
+      drawTriangles();
+    }
+
+    function toggleFlipVertical() {
+      simState.flipV *= -1;
+      const btn = document.getElementById('btnFlipV');
+      if (simState.flipV === -1) {
+        btn.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-700');
+      } else {
+        btn.classList.remove('bg-emerald-50', 'border-emerald-300', 'text-emerald-700');
+      }
+      checkCongruenceAndOverlay();
+      drawTriangles();
+    }
+
+    function animateOverlapTest() {
+      // Snap DEF directly onto ABC's center with 0 deg and no flip
+      const cABC = getTriangleCenter(simState.A, simState.B, simState.C);
+      simState.defPos.x = cABC.x;
+      simState.defPos.y = cABC.y;
+      simState.rotation = 0;
+      simState.flipH = 1;
+      simState.flipV = 1;
+
+      document.getElementById('triangleRotateSlider').value = 0;
+      document.getElementById('rotationDisplay').innerText = '0°';
+      document.getElementById('btnFlipH').classList.remove('bg-emerald-50', 'border-emerald-300', 'text-emerald-700');
+      document.getElementById('btnFlipV').classList.remove('bg-emerald-50', 'border-emerald-300', 'text-emerald-700');
+
+      if (simState.mode === 'freeform') {
+        // In freeform mode, notify that they don't match
+        checkCongruenceAndOverlay();
+        drawTriangles();
+        return;
+      }
+
+      checkCongruenceAndOverlay();
+      drawTriangles();
+    }
+
+    function resetSimulator() {
+      simState.A = { x: 230, y: 130 };
+      simState.B = { x: 330, y: 350 };
+      simState.C = { x: 120, y: 330 };
+      simState.defPos = { x: 570, y: 260 };
+      simState.rotation = 0;
+      simState.flipH = 1;
+      simState.flipV = 1;
+      simState.isSnapped = false;
+
+      document.getElementById('triangleRotateSlider').value = 0;
+      document.getElementById('rotationDisplay').innerText = '0°';
+      document.getElementById('btnFlipH').classList.remove('bg-emerald-50', 'border-emerald-300', 'text-emerald-700');
+      document.getElementById('btnFlipV').classList.remove('bg-emerald-50', 'border-emerald-300', 'text-emerald-700');
+
+      checkCongruenceAndOverlay();
+      drawTriangles();
+    }
+
+    function checkCongruenceAndOverlay() {
+      const banner = document.getElementById('simStatusBanner');
+      const icon = document.getElementById('simStatusIcon');
+      const text = document.getElementById('simStatusText');
+      const ind = document.getElementById('simMatchIndicator');
+
+      const cABC = getTriangleCenter(simState.A, simState.B, simState.C);
+      const dist = Math.hypot(simState.defPos.x - cABC.x, simState.defPos.y - cABC.y);
+      const angleMod = Math.abs(simState.rotation % 360);
+      const isAngleAligned = (angleMod < 8 || angleMod > 352);
+      const isNotFlipped = (simState.flipH === 1 && simState.flipV === 1);
+
+      if (simState.mode === 'freeform') {
+        simState.isSnapped = false;
+        banner.className = "p-3.5 mb-3 rounded-xl border transition-all duration-300 flex items-center justify-between text-xs sm:text-sm bg-amber-50 border-amber-300 text-amber-900";
+        icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-amber-600 text-base"></i>';
+        text.innerHTML = '<strong>โหมดอิสระ:</strong> ขนาดและมุมของสามเหลี่ยมทั้งสองไม่สัมพันธ์กัน (ไม่เท่ากันทุกประการ)';
+        ind.className = "text-[11px] font-mono bg-white px-2 py-0.5 rounded border border-amber-300 text-amber-800";
+        ind.innerText = "ไม่เท่ากันทุกประการ";
+        return;
+      }
+
+      if (dist < 20 && isAngleAligned && isNotFlipped) {
+        simState.isSnapped = true;
+        banner.className = "p-3.5 mb-3 rounded-xl border transition-all duration-300 flex items-center justify-between text-xs sm:text-sm bg-emerald-50 border-emerald-300 text-emerald-900";
+        icon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>';
+        text.innerHTML = '<strong>ทับกันได้สนิทพอดี 100%!</strong> พิสูจน์แล้วว่า \\(\\triangle ABC \\cong \\triangle DEF\\)';
+        ind.className = "text-[11px] font-mono bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded border border-emerald-300 font-bold";
+        ind.innerText = "ทับกันสนิท 100%";
+      } else {
+        simState.isSnapped = false;
+        banner.className = "p-3.5 mb-3 rounded-xl border transition-all duration-300 flex items-center justify-between text-xs sm:text-sm bg-slate-100 border-slate-200 text-slate-700";
+        icon.innerHTML = '<i class="fa-solid fa-arrows-up-down-left-right text-emerald-600"></i>';
+        text.innerHTML = 'ลากจุดยอด A, B, C หรือหมุน/เลื่อน \\(\\triangle DEF\\) มาทับ \\(\\triangle ABC\\)';
+        ind.className = "text-[11px] font-mono bg-white px-2 py-0.5 rounded border border-slate-200";
+        ind.innerText = `ระยะห่าง: ${Math.round(dist)} px`;
+      }
+    }
+
+    /* -------------------------------------------------------------
+       SVG RENDERING
+    ------------------------------------------------------------- */
+    function drawTriangles() {
+      const showLengths = document.getElementById('chkShowSideLengths').checked;
+      const showAngles = document.getElementById('chkShowAngleDegrees').checked;
+      const highlightColors = document.getElementById('chkHighlightColors').checked;
+
+      const groupABC = document.getElementById('groupTriangleABC');
+      const groupDEF = document.getElementById('groupTriangleDEF');
+      const groupHandles = document.getElementById('groupHandles');
+
+      groupABC.innerHTML = '';
+      groupDEF.innerHTML = '';
+      groupHandles.innerHTML = '';
+
+      const ptsABC = [simState.A, simState.B, simState.C];
+      const ptsDEF = getDEFVertices();
+
+      // Side colors
+      const cSide1 = highlightColors ? MATCH_COLORS.side1 : '#64748b';
+      const cSide2 = highlightColors ? MATCH_COLORS.side2 : '#64748b';
+      const cSide3 = highlightColors ? MATCH_COLORS.side3 : '#64748b';
+      const sideColors = [cSide1, cSide2, cSide3];
+
+      // 1. Draw ABC
+      renderSingleTriangle(groupABC, ptsABC, ['A', 'B', 'C'], sideColors, {
+        fill: simState.isSnapped ? 'rgba(16, 185, 129, 0.25)' : 'rgba(79, 70, 229, 0.12)',
+        stroke: '#4f46e5',
+        strokeWidth: 2.5,
+        isDashed: false,
+        textColor: '#3730a3',
+        showLengths,
+        showAngles
+      });
+
+      // 2. Draw DEF
+      renderSingleTriangle(groupDEF, ptsDEF, ['D', 'E', 'F'], sideColors, {
+        fill: simState.isSnapped ? 'rgba(16, 185, 129, 0.25)' : 'rgba(245, 158, 11, 0.15)',
+        stroke: '#d97706',
+        strokeWidth: 2.5,
+        isDashed: !simState.isSnapped,
+        textColor: '#92400e',
+        showLengths,
+        showAngles
+      });
+
+      if (simState.isSnapped) {
+        groupDEF.setAttribute('class', 'glow-congruent');
+        groupABC.setAttribute('class', 'glow-congruent');
+      } else {
+        groupDEF.removeAttribute('class');
+        groupABC.removeAttribute('class');
+      }
+
+      // 3. Draw Drag Handles on ABC vertices
+      ptsABC.forEach((p, idx) => {
+        const name = ['A', 'B', 'C'][idx];
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', p.x);
+        circle.setAttribute('cy', p.y);
+        circle.setAttribute('r', '8');
+        circle.setAttribute('fill', '#ffffff');
+        circle.setAttribute('stroke', '#4f46e5');
+        circle.setAttribute('stroke-width', '3');
+        circle.setAttribute('class', 'vertex-handle');
+        groupHandles.appendChild(circle);
+      });
+
+      // 4. Update the metrics table
+      updateMetricsTable(ptsABC, ptsDEF);
+    }
+
+    function renderSingleTriangle(group, pts, labels, sideColors, opt) {
+      const pathD = `M ${pts[0].x} ${pts[0].y} L ${pts[1].x} ${pts[1].y} L ${pts[2].x} ${pts[2].y} Z`;
+
+      // Main polygon
+      const poly = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      poly.setAttribute('d', pathD);
+      poly.setAttribute('fill', opt.fill);
+      poly.setAttribute('stroke', opt.stroke);
+      poly.setAttribute('stroke-width', opt.strokeWidth);
+      if (opt.isDashed) poly.setAttribute('stroke-dasharray', '5,4');
+      group.appendChild(poly);
+
+      // Sides with corresponding colors
+      for (let i = 0; i < 3; i++) {
+        const p1 = pts[i];
+        const p2 = pts[(i + 1) % 3];
+
+        const sideLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        sideLine.setAttribute('x1', p1.x);
+        sideLine.setAttribute('y1', p1.y);
+        sideLine.setAttribute('x2', p2.x);
+        sideLine.setAttribute('y2', p2.y);
+        sideLine.setAttribute('stroke', sideColors[i]);
+        sideLine.setAttribute('stroke-width', '3.5');
+        sideLine.setAttribute('stroke-linecap', 'round');
+        group.appendChild(sideLine);
+
+        // Side length label
+        if (opt.showLengths) {
+          const midX = (p1.x + p2.x) / 2;
+          const midY = (p1.y + p2.y) / 2;
+          const lenCm = (distance(p1, p2) / 18).toFixed(1);
+
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('x', midX);
+          text.setAttribute('y', midY - 6);
+          text.setAttribute('text-anchor', 'middle');
+          text.setAttribute('font-size', '10px');
+          text.setAttribute('font-weight', '600');
+          text.setAttribute('fill', sideColors[i]);
+          text.setAttribute('stroke', '#ffffff');
+          text.setAttribute('stroke-width', '3');
+          text.setAttribute('paint-order', 'stroke fill');
+          text.textContent = `${lenCm} ซม.`;
+          group.appendChild(text);
+        }
+      }
+
+      // Angles & Vertex Labels
+      const center = getTriangleCenter(pts[0], pts[1], pts[2]);
+      pts.forEach((p, i) => {
+        const prev = pts[(i - 1 + 3) % 3];
+        const next = pts[(i + 1) % 3];
+        const deg = calculateAngleDegrees(prev, p, next);
+
+        // Vertex Label badge
+        const dirX = p.x - center.x;
+        const dirY = p.y - center.y;
+        const dist = Math.hypot(dirX, dirY) || 1;
+        const lx = p.x + (dirX / dist) * 22;
+        const ly = p.y + (dirY / dist) * 22 + 4;
+
+        // Label circle background
+        const bg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        bg.setAttribute('cx', lx);
+        bg.setAttribute('cy', ly - 4);
+        bg.setAttribute('r', '11');
+        bg.setAttribute('fill', '#ffffff');
+        bg.setAttribute('stroke', opt.textColor);
+        bg.setAttribute('stroke-width', '1.5');
+        group.appendChild(bg);
+
+        // Label text
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', lx);
+        text.setAttribute('y', ly);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('font-size', '12px');
+        text.setAttribute('font-weight', 'bold');
+        text.setAttribute('font-family', 'Prompt, sans-serif');
+        text.setAttribute('fill', opt.textColor);
+        text.textContent = labels[i];
+        group.appendChild(text);
+
+        // Angle degree readout
+        if (opt.showAngles) {
+          const angX = p.x - (dirX / dist) * 22;
+          const angY = p.y - (dirY / dist) * 22 + 4;
+          const angText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          angText.setAttribute('x', angX);
+          angText.setAttribute('y', angY);
+          angText.setAttribute('text-anchor', 'middle');
+          angText.setAttribute('font-size', '10px');
+          angText.setAttribute('font-weight', 'bold');
+          angText.setAttribute('fill', opt.textColor);
+          angText.textContent = `${Math.round(deg)}°`;
+          group.appendChild(angText);
+        }
+      });
+    }
+
+    function updateMetricsTable(ptsABC, ptsDEF) {
+      const tbody = document.getElementById('metricsTableBody');
+      tbody.innerHTML = '';
+
+      const sides = [
+        { name1: 'AB', name2: 'DE', p1A: ptsABC[0], p2A: ptsABC[1], p1D: ptsDEF[0], p2D: ptsDEF[1], color: MATCH_COLORS.side1 },
+        { name1: 'BC', name2: 'EF', p1A: ptsABC[1], p2A: ptsABC[2], p1D: ptsDEF[1], p2D: ptsDEF[2], color: MATCH_COLORS.side2 },
+        { name1: 'CA', name2: 'FD', p1A: ptsABC[2], p2A: ptsABC[0], p1D: ptsDEF[2], p2D: ptsDEF[0], color: MATCH_COLORS.side3 }
+      ];
+
+      const angles = [
+        { name1: '∠A', name2: '∠D', prevA: ptsABC[2], vA: ptsABC[0], nextA: ptsABC[1], prevD: ptsDEF[2], vD: ptsDEF[0], nextD: ptsDEF[1] },
+        { name1: '∠B', name2: '∠E', prevA: ptsABC[0], vA: ptsABC[1], nextA: ptsABC[2], prevD: ptsDEF[0], vD: ptsDEF[1], nextD: ptsDEF[2] },
+        { name1: '∠C', name2: '∠F', prevA: ptsABC[1], vA: ptsABC[2], nextA: ptsABC[0], prevD: ptsDEF[1], vD: ptsDEF[2], nextD: ptsDEF[0] }
+      ];
+
+      for (let i = 0; i < 3; i++) {
+        const s = sides[i];
+        const a = angles[i];
+
+        const lenA = (distance(s.p1A, s.p2A) / 18).toFixed(1);
+        const lenD = (distance(s.p1D, s.p2D) / 18).toFixed(1);
+
+        const degA = Math.round(calculateAngleDegrees(a.prevA, a.vA, a.nextA));
+        const degD = Math.round(calculateAngleDegrees(a.prevD, a.vD, a.nextD));
+
+        const sideMatch = lenA === lenD;
+        const angleMatch = degA === degD;
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-100/60 transition";
+        tr.innerHTML = `
+          <td class="px-3 py-2.5 font-medium">
+            <span class="inline-block w-2.5 h-2.5 rounded-full mr-1.5 align-middle" style="background-color: ${s.color};"></span>
+            <strong>คู่ที่ ${i + 1}:</strong> <span class="text-indigo-700">${s.name1}</span> ↔ <span class="text-amber-700">${s.name2}</span>
+          </td>
+          <td class="px-3 py-2.5 font-mono text-slate-700">
+            ${s.name1} = <strong>${lenA}</strong> ซม.
+          </td>
+          <td class="px-3 py-2.5 font-mono ${sideMatch ? 'text-emerald-700 font-bold' : 'text-slate-700'}">
+            ${s.name2} = <strong>${lenD}</strong> ซม. ${sideMatch ? '<i class="fa-solid fa-check text-[11px] text-emerald-600 ml-1"></i>' : ''}
+          </td>
+          <td class="px-3 py-2.5 font-mono text-slate-700">
+            ${a.name1} = <strong>${degA}°</strong>
+          </td>
+          <td class="px-3 py-2.5 font-mono ${angleMatch ? 'text-emerald-700 font-bold' : 'text-slate-700'}">
+            ${a.name2} = <strong>${degD}°</strong> ${angleMatch ? '<i class="fa-solid fa-check text-[11px] text-emerald-600 ml-1"></i>' : ''}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      // Re-render KaTeX if available
+      if (window.renderMathInElement) {
+        renderMathInElement(document.getElementById('congruenceFormulaTag'));
+      }
+    }
+
+    /* -------------------------------------------------------------
+       ACCORDION (GUIDED INQUIRY)
+    ------------------------------------------------------------- */
+    function toggleAccordion(id) {
+      const el = document.getElementById(id);
+      const iconNum = id.replace('disc', '');
+      const icon = document.getElementById(`discIcon${iconNum}`);
+
+      if (el.classList.contains('hidden')) {
+        el.classList.remove('hidden');
+        icon.classList.add('rotate-180');
+      } else {
+        el.classList.add('hidden');
+        icon.classList.remove('rotate-180');
+      }
+    }
+
+    /* -------------------------------------------------------------
+       PRACTICE QUIZ SYSTEM
+    ------------------------------------------------------------- */
+    const QUIZ_SOLUTIONS = {
+      q1: {
+        correct: 'C',
+        text: 'ถูกต้อง! จาก \\(\\triangle MNP \\cong \\triangle RST\\) จุดคู่สมนัยคือ \\(M \\leftrightarrow R\\), \\(N \\leftrightarrow S\\), และ \\(P \\leftrightarrow T\\) ดังนั้นด้าน \\(MP\\) ต้องสมนัยกับ \\(RT\\) และ \\(\\angle P = \\angle T\\)'
+      },
+      q2: {
+        correct: 'B',
+        text: 'ถูกต้อง! เรียงลำดับตัวอักษรคู่สมนัยตามกัน: จุด A ตรงกับ Z, จุด B ตรงกับ Y, จุด C ตรงกับ X จึงเขียนได้เป็น \\(\\triangle ABC \\cong \\triangle ZYX\\)'
+      },
+      q3: {
+        correct: 'A',
+        text: 'ถูกต้อง! จาก \\(\\triangle ABC \\cong \\triangle DEF\\) ด้าน BC สมนัยกับ EF ดังนั้น \\(EF = BC = 9\\) ซม. และมุม B สมนัยกับมุม E ดังนั้น \\(\\angle E = \\angle B = 65^\\circ\\)'
+      },
+      q4: {
+        correct: 'B',
+        text: 'ถูกต้อง! การเขียน \\(\\triangle GHK \\cong \\triangle PQR\\) จะส่งผลให้ตีความผิดว่าด้าน \\(GH = PQ\\) และ \\(\\angle G = \\angle P\\) ทั้งที่จริงแล้วจุด G ตรงกับ Q และ H ตรงกับ P รูปที่ถูกต้องคือ \\(\\triangle GHK \\cong \\triangle QPR\\)'
+      }
+    };
+
+    function evaluateQuiz() {
+      let score = 0;
+      const form = document.getElementById('triangleQuizForm');
+
+      for (let i = 1; i <= 4; i++) {
+        const qKey = `q${i}`;
+        const val = form[qKey]?.value;
+        const fb = document.getElementById(`${qKey}_fb`);
+        const item = QUIZ_SOLUTIONS[qKey];
+
+        fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-200', 'bg-red-50', 'text-red-900', 'border-red-200', 'bg-amber-50', 'text-amber-900', 'border-amber-200');
+
+        if (!val) {
+          fb.className = "text-xs sm:text-sm p-3 rounded-lg mt-2 bg-amber-50 text-amber-900 border border-amber-200";
+          fb.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1.5 text-amber-600"></i> กรุณาเลือกคำตอบข้อนี้ก่อนตรวจ';
+          fb.classList.remove('hidden');
+          continue;
+        }
+
+        if (val === item.correct) {
+          score++;
+          fb.className = "text-xs sm:text-sm p-3 rounded-lg mt-2 bg-emerald-50 text-emerald-900 border border-emerald-200";
+          fb.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5 text-emerald-600"></i> <strong>ถูกต้อง!</strong> ${item.text}`;
+        } else {
+          fb.className = "text-xs sm:text-sm p-3 rounded-lg mt-2 bg-red-50 text-red-900 border border-red-200";
+          fb.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1.5 text-red-600"></i> <strong>ยังไม่ถูกต้อง</strong> (เฉลยข้อ ${item.correct}): ${item.text}`;
+        }
+        fb.classList.remove('hidden');
+      }
+
+      const scoreBadge = document.getElementById('quizScoreBadge');
+      const scoreNum = document.getElementById('quizScoreNumber');
+      scoreNum.innerText = score;
+      scoreBadge.classList.remove('hidden');
+
+      if (window.renderMathInElement) {
+        renderMathInElement(form, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\[', right: '\\]', display: true },
+            { left: '\\(', right: '\\)', display: false }
+          ]
+        });
+      }
+    }
+
+    function resetTriangleQuiz() {
+      document.getElementById('triangleQuizForm').reset();
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`q${i}_fb`).classList.add('hidden');
+      }
+      document.getElementById('quizScoreBadge').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>

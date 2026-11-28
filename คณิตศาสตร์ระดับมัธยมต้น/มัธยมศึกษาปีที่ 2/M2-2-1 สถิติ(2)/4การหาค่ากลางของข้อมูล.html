@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เรื่องที่ 4 การหาค่ากลางของข้อมูล (Measures of Central Tendency)</title>
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            heading: ['Prompt', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+    .badge-pop {
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .badge-pop:hover {
+      transform: translateY(-2px) scale(1.05);
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased text-slate-800">
+
+  <!-- Header Banner -->
+  <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg border-b border-indigo-800/40">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-semibold tracking-wide border border-indigo-400/30 mb-3">
+            <i class="fa-solid fa-scale-balanced text-amber-400"></i> สถิติศาสตร์เบื้องต้น ม.ปลาย / ม.ต้น
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
+            เรื่องที่ 4 การหาค่ากลางของข้อมูล <span class="text-indigo-300 font-normal">(Measures of Central Tendency)</span>
+          </h1>
+          <p class="mt-2 text-sm sm:text-base text-indigo-100 max-w-2xl font-light">
+            ทำความเข้าใจและคำนวณ <strong>ค่าเฉลี่ยเลขคณิต มัธยฐาน และฐานนิยม</strong> สังเกตจุดสมดุล และทดลองผลกระทบเมื่อมีค่าผิดปกติ (Outliers)
+          </p>
+        </div>
+        <div class="flex items-center gap-2 self-start md:self-center">
+          <a href="#simulator" class="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl font-heading font-semibold text-sm shadow-md transition-all flex items-center gap-2">
+            <i class="fa-solid fa-play"></i> เปิดห้องทดลองสถิติ
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Sub-Nav -->
+  <div class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+      <nav class="flex items-center space-x-1 sm:space-x-4 overflow-x-auto py-2.5 text-xs sm:text-sm font-heading font-medium no-scrollbar">
+        <a href="#objectives" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 whitespace-nowrap transition-colors">1. วัตถุประสงค์</a>
+        <a href="#content" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 whitespace-nowrap transition-colors">2. เนื้อหาหลัก</a>
+        <a href="#simulator" class="px-3 py-1.5 rounded-lg text-indigo-800 bg-indigo-50 hover:bg-indigo-100 whitespace-nowrap transition-colors font-semibold">3. แบบจำลองโต้ตอบ</a>
+        <a href="#discovery" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 whitespace-nowrap transition-colors">4. คำถามนำเพื่อค้นพบ</a>
+        <a href="#exercises" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 whitespace-nowrap transition-colors">5. แบบฝึกหัดทดสอบ</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Main Container: Strict Width Constraint (1,152px) -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-12">
+
+    <!-- Section 1: Learning Objectives -->
+    <section id="objectives" class="scroll-mt-16">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-bold">
+            1
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">วัตถุประสงค์การเรียนรู้</h2>
+            <p class="text-xs sm:text-sm text-slate-500">เป้าหมายเชิงสมรรถนะที่ผู้เรียนจะได้รับในบทเรียนนี้</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100 flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="text-indigo-600 text-2xl mb-3"><i class="fa-solid fa-book-open-reader"></i></div>
+            <div>
+              <span class="text-xs font-semibold text-indigo-800 uppercase block mb-1">ความเข้าใจ</span>
+              <p class="font-medium text-slate-800 text-sm">อธิบายความหมายของค่ากลางทั้งสามได้</p>
+            </div>
+            <div class="mt-3 text-xs text-slate-500">เข้าใจความหมาย จุดเด่น และบทบาทของ Mean, Median และ Mode</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="text-emerald-600 text-2xl mb-3"><i class="fa-solid fa-calculator"></i></div>
+            <div>
+              <span class="text-xs font-semibold text-emerald-800 uppercase block mb-1">ทักษะการคำนวณ</span>
+              <p class="font-medium text-slate-800 text-sm">คำนวณค่ากลางทั้งสามประเภทได้ถูกต้อง</p>
+            </div>
+            <div class="mt-3 text-xs text-slate-500">คำนวณค่าเฉลี่ย หาตำแหน่งมัธยฐาน และนับความถี่ฐานนิยม</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100 flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="text-amber-600 text-2xl mb-3"><i class="fa-solid fa-code-compare"></i></div>
+            <div>
+              <span class="text-xs font-semibold text-amber-800 uppercase block mb-1">การเปรียบเทียบ</span>
+              <p class="font-medium text-slate-800 text-sm">เปรียบเทียบความแตกต่างของค่ากลางได้</p>
+            </div>
+            <div class="mt-3 text-xs text-slate-500">สังเกตความไวต่อค่าผิดปกติ (Outlier Sensitivity)</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-100 flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="text-rose-600 text-2xl mb-3"><i class="fa-solid fa-lightbulb"></i></div>
+            <div>
+              <span class="text-xs font-semibold text-rose-800 uppercase block mb-1">การประยุกต์ใช้</span>
+              <p class="font-medium text-slate-800 text-sm">เลือกใช้ค่ากลางให้เหมาะสมกับข้อมูลได้</p>
+            </div>
+            <div class="mt-3 text-xs text-slate-500">ตัดสินใจเลือกตัวแทนที่ดีที่สุดสำหรับบริบทข้อมูลจริง</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Core Content -->
+    <section id="content" class="scroll-mt-16 space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-bold">
+          2
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">เนื้อหาหลัก (Core Content)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">หลักการทางสถิติและวิธีคำนวณค่ากลางของข้อมูลที่ไม่แจกแจงความถี่</p>
+        </div>
+      </div>
+
+      <!-- 3 Measures Deep Dive Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- 1. Arithmetic Mean -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 bg-indigo-100 text-indigo-800 rounded-lg text-xs font-bold uppercase font-heading">
+                1. ค่าเฉลี่ยเลขคณิต (Mean)
+              </span>
+              <span class="text-slate-400 font-mono text-xs">\(\bar{x}\)</span>
+            </div>
+            <h3 class="font-heading font-bold text-slate-900 text-lg mb-2">จุดสมดุลของข้อมูลทั้งหมด</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+              คือ ค่าที่ได้จากการนำข้อมูลทุกตัวมารวมกัน แล้วหารด้วยจำนวนข้อมูลทั้งหมด เปรียบเสมือน <strong>"จุดหมุนที่ทำให้คานสมดุล"</strong>
+            </p>
+
+            <!-- Formula Box -->
+            <div class="p-3.5 bg-indigo-50/70 rounded-xl border border-indigo-200 text-center font-mono text-sm text-indigo-950 mb-3">
+              <div class="text-base font-bold">\(\bar{x} = \frac{\sum x}{n}\)</div>
+              <div class="text-[11px] text-slate-500 mt-1 font-sans">
+                \(\sum x\) = ผลรวมข้อมูลทุกตัว, \(n\) = จำนวนข้อมูล
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-600 space-y-1.5">
+              <p>• <strong>ข้อดี:</strong> นำข้อมูลทุกค่ามาคำนวณ</p>
+              <p class="text-rose-600 font-medium">• <strong>ข้อจำกัด:</strong> ไวต่อค่าผิดปกติ (Outliers) มาก ข้อมูลสูงหรือต่ำเกินไปจะดึงค่าเฉลี่ยเอียงทันที</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Median -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-lg text-xs font-bold uppercase font-heading">
+                2. มัธยฐาน (Median)
+              </span>
+              <span class="text-slate-400 font-mono text-xs">Med</span>
+            </div>
+            <h3 class="font-heading font-bold text-slate-900 text-lg mb-2">จุดกึ่งกลางของตำแหน่ง</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+              คือ ค่าที่อยู่ <strong>ตรงกลาง</strong> ของชุดข้อมูลหลังจาก <strong>เรียงลำดับจากน้อยไปมาก</strong> เรียบร้อยแล้ว (แบ่งข้อมูลออกเป็น 50% ซ้ายและ 50% ขวา)
+            </p>
+
+            <!-- Median Calculation Logic -->
+            <div class="p-3 bg-emerald-50/70 rounded-xl border border-emerald-200 text-xs text-emerald-950 space-y-1.5 mb-3 font-sans">
+              <div class="font-semibold text-center font-mono text-emerald-800">ตำแหน่ง = \(\frac{n + 1}{2}\)</div>
+              <div class="pt-1 border-t border-emerald-200/60">
+                <strong>• เมื่อ \(n\) เป็นจำนวนคี่:</strong> ค่าของข้อมูลที่อยู่ตรงกลางตัวนั้นพอดี
+              </div>
+              <div>
+                <strong>• เมื่อ \(n\) เป็นจำนวนคู่:</strong> ค่าเฉลี่ยของข้อมูล 2 ตัวตรงกลาง
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-600 space-y-1.5">
+              <p class="text-emerald-700 font-medium">• <strong>ข้อดีเด่น:</strong> มีความทนทาน (Robust) ต่อค่าผิดปกติ ข้อมูลสุดโต่งจะไม่ทำให้มัธยฐานเปลี่ยนมาก</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Mode -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 bg-amber-100 text-amber-900 rounded-lg text-xs font-bold uppercase font-heading">
+                3. ฐานนิยม (Mode)
+              </span>
+              <span class="text-slate-400 font-mono text-xs">Mo</span>
+            </div>
+            <h3 class="font-heading font-bold text-slate-900 text-lg mb-2">ค่าที่เกิดบ่อยที่สุด</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+              คือ ค่าของข้อมูลที่มี <strong>ความถี่สูงสุด</strong> หรือมีผู้ตอบซ้ำกันมากที่สุดในชุดข้อมูลนั้น
+            </p>
+
+            <!-- Mode Conditions -->
+            <div class="p-3 bg-amber-50/70 rounded-xl border border-amber-200 text-xs text-amber-950 space-y-1.5 mb-3">
+              <div><strong>• ฐานนิยมเดียว:</strong> มีค่าสูงสุดเพียงค่าเดียว</div>
+              <div><strong>• มากกว่า 1 ค่า:</strong> มีความถี่สูงสุดเท่ากัน 2 ค่า (Bimodal)</div>
+              <div><strong>• ไม่มีฐานนิยม:</strong> ทุกค่ามีความถี่เท่ากันหมด หรือไม่มีค่าใดซ้ำเลย</div>
+            </div>
+
+            <div class="text-xs text-slate-600 space-y-1.5">
+              <p class="text-amber-800 font-medium">• <strong>จุดเด่นเฉพาะ:</strong> เป็นค่ากลางชนิดเดียวที่ใช้กับ <strong>ข้อมูลเชิงคุณภาพ</strong> ได้ (เช่น เบอร์เสื้อ ไซซ์รองเท้า ยี่ห้อที่ชอบ)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison Matrix & Guide Table -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-2.5 text-indigo-700 font-heading font-semibold text-base mb-4">
+          <span class="w-7 h-7 rounded-lg bg-indigo-100 flex items-center justify-center text-sm font-bold">2.4</span>
+          ตารางเปรียบเทียบและการเลือกใช้ค่ากลางให้เหมาะสม (Decision Matrix)
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 font-heading border-b border-slate-200">
+                <th class="p-3">ชนิดค่ากลาง</th>
+                <th class="p-3">ประเภทข้อมูลที่ใช้ได้</th>
+                <th class="p-3">ผลกระทบจาก Outlier</th>
+                <th class="p-3">สถานการณ์ที่ควรเลือกใช้</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-600">
+              <tr class="hover:bg-slate-50 transition-colors">
+                <td class="p-3 font-bold text-indigo-900 font-heading">ค่าเฉลี่ยเลขคณิต (Mean)</td>
+                <td class="p-3">เชิงปริมาณเท่านั้น</td>
+                <td class="p-3"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold text-xs">ผลกระทบสูงมาก</span></td>
+                <td class="p-3">ข้อมูลมีการกระจายตัวแบบสมมาตร (Symmetric) ใกล้เคียงระฆังคว่ำ และ <strong>ไม่มีค่าผิดปกติ</strong></td>
+              </tr>
+              <tr class="hover:bg-slate-50 transition-colors">
+                <td class="p-3 font-bold text-emerald-900 font-heading">มัธยฐาน (Median)</td>
+                <td class="p-3">เชิงปริมาณ (และเชิงคุณภาพที่จัดลำดับได้)</td>
+                <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold text-xs">แทบไม่ได้รับผลกระทบ</span></td>
+                <td class="p-3">ข้อมูลมีการแจกแจงแบบเบ้ (Skewed) หรือ <strong>มีค่าที่สูงหรือต่ำผิดปกติ</strong> (เช่น รายได้, ราคาบ้าน)</td>
+              </tr>
+              <tr class="hover:bg-slate-50 transition-colors">
+                <td class="p-3 font-bold text-amber-900 font-heading">ฐานนิยม (Mode)</td>
+                <td class="p-3">ทั้งเชิงปริมาณและ <strong>เชิงคุณภาพ</strong></td>
+                <td class="p-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-xs">ไม่ได้รับผลกระทบ</span></td>
+                <td class="p-3">ต้องการทราบค่ายอดนิยมที่สุด สินค้าที่ขายดี หรือข้อมูลเชิงคุณภาพที่ไม่สามารถนำมาบวกเลขได้</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive Sandbox & Explorer -->
+    <section id="simulator" class="scroll-mt-16">
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-md border border-indigo-100">
+        <!-- Title & Presets Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg font-bold shadow-md shadow-indigo-200">
+              3
+            </div>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+                ห้องทดลองค่ากลางโต้ตอบ (Interactive Explorer)
+                <span class="text-xs bg-indigo-100 text-indigo-800 font-semibold px-2.5 py-0.5 rounded-full">Real-time Sandbox</span>
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500">ทดลองป้อนข้อมูล สังเกตตำแหน่งบนเส้นจำนวน และทดสอบผลกระทบของค่าผิดปกติ (Outlier)</p>
+            </div>
+          </div>
+          <button onclick="resetDataDefault()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex items-center gap-1.5 self-start sm:self-auto">
+            <i class="fa-solid fa-rotate-left"></i> คืนค่าเริ่มต้น
+          </button>
+        </div>
+
+        <!-- Presets Selection Bar -->
+        <div class="mt-6 space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-500 mr-1"><i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i> เลือกกรณีศึกษา:</span>
+            <button onclick="loadSamplePreset('symmetric')" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg transition-colors font-medium">
+              ⚖️ ข้อมูลสมมาตร (Symmetric)
+            </button>
+            <button onclick="loadSamplePreset('outlierHigh')" class="px-3 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs rounded-lg transition-colors font-medium border border-rose-200">
+              🚀 มี Outlier ค่าสูงมาก (ดึง Mean)
+            </button>
+            <button onclick="loadSamplePreset('bimodal')" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg transition-colors font-medium">
+              🐫 มี 2 ฐานนิยม (Bimodal)
+            </button>
+            <button onclick="loadSamplePreset('noMode')" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg transition-colors font-medium">
+              🚫 ไม่มีฐานนิยม (No Mode)
+            </button>
+            <button onclick="loadSamplePreset('evenN')" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg transition-colors font-medium">
+              🔢 ข้อมูลจำนวนคู่ (เฉลี่ย 2 ตัวกลาง)
+            </button>
+          </div>
+
+          <!-- Dataset Input & Outlier Injection Tools -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Text Input -->
+            <div class="lg:col-span-2 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <div class="flex items-center justify-between mb-2">
+                <label for="datasetInput" class="text-xs sm:text-sm font-semibold text-slate-800 flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span>
+                  <span>ชุดข้อมูลดิบ (คั่นด้วยจุลภาค , หรือวรรค)</span>
+                </label>
+                <span id="dataCountBadge" class="text-xs bg-indigo-100 text-indigo-800 px-2.5 py-0.5 rounded-full font-mono font-bold">n = 7 ตัว</span>
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="datasetInput" value="10, 12, 14, 15, 15, 18, 20"
+                  class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+                  placeholder="เช่น 10, 15, 20, 25">
+                <button onclick="applyManualData()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors shrink-0">
+                  คำนวณสด
+                </button>
+              </div>
+
+              <!-- Quick Add & Remove -->
+              <div class="mt-3 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-slate-500">จัดการข้อมูลเร็ว:</span>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" id="quickAddVal" placeholder="ค่าใหม่" class="w-20 px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs text-center font-mono">
+                  <button onclick="quickAddNumber()" class="px-2.5 py-1 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 rounded-lg font-semibold transition-colors">
+                    + เพิ่ม
+                  </button>
+                  <button onclick="quickRemoveLast()" class="px-2.5 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg transition-colors">
+                    - ลบตัวท้าย
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Outlier Stress Tester Box -->
+            <div class="bg-gradient-to-br from-rose-50 to-orange-50 p-4 rounded-2xl border border-rose-200 flex flex-col justify-between">
+              <div>
+                <span class="text-xs font-bold text-rose-900 uppercase flex items-center gap-1.5">
+                  <i class="fa-solid fa-bomb text-rose-600"></i> การทดสอบเพิ่มค่าผิดปกติ (Outlier)
+                </span>
+                <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
+                  กดปุ่มเพื่อฉีดค่าตัวเลขมหาศาล แล้วสังเกตว่า <strong>ค่าเฉลี่ย</strong> จะพุ่งขึ้นอย่างรุนแรง ในขณะที่ <strong>มัธยฐาน</strong> แทบไม่ขยับ
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2 mt-3">
+                <button onclick="injectOutlier(100)" class="flex-1 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-mono text-xs font-bold shadow-xs transition-colors">
+                  +100
+                </button>
+                <button onclick="injectOutlier(500)" class="flex-1 py-1.5 bg-rose-700 hover:bg-rose-800 text-white rounded-lg font-mono text-xs font-bold shadow-xs transition-colors">
+                  +500
+                </button>
+                <button onclick="injectOutlier(-50)" class="flex-1 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-mono text-xs font-bold shadow-xs transition-colors">
+                  -50
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real-Time 3 Metric Display Cards -->
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Mean Card -->
+          <div class="p-5 bg-indigo-50/70 rounded-2xl border border-indigo-200 relative overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between text-xs font-bold text-indigo-900 uppercase font-heading mb-1">
+                <span>ค่าเฉลี่ยเลขคณิต (Mean)</span>
+                <span class="w-3 h-3 rounded-full bg-indigo-600"></span>
+              </div>
+              <div class="text-3xl font-extrabold font-mono text-indigo-700 mt-2" id="valMeanDisplay">
+                14.86
+              </div>
+              <div class="text-xs text-slate-500 font-mono mt-1" id="meanFormulaBreakdown">
+                \(\frac{\sum x}{n} = \frac{104}{7}\)
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-indigo-200/60 text-[11px] text-indigo-900" id="meanSensitivityNote">
+              <i class="fa-solid fa-chart-line mr-1"></i> เลื่อนตามผลรวมของข้อมูลทุกตัว
+            </div>
+          </div>
+
+          <!-- Median Card -->
+          <div class="p-5 bg-emerald-50/70 rounded-2xl border border-emerald-200 relative overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between text-xs font-bold text-emerald-900 uppercase font-heading mb-1">
+                <span>มัธยฐาน (Median)</span>
+                <span class="w-3 h-3 rounded-full bg-emerald-600"></span>
+              </div>
+              <div class="text-3xl font-extrabold font-mono text-emerald-700 mt-2" id="valMedianDisplay">
+                15
+              </div>
+              <div class="text-xs text-slate-500 font-mono mt-1" id="medianPositionNote">
+                ตำแหน่งที่ \(\frac{7+1}{2} = 4\)
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-emerald-200/60 text-[11px] text-emerald-900 font-medium">
+              <i class="fa-solid fa-shield-halved mr-1"></i> ทนทานต่อ Outlier (จุดตัด 50%)
+            </div>
+          </div>
+
+          <!-- Mode Card -->
+          <div class="p-5 bg-amber-50/70 rounded-2xl border border-amber-200 relative overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between text-xs font-bold text-amber-900 uppercase font-heading mb-1">
+                <span>ฐานนิยม (Mode)</span>
+                <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+              </div>
+              <div class="text-3xl font-extrabold font-mono text-amber-700 mt-2" id="valModeDisplay">
+                15
+              </div>
+              <div class="text-xs text-slate-500 font-mono mt-1" id="modeFrequencyNote">
+                ความถี่สูงสุด = 2 ครั้ง
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-amber-200/60 text-[11px] text-amber-900 font-medium">
+              <i class="fa-solid fa-fire mr-1"></i> ค่าที่ซ้ำกันบ่อยที่สุด
+            </div>
+          </div>
+        </div>
+
+        <!-- Sorted Order Visualizer with Middle Highlight -->
+        <div class="mt-6 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-bold text-slate-700 uppercase flex items-center gap-1.5">
+              <i class="fa-solid fa-arrow-down-short-wide text-indigo-600"></i> ลำดับข้อมูลหลังเรียงจากน้อยไปมาก (Sorted Data with Median Highlight):
+            </span>
+            <span class="text-[11px] text-slate-400">กล่องสีเขียวคือตำแหน่งมัธยฐาน</span>
+          </div>
+
+          <!-- Number Badges Container -->
+          <div id="sortedBadgesList" class="flex flex-wrap gap-2 items-center min-h-[44px]">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Visual Number Line Canvas / SVG Alignment -->
+        <div class="mt-6 bg-slate-900 rounded-2xl p-4 sm:p-6 shadow-inner text-white border border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4 text-xs pb-3 border-b border-slate-800">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-400 animate-pulse"></span>
+              <span class="text-slate-300 font-mono">การกระจายตัวบนเส้นจำนวนและตำแหน่งค่ากลางทั้ง 3</span>
+            </div>
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-4 text-xs font-medium">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-500"></span> Mean (ค่าเฉลี่ย)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> Median (มัธยฐาน)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400"></span> Mode (ฐานนิยม)</span>
+            </div>
+          </div>
+
+          <!-- SVG Visual Plot -->
+          <div class="w-full overflow-x-auto pb-2">
+            <svg id="centralTendencySvg" class="w-full min-w-[620px] h-[220px] select-none block" viewBox="0 0 800 220">
+              <!-- Rendered via JS -->
+            </svg>
+          </div>
+
+          <div class="mt-2 text-center text-xs text-slate-400">
+            <i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> สังเกตระยะห่างระหว่าง Mean กับ Median หาก Mean อยู่ไกลจาก Median มาก แสดงว่าข้อมูลมีค่าเบ้หรือมี Outlier
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Section 4: Guided Discovery Questions -->
+    <section id="discovery" class="scroll-mt-16 space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-bold">
+          4
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามนำเพื่อค้นพบ (Guided Discovery Questions)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">ฝึกตั้งคำถามและคิดวิเคราะห์เชิงลึก (คลิกที่การ์ดเพื่อดูคำตอบและแนวคิดทางสถิติ)</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Q1 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-indigo-300 transition-all cursor-pointer group" onclick="toggleDiscoveryCard('discAns1', this)">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-50 group-hover:bg-indigo-600 group-hover:text-white text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+                Q1
+              </span>
+              <div>
+                <h3 class="font-heading font-semibold text-slate-800 text-sm">
+                  ค่าเฉลี่ยและมัธยฐานจำเป็นต้องมีค่าเท่ากันหรือไม่?
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">คลิกเพื่อดูคำตอบและเหตุผล</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform group-[.active]:rotate-180"></i>
+          </div>
+          <div id="discAns1" class="hidden mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed bg-indigo-50/50 p-3 rounded-xl border-l-4 border-l-indigo-600">
+            <p class="font-semibold text-indigo-900 mb-1">คำตอบ:</p>
+            <strong>ไม่จำเป็นต้องเท่ากัน</strong> ทั้งสองจะมีค่าเท่ากันเฉพาะเมื่อข้อมูลมีการกระจายตัวแบบ <strong>สมมาตร (Symmetric)</strong> เท่านั้น แต่หากข้อมูลเบ้ซ้าย ค่าเฉลี่ยจะน้อยกว่ามัธยฐาน (\(\bar{x} < \text{Med}\)) และหากข้อมูลเบ้ขวา ค่าเฉลี่ยจะมากกว่ามัธยฐาน (\(\bar{x} > \text{Med}\))
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-indigo-300 transition-all cursor-pointer group" onclick="toggleDiscoveryCard('discAns2', this)">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-50 group-hover:bg-indigo-600 group-hover:text-white text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+                Q2
+              </span>
+              <div>
+                <h3 class="font-heading font-semibold text-slate-800 text-sm">
+                  หากเพิ่มข้อมูลที่มีค่าสูงมาก ค่าเฉลี่ยเปลี่ยนแปลงอย่างไร?
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">คลิกเพื่อดูผลกระทบของค่าสูงผิดปกติ</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform group-[.active]:rotate-180"></i>
+          </div>
+          <div id="discAns2" class="hidden mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed bg-indigo-50/50 p-3 rounded-xl border-l-4 border-l-indigo-600">
+            <p class="font-semibold text-indigo-900 mb-1">ผลกระทบต่อค่าเฉลี่ย:</p>
+            ค่าเฉลี่ยจะ <strong>เพิ่มขึ้นอย่างรวดเร็ว</strong> ทันที เพราะสูตรคำนวณนำตัวเลขมหาศาลนั้นไปรวมในผลรวมเศษ (\(\sum x\)) ทำให้ค่าเฉลี่ยถูกดึงไปทางขวา และอาจทำให้ค่าเฉลี่ยไม่ได้เป็นตัวแทนที่แท้จริงของคนส่วนใหญ่ในกลุ่มอีกต่อไป
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-indigo-300 transition-all cursor-pointer group" onclick="toggleDiscoveryCard('discAns3', this)">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-50 group-hover:bg-indigo-600 group-hover:text-white text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+                Q3
+              </span>
+              <div>
+                <h3 class="font-heading font-semibold text-slate-800 text-sm">
+                  มัธยฐานได้รับผลกระทบจากข้อมูลที่มีค่าสูงผิดปกติเหมือนค่าเฉลี่ยหรือไม่?
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">คลิกเพื่อดูความทนทานของมัธยฐาน</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform group-[.active]:rotate-180"></i>
+          </div>
+          <div id="discAns3" class="hidden mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed bg-indigo-50/50 p-3 rounded-xl border-l-4 border-l-indigo-600">
+            <p class="font-semibold text-indigo-900 mb-1">ความทนทาน (Robustness):</p>
+            <strong>ไม่ได้รับผลกระทบอย่างรุนแรง</strong> เพราะมัธยฐานสนใจเฉพาะ <strong>"ตำแหน่งตรงกลาง"</strong> ตราบใดที่ค่าสูงผิดปกตินั้นวางอยู่ขวาสุด มันจะนับเป็นเพียง 1 ข้อมูลเท่านั้น ตำแหน่งตรงกลางอาจขยับเพียงครึ่งก้าวหรือเท่าเดิม จึงเรียกว่ามัธยฐานเป็นตัวแทนที่ทนทาน (Resistant measure)
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-indigo-300 transition-all cursor-pointer group" onclick="toggleDiscoveryCard('discAns4', this)">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-50 group-hover:bg-indigo-600 group-hover:text-white text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+                Q4
+              </span>
+              <div>
+                <h3 class="font-heading font-semibold text-slate-800 text-sm">
+                  ข้อมูลทุกชุดจำเป็นต้องมีฐานนิยมหรือไม่?
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">คลิกเพื่อดูกฎของฐานนิยม</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform group-[.active]:rotate-180"></i>
+          </div>
+          <div id="discAns4" class="hidden mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed bg-indigo-50/50 p-3 rounded-xl border-l-4 border-l-indigo-600">
+            <p class="font-semibold text-indigo-900 mb-1">กฎและข้อยกเว้น:</p>
+            <strong>ไม่จำเป็น</strong> ข้อมูลชุดหนึ่งอาจ <strong>"ไม่มีฐานนิยม"</strong> ได้ใน 2 กรณี:
+            <ul class="list-disc pl-5 mt-1 space-y-0.5">
+              <li>เมื่อข้อมูลทุกตัวมีค่าไม่ซ้ำกันเลย (ความถี่ตัวละ 1 ครั้งเท่ากันหมด)</li>
+              <li>เมื่อข้อมูลทุกตัวมีความถี่ซ้ำกันเท่ากันหมด เช่น 2, 2, 5, 5, 8, 8</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-indigo-300 transition-all cursor-pointer group md:col-span-2" onclick="toggleDiscoveryCard('discAns5', this)">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-50 group-hover:bg-indigo-600 group-hover:text-white text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+                Q5
+              </span>
+              <div>
+                <h3 class="font-heading font-semibold text-slate-800 text-sm">
+                  เราควรเลือกใช้ค่ากลางชนิดใดในสถานการณ์ที่แตกต่างกัน?
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">คลิกเพื่อดูสรุปแนวทางการเลือกใช้งานจริง</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform group-[.active]:rotate-180"></i>
+          </div>
+          <div id="discAns5" class="hidden mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed bg-indigo-50/50 p-3 rounded-xl border-l-4 border-l-indigo-600">
+            <p class="font-semibold text-indigo-900 mb-1">หลักเกณฑ์การตัดสินใจ:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-2">
+              <div class="p-2.5 bg-white rounded-lg border border-slate-200">
+                <strong class="text-indigo-700 block mb-0.5">ใช้ค่าเฉลี่ย (\(\bar{x}\)):</strong>
+                เมื่อข้อมูลเป็นตัวเลขเชิงปริมาณที่มีการกระจายสมมาตร ไม่มีตัวเลขที่โดดสูงหรือต่ำผิดปกติ
+              </div>
+              <div class="p-2.5 bg-white rounded-lg border border-slate-200">
+                <strong class="text-emerald-700 block mb-0.5">ใช้มัธยฐาน (Median):</strong>
+                เมื่อข้อมูลมี Outlier หรือมีความเบ้สูง เช่น รายได้ เงินเดือนประชากร หรือราคาที่อยู่อาศัย
+              </div>
+              <div class="p-2.5 bg-white rounded-lg border border-slate-200">
+                <strong class="text-amber-700 block mb-0.5">ใช้ฐานนิยม (Mode):</strong>
+                เมื่อข้อมูลเป็นหมวดหมู่ (เชิงคุณภาพ) เช่น ขนาดยอดนิยม สีที่คนโหวตมากที่สุด ยี่ห้อรถยนต์
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Student Exercises & Quiz -->
+    <section id="exercises" class="scroll-mt-16 space-y-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-bold">
+            5
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">แบบฝึกหัดสำหรับนักเรียน (Student Exercises)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ทดสอบความเข้าใจ มีระบบตรวจคำตอบทันทีพร้อมวิธีทำละเอียด</p>
+          </div>
+        </div>
+        <div class="text-xs font-semibold px-3 py-1 bg-slate-100 text-slate-700 rounded-lg border border-slate-200" id="quizScoreTracker">
+          คะแนนที่ได้: 0 / 5 ข้อ
+        </div>
+      </div>
+
+      <div class="space-y-6">
+        <!-- Exercise 1: Calculate Mean -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="exBox1">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+            <span class="text-xs font-bold text-indigo-700 uppercase bg-indigo-50 px-2.5 py-1 rounded-md">ข้อที่ 1: การหาค่าเฉลี่ยเลขคณิต</span>
+            <span id="badgeEx1" class="text-xs font-medium text-slate-400">ยังไม่ตอบ</span>
+          </div>
+
+          <p class="text-sm sm:text-base font-semibold text-slate-800 mb-2">
+            คะแนนสอบย่อยของนักเรียน 5 คน มีดังนี้: <span class="font-mono text-indigo-700 font-bold bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-200">6, 8, 9, 12, 15</span>
+          </p>
+          <p class="text-xs sm:text-sm text-slate-600 mb-4">
+            จงหาค่าเฉลี่ยเลขคณิต (\(\bar{x}\)) ของคะแนนสอบชุดนี้
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+            <button onclick="checkEx1(1, this)" class="q1-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ก. 9.5 คะแนน
+            </button>
+            <button onclick="checkEx1(2, this)" class="q1-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ข. 10.0 คะแนน
+            </button>
+            <button onclick="checkEx1(3, this)" class="q1-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ค. 10.5 คะแนน
+            </button>
+            <button onclick="checkEx1(4, this)" class="q1-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ง. 11.0 คะแนน
+            </button>
+          </div>
+          <div id="feedbackEx1" class="hidden mt-4 p-3 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Exercise 2: Median with Even N -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="exBox2">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+            <span class="text-xs font-bold text-emerald-700 uppercase bg-emerald-50 px-2.5 py-1 rounded-md">ข้อที่ 2: การหามัธยฐานกรณีข้อมูลจำนวนคู่</span>
+            <span id="badgeEx2" class="text-xs font-medium text-slate-400">ยังไม่ตอบ</span>
+          </div>
+
+          <p class="text-sm sm:text-base font-semibold text-slate-800 mb-2">
+            กำหนดชุดข้อมูล: <span class="font-mono text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">14, 8, 20, 10, 18, 12</span>
+          </p>
+          <p class="text-xs sm:text-sm text-slate-600 mb-4">
+            มัธยฐานของข้อมูลชุดนี้มีค่าเท่าใด? (ข้อควรระวัง: ต้องเรียงลำดับข้อมูลก่อนเสมอ)
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+            <button onclick="checkEx2(1, this)" class="q2-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              A. 13
+            </button>
+            <button onclick="checkEx2(2, this)" class="q2-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              B. 12
+            </button>
+            <button onclick="checkEx2(3, this)" class="q2-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              C. 14
+            </button>
+            <button onclick="checkEx2(4, this)" class="q2-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              D. 15
+            </button>
+          </div>
+          <div id="feedbackEx2" class="hidden mt-4 p-3 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Exercise 3: Mode Analysis -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="exBox3">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+            <span class="text-xs font-bold text-amber-700 uppercase bg-amber-50 px-2.5 py-1 rounded-md">ข้อที่ 3: การวิเคราะห์ฐานนิยม</span>
+            <span id="badgeEx3" class="text-xs font-medium text-slate-400">ยังไม่ตอบ</span>
+          </div>
+
+          <p class="text-sm sm:text-base font-semibold text-slate-800 mb-2">
+            ข้อมูลขนาดรองเท้าของนักกีฬา: <span class="font-mono text-amber-800 font-bold bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200">38, 39, 40, 40, 41, 42, 42, 43</span>
+          </p>
+          <p class="text-xs sm:text-sm text-slate-600 mb-4">
+            ฐานนิยมของข้อมูลชุดนี้มีลักษณะตรงกับข้อใด?
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+            <button onclick="checkEx3(1, this)" class="q3-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              1. มีฐานนิยม 2 ค่า คือ 40 และ 42
+            </button>
+            <button onclick="checkEx3(2, this)" class="q3-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              2. ไม่มีฐานนิยม เพราะมีตัวซ้ำกันหลายตัว
+            </button>
+            <button onclick="checkEx3(3, this)" class="q3-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              3. มีฐานนิยม 1 ค่า คือ 41 (ค่าเฉลี่ยระหว่าง 40 กับ 42)
+            </button>
+            <button onclick="checkEx3(4, this)" class="q3-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              4. มีฐานนิยมคือ 40 เท่านั้น
+            </button>
+          </div>
+          <div id="feedbackEx3" class="hidden mt-4 p-3 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Exercise 4: Comparing Two Groups -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="exBox4">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+            <span class="text-xs font-bold text-rose-700 uppercase bg-rose-50 px-2.5 py-1 rounded-md">ข้อที่ 4: เปรียบเทียบค่ากลางของข้อมูลสองชุด</span>
+            <span id="badgeEx4" class="text-xs font-medium text-slate-400">ยังไม่ตอบ</span>
+          </div>
+
+          <p class="text-sm sm:text-base font-semibold text-slate-800 mb-2">
+            พิจารณาข้อมูลยอดขายสินค้า 2 แผนก:
+          </p>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 space-y-1 mb-4 font-mono">
+            <div>• <strong>แผนก A:</strong> 10, 10, 12, 14, 14 (มัธยฐาน = 12, ค่าเฉลี่ย = 12)</div>
+            <div>• <strong>แผนก B:</strong> 5, 10, 12, 14, 39 (มัธยฐาน = 12, ค่าเฉลี่ย = 16)</div>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 mb-3">ข้อสรุปใดต่อไปนี้ถูกต้องที่สุด?</p>
+
+          <div class="space-y-2 text-xs sm:text-sm">
+            <button onclick="checkEx4(1, this)" class="q4-opt w-full p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ก. ทั้งสองแผนกมีมัธยฐานเท่ากัน แต่มูลค่าเฉลี่ยของแผนก B สูงกว่าเพราะมียอดขายสูงผิดปกติ (39) ดึงค่าเฉลี่ยขึ้น
+            </button>
+            <button onclick="checkEx4(2, this)" class="q4-opt w-full p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ข. พนักงานเกือบทุกคนในแผนก B ขายสินค้าได้มากกว่าแผนก A
+            </button>
+            <button onclick="checkEx4(3, this)" class="q4-opt w-full p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ค. ค่าเฉลี่ยของแผนก B แสดงถึงภาพรวมยอดขายของคนส่วนใหญ่ได้ดีกว่าค่ามัธยฐาน
+            </button>
+          </div>
+          <div id="feedbackEx4" class="hidden mt-4 p-3 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Exercise 5: Outlier Impact Analysis -->
+        <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-indigo-800/80">
+            <div>
+              <span class="text-xs font-bold text-amber-400 uppercase tracking-wider block">ข้อที่ 5: การวิเคราะห์ผลกระทบเมื่อข้อมูลเปลี่ยนแปลง</span>
+              <h3 class="text-lg sm:text-xl font-bold mt-1">เงินเดือนของผู้จัดการระดับสูง</h3>
+            </div>
+            <span id="badgeEx5" class="text-xs px-2.5 py-1 bg-indigo-800/50 rounded-lg text-indigo-200 font-mono">สถานการณ์จริง</span>
+          </div>
+
+          <p class="text-xs sm:text-sm text-indigo-100 mb-4 leading-relaxed">
+            บริษัทแห่งหนึ่งมีพนักงาน 9 คน มีเงินเดือนคนละ 25,000 บาท ต่อมามีผู้จัดการย้ายเข้ามาใหม่ 1 คน ได้รับเงินเดือน <strong>300,000 บาท</strong> (รวมพนักงานเป็น 10 คน) เหตุการณ์นี้จะส่งผลต่อ <strong>ค่าเฉลี่ย</strong> และ <strong>มัธยฐาน</strong> อย่างไร?
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <button onclick="checkEx5(1, this)" class="q5-opt p-3.5 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition-colors">
+              A. ค่าเฉลี่ยจะเพิ่มขึ้นอย่างมาก แต่มัธยฐานจะยังคงเท่ากับ 25,000 บาท
+            </button>
+            <button onclick="checkEx5(2, this)" class="q5-opt p-3.5 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition-colors">
+              B. ทั้งค่าเฉลี่ยและมัธยฐานจะเพิ่มขึ้นอย่างมหาศาลเท่าๆ กัน
+            </button>
+            <button onclick="checkEx5(3, this)" class="q5-opt p-3.5 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition-colors">
+              C. ค่าเฉลี่ยจะเท่าเดิม แต่มัธยฐานจะพุ่งขึ้นเป็น 300,000 บาท
+            </button>
+            <button onclick="checkEx5(4, this)" class="q5-opt p-3.5 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition-colors">
+              D. ไม่สามารถคำนวณได้เนื่องจากข้อมูลมีความแตกต่างกันเกินไป
+            </button>
+          </div>
+          <div id="feedbackEx5" class="hidden mt-4 p-3 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Footer Summary Section -->
+    <footer class="pt-8 border-t border-slate-200 text-center text-slate-500 text-xs sm:text-sm space-y-2">
+      <p class="font-heading font-semibold text-slate-700">สื่อการเรียนการสอนรายวิชาคณิตศาสตร์: เรื่องที่ 4 การหาค่ากลางของข้อมูล</p>
+      <p class="text-xs text-slate-400">พัฒนาตามหลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน (กลุ่มสาระการเรียนรู้คณิตศาสตร์)</p>
+    </footer>
+
+  </main>
+
+  <!-- Interactive JavaScript Engine -->
+  <script>
+    // Global Dataset State
+    let currentData = [10, 12, 14, 15, 15, 18, 20];
+    let quizScores = { q1: 0, q2: 0, q3: 0, q4: 0, q5: 0 };
+
+    window.onload = function() {
+      updateVisuals();
+    };
+
+    // Parse input string safely
+    function parseArray(str) {
+      if (!str || !str.trim()) return [];
+      return str.split(/[,\s]+/)
+        .map(x => parseFloat(x.trim()))
+        .filter(x => !isNaN(x));
+    }
+
+    // Apply text input
+    function applyManualData() {
+      const inputStr = document.getElementById('datasetInput').value;
+      const parsed = parseArray(inputStr);
+      if (parsed.length > 0) {
+        currentData = parsed;
+        updateVisuals();
+      }
+    }
+
+    // Quick helpers
+    function quickAddNumber() {
+      const inputEl = document.getElementById('quickAddVal');
+      const val = parseFloat(inputEl.value);
+      if (!isNaN(val)) {
+        currentData.push(val);
+        inputEl.value = '';
+        syncInputBox();
+        updateVisuals();
+      }
+    }
+
+    function quickRemoveLast() {
+      if (currentData.length > 1) {
+        currentData.pop();
+        syncInputBox();
+        updateVisuals();
+      }
+    }
+
+    function injectOutlier(amount) {
+      currentData.push(amount);
+      syncInputBox();
+      updateVisuals();
+    }
+
+    function resetDataDefault() {
+      currentData = [10, 12, 14, 15, 15, 18, 20];
+      syncInputBox();
+      updateVisuals();
+    }
+
+    function syncInputBox() {
+      document.getElementById('datasetInput').value = currentData.join(', ');
+    }
+
+    // Preset scenarios
+    function loadSamplePreset(type) {
+      if (type === 'symmetric') {
+        currentData = [10, 14, 18, 20, 22, 26, 30]; // Mean=20, Med=20
+      } else if (type === 'outlierHigh') {
+        currentData = [12, 14, 15, 15, 16, 18, 120]; // 120 is massive outlier
+      } else if (type === 'bimodal') {
+        currentData = [8, 10, 10, 14, 18, 18, 22]; // Modes: 10 and 18
+      } else if (type === 'noMode') {
+        currentData = [5, 10, 15, 20, 25, 30]; // All distinct
+      } else if (type === 'evenN') {
+        currentData = [10, 12, 16, 20, 24, 28]; // n=6, Med=(16+20)/2 = 18
+      }
+      syncInputBox();
+      updateVisuals();
+    }
+
+    // Mathematical calculations
+    function calculateCentralTendency(arr) {
+      const n = arr.length;
+      if (n === 0) return null;
+
+      // 1. Mean
+      const sum = arr.reduce((acc, v) => acc + v, 0);
+      const mean = sum / n;
+
+      // 2. Median
+      const sorted = [...arr].sort((a, b) => a - b);
+      let median = 0;
+      let medIdxList = [];
+
+      if (n % 2 === 1) {
+        // Odd n
+        const midIdx = Math.floor(n / 2);
+        median = sorted[midIdx];
+        medIdxList = [midIdx];
+      } else {
+        // Even n
+        const mid1 = (n / 2) - 1;
+        const mid2 = n / 2;
+        median = (sorted[mid1] + sorted[mid2]) / 2;
+        medIdxList = [mid1, mid2];
+      }
+
+      // 3. Mode
+      const counts = {};
+      sorted.forEach(x => counts[x] = (counts[x] || 0) + 1);
+
+      let maxCount = 0;
+      for (let k in counts) {
+        if (counts[k] > maxCount) maxCount = counts[k];
+      }
+
+      let modes = [];
+      if (maxCount > 1) {
+        const distinctKeys = Object.keys(counts);
+        const allSame = distinctKeys.every(k => counts[k] === maxCount);
+
+        // If not all distinct items have the same frequency
+        if (!allSame || distinctKeys.length === 1) {
+          for (let k in counts) {
+            if (counts[k] === maxCount) modes.push(parseFloat(k));
+          }
+        }
+      }
+
+      return {
+        n,
+        sum,
+        mean,
+        median,
+        medIdxList,
+        sorted,
+        modes,
+        maxFreq: maxCount
+      };
+    }
+
+    // Main Update Function
+    function updateVisuals() {
+      const stat = calculateCentralTendency(currentData);
+      if (!stat) return;
+
+      document.getElementById('dataCountBadge').innerText = `n = ${stat.n} ตัว`;
+
+      // 1. Update Mean Card
+      document.getElementById('valMeanDisplay').innerText = stat.mean.toFixed(2);
+      document.getElementById('meanFormulaBreakdown').innerText = `\\frac{\\sum x}{n} = \\frac{${stat.sum.toFixed(1)}}{${stat.n}}`;
+
+      // 2. Update Median Card
+      document.getElementById('valMedianDisplay').innerText = Number.isInteger(stat.median) ? stat.median : stat.median.toFixed(2);
+      if (stat.n % 2 === 1) {
+        const p = (stat.n + 1) / 2;
+        document.getElementById('medianPositionNote').innerText = `ตำแหน่งตรงกลางที่ ${p} (ตัวที่ ${p})`;
+      } else {
+        const p1 = stat.n / 2;
+        const p2 = p1 + 1;
+        document.getElementById('medianPositionNote').innerText = `เฉลี่ยตัวที่ ${p1} และ ${p2} (${stat.sorted[p1 - 1]} + ${stat.sorted[p2 - 1]}) / 2`;
+      }
+
+      // 3. Update Mode Card
+      if (stat.modes.length === 0) {
+        document.getElementById('valModeDisplay').innerText = 'ไม่มีฐานนิยม';
+        document.getElementById('valModeDisplay').className = 'text-xl font-extrabold font-mono text-amber-700 mt-2';
+        document.getElementById('modeFrequencyNote').innerText = 'ข้อมูลทุกตัวมีความถี่เท่ากันหมด';
+      } else {
+        document.getElementById('valModeDisplay').innerText = stat.modes.join(', ');
+        document.getElementById('valModeDisplay').className = 'text-3xl font-extrabold font-mono text-amber-700 mt-2';
+        document.getElementById('modeFrequencyNote').innerText = `ความถี่สูงสุด = ${stat.maxFreq} ครั้ง (${stat.modes.length > 1 ? 'Bimodal/Multimodal' : 'Unimodal'})`;
+      }
+
+      // 4. Update Sorted List Display
+      const badgesContainer = document.getElementById('sortedBadgesList');
+      badgesContainer.innerHTML = '';
+      stat.sorted.forEach((val, idx) => {
+        const isMed = stat.medIdxList.includes(idx);
+        const isMode = stat.modes.includes(val);
+
+        const badge = document.createElement('div');
+        badge.className = `px-3 py-1.5 rounded-xl font-mono text-xs sm:text-sm font-bold shadow-xs badge-pop flex items-center gap-1.5 border ${
+          isMed 
+            ? 'bg-emerald-600 text-white border-emerald-500 ring-2 ring-emerald-300' 
+            : isMode 
+            ? 'bg-amber-100 text-amber-900 border-amber-300' 
+            : 'bg-white text-slate-700 border-slate-300'
+        }`;
+
+        badge.innerHTML = `
+          <span>${val}</span>
+          ${isMed ? '<span class="text-[9px] bg-emerald-800 text-white px-1 py-0.2 rounded font-sans">Med</span>' : ''}
+          ${isMode ? '<span class="text-[9px] bg-amber-400 text-slate-900 px-1 py-0.2 rounded font-sans">Mode</span>' : ''}
+        `;
+        badge.title = `ลำดับที่ ${idx + 1} จาก ${stat.n}`;
+        badgesContainer.appendChild(badge);
+      });
+
+      // 5. Render Number Line SVG
+      renderNumberLineSvg(stat);
+    }
+
+    // SVG Number Line Plotting
+    function renderNumberLineSvg(stat) {
+      const svg = document.getElementById('centralTendencySvg');
+      svg.innerHTML = '';
+
+      const minVal = Math.min(...stat.sorted);
+      const maxVal = Math.max(...stat.sorted);
+
+      let span = maxVal - minVal;
+      let padMargin = span * 0.12;
+      if (padMargin === 0) padMargin = 4;
+
+      const domainMin = minVal - padMargin;
+      const domainMax = maxVal + padMargin;
+
+      const padX = 60;
+      const width = 800;
+      const axisY = 150;
+
+      const scaleX = (val) => padX + ((val - domainMin) / (domainMax - domainMin)) * (width - 2 * padX);
+
+      // Draw Main Axis Line
+      svg.innerHTML += `
+        <line x1="${padX - 25}" y1="${axisY}" x2="${width - padX + 25}" y2="${axisY}" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+        <!-- Arrows -->
+        <polygon points="${width - padX + 30},${axisY} ${width - padX + 20},${axisY - 5} ${width - padX + 20},${axisY + 5}" fill="#64748b"/>
+        <polygon points="${padX - 30},${axisY} ${padX - 20},${axisY - 5} ${padX - 20},${axisY + 5}" fill="#64748b"/>
+      `;
+
+      // Plot Data Dots
+      const dotRadius = 6.5;
+      const dotStack = {};
+      stat.sorted.forEach(val => {
+        const count = dotStack[val] || 0;
+        dotStack[val] = count + 1;
+        const cx = scaleX(val);
+        const cy = axisY - 10 - (count * 14);
+
+        svg.innerHTML += `
+          <circle cx="${cx}" cy="${cy}" r="${dotRadius}" fill="#94a3b8" stroke="#ffffff" stroke-width="1.2" class="cursor-pointer hover:fill-slate-300">
+            <title>ข้อมูล: ${val}</title>
+          </circle>
+        `;
+      });
+
+      // Plot Axis Ticks (Min, Median, Max)
+      const tickVals = Array.from(new Set([Math.round(minVal), Math.round(stat.median), Math.round(maxVal)]));
+      tickVals.forEach(tv => {
+        const tx = scaleX(tv);
+        svg.innerHTML += `
+          <line x1="${tx}" y1="${axisY}" x2="${tx}" y2="${axisY + 7}" stroke="#64748b" stroke-width="1.5"/>
+          <text x="${tx}" y="${axisY + 22}" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="Prompt">${tv}</text>
+        `;
+      });
+
+      // Plot Central Tendency Markers (Pointers with Labels)
+      
+      // Marker: Mean
+      const meanX = scaleX(stat.mean);
+      svg.innerHTML += `
+        <line x1="${meanX}" y1="25" x2="${meanX}" y2="${axisY}" stroke="#6366f1" stroke-width="2" stroke-dasharray="3 3"/>
+        <polygon points="${meanX},${axisY - 2} ${meanX - 5},${axisY - 10} ${meanX + 5},${axisY - 10}" fill="#6366f1"/>
+        <rect x="${meanX - 34}" y="10" width="68" height="22" rx="6" fill="#4f46e5" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.3))"/>
+        <text x="${meanX}" y="25" fill="#ffffff" font-size="10.5" font-weight="bold" text-anchor="middle" font-family="Prompt">Mean: ${stat.mean.toFixed(1)}</text>
+      `;
+
+      // Marker: Median
+      const medX = scaleX(stat.median);
+      svg.innerHTML += `
+        <line x1="${medX}" y1="48" x2="${medX}" y2="${axisY}" stroke="#10b981" stroke-width="2"/>
+        <polygon points="${medX},${axisY - 2} ${medX - 5},${axisY - 10} ${medX + 5},${axisY - 10}" fill="#10b981"/>
+        <rect x="${medX - 32}" y="35" width="64" height="22" rx="6" fill="#059669" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.3))"/>
+        <text x="${medX}" y="50" fill="#ffffff" font-size="10.5" font-weight="bold" text-anchor="middle" font-family="Prompt">Med: ${Number.isInteger(stat.median) ? stat.median : stat.median.toFixed(1)}</text>
+      `;
+
+      // Marker: Mode(s)
+      if (stat.modes.length > 0 && stat.modes.length <= 2) {
+        stat.modes.forEach((mVal, mIdx) => {
+          const modeX = scaleX(mVal);
+          const yOffset = 70 + (mIdx * 20);
+          svg.innerHTML += `
+            <line x1="${modeX}" y1="${yOffset}" x2="${modeX}" y2="${axisY}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2 2"/>
+            <polygon points="${modeX},${axisY - 2} ${modeX - 4},${axisY - 8} ${modeX + 4},${axisY - 8}" fill="#f59e0b"/>
+            <rect x="${modeX - 32}" y="${yOffset - 12}" width="64" height="20" rx="6" fill="#d97706"/>
+            <text x="${modeX}" y="${yOffset + 2}" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle" font-family="Prompt">Mode: ${mVal}</text>
+          `;
+        });
+      }
+    }
+
+    // Toggle discovery questions
+    function toggleDiscoveryCard(id, el) {
+      const box = document.getElementById(id);
+      if (box.classList.contains('hidden')) {
+        box.classList.remove('hidden');
+        el.classList.add('active', 'border-indigo-400');
+      } else {
+        box.classList.add('hidden');
+        el.classList.remove('active', 'border-indigo-400');
+      }
+    }
+
+    // Exercise Quiz System
+    function updateScoreUI() {
+      const total = quizScores.q1 + quizScores.q2 + quizScores.q3 + quizScores.q4 + quizScores.q5;
+      document.getElementById('quizScoreTracker').innerText = `คะแนนที่ได้: ${total} / 5 ข้อ`;
+    }
+
+    function checkEx1(opt, btn) {
+      const fb = document.getElementById('feedbackEx1');
+      const badge = document.getElementById('badgeEx1');
+      document.querySelectorAll('.q1-opt').forEach(b => b.classList.remove('bg-indigo-50', 'border-indigo-500', 'bg-rose-50', 'border-rose-400'));
+      fb.classList.remove('hidden', 'bg-indigo-50', 'text-indigo-900', 'border-indigo-200', 'bg-rose-50', 'text-rose-900', 'border-rose-200');
+      fb.classList.add('border');
+
+      if (opt === 2) {
+        btn.classList.add('bg-indigo-50', 'border-indigo-500');
+        badge.innerHTML = '<span class="text-indigo-600 font-bold">✓ ถูกต้อง</span>';
+        fb.classList.add('bg-indigo-50', 'text-indigo-900', 'border-indigo-200');
+        fb.innerHTML = '<strong>ถูกต้องสมบูรณ์! 🎉</strong> ผลรวม \\(\\sum x = 6 + 8 + 9 + 12 + 15 = 50\\) ดังนั้น \\(\\bar{x} = \\frac{50}{5} = 10.0\\) คะแนน';
+        quizScores.q1 = 1;
+      } else {
+        btn.classList.add('bg-rose-50', 'border-rose-400');
+        badge.innerHTML = '<span class="text-rose-600 font-bold">✗ ยังไม่ถูก</span>';
+        fb.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-200');
+        fb.innerHTML = '<strong>ยังไม่ถูกต้องครับ</strong> ให้นำข้อมูลทั้ง 5 ตัวมาบวกกัน (6+8+9+12+15 = 50) แล้วหารด้วยจำนวนข้อมูลคือ 5';
+        quizScores.q1 = 0;
+      }
+      updateScoreUI();
+    }
+
+    function checkEx2(opt, btn) {
+      const fb = document.getElementById('feedbackEx2');
+      const badge = document.getElementById('badgeEx2');
+      document.querySelectorAll('.q2-opt').forEach(b => b.classList.remove('bg-emerald-50', 'border-emerald-500', 'bg-rose-50', 'border-rose-400'));
+      fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-200', 'bg-rose-50', 'text-rose-900', 'border-rose-200');
+      fb.classList.add('border');
+
+      if (opt === 1) {
+        btn.classList.add('bg-emerald-50', 'border-emerald-500');
+        badge.innerHTML = '<span class="text-emerald-600 font-bold">✓ ถูกต้อง</span>';
+        fb.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-200');
+        fb.innerHTML = '<strong>เก่งมาก! 🌟</strong> ขั้นที่ 1 เรียงข้อมูล: 8, 10, <strong>12, 14</strong>, 18, 20 เนื่องจากข้อมูลมี 6 ตัว (คู่) ตัวตรงกลางคือตัวที่ 3 และ 4 จึงได้มัธยฐาน = \\(\\frac{12 + 14}{2} = 13\\)';
+        quizScores.q2 = 1;
+      } else {
+        btn.classList.add('bg-rose-50', 'border-rose-400');
+        badge.innerHTML = '<span class="text-rose-600 font-bold">✗ ลองทบทวนอีกครั้ง</span>';
+        fb.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-200');
+        fb.innerHTML = '<strong>ยังไม่ถูกต้องครับ</strong> อย่าลืมเรียงข้อมูลจากน้อยไปมากก่อนเสมอ: 8, 10, 12, 14, 18, 20 แล้วเฉลี่ยตัวเลขสองตัวที่อยู่ตรงกลาง';
+        quizScores.q2 = 0;
+      }
+      updateScoreUI();
+    }
+
+    function checkEx3(opt, btn) {
+      const fb = document.getElementById('feedbackEx3');
+      const badge = document.getElementById('badgeEx3');
+      document.querySelectorAll('.q3-opt').forEach(b => b.classList.remove('bg-amber-50', 'border-amber-500', 'bg-rose-50', 'border-rose-400'));
+      fb.classList.remove('hidden', 'bg-amber-50', 'text-amber-900', 'border-amber-200', 'bg-rose-50', 'text-rose-900', 'border-rose-200');
+      fb.classList.add('border');
+
+      if (opt === 1) {
+        btn.classList.add('bg-amber-50', 'border-amber-500');
+        badge.innerHTML = '<span class="text-amber-600 font-bold">✓ ถูกต้อง</span>';
+        fb.classList.add('bg-amber-50', 'text-amber-900', 'border-amber-200');
+        fb.innerHTML = '<strong>ยอดเยี่ยม! 👏</strong> ค่า 40 มี 2 ตัว และค่า 42 ก็มี 2 ตัว ซึ่งเป็นความถี่สูงสุดเท่ากัน ดังนั้นข้อมูลชุดนี้จึงเป็นแบบ Bimodal คือมีฐานนิยม 2 ค่า (40 และ 42)';
+        quizScores.q3 = 1;
+      } else {
+        btn.classList.add('bg-rose-50', 'border-rose-400');
+        badge.innerHTML = '<span class="text-rose-600 font-bold">✗ ยังไม่ตรง</span>';
+        fb.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-200');
+        fb.innerHTML = '<strong>ยังไม่ตรงครับ</strong> หากมีความถี่สูงสุดเท่ากัน 2 ค่า ข้อมูลนั้นจะมีฐานนิยมทั้ง 2 ค่าทันที (ห้ามนำมาเฉลี่ยกัน)';
+        quizScores.q3 = 0;
+      }
+      updateScoreUI();
+    }
+
+    function checkEx4(opt, btn) {
+      const fb = document.getElementById('feedbackEx4');
+      const badge = document.getElementById('badgeEx4');
+      document.querySelectorAll('.q4-opt').forEach(b => b.classList.remove('bg-rose-50', 'border-rose-500', 'bg-slate-100'));
+      fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-200', 'bg-rose-50', 'text-rose-900', 'border-rose-200');
+      fb.classList.add('border');
+
+      if (opt === 1) {
+        btn.classList.add('bg-emerald-50', 'border-emerald-500');
+        badge.innerHTML = '<span class="text-emerald-600 font-bold">✓ ถูกต้อง</span>';
+        fb.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-200');
+        fb.innerHTML = '<strong>วิเคราะห์ได้แม่นยำมาก! 🏆</strong> แผนก B มีค่าเฉลี่ย 16 สูงกว่าแผนก A (12) แต่ไม่ได้แปลว่าคนส่วนใหญ่ขายได้ดีกว่า เพราะเกิดจากยอดขาย 39 เพียงคนเดียวที่ดึงค่าเฉลี่ยขึ้น มัธยฐานจึงเป็นตัวแทนที่ดีกว่า';
+        quizScores.q4 = 1;
+      } else {
+        btn.classList.add('bg-rose-50', 'border-rose-400');
+        badge.innerHTML = '<span class="text-rose-600 font-bold">✗ ยังไม่ถูก</span>';
+        fb.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-200');
+        fb.innerHTML = '<strong>ยังไม่ถูกต้องครับ</strong> สังเกตตัวเลข 39 ในแผนก B ที่เป็น Outlier ค่านี้ส่งผลต่อค่าเฉลี่ยโดยตรงแต่มัธยฐานยังคงเท่ากับ 12';
+        quizScores.q4 = 0;
+      }
+      updateScoreUI();
+    }
+
+    function checkEx5(opt, btn) {
+      const fb = document.getElementById('feedbackEx5');
+      const badge = document.getElementById('badgeEx5');
+      document.querySelectorAll('.q5-opt').forEach(b => b.classList.remove('bg-emerald-500/20', 'border-emerald-400', 'bg-rose-500/20', 'border-rose-400'));
+      fb.classList.remove('hidden');
+
+      if (opt === 1) {
+        btn.classList.add('bg-emerald-500/20', 'border-emerald-400');
+        badge.innerHTML = '<span class="text-emerald-300 font-bold">✓ ถูกต้อง</span>';
+        fb.className = 'mt-4 p-3 rounded-xl text-xs sm:text-sm bg-emerald-500/20 text-emerald-200 border border-emerald-400/50';
+        fb.innerHTML = '<strong>คำตอบถูกต้องที่สุด! 🌟</strong> พนักงานเดิม 9 คนได้ 25,000 เท่ากันหมด เมื่อเพิ่ม 300,000 เข้ามา ตัวที่ 5 และ 6 ตรงกลางก็ยังคงเป็น 25,000 (มัธยฐานจึงเท่าเดิม) แต่ค่าเฉลี่ยจะกระโดดขึ้นเป็น 52,500 บาททันที';
+        quizScores.q5 = 1;
+      } else {
+        btn.classList.add('bg-rose-500/20', 'border-rose-400');
+        badge.innerHTML = '<span class="text-rose-300 font-bold">✗ ยังไม่ถูก</span>';
+        fb.className = 'mt-4 p-3 rounded-xl text-xs sm:text-sm bg-rose-500/20 text-rose-200 border border-rose-400/50';
+        fb.innerHTML = '<strong>ยังไม่ตรงครับ</strong> จำไว้ว่ามัธยฐานคือค่าตรงกลาง พนักงาน 9 คนแรกได้ 25,000 ตัวตรงกลางจึงยังคงเป็น 25,000 บาทเช่นเดิม';
+        quizScores.q5 = 0;
+      }
+      updateScoreUI();
+    }
+  </script>
+</body>
+</html>

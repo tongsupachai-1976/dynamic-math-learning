@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เรื่องที่ 3: รูปสามเหลี่ยมสองรูปที่สัมพันธ์กันแบบ ด้าน–มุม–ด้าน (ด.ม.ด.)</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Sarabun & Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- KaTeX for high-quality mathematical typography -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}]});"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+    .card-shadow {
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.03);
+    }
+    #simSvg {
+      touch-action: none;
+      user-select: none;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.6)); }
+      50% { filter: drop-shadow(0 0 14px rgba(16, 185, 129, 0.95)); }
+    }
+    .glow-congruent {
+      animation: pulseGlow 1.8s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Fixed Container: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 (Max 1152px) -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10">
+
+    <!-- Header Banner -->
+    <header class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-700 via-indigo-600 to-violet-700 p-6 sm:p-10 text-white shadow-xl shadow-indigo-950/15">
+      <div class="relative z-10">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/20 text-indigo-50 backdrop-blur-md mb-3 border border-white/20">
+          <i data-lucide="triangle" class="w-3.5 h-3.5"></i> สาระคณิตศาสตร์พื้นฐาน ม.2 • ความเท่ากันทุกประการ
+        </span>
+        <h1 class="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight mb-3">
+          เรื่องที่ 3: รูปสามเหลี่ยมสองรูปที่สัมพันธ์กันแบบ ด้าน–มุม–ด้าน (ด.ม.ด.)
+        </h1>
+        <p class="text-indigo-100 text-sm sm:text-lg max-w-3xl font-light leading-relaxed">
+          ค้นพบเกณฑ์ความเท่ากันทุกประการ <strong>SAS (Side-Angle-Side)</strong> สำรวจว่าทำไม <em>"มุมต้องอยู่ระหว่างด้านทั้งสองคู่"</em> และการทดลองกรณีค้านแบบ <strong>SSA (ด้าน-ด้าน-มุม)</strong> ที่ทำให้เกิดรูปสามเหลี่ยมได้ถึง 2 รูปที่ไม่เท่ากัน
+        </p>
+      </div>
+      <div class="absolute -right-8 -bottom-8 opacity-10 pointer-events-none">
+        <i data-lucide="compass" class="w-80 h-80"></i>
+      </div>
+    </header>
+
+    <!-- SECTION 1: วัตถุประสงค์การเรียนรู้ -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 card-shadow">
+      <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
+        <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
+          <i data-lucide="target" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">1. วัตถุประสงค์การเรียนรู้</h2>
+          <p class="text-xs sm:text-sm text-slate-500">เป้าหมายเชิงสมรรถนะที่นักเรียนจะได้รับหลังศึกษาและทดลองกับแบบจำลอง</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="p-5 rounded-xl bg-slate-50/80 border border-slate-100 hover:border-indigo-200 hover:bg-indigo-50/20 transition group">
+          <div class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center mb-3 group-hover:scale-105 transition">
+            1
+          </div>
+          <h3 class="font-semibold text-slate-900 mb-1">อธิบายเกณฑ์ ด.ม.ด.</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            อธิบายความหมายและเงื่อนไขของเกณฑ์ความเท่ากันทุกประการแบบด้าน–มุม–ด้าน (Side-Angle-Side) ได้อย่างถูกต้องชัดเจน
+          </p>
+        </div>
+
+        <div class="p-5 rounded-xl bg-slate-50/80 border border-slate-100 hover:border-emerald-200 hover:bg-emerald-50/20 transition group">
+          <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center mb-3 group-hover:scale-105 transition">
+            2
+          </div>
+          <h3 class="font-semibold text-slate-900 mb-1">ตรวจสอบความเท่ากันทุกประการ</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            ตรวจสอบและพิสูจน์ความเท่ากันทุกประการของรูปสามเหลี่ยมสองรูป โดยใช้ข้อมูลด้านคู่ที่ยาวเท่ากันและมุมระหว่างด้านได้
+          </p>
+        </div>
+
+        <div class="p-5 rounded-xl bg-slate-50/80 border border-slate-100 hover:border-purple-200 hover:bg-purple-50/20 transition group">
+          <div class="w-9 h-9 rounded-lg bg-purple-100 text-purple-700 font-bold flex items-center justify-center mb-3 group-hover:scale-105 transition">
+            3
+          </div>
+          <h3 class="font-semibold text-slate-900 mb-1">ให้เหตุผลประกอบข้อสรุป</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            ให้เหตุผลทางเรขาคณิตประกอบการสรุป พร้อมทั้งแยกแยะความแตกต่างระหว่างกรณี ด.ม.ด. (ถูกต้อง) กับกรณีมุมไม่อยู่ระหว่างด้านได้
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: เนื้อหาหลัก -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 card-shadow space-y-8">
+      <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+        <div class="w-10 h-10 rounded-xl bg-violet-50 flex items-center justify-center text-violet-600">
+          <i data-lucide="book-open" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">2. เนื้อหาหลัก: เกณฑ์ด้าน–มุม–ด้าน (ด.ม.ด. / SAS)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">บทนิยาม กฎเกณฑ์ และสัญลักษณ์ทางคณิตศาสตร์</p>
+        </div>
+      </div>
+
+      <!-- Core Rule Box -->
+      <div class="p-6 rounded-2xl bg-gradient-to-br from-indigo-50/80 via-white to-blue-50/50 border border-indigo-100">
+        <div class="flex items-start gap-4">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-1 shadow-md shadow-indigo-300">
+            <i data-lucide="award" class="w-5 h-5"></i>
+          </div>
+          <div class="space-y-3">
+            <h3 class="text-lg font-bold text-indigo-950">
+              เกณฑ์ความเท่ากันทุกประการแบบ ด้าน–มุม–ด้าน (Side-Angle-Side: SAS)
+            </h3>
+            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+              ถ้ารูปสามเหลี่ยมสองรูปมีความสัมพันธ์กันแบบ <strong>ด้าน–มุม–ด้าน (ด.ม.ด.)</strong> กล่าวคือ 
+              มีด้านยาวเท่ากันสองคู่ และมุมที่อยู่ระหว่างด้านคู่ที่ยาวเท่ากันนั้นมีขนาดเท่ากัน 
+              แล้วรูปสามเหลี่ยมสองรูปนั้นจะ <span class="bg-indigo-100 text-indigo-900 px-1.5 py-0.5 rounded font-semibold">เท่ากันทุกประการ</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Conditions Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+          <div class="bg-white p-4 rounded-xl border border-indigo-100 shadow-sm flex items-start gap-3">
+            <div class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-xs shrink-0">ด</div>
+            <div>
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">เงื่อนไขที่ 1 (Side)</span>
+              <span class="text-sm font-bold text-slate-800">ด้านคู่หนึ่งยาวเท่ากัน</span>
+              <p class="text-xs text-indigo-600 font-mono mt-0.5">\(AB = DE\)</p>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-indigo-100 shadow-sm flex items-start gap-3">
+            <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-bold flex items-center justify-center text-xs shrink-0">ม</div>
+            <div>
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">เงื่อนไขที่ 2 (Included Angle)</span>
+              <span class="text-sm font-bold text-slate-800">มุมระหว่างด้านมีขนาดเท่ากัน</span>
+              <p class="text-xs text-amber-600 font-mono mt-0.5">\(\angle ABC = \angle DEF\)</p>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-indigo-100 shadow-sm flex items-start gap-3">
+            <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-xs shrink-0">ด</div>
+            <div>
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">เงื่อนไขที่ 3 (Side)</span>
+              <span class="text-sm font-bold text-slate-800">ด้านอีกคู่หนึ่งยาวเท่ากัน</span>
+              <p class="text-xs text-emerald-600 font-mono mt-0.5">\(BC = EF\)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Example Conclusion -->
+      <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">ตัวอย่างการเขียนข้อสรุปตามแบบแผนคณิตศาสตร์</span>
+            <h4 class="font-bold text-slate-800 text-base">การอ้างอิงเหตุผลประกอบข้อสรุป</h4>
+          </div>
+          <span class="text-xs font-mono bg-white px-3 py-1 rounded-full border border-slate-200 text-slate-600 self-start sm:self-auto">
+            รูปแบบมาตรฐานการพิสูจน์
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 text-sm">
+          <div class="space-y-2 bg-white p-4 rounded-xl border border-slate-200/80">
+            <div class="flex justify-between items-center text-slate-700">
+              <span>1. กำหนดให้ความยาวด้านคู่แรก:</span>
+              <span class="font-mono font-bold text-blue-600">\(AB = DE\)</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-700">
+              <span>2. มุมที่อยู่ระหว่างด้านทั้งสอง:</span>
+              <span class="font-mono font-bold text-amber-600">\(\angle ABC = \angle DEF\)</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-700">
+              <span>3. กำหนดให้ความยาวด้านคู่อีกด้าน:</span>
+              <span class="font-mono font-bold text-emerald-600">\(BC = EF\)</span>
+            </div>
+          </div>
+
+          <div class="bg-indigo-600 text-white p-5 rounded-xl flex flex-col justify-center items-center text-center shadow-inner">
+            <span class="text-xs uppercase tracking-wider text-indigo-200 mb-1">ดังนั้นสรุปได้ว่า</span>
+            <div class="text-2xl font-bold font-mono tracking-wide">
+              \[ \triangle ABC \cong \triangle DEF \]
+            </div>
+            <span class="text-xs bg-white/20 px-3 py-1 rounded-full text-indigo-100 mt-2 font-medium">
+              (โดยเกณฑ์ความเท่ากันทุกประการแบบ ด้าน–มุม–ด้าน หรือ ด.ม.ด.)
+            </span>
+          </div>
+        </div>
+
+        <!-- Warning Callout Box (Included Angle) -->
+        <div class="mt-6 p-5 rounded-xl bg-amber-50 border-2 border-amber-300 text-amber-950 flex flex-col sm:flex-row items-start gap-4">
+          <div class="w-10 h-10 rounded-xl bg-amber-200 text-amber-800 flex items-center justify-center shrink-0">
+            <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="font-bold text-base text-amber-900 flex items-center gap-2">
+              <span>ข้อควรระวังสำคัญมาก: มุมต้องเป็น "มุมที่อยู่ระหว่างด้าน" (Included Angle) เท่านั้น!</span>
+            </h4>
+            <p class="text-xs sm:text-sm text-amber-900 leading-relaxed">
+              มุมที่กำหนดให้เท่ากันต้องถูกขนาบข้างด้วยด้านสองคู่ที่กำหนดเท่านั้น หากเป็น <strong>ด้าน–ด้าน–มุม (SSA)</strong> ที่มุมอยู่นอกระหว่างด้าน <strong>จะไม่สามารถสรุปว่าเท่ากันทุกประการได้</strong> เนื่องจากข้อมูลชุดเดียวกันอาจสร้างรูปสามเหลี่ยมได้ถึง 2 รูปที่มีรูปร่างและขนาดต่างกันโดยสิ้นเชิง (The Ambiguous Case)
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: แบบจำลองโต้ตอบ (Interactive Simulator) -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 card-shadow space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
+            <i data-lucide="sliders" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">3. แบบจำลองโต้ตอบ (Interactive SAS Simulator)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ปรับความยาวด้านทั้งสองและมุมระหว่างด้าน หรือสลับเปรียบเทียบกับกรณีค้าน SSA</p>
+          </div>
+        </div>
+
+        <!-- Main Mode Toggle -->
+        <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium self-start sm:self-auto">
+          <button id="btnModeSAS" onclick="switchMode('SAS')" class="px-3.5 py-1.5 rounded-lg transition bg-white text-indigo-700 shadow-sm font-bold flex items-center gap-1.5">
+            <i data-lucide="check-circle" class="w-4 h-4 text-indigo-600"></i> โหมด ด.ม.ด. (SAS - ถูกต้อง)
+          </button>
+          <button id="btnModeSSA" onclick="switchMode('SSA')" class="px-3.5 py-1.5 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="help-circle" class="w-4 h-4 text-amber-500"></i> กรณีค้าน ด.ด.ม. (SSA - ไม่จริง)
+          </button>
+        </div>
+      </div>
+
+      <!-- Simulator Layout Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Controls Column (4 cols) -->
+        <div class="lg:col-span-4 flex flex-col gap-4">
+          
+          <!-- Parameters Box -->
+          <div class="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <i data-lucide="settings-2" class="w-4 h-4 text-indigo-600"></i> ปรับพารามิเตอร์เรขาคณิต
+              </span>
+              <span id="badgeParamMode" class="text-[11px] font-mono font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">
+                ด้าน-มุม-ด้าน
+              </span>
+            </div>
+
+            <!-- Slider Side 1 (AB / DE) -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="font-semibold text-slate-700 flex items-center gap-1">
+                  <span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span> ด้านที่ 1 (\(AB = DE\)):
+                </span>
+                <span id="dispSide1" class="font-mono font-bold text-blue-700">6.0 ซม.</span>
+              </div>
+              <input type="range" id="sliderSide1" min="4.0" max="9.0" step="0.2" value="6.5" 
+                     class="w-full h-2 bg-slate-200 rounded-lg accent-blue-600 cursor-pointer"
+                     oninput="updateSimulatorParams()">
+              <div class="flex justify-between text-[10px] text-slate-400">
+                <span>4.0 ซม.</span>
+                <span>6.5 ซม.</span>
+                <span>9.0 ซม.</span>
+              </div>
+            </div>
+
+            <!-- Slider Side 2 (BC / EF) -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="font-semibold text-slate-700 flex items-center gap-1">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span> ด้านที่ 2 (\(BC = EF\)):
+                </span>
+                <span id="dispSide2" class="font-mono font-bold text-emerald-700">8.0 ซม.</span>
+              </div>
+              <input type="range" id="sliderSide2" min="5.0" max="10.0" step="0.2" value="8.0" 
+                     class="w-full h-2 bg-slate-200 rounded-lg accent-emerald-600 cursor-pointer"
+                     oninput="updateSimulatorParams()">
+              <div class="flex justify-between text-[10px] text-slate-400">
+                <span>5.0 ซม.</span>
+                <span>7.5 ซม.</span>
+                <span>10.0 ซม.</span>
+              </div>
+            </div>
+
+            <!-- Slider Angle (Included or Non-included) -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span id="lblAngleName" class="font-semibold text-slate-700 flex items-center gap-1">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> มุมระหว่างด้าน (\(\angle B = \angle E\)):
+                </span>
+                <span id="dispAngle" class="font-mono font-bold text-amber-700">55°</span>
+              </div>
+              <input type="range" id="sliderAngle" min="30" max="110" step="1" value="55" 
+                     class="w-full h-2 bg-slate-200 rounded-lg accent-amber-500 cursor-pointer"
+                     oninput="updateSimulatorParams()">
+              <div class="flex justify-between text-[10px] text-slate-400">
+                <span>30°</span>
+                <span>60°</span>
+                <span>90°</span>
+                <span>110°</span>
+              </div>
+            </div>
+
+            <!-- SSA Branch Selector (shown only in SSA mode) -->
+            <div id="ssaSelectorBox" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+              <span class="text-xs font-bold text-amber-900 block flex items-center gap-1">
+                <i data-lucide="split" class="w-3.5 h-3.5 text-amber-600"></i> เลือกรูปที่สองที่สร้างได้จากเงื่อนไข SSA:
+              </span>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <button type="button" id="btnSsaBranch1" onclick="setSSABranch(1)" class="py-1.5 px-2 bg-amber-600 text-white font-medium rounded-lg shadow-sm">
+                  รูปทรง ก (มุมแหลม)
+                </button>
+                <button type="button" id="btnSsaBranch2" onclick="setSSABranch(2)" class="py-1.5 px-2 bg-white text-amber-900 border border-amber-300 font-medium rounded-lg">
+                  รูปทรง ข (มุมป้าน)
+                </button>
+              </div>
+              <p class="text-[11px] text-amber-800 leading-tight">
+                *ทั้งสองรูปมีด้าน 2 คู่และมุม 1 มุมเท่ากันเป๊ะ แต่รูปทรงต่างกันชัดเจน!
+              </p>
+            </div>
+          </div>
+
+          <!-- Transformation Controls -->
+          <div class="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-700 block flex items-center gap-1.5">
+              <i data-lucide="move" class="w-4 h-4 text-indigo-600"></i> หมุน/เลื่อนรูป \(\triangle DEF\)
+            </span>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-600">มุมหมุนของ \(\triangle DEF\):</span>
+                <span id="dispDefRotation" class="font-mono font-bold text-slate-800">0°</span>
+              </div>
+              <input type="range" id="sliderDefRotate" min="0" max="360" step="5" value="0"
+                     class="w-full h-2 bg-slate-200 rounded-lg accent-indigo-600 cursor-pointer"
+                     oninput="onRotateDefInput(this.value)">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="toggleFlipDEF()" id="btnFlipDef" class="py-2 px-3 text-xs font-medium rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="flip-horizontal" class="w-3.5 h-3.5 text-indigo-600"></i> สะท้อนรูป (Flip)
+              </button>
+              <button onclick="resetDefPosition()" class="py-2 px-3 text-xs font-medium rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-slate-500"></i> รีเซ็ตตำแหน่ง
+              </button>
+            </div>
+
+            <button onclick="animateOverlapSnap()" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium text-xs sm:text-sm shadow-md shadow-indigo-100 transition flex items-center justify-center gap-2">
+              <i data-lucide="layers" class="w-4 h-4"></i> ทดสอบยกไปทับกัน (Snap & Overlap Test)
+            </button>
+          </div>
+
+          <!-- Explanation hint -->
+          <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-900 leading-relaxed flex items-start gap-2">
+            <i data-lucide="info" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+            <div>
+              <strong>วิธีใช้งาน:</strong> สามารถคลิกและลากตัวรูปสีม่วง \(\triangle DEF\) บนแผ่นวาดเพื่อนำไปวางเทียบกับ \(\triangle ABC\) ได้โดยตรง
+            </div>
+          </div>
+        </div>
+
+        <!-- Canvas/SVG Arena (8 cols) -->
+        <div class="lg:col-span-8 flex flex-col">
+          
+          <!-- Verification Status Banner -->
+          <div id="simStatusBanner" class="p-3.5 mb-3 rounded-xl border transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm bg-emerald-50 border-emerald-300 text-emerald-950">
+            <div class="flex items-center gap-2">
+              <span id="simStatusIcon" class="w-5 h-5 flex items-center justify-center">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>
+              </span>
+              <span id="simStatusText" class="font-semibold">
+                เงื่อนไข ด.ม.ด. ครบถ้วน: รูปทั้งสองเท่ากันทุกประการแน่นอน! (\(\triangle ABC \cong \triangle DEF\))
+              </span>
+            </div>
+            <span id="simMatchIndicator" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-emerald-400 bg-white text-emerald-800 font-bold self-start sm:self-auto">
+              SAS มีรูปเดียวเท่านั้น
+            </span>
+          </div>
+
+          <!-- Interactive SVG Board -->
+          <div class="relative w-full aspect-[4/3] bg-white rounded-2xl border border-slate-200 shadow-inner overflow-hidden flex items-center justify-center">
+            
+            <!-- Grid Background Overlay -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-25" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <pattern id="sasGridSmall" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#cbd5e1" stroke-width="0.5"/>
+                </pattern>
+                <pattern id="sasGridBig" width="100" height="100" patternUnits="userSpaceOnUse">
+                  <rect width="100" height="100" fill="url(#sasGridSmall)"/>
+                  <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#94a3b8" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#sasGridBig)" />
+            </svg>
+
+            <!-- Main Interactive SVG -->
+            <svg id="simSvg" viewBox="0 0 800 550" class="w-full h-full">
+              <!-- Triangle ABC (Reference) -->
+              <g id="svgGroupABC"></g>
+
+              <!-- Triangle DEF (Transformable / Movable) -->
+              <g id="svgGroupDEF" style="cursor: grab;"></g>
+
+              <!-- Helper construction arcs (especially for SSA circle) -->
+              <g id="svgGroupHelpers"></g>
+            </svg>
+
+            <!-- Legend Badge -->
+            <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-md px-3 py-2 rounded-xl border border-slate-200 text-[11px] space-y-1 shadow-sm pointer-events-none">
+              <div class="flex items-center gap-2">
+                <span class="w-3.5 h-3.5 rounded bg-blue-500/20 border-2 border-blue-600 inline-block"></span>
+                <span class="text-slate-700 font-medium">\(\triangle ABC\) (รูปอ้างอิง)</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-3.5 h-3.5 rounded bg-purple-500/20 border-2 border-purple-600 border-dashed inline-block"></span>
+                <span class="text-slate-700 font-medium">\(\triangle DEF\) (รูปทดสอบ - เลื่อน/หมุน/ทับ)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Comparison Table of Corresponding Components -->
+          <div class="mt-4 p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                ตารางเปรียบเทียบ 6 องค์ประกอบของรูปสามเหลี่ยมทั้งสอง
+              </span>
+              <span id="congruenceResultBadge" class="text-xs font-bold font-mono px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                \[ \triangle ABC \cong \triangle DEF \]
+              </span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-200/80 text-slate-700 uppercase font-semibold">
+                  <tr>
+                    <th class="px-3 py-2 rounded-l-lg">องค์ประกอบ</th>
+                    <th class="px-3 py-2">\(\triangle ABC\)</th>
+                    <th class="px-3 py-2">\(\triangle DEF\)</th>
+                    <th class="px-3 py-2">ความสัมพันธ์</th>
+                    <th class="px-3 py-2 rounded-r-lg">สถานะในเกณฑ์ ด.ม.ด.</th>
+                  </tr>
+                </thead>
+                <tbody id="metricsTableBody" class="divide-y divide-slate-200 font-mono text-slate-700">
+                  <!-- Populated by JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: คำถามนำเพื่อค้นพบ (Guided Discovery Questions) -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 card-shadow space-y-6">
+      <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+        <div class="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600">
+          <i data-lucide="help-circle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">4. คำถามนำเพื่อค้นพบ (Guided Inquiry)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">คลิกที่คำถามเพื่อสืบค้นเหตุผลทางเรขาคณิตและขยายความเข้าใจ</p>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Q1 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden transition-all">
+          <button onclick="toggleDiscoveryAccordion('discSAS1')" class="w-full p-4 sm:p-5 text-left font-semibold text-slate-900 bg-slate-50/70 hover:bg-slate-100 flex items-center justify-between transition">
+            <span class="flex items-center gap-3 text-sm sm:text-base">
+              <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 text-xs flex items-center justify-center font-bold">1</span>
+              เหตุใดในเกณฑ์ ด.ม.ด. จึงต้องกำหนดให้มุมต้องเป็น "มุมที่อยู่ระหว่างด้านสองคู่" เสมอ?
+            </span>
+            <i id="discIconSAS1" data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="discSAS1" class="hidden p-5 bg-white border-t border-slate-100 text-sm text-slate-700 leading-relaxed space-y-2">
+            <div class="p-3 bg-emerald-50 text-emerald-900 rounded-lg border border-emerald-200 font-semibold mb-2">
+              <i data-lucide="check" class="w-4 h-4 inline-block text-emerald-600 mr-1"></i> คำตอบ: เพราะมุมที่อยู่ระหว่างด้านจะทำหน้าที่ "ล็อค" ระยะห่างของปลายด้านทั้งสองให้ตายตัว
+            </div>
+            <p>
+              ตามกฎของโคไซน์ (Law of Cosines): \(c^2 = a^2 + b^2 - 2ab\cos\theta\) 
+              เมื่อความยาวด้าน \(a\) และ \(b\) คงที่ และมุมระหว่างด้าน \(\theta\) ถูกกำหนดตายตัว ระยะห่างของปลายด้านทั้งสอง (ด้านที่ 3) จะมีค่าได้ <strong>เพียงค่าเดียวเท่านั้น</strong> จึงไม่มีทางแปรผันเป็นรูปอื่นได้ รูปสามเหลี่ยมที่ได้จึงมีความเฉพาะเจาะจง (Unique) และเท่ากันทุกประการอย่างแน่นอน
+            </p>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden transition-all">
+          <button onclick="toggleDiscoveryAccordion('discSAS2')" class="w-full p-4 sm:p-5 text-left font-semibold text-slate-900 bg-slate-50/70 hover:bg-slate-100 flex items-center justify-between transition">
+            <span class="flex items-center gap-3 text-sm sm:text-base">
+              <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 text-xs flex items-center justify-center font-bold">2</span>
+              หากกำหนดด้านสองคู่ และมุมที่ "ไม่อยู่ระหว่างด้าน" (SSA) จะสามารถสรุปความเท่ากันทุกประการได้ทันทีหรือไม่?
+            </span>
+            <i id="discIconSAS2" data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="discSAS2" class="hidden p-5 bg-white border-t border-slate-100 text-sm text-slate-700 leading-relaxed space-y-2">
+            <div class="p-3 bg-amber-50 text-amber-900 rounded-lg border border-amber-200 font-semibold mb-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4 inline-block text-amber-600 mr-1"></i> คำตอบ: ไม่สามารถสรุปได้ทันที! เรียกว่า "กรณีคลุมเครือ (The Ambiguous Case)"
+            </div>
+            <p>
+              เมื่อมุมไม่ได้อยู่ระหว่างด้าน ด้านตรงข้ามมุมนั้นสามารถแกว่ง (Swing) เป็นแนวรัศมีวงกลมตัดกับแนวเส้นฐานได้ถึง <strong>2 จุด</strong> ทำให้สามารถสร้างรูปสามเหลี่ยมได้ 2 รูปที่แตกต่างกันอย่างสิ้นเชิง คือ รูปหนึ่งเป็นสามเหลี่ยมมุมแหลม และอีกรูปเป็นสามเหลี่ยมมุมป้าน ทั้งที่มีด้าน 2 ด้านและมุม 1 มุมเหมือนกันทุกประการ ดังนั้น <strong>SSA จึงไม่ใช่เกณฑ์ความเท่ากันทุกประการ</strong>
+            </p>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden transition-all">
+          <button onclick="toggleDiscoveryAccordion('discSAS3')" class="w-full p-4 sm:p-5 text-left font-semibold text-slate-900 bg-slate-50/70 hover:bg-slate-100 flex items-center justify-between transition">
+            <span class="flex items-center gap-3 text-sm sm:text-base">
+              <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 text-xs flex items-center justify-center font-bold">3</span>
+              เมื่อกำหนดข้อมูลแบบด้าน–มุม–ด้าน (ด.ม.ด.) ครบถ้วนแล้ว จะสามารถสร้างรูปสามเหลี่ยมที่แตกต่างกันได้กี่รูป?
+            </span>
+            <i id="discIconSAS3" data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="discSAS3" class="hidden p-5 bg-white border-t border-slate-100 text-sm text-slate-700 leading-relaxed space-y-2">
+            <div class="p-3 bg-blue-50 text-blue-900 rounded-lg border border-blue-200 font-semibold mb-2">
+              <i data-lucide="info" class="w-4 h-4 inline-block text-blue-600 mr-1"></i> คำตอบ: สร้างได้เพียง "1 รูปถ้วน" (Unique Triangle)
+            </div>
+            <p>
+              ไม่ว่าใครก็ตามในโลกจะนำข้อมูล ด.ม.ด. ชุดเดียวกันนี้ไปวาด จะได้รูปสามเหลี่ยมที่มีขนาดและรูปร่างเหมือนกันทุกประการเสมอ (รูปที่หมุนหรือพลิกด้านถือว่าเป็นรูปเดียวกัน เพราะสามารถยกมาทับกันได้สนิท) นี่คือเหตุผลทางวิทยาศาสตร์ที่ทำให้วิศวกรและสถาปนิกใช้โครงสร้างสามเหลี่ยม (Truss) เพื่อสร้างความมั่นคงแข็งแรงของสะพานและอาคาร
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: แบบฝึกหัดสำหรับนักเรียน (Student Practice Quiz) -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 card-shadow space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+            <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">5. แบบฝึกหัดสำหรับนักเรียน</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ทดสอบความเข้าใจ 4 ข้อ พร้อมระบบตรวจอัตโนมัติและเฉลยละเอียด</p>
+          </div>
+        </div>
+
+        <div id="quizScoreBox" class="hidden px-4 py-2 bg-indigo-50 border border-indigo-200 rounded-xl text-indigo-900 text-sm font-semibold flex items-center gap-2">
+          <i data-lucide="award" class="w-4 h-4 text-indigo-600"></i>
+          <span>คะแนนที่ได้: <strong id="quizScoreVal" class="text-lg text-indigo-700 font-bold">0</strong> / 4 คะแนน</span>
+        </div>
+      </div>
+
+      <form id="formSasQuiz" onsubmit="event.preventDefault(); gradeSasQuiz();" class="space-y-6">
+        
+        <!-- ข้อ 1 -->
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">
+              ข้อ 1. กำหนดรูปสามเหลี่ยมสองรูปมี \(AB = PQ = 5\) ซม., \(AC = PR = 7\) ซม. เงื่อนไขเกี่ยวกับมุมในข้อใดที่จะทำให้ \(\triangle ABC \cong \triangle PQR\) ด้วยเกณฑ์ ด้าน–มุม–ด้าน (ด.ม.ด.)?
+            </h3>
+            <span class="text-xs font-bold text-slate-400 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="space-y-2 text-sm text-slate-700 pt-1">
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+              <input type="radio" name="sq1" value="A" class="text-indigo-600 focus:ring-indigo-500">
+              <span>ก. \(\angle B = \angle Q\)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+              <input type="radio" name="sq1" value="B" class="text-indigo-600 focus:ring-indigo-500">
+              <span>ข. \(\angle C = \angle R\)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+              <input type="radio" name="sq1" value="C" class="text-indigo-600 focus:ring-indigo-500">
+              <span>ค. \(\angle A = \angle P\)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+              <input type="radio" name="sq1" value="D" class="text-indigo-600 focus:ring-indigo-500">
+              <span>ง. มุมใดมุมหนึ่งในสามเหลี่ยมเท่ากันก็เพียงพอ</span>
+            </label>
+          </div>
+          <div id="sq1_fb" class="hidden text-xs sm:text-sm p-3 rounded-lg mt-2"></div>
+        </div>
+
+        <!-- ข้อ 2 -->
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">
+              ข้อ 2. รูปสามเหลี่ยม \(\triangle XYZ\) และ \(\triangle KLM\) มี \(XY = KL\), \(YZ = LM\) และ \(\angle Y = \angle L\) ด้านและมุมคู่ใดต่อไปนี้ที่เป็นผลลัพธ์ของความเท่ากันทุกประการ (ด้านคู่สมนัยและมุมคู่สมนัยที่เหลือ)?
+            </h3>
+            <span class="text-xs font-bold text-slate-400 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="space-y-2 text-sm text-slate-700 pt-1">
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+              <input type="radio" name="sq2" value="A" class="text-indigo-600 focus:ring-indigo-500">
+              <span>ก. \(XZ = KM\), \(\angle X = \angle K\) และ \(\angle Z = \angle M\)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+              <input type="radio" name="sq2" value="B" class="text-indigo-600 focus:ring-indigo-500">
+              <span>ข. \(XZ = LM\), \(\angle X = \angle M\) และ \(\angle Z = \angle K\)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+              <input type="radio" name="sq2" value="C" class="text-indigo-600 focus:ring-indigo-500">
+              <span>ค. \(XY = KM\), \(\angle Y = \angle K\) และ \(\angle Z = \angle L\)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+              <input type="radio" name="sq2" value="D" class="text-indigo-600 focus:ring-indigo-500">
+              <span>ง. ไม่สามารถระบุได้จนกว่าจะวัดความยาวจริง</span>
+            </label>
+          </div>
+          <div id="sq2_fb" class="hidden text-xs sm:text-sm p-3 rounded-lg mt-2"></div>
+        </div>
+
+        <!-- ข้อ 3 -->
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">
+              ข้อ 3. การเขียนข้อสรุปในข้อใดแสดงการให้เหตุผลทางเรขาคณิตที่ <strong>ถูกต้องสมบูรณ์ที่สุด</strong>?
+            </h3>
+            <span class="text-xs font-bold text-slate-400 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="space-y-2 text-sm text-slate-700 pt-1">
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+              <input type="radio" name="sq3" value="A" class="text-indigo-600 focus:ring-indigo-500">
+              <span>ก. \(\triangle ABC \cong \triangle DEF\) เพราะดูจากสายตาแล้วขนาดเท่ากัน</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+              <input type="radio" name="sq3" value="B" class="text-indigo-600 focus:ring-indigo-500">
+              <span>ข. \(\triangle ABC \cong \triangle DEF\) เพราะ \(AB = DE, BC = EF\) และมีมุมเท่ากันหนึ่งมุม</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+              <input type="radio" name="sq3" value="C" class="text-indigo-600 focus:ring-indigo-500">
+              <span>ค. \(\triangle ABC \cong \triangle DEF\) เพราะ \(AB = DE, \angle B = \angle E\) (มุมระหว่างด้าน) และ \(BC = EF\) โดยเกณฑ์ ด้าน–มุม–ด้าน (ด.ม.ด.)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+              <input type="radio" name="sq3" value="D" class="text-indigo-600 focus:ring-indigo-500">
+              <span>ง. \(\triangle ABC \cong \triangle DEF\) เพราะพื้นที่ของรูปสามเหลี่ยมทั้งสองรูปคำนวณแล้วได้เท่ากัน</span>
+            </label>
+          </div>
+          <div id="sq3_fb" class="hidden text-xs sm:text-sm p-3 rounded-lg mt-2"></div>
+        </div>
+
+        <!-- ข้อ 4 -->
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">
+              ข้อ 4. นักเรียนคนหนึ่งพบว่า \(\triangle PQR\) และ \(\triangle STU\) มี \(PQ = ST\), \(QR = TU\) และมุม \(\angle P = \angle S = 40^\circ\) นักเรียนจึงสรุปว่าสามเหลี่ยมทั้งสองเท่ากันทุกประการด้วยเกณฑ์ ด.ม.ด. จงวิเคราะห์ข้อสรุปนี้
+            </h3>
+            <span class="text-xs font-bold text-slate-400 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="space-y-2 text-sm text-slate-700 pt-1">
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+              <input type="radio" name="sq4" value="A" class="text-indigo-600 focus:ring-indigo-500">
+              <span>ก. สรุปถูกต้องแล้ว เพราะมีด้านเท่ากัน 2 คู่ และมีมุมเท่ากัน 1 คู่</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+              <input type="radio" name="sq4" value="B" class="text-indigo-600 focus:ring-indigo-500">
+              <span>ข. ไม่ถูกต้อง เพราะมุมที่กำหนด (\(\angle P\) และ \(\angle S\)) ไม่ใช่มุมที่อยู่ระหว่างด้านคู่ที่เท่ากัน (มุมที่อยู่ระหว่างด้านต้องเป็น \(\angle Q\) และ \(\angle T\)) ทำให้เป็นกรณี SSA ซึ่งไม่รับประกันความเท่ากันทุกประการ</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+              <input type="radio" name="sq4" value="C" class="text-indigo-600 focus:ring-indigo-500">
+              <span>ค. ไม่ถูกต้อง เพราะขนาดของมุม \(40^\circ\) มีค่าน้อยเกินกว่าจะทำให้สามเหลี่ยมเท่ากันได้</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+              <input type="radio" name="sq4" value="D" class="text-indigo-600 focus:ring-indigo-500">
+              <span>ง. สรุปได้เฉพาะเมื่อสามเหลี่ยมทั้งสองเป็นสามเหลี่ยมมุมฉากเท่านั้น</span>
+            </label>
+          </div>
+          <div id="sq4_fb" class="hidden text-xs sm:text-sm p-3 rounded-lg mt-2"></div>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="flex items-center gap-3 pt-2">
+          <button type="submit" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold shadow-md shadow-indigo-100 transition flex items-center gap-2 text-sm">
+            <i data-lucide="check" class="w-4 h-4"></i> ตรวจคำตอบแบบฝึกหัด
+          </button>
+          <button type="button" onclick="resetSasQuiz()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-medium transition text-sm">
+            ทำแบบฝึกหัดใหม่
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-slate-400 py-6 border-t border-slate-200">
+      สื่อการเรียนรู้ออนไลน์ เรื่อง รูปสามเหลี่ยมสองรูปที่สัมพันธ์กันแบบ ด้าน–มุม–ด้าน (ด.ม.ด.) • สาระคณิตศาสตร์
+    </footer>
+
+  </main>
+
+  <!-- Interactive JavaScript Engine -->
+  <script>
+    /* -------------------------------------------------------------------------
+       SIMULATOR STATE MANAGEMENT
+    ------------------------------------------------------------------------- */
+    const app = {
+      mode: 'SAS', // 'SAS' (valid included angle) or 'SSA' (ambiguous case)
+      ssaBranch: 1, // 1: acute triangle, 2: obtuse triangle (SSA case)
+      
+      // Geometry parameters
+      side1: 6.5, // cm (AB in ABC, DE in DEF)
+      side2: 8.0, // cm (BC in ABC, EF in DEF)
+      angleDeg: 55, // degrees (Angle B in SAS, or non-included Angle A in SSA)
+
+      // Transform state for triangle DEF
+      defOffset: { x: 490, y: 340 },
+      defRotation: 0, // degrees
+      defFlip: 1,     // 1 or -1
+      
+      // Interaction state
+      isDraggingDEF: false,
+      dragStart: { x: 0, y: 0 },
+      defStartPos: { x: 0, y: 0 },
+      isSnapped: false
+    };
+
+    const SCALE = 24; // pixels per cm for clean visualization on SVG
+
+    /* -------------------------------------------------------------------------
+       INITIALIZATION
+    ------------------------------------------------------------------------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      initDragEvents();
+      updateSimulatorParams();
+    });
+
+    /* -------------------------------------------------------------------------
+       GEOMETRY COMPUTATIONS
+    ------------------------------------------------------------------------- */
+    function getTriangleABCCoords() {
+      // Base B at origin for relative construction
+      // We will place vertex B at (160, 340) on SVG
+      const originB = { x: 160, y: 340 };
+
+      if (app.mode === 'SAS') {
+        // Vertex B is at originB
+        // Side 2 (BC) is horizontal to the right
+        const lenBC = app.side2 * SCALE;
+        const ptC = { x: originB.x + lenBC, y: originB.y };
+
+        // Side 1 (BA) is at angleDeg from BC
+        const rad = (app.angleDeg * Math.PI) / 180;
+        const lenBA = app.side1 * SCALE;
+        const ptA = {
+          x: originB.x + lenBA * Math.cos(rad),
+          y: originB.y - lenBA * Math.sin(rad)
+        };
+
+        return { A: ptA, B: originB, C: ptC, isSsaAmbiguous: false };
+      } else {
+        // SSA MODE (ด้าน-ด้าน-มุม กรณีมุมไม่อยู่ระหว่างด้าน)
+        // Fixed: Angle A, Side AB (c), Side BC (a) opposite to Angle A
+        // A is at (130, 340)
+        const ptA = { x: 130, y: 340 };
+        const radA = (app.angleDeg * Math.PI) / 180;
+        const c = app.side1 * SCALE; // AB
+        const ptB = {
+          x: ptA.x + c * Math.cos(radA),
+          y: ptA.y - c * Math.sin(radA)
+        };
+
+        // For SSA, side a (BC) swings from B to hit the horizontal baseline y = 340
+        const h = c * Math.sin(radA);
+        const a = Math.max(h + 6, app.side2 * SCALE * 0.7); // ensure it intersects baseline twice
+        const d = Math.sqrt(Math.max(0, a * a - h * h));
+        const baseX = ptA.x + c * Math.cos(radA);
+
+        // Branch 1: C is further right (Acute triangle)
+        // Branch 2: C is closer (Obtuse triangle)
+        const ptC1 = { x: baseX + d, y: ptA.y };
+        const ptC2 = { x: baseX - d, y: ptA.y };
+
+        // For ABC we use Branch 1 as default reference
+        return {
+          A: ptA,
+          B: ptB,
+          C: ptC1,
+          C_alt: ptC2,
+          swingRadius: a,
+          centerB: ptB,
+          isSsaAmbiguous: true
+        };
+      }
+    }
+
+    function getTriangleDEFCoords() {
+      // In SAS mode, DEF is congruent to ABC with transform (rot + flip + offset)
+      // In SSA mode, DEF will use Branch 2 when selected, showing the counterexample!
+      const abc = getTriangleABCCoords();
+
+      let localA, localB, localC;
+
+      if (app.mode === 'SAS') {
+        const centerABC = {
+          x: (abc.A.x + abc.B.x + abc.C.x) / 3,
+          y: (abc.A.y + abc.B.y + abc.C.y) / 3
+        };
+
+        const transform = (p) => {
+          let rx = (p.x - centerABC.x) * app.defFlip;
+          let ry = (p.y - centerABC.y);
+          const rad = (app.defRotation * Math.PI) / 180;
+          const rotX = rx * Math.cos(rad) - ry * Math.sin(rad);
+          const rotY = rx * Math.sin(rad) + ry * Math.cos(rad);
+          return {
+            x: rotX + app.defOffset.x,
+            y: rotY + app.defOffset.y
+          };
+        };
+
+        return {
+          D: transform(abc.A),
+          E: transform(abc.B),
+          F: transform(abc.C)
+        };
+      } else {
+        // SSA Mode: DEF displays either branch 1 or branch 2
+        const chosenC = (app.ssaBranch === 1) ? abc.C : abc.C_alt;
+        
+        // Offset DEF to the right side of the canvas
+        const shiftX = 380;
+        const transformSSA = (p) => {
+          let rx = (p.x - abc.A.x) * app.defFlip;
+          let ry = (p.y - abc.A.y);
+          const rad = (app.defRotation * Math.PI) / 180;
+          const rotX = rx * Math.cos(rad) - ry * Math.sin(rad);
+          const rotY = rx * Math.sin(rad) + ry * Math.cos(rad);
+          return {
+            x: rotX + app.defOffset.x,
+            y: rotY + app.defOffset.y
+          };
+        };
+
+        return {
+          D: transformSSA(abc.A),
+          E: transformSSA(abc.B),
+          F: transformSSA(chosenC)
+        };
+      }
+    }
+
+    function dist(p1, p2) {
+      return Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    }
+
+    function angleBetweenRays(origin, p1, p2) {
+      const v1 = { x: p1.x - origin.x, y: p1.y - origin.y };
+      const v2 = { x: p2.x - origin.x, y: p2.y - origin.y };
+      const dot = v1.x * v2.x + v1.y * v2.y;
+      const mag1 = Math.hypot(v1.x, v1.y);
+      const mag2 = Math.hypot(v2.x, v2.y);
+      if (mag1 === 0 || mag2 === 0) return 0;
+      const cos = Math.max(-1, Math.min(1, dot / (mag1 * mag2)));
+      return (Math.acos(cos) * 180) / Math.PI;
+    }
+
+    /* -------------------------------------------------------------------------
+       CONTROLLER & EVENT HANDLING
+    ------------------------------------------------------------------------- */
+    function switchMode(newMode) {
+      app.mode = newMode;
+      const btnSAS = document.getElementById('btnModeSAS');
+      const btnSSA = document.getElementById('btnModeSSA');
+      const badgeParam = document.getElementById('badgeParamMode');
+      const ssaBox = document.getElementById('ssaSelectorBox');
+      const lblAngle = document.getElementById('lblAngleName');
+
+      if (newMode === 'SAS') {
+        btnSAS.className = "px-3.5 py-1.5 rounded-lg transition bg-white text-indigo-700 shadow-sm font-bold flex items-center gap-1.5";
+        btnSSA.className = "px-3.5 py-1.5 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5";
+        badgeParam.className = "text-[11px] font-mono font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded";
+        badgeParam.innerText = "ด้าน-มุม-ด้าน";
+        lblAngle.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> มุมระหว่างด้าน (\\(\\angle B = \\angle E\\)):';
+        ssaBox.classList.add('hidden');
+      } else {
+        btnSSA.className = "px-3.5 py-1.5 rounded-lg transition bg-amber-600 text-white shadow-sm font-bold flex items-center gap-1.5";
+        btnSAS.className = "px-3.5 py-1.5 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5";
+        badgeParam.className = "text-[11px] font-mono font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded";
+        badgeParam.innerText = "กรณีค้าน ด.ด.ม. (SSA)";
+        lblAngle.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> มุมไม่อยู่ระหว่างด้าน (\\(\\angle A\\)):';
+        ssaBox.classList.remove('hidden');
+      }
+
+      resetDefPosition();
+      updateSimulatorParams();
+      if (window.renderMathInElement) {
+        renderMathInElement(lblAngle);
+      }
+    }
+
+    function setSSABranch(branch) {
+      app.ssaBranch = branch;
+      const b1 = document.getElementById('btnSsaBranch1');
+      const b2 = document.getElementById('btnSsaBranch2');
+      if (branch === 1) {
+        b1.className = "py-1.5 px-2 bg-amber-600 text-white font-medium rounded-lg shadow-sm";
+        b2.className = "py-1.5 px-2 bg-white text-amber-900 border border-amber-300 font-medium rounded-lg";
+      } else {
+        b2.className = "py-1.5 px-2 bg-amber-600 text-white font-medium rounded-lg shadow-sm";
+        b1.className = "py-1.5 px-2 bg-white text-amber-900 border border-amber-300 font-medium rounded-lg";
+      }
+      renderSVG();
+    }
+
+    function updateSimulatorParams() {
+      app.side1 = parseFloat(document.getElementById('sliderSide1').value);
+      app.side2 = parseFloat(document.getElementById('sliderSide2').value);
+      app.angleDeg = parseFloat(document.getElementById('sliderAngle').value);
+
+      document.getElementById('dispSide1').innerText = `${app.side1.toFixed(1)} ซม.`;
+      document.getElementById('dispSide2').innerText = `${app.side2.toFixed(1)} ซม.`;
+      document.getElementById('dispAngle').innerText = `${Math.round(app.angleDeg)}°`;
+
+      renderSVG();
+    }
+
+    function onRotateDefInput(val) {
+      app.defRotation = parseFloat(val);
+      document.getElementById('dispDefRotation').innerText = `${val}°`;
+      renderSVG();
+    }
+
+    function toggleFlipDEF() {
+      app.defFlip *= -1;
+      const btn = document.getElementById('btnFlipDef');
+      if (app.defFlip === -1) {
+        btn.classList.add('bg-indigo-50', 'border-indigo-300', 'text-indigo-700');
+      } else {
+        btn.classList.remove('bg-indigo-50', 'border-indigo-300', 'text-indigo-700');
+      }
+      renderSVG();
+    }
+
+    function resetDefPosition() {
+      const abc = getTriangleABCCoords();
+      if (app.mode === 'SAS') {
+        app.defOffset = { x: 540, y: 270 };
+      } else {
+        app.defOffset = { x: 450, y: 340 };
+      }
+      app.defRotation = 0;
+      app.defFlip = 1;
+      app.isSnapped = false;
+      document.getElementById('sliderDefRotate').value = 0;
+      document.getElementById('dispDefRotation').innerText = '0°';
+      document.getElementById('btnFlipDef').classList.remove('bg-indigo-50', 'border-indigo-300', 'text-indigo-700');
+      renderSVG();
+    }
+
+    function animateOverlapSnap() {
+      const abc = getTriangleABCCoords();
+      
+      if (app.mode === 'SAS') {
+        const centerABC = {
+          x: (abc.A.x + abc.B.x + abc.C.x) / 3,
+          y: (abc.A.y + abc.B.y + abc.C.y) / 3
+        };
+        app.defOffset = { ...centerABC };
+        app.defRotation = 0;
+        app.defFlip = 1;
+        app.isSnapped = true;
+      } else {
+        // In SSA mode
+        app.defOffset = { x: abc.A.x, y: abc.A.y };
+        app.defRotation = 0;
+        app.defFlip = 1;
+        app.isSnapped = (app.ssaBranch === 1);
+      }
+
+      document.getElementById('sliderDefRotate').value = 0;
+      document.getElementById('dispDefRotation').innerText = '0°';
+      renderSVG();
+    }
+
+    /* -------------------------------------------------------------------------
+       DRAG EVENTS
+    ------------------------------------------------------------------------- */
+    function initDragEvents() {
+      const svg = document.getElementById('simSvg');
+
+      const getPoint = (e) => {
+        const pt = svg.createSVGPoint();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        pt.x = clientX;
+        pt.y = clientY;
+        return pt.matrixTransform(svg.getScreenCTM().inverse());
+      };
+
+      const startDrag = (e) => {
+        const p = getPoint(e);
+        const def = getTriangleDEFCoords();
+        const cDEF = {
+          x: (def.D.x + def.E.x + def.F.x) / 3,
+          y: (def.D.y + def.E.y + def.F.y) / 3
+        };
+        // Hit test near triangle DEF
+        if (Math.hypot(p.x - cDEF.x, p.y - cDEF.y) < 140) {
+          app.isDraggingDEF = true;
+          app.dragStart = p;
+          app.defStartPos = { ...app.defOffset };
+        }
+      };
+
+      const doDrag = (e) => {
+        if (!app.isDraggingDEF) return;
+        e.preventDefault();
+        const p = getPoint(e);
+        app.defOffset.x = app.defStartPos.x + (p.x - app.dragStart.x);
+        app.defOffset.y = app.defStartPos.y + (p.y - app.dragStart.y);
+        renderSVG();
+      };
+
+      const endDrag = () => {
+        app.isDraggingDEF = false;
+      };
+
+      svg.addEventListener('mousedown', startDrag);
+      window.addEventListener('mousemove', doDrag);
+      window.addEventListener('mouseup', endDrag);
+
+      svg.addEventListener('touchstart', startDrag, { passive: false });
+      window.addEventListener('touchmove', doDrag, { passive: false });
+      window.addEventListener('touchend', endDrag);
+    }
+
+    /* -------------------------------------------------------------------------
+       SVG RENDERING & METRICS
+    ------------------------------------------------------------------------- */
+    function renderSVG() {
+      const gABC = document.getElementById('svgGroupABC');
+      const gDEF = document.getElementById('svgGroupDEF');
+      const gHelpers = document.getElementById('svgGroupHelpers');
+
+      gABC.innerHTML = '';
+      gDEF.innerHTML = '';
+      gHelpers.innerHTML = '';
+
+      const abc = getTriangleABCCoords();
+      const def = getTriangleDEFCoords();
+
+      // Check distance for snap / overlap detection
+      let isNearMatch = false;
+      if (app.mode === 'SAS') {
+        const cABC = { x: (abc.A.x + abc.B.x + abc.C.x) / 3, y: (abc.A.y + abc.B.y + abc.C.y) / 3 };
+        const cDEF = { x: (def.D.x + def.E.x + def.F.x) / 3, y: (def.D.y + def.E.y + def.F.y) / 3 };
+        const distCenter = Math.hypot(cABC.x - cDEF.x, cABC.y - cDEF.y);
+        const rotAlign = Math.abs(app.defRotation % 360);
+        isNearMatch = (distCenter < 18 && (rotAlign < 10 || rotAlign > 350) && app.defFlip === 1);
+      } else {
+        isNearMatch = (app.ssaBranch === 1 && Math.hypot(abc.A.x - def.D.x, abc.A.y - def.D.y) < 15);
+      }
+
+      // Draw ABC
+      drawPolygon(gABC, [abc.A, abc.B, abc.C], {
+        fill: isNearMatch ? 'rgba(16, 185, 129, 0.25)' : 'rgba(59, 130, 246, 0.12)',
+        stroke: '#2563eb',
+        strokeWidth: 2.5,
+        labels: ['A', 'B', 'C'],
+        isReference: true
+      });
+
+      // SSA Helper: show circular arc indicating swinging side
+      if (app.mode === 'SSA') {
+        const arc = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        arc.setAttribute('cx', abc.centerB.x);
+        arc.setAttribute('cy', abc.centerB.y);
+        arc.setAttribute('r', abc.swingRadius);
+        arc.setAttribute('fill', 'none');
+        arc.setAttribute('stroke', '#f59e0b');
+        arc.setAttribute('stroke-width', '1.5');
+        arc.setAttribute('stroke-dasharray', '4,4');
+        arc.setAttribute('opacity', '0.6');
+        gHelpers.appendChild(arc);
+
+        // Mark both intersection points C1 and C2 on baseline
+        [abc.C, abc.C_alt].forEach((pt, idx) => {
+          const cDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          cDot.setAttribute('cx', pt.x);
+          cDot.setAttribute('cy', pt.y);
+          cDot.setAttribute('r', '5');
+          cDot.setAttribute('fill', idx === 0 ? '#10b981' : '#f97316');
+          gHelpers.appendChild(cDot);
+        });
+      }
+
+      // Draw DEF
+      drawPolygon(gDEF, [def.D, def.E, def.F], {
+        fill: isNearMatch ? 'rgba(16, 185, 129, 0.25)' : (app.mode === 'SSA && app.ssaBranch === 2' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(147, 51, 234, 0.15)'),
+        stroke: (app.mode === 'SSA' && app.ssaBranch === 2) ? '#dc2626' : '#7c3aed',
+        strokeWidth: 2.5,
+        strokeDash: isNearMatch ? '' : '5,4',
+        labels: ['D', 'E', 'F'],
+        isReference: false
+      });
+
+      if (isNearMatch) {
+        gDEF.setAttribute('class', 'glow-congruent');
+      } else {
+        gDEF.removeAttribute('class');
+      }
+
+      // Update UI Banner and Metrics Table
+      updateStatusAndTable(abc, def, isNearMatch);
+    }
+
+    function drawPolygon(group, pts, opt) {
+      const pathD = `M ${pts[0].x} ${pts[0].y} L ${pts[1].x} ${pts[1].y} L ${pts[2].x} ${pts[2].y} Z`;
+      
+      const poly = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      poly.setAttribute('d', pathD);
+      poly.setAttribute('fill', opt.fill);
+      poly.setAttribute('stroke', opt.stroke);
+      poly.setAttribute('stroke-width', opt.strokeWidth);
+      if (opt.strokeDash) poly.setAttribute('stroke-dasharray', opt.strokeDash);
+      group.appendChild(poly);
+
+      // Side length lines & labels
+      const sideColors = ['#2563eb', '#10b981', '#f59e0b']; // Side 1, Side 2, Side 3
+      for (let i = 0; i < 3; i++) {
+        const p1 = pts[i];
+        const p2 = pts[(i + 1) % 3];
+
+        const midX = (p1.x + p2.x) / 2;
+        const midY = (p1.y + p2.y) / 2;
+        const lenCm = (dist(p1, p2) / SCALE).toFixed(1);
+
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', midX);
+        text.setAttribute('y', midY - 6);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('font-size', '10px');
+        text.setAttribute('font-weight', '700');
+        text.setAttribute('fill', opt.isReference ? '#1e293b' : opt.stroke);
+        text.setAttribute('stroke', '#ffffff');
+        text.setAttribute('stroke-width', '3');
+        text.setAttribute('paint-order', 'stroke fill');
+        text.textContent = `${lenCm} ซม.`;
+        group.appendChild(text);
+      }
+
+      // Vertex badges and Angles
+      const center = {
+        x: (pts[0].x + pts[1].x + pts[2].x) / 3,
+        y: (pts[0].y + pts[1].y + pts[2].y) / 3
+      };
+
+      pts.forEach((p, idx) => {
+        const prev = pts[(idx + 2) % 3];
+        const next = pts[(idx + 1) % 3];
+        const angle = Math.round(angleBetweenRays(p, prev, next));
+
+        const dirX = p.x - center.x;
+        const dirY = p.y - center.y;
+        const m = Math.hypot(dirX, dirY) || 1;
+        const lx = p.x + (dirX / m) * 20;
+        const ly = p.y + (dirY / m) * 20;
+
+        // Badge circle
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', lx);
+        circle.setAttribute('cy', ly - 3);
+        circle.setAttribute('r', '10');
+        circle.setAttribute('fill', '#ffffff');
+        circle.setAttribute('stroke', opt.stroke);
+        circle.setAttribute('stroke-width', '1.5');
+        group.appendChild(circle);
+
+        // Badge text
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', lx);
+        text.setAttribute('y', ly + 1);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('font-size', '11px');
+        text.setAttribute('font-weight', 'bold');
+        text.setAttribute('fill', opt.stroke);
+        text.textContent = opt.labels[idx];
+        group.appendChild(text);
+      });
+    }
+
+    function updateStatusAndTable(abc, def, isSnapped) {
+      const banner = document.getElementById('simStatusBanner');
+      const icon = document.getElementById('simStatusIcon');
+      const text = document.getElementById('simStatusText');
+      const indicator = document.getElementById('simMatchIndicator');
+      const formulaBadge = document.getElementById('congruenceResultBadge');
+
+      if (app.mode === 'SAS') {
+        if (isSnapped) {
+          banner.className = "p-3.5 mb-3 rounded-xl border transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm bg-emerald-50 border-emerald-300 text-emerald-950";
+          icon.innerHTML = '<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>';
+          text.innerHTML = '<strong>ทับกันได้สนิท 100%!</strong> เป็นไปตามเกณฑ์ ด้าน–มุม–ด้าน (ด.ม.ด.) สรุปว่า \\(\\triangle ABC \\cong \\triangle DEF\\)';
+          indicator.className = "text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-emerald-400 bg-emerald-100 text-emerald-900 font-bold self-start sm:self-auto";
+          indicator.innerText = "ทับกันสนิทพอดี";
+        } else {
+          banner.className = "p-3.5 mb-3 rounded-xl border transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm bg-indigo-50 border-indigo-200 text-indigo-950";
+          icon.innerHTML = '<i data-lucide="layers" class="w-5 h-5 text-indigo-600"></i>';
+          text.innerHTML = 'เงื่อนไข ด.ม.ด. ครบถ้วน (ทดลองลากรูป \\(\\triangle DEF\\) หรือกดปุ่ม Snap เพื่อตรวจสอบการทับกัน)';
+          indicator.className = "text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-indigo-300 bg-white text-indigo-800 self-start sm:self-auto";
+          indicator.innerText = "ด้าน-มุม-ด้าน (ถูกต้อง)";
+        }
+        formulaBadge.className = "text-xs font-bold font-mono px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300";
+        formulaBadge.innerHTML = '\\[ \\triangle ABC \\cong \\triangle DEF \\]';
+      } else {
+        // SSA Mode
+        if (app.ssaBranch === 1) {
+          banner.className = "p-3.5 mb-3 rounded-xl border transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm bg-amber-50 border-amber-300 text-amber-950";
+          icon.innerHTML = '<i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600"></i>';
+          text.innerHTML = '<strong>กรณีค้าน SSA (รูปทรง ก):</strong> มุม \\(\\angle A\\) ไม่อยู่ระหว่างด้าน แม้จะเท่ากันแต่ยังไม่การันตีเพราะสามารถสร้างรูปทรง ข ได้อีกรูป!';
+          indicator.className = "text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-amber-400 bg-white text-amber-900 font-bold self-start sm:self-auto";
+          indicator.innerText = "SSA: กรณีคลุมเครือ";
+        } else {
+          banner.className = "p-3.5 mb-3 rounded-xl border transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm bg-red-50 border-red-300 text-red-950";
+          icon.innerHTML = '<i data-lucide="x-circle" class="w-5 h-5 text-red-600"></i>';
+          text.innerHTML = '<strong>กรณีค้าน SSA (รูปทรง ข - มุมป้าน):</strong> มีด้าน 2 คู่และมุมเท่ากันเป๊ะ แต่ทับกันไม่สนิท! พิสูจน์ว่า <em>SSA ไม่เท่ากันทุกประการ</em>';
+          indicator.className = "text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-red-400 bg-white text-red-900 font-bold self-start sm:self-auto";
+          indicator.innerText = "ไม่เท่ากันทุกประการ!";
+        }
+        formulaBadge.className = "text-xs font-bold font-mono px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 border border-red-300";
+        formulaBadge.innerHTML = '\\[ \\triangle ABC \\not\\cong \\triangle DEF \\]';
+      }
+
+      // Populate Table
+      const tbody = document.getElementById('metricsTableBody');
+      tbody.innerHTML = '';
+
+      const lenAB = (dist(abc.A, abc.B) / SCALE).toFixed(1);
+      const lenBC = (dist(abc.B, abc.C) / SCALE).toFixed(1);
+      const lenCA = (dist(abc.C, abc.A) / SCALE).toFixed(1);
+
+      const lenDE = (dist(def.D, def.E) / SCALE).toFixed(1);
+      const lenEF = (dist(def.E, def.F) / SCALE).toFixed(1);
+      const lenFD = (dist(def.F, def.D) / SCALE).toFixed(1);
+
+      const angB = Math.round(angleBetweenRays(abc.B, abc.A, abc.C));
+      const angE = Math.round(angleBetweenRays(def.E, def.D, def.F));
+
+      const angA = Math.round(angleBetweenRays(abc.A, abc.B, abc.C));
+      const angD = Math.round(angleBetweenRays(def.D, def.E, def.F));
+
+      const rows = [
+        { name: 'ด้านที่ 1', v1: `AB = ${lenAB} cm`, v2: `DE = ${lenDE} cm`, match: lenAB === lenDE, note: 'ด้านคู่ที่ 1 (เท่ากัน)' },
+        { name: (app.mode === 'SAS' ? 'มุมระหว่างด้าน' : 'มุม (ไม่อยู่ระหว่างด้าน)'), 
+          v1: (app.mode === 'SAS' ? `∠B = ${angB}°` : `∠A = ${angA}°`), 
+          v2: (app.mode === 'SAS' ? `∠E = ${angE}°` : `∠D = ${angD}°`), 
+          match: (app.mode === 'SAS' ? angB === angE : angA === angD), 
+          note: (app.mode === 'SAS' ? 'มุมที่อยู่ระหว่างด้าน (ตรงเกณฑ์)' : 'ไม่อยู่ระหว่างด้าน (SSA)') 
+        },
+        { name: 'ด้านที่ 2', v1: `BC = ${lenBC} cm`, v2: `EF = ${lenEF} cm`, match: lenBC === lenEF, note: 'ด้านคู่ที่ 2 (เท่ากัน)' },
+        { name: 'ด้านที่ 3 (ผลลัพธ์)', v1: `AC = ${lenCA} cm`, v2: `DF = ${lenFD} cm`, match: lenCA === lenFD, note: (lenCA === lenFD ? 'ล็อคเท่ากันอัตโนมัติ' : 'ต่างกันชัดเจน!') }
+      ];
+
+      rows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-100/60";
+        tr.innerHTML = `
+          <td class="px-3 py-2 font-semibold text-slate-800">${r.name}</td>
+          <td class="px-3 py-2">${r.v1}</td>
+          <td class="px-3 py-2 font-bold ${r.match ? 'text-emerald-700' : 'text-red-600'}">${r.v2}</td>
+          <td class="px-3 py-2">${r.match ? '<span class="text-emerald-600 font-bold">เท่ากัน (=)</span>' : '<span class="text-red-600 font-bold">ไม่เท่ากัน (≠)</span>'}</td>
+          <td class="px-3 py-2 text-slate-500">${r.note}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      lucide.createIcons();
+      if (window.renderMathInElement) {
+        renderMathInElement(banner);
+        renderMathInElement(formulaBadge);
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       ACCORDION (GUIDED INQUIRY)
+    ------------------------------------------------------------------------- */
+    function toggleDiscoveryAccordion(id) {
+      const el = document.getElementById(id);
+      const iconId = 'discIcon' + id.replace('disc', '');
+      const icon = document.getElementById(iconId);
+
+      if (el.classList.contains('hidden')) {
+        el.classList.remove('hidden');
+        if (icon) icon.style.transform = 'rotate(180deg)';
+      } else {
+        el.classList.add('hidden');
+        if (icon) icon.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       STUDENT PRACTICE QUIZ
+    ------------------------------------------------------------------------- */
+    const QUIZ_ANSWERS = {
+      sq1: {
+        ans: 'C',
+        expl: 'ถูกต้อง! ด้านสองคู่ที่กำหนดคือ AB และ AC ซึ่งมีจุดยอดร่วมกันคือ จุด A ดังนั้นมุมที่อยู่ระหว่างด้านทั้งสองต้องเป็น \\(\\angle A\\) และต้องคู่กับ \\(\\angle P\\) ในสามเหลี่ยม PQR'
+      },
+      sq2: {
+        ans: 'A',
+        expl: 'ถูกต้อง! เมื่อ \\(\\triangle XYZ \\cong \\triangle KLM\\) ด้วยเกณฑ์ ด.ม.ด. ผลพลอยได้คือด้านที่ 3 จะยาวเท่ากันคือ \\(XZ = KM\\) และมุมที่เหลืออีก 2 คู่จะเท่ากันคือ \\(\\angle X = \\angle K\\) และ \\(\\angle Z = \\angle M\\)'
+      },
+      sq3: {
+        ans: 'C',
+        expl: 'ถูกต้อง! การให้เหตุผลทางเรขาคณิตที่สมบูรณ์ต้องระบุเงื่อนไขครบทั้ง 3 ข้อ โดยระบุอย่างชัดเจนว่ามุมที่เท่ากันเป็น "มุมที่อยู่ระหว่างด้าน" และอ้างอิงชื่อเกณฑ์ความเท่ากันทุกประการอย่างถูกต้อง'
+      },
+      sq4: {
+        ans: 'B',
+        expl: 'ถูกต้อง! ด้านคู่ที่เท่ากันคือ PQ กับ QR (ในสามเหลี่ยมแรก) มุมที่อยู่ระหว่างด้านคู่นี้คือ \\(\\angle Q\\) ไม่ใช่ \\(\\angle P\\) ดังนั้นกรณีนี้จึงเป็นกรณี ด้าน-ด้าน-มุม (SSA) ซึ่งไม่สามารถสรุปความเท่ากันทุกประการได้'
+      }
+    };
+
+    function gradeSasQuiz() {
+      let score = 0;
+      const form = document.getElementById('formSasQuiz');
+
+      for (let i = 1; i <= 4; i++) {
+        const qName = `sq${i}`;
+        const userChoice = form[qName]?.value;
+        const fb = document.getElementById(`${qName}_fb`);
+        const item = QUIZ_ANSWERS[qName];
+
+        fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-200', 'bg-red-50', 'text-red-900', 'border-red-200', 'bg-amber-50', 'text-amber-900', 'border-amber-200');
+
+        if (!userChoice) {
+          fb.className = "text-xs sm:text-sm p-3 rounded-lg mt-2 bg-amber-50 text-amber-900 border border-amber-200 flex items-center gap-1.5";
+          fb.innerHTML = '<i data-lucide="alert-circle" class="w-4 h-4 text-amber-600"></i> กรุณาเลือกคำตอบข้อนี้ก่อนตรวจ';
+          fb.classList.remove('hidden');
+          continue;
+        }
+
+        if (userChoice === item.ans) {
+          score++;
+          fb.className = "text-xs sm:text-sm p-3 rounded-lg mt-2 bg-emerald-50 text-emerald-900 border border-emerald-200";
+          fb.innerHTML = `<div class="font-bold text-emerald-800 mb-1"><i data-lucide="check" class="w-4 h-4 inline-block text-emerald-600 mr-1"></i> ถูกต้อง!</div><div>${item.expl}</div>`;
+        } else {
+          fb.className = "text-xs sm:text-sm p-3 rounded-lg mt-2 bg-red-50 text-red-900 border border-red-200";
+          fb.innerHTML = `<div class="font-bold text-red-800 mb-1"><i data-lucide="x" class="w-4 h-4 inline-block text-red-600 mr-1"></i> ยังไม่ถูกต้อง (เฉลยข้อ ${item.ans})</div><div>${item.expl}</div>`;
+        }
+        fb.classList.remove('hidden');
+      }
+
+      const scoreBox = document.getElementById('quizScoreBox');
+      const scoreVal = document.getElementById('quizScoreVal');
+      scoreVal.innerText = score;
+      scoreBox.classList.remove('hidden');
+
+      lucide.createIcons();
+      if (window.renderMathInElement) {
+        renderMathInElement(form);
+      }
+    }
+
+    function resetSasQuiz() {
+      document.getElementById('formSasQuiz').reset();
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`sq${i}_fb`).classList.add('hidden');
+      }
+      document.getElementById('quizScoreBox').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>

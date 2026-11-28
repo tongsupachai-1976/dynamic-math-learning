@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เรื่องที่ 5 การเปรียบเทียบและวิเคราะห์ข้อมูล (Data Comparison & Analysis)</title>
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            heading: ['Prompt', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0284c7',
+              600: '#0369a1',
+              700: '#075985',
+              800: '#0c4a6e',
+              950: '#082f49'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+    .custom-pop {
+      animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      transform-origin: center;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.6); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    /* Elegant Clean Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased text-slate-800">
+
+  <!-- Header Banner -->
+  <header class="bg-gradient-to-r from-slate-900 via-sky-950 to-indigo-950 text-white shadow-lg border-b border-sky-800/40">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 text-sky-200 text-xs font-semibold tracking-wide border border-sky-400/30 mb-3">
+            <i class="fa-solid fa-code-compare text-amber-400"></i> สถิติศาสตร์เบื้องต้น ม.ปลาย / ม.ต้น
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
+            เรื่องที่ 5 การเปรียบเทียบและวิเคราะห์ข้อมูล <span class="text-sky-300 font-normal">(Data Comparison & Analysis)</span>
+          </h1>
+          <p class="mt-2 text-sm sm:text-base text-sky-100 max-w-2xl font-light">
+            บูรณาการการอ่านแผนภาพสถิติ ค่ากลาง และการกระจายตัว เพื่อเปรียบเทียบชุดข้อมูลสองกลุ่มอย่างมีเหตุผลและไม่ถูกภาพลวงตาทางสถิติหลอก
+          </p>
+        </div>
+        <div class="flex items-center gap-2 self-start md:self-center">
+          <a href="#simulator" class="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl font-heading font-bold text-sm shadow-md transition-all flex items-center gap-2">
+            <i class="fa-solid fa-flask-vial"></i> เปิดห้องปฏิบัติการเปรียบเทียบ
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Sub-Nav -->
+  <div class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+      <nav class="flex items-center space-x-1 sm:space-x-4 overflow-x-auto py-2.5 text-xs sm:text-sm font-heading font-medium no-scrollbar">
+        <a href="#objectives" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-sky-700 hover:bg-sky-50 whitespace-nowrap transition-colors">1. วัตถุประสงค์</a>
+        <a href="#content" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-sky-700 hover:bg-sky-50 whitespace-nowrap transition-colors">2. เนื้อหาหลัก</a>
+        <a href="#simulator" class="px-3 py-1.5 rounded-lg text-sky-800 bg-sky-50 hover:bg-sky-100 whitespace-nowrap transition-colors font-bold">3. แบบจำลองโต้ตอบ</a>
+        <a href="#discovery" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-sky-700 hover:bg-sky-50 whitespace-nowrap transition-colors">4. คำถามนำเพื่อค้นพบ</a>
+        <a href="#exercises" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-sky-700 hover:bg-sky-50 whitespace-nowrap transition-colors">5. แบบฝึกหัดทดสอบ</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Main Container: Strict Width Constraint (1,152px) -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-12">
+
+    <!-- Section 1: Learning Objectives -->
+    <section id="objectives" class="scroll-mt-16">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-lg font-bold">
+            1
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">วัตถุประสงค์การเรียนรู้</h2>
+            <p class="text-xs sm:text-sm text-slate-500">เป้าหมายสมรรถนะการวิเคราะห์ที่นักเรียนจะสามารถปฏิบัติได้</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-100 flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="text-sky-600 text-2xl mb-3"><i class="fa-solid fa-chart-line"></i></div>
+            <div>
+              <span class="text-xs font-semibold text-sky-800 uppercase block mb-1">การแปลภาพข้อมูล</span>
+              <p class="font-medium text-slate-800 text-sm">อ่านและวิเคราะห์ข้อมูลจากแผนภาพทางสถิติได้</p>
+            </div>
+            <div class="mt-3 text-xs text-slate-500">สกัดสาระสำคัญจากแผนภาพจุด ต้น–ใบ และฮิสโทแกรม</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100 flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="text-indigo-600 text-2xl mb-3"><i class="fa-solid fa-scale-balanced"></i></div>
+            <div>
+              <span class="text-xs font-semibold text-indigo-800 uppercase block mb-1">การเปรียบเทียบ</span>
+              <p class="font-medium text-slate-800 text-sm">เปรียบเทียบข้อมูลจากชุดข้อมูลสองชุดได้</p>
+            </div>
+            <div class="mt-3 text-xs text-slate-500">เปรียบเทียบตำแหน่งศูนย์กลาง ความแปรปรวน และการกระจายตัว</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="text-emerald-600 text-2xl mb-3"><i class="fa-solid fa-calculator"></i></div>
+            <div>
+              <span class="text-xs font-semibold text-emerald-800 uppercase block mb-1">การใช้สถิติ</span>
+              <p class="font-medium text-slate-800 text-sm">ใช้ค่ากลางประกอบการวิเคราะห์ข้อมูลได้</p>
+            </div>
+            <div class="mt-3 text-xs text-slate-500">ผสานค่าเฉลี่ย มัธยฐาน และฐานนิยมเพื่อมองภาพรวมที่แท้จริง</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100 flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="text-amber-600 text-2xl mb-3"><i class="fa-solid fa-clipboard-check"></i></div>
+            <div>
+              <span class="text-xs font-semibold text-amber-800 uppercase block mb-1">การให้เหตุผล</span>
+              <p class="font-medium text-slate-800 text-sm">อธิบายข้อสรุปโดยใช้ข้อมูลสนับสนุนได้</p>
+            </div>
+            <div class="mt-3 text-xs text-slate-500">เขียนและสรุปผลเชิงประจักษ์อย่างเป็นกลางและรัดกุม</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Core Content -->
+    <section id="content" class="scroll-mt-16 space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-lg font-bold">
+          2
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">เนื้อหาหลัก (Core Content)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">หลักการเปรียบเทียบข้อมูลเชิงปริมาณสองกลุ่มอย่างรอบด้าน</p>
+        </div>
+      </div>
+
+      <!-- 3 Diagrams for Comparison -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 text-sky-700 font-heading font-bold text-sm mb-2">
+              <span class="w-6 h-6 rounded bg-sky-100 flex items-center justify-center text-xs">1</span>
+              เปรียบเทียบด้วยแผนภาพจุดคู่ขนาน
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-3">
+              วางเส้นจำนวน 2 เส้นในแนวนอนที่ใช้ <strong>สเกลตัวเลขเดียวกัน</strong> วางซ้อนบน-ล่าง ช่วยให้เห็น:
+            </p>
+            <ul class="text-xs text-slate-600 space-y-1 pl-4 list-disc mb-3">
+              <li>จุดกระจุกตัวของแต่ละกลุ่ม</li>
+              <li>การเหลื่อมล้ำของคะแนน (Overlap)</li>
+              <li>ค่าผิดปกติ (Outliers) ที่แยกโดดเดี่ยว</li>
+            </ul>
+          </div>
+          <div class="p-2.5 bg-sky-50 rounded-xl text-[11px] text-sky-900 font-medium">
+            เหมาะที่สุดสำหรับ: ข้อมูลชุดละไม่เกิน 30-40 ตัว
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 text-indigo-700 font-heading font-bold text-sm mb-2">
+              <span class="w-6 h-6 rounded bg-indigo-100 flex items-center justify-center text-xs">2</span>
+              เปรียบเทียบด้วยต้น–ใบแบบหันหลังชนกัน
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-3">
+              ใช้ <strong>ลำต้นร่วมกันตรงกลาง</strong> แล้วแตกใบของกลุ่ม A ไปทางซ้าย กลุ่ม B ไปทางขวา ช่วยให้เห็น:
+            </p>
+            <ul class="text-xs text-slate-600 space-y-1 pl-4 list-disc mb-3">
+              <li>รูปทรงการแจกแจงที่สะท้อนกระจกกัน</li>
+              <li>รักษาค่าตัวเลขจริงไว้ครบทุกจำนวน</li>
+              <li>การกระจุกตัวในแต่ละช่วงหลักสิบ/ร้อย</li>
+            </ul>
+          </div>
+          <div class="p-2.5 bg-indigo-50 rounded-xl text-[11px] text-indigo-900 font-medium">
+            จุดเด่น: ประหยัดพื้นที่ และเปรียบเทียบได้เร็วมาก
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 text-emerald-700 font-heading font-bold text-sm mb-2">
+              <span class="w-6 h-6 rounded bg-emerald-100 flex items-center justify-center text-xs">3</span>
+              เปรียบเทียบด้วยฮิสโทแกรมคู่
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-3">
+              วางฮิสโทแกรม 2 ชุดคู่กันโดยใช้ <strong>อันตรภาคชั้นและความกว้างเดียวกัน</strong> เพื่อดู:
+            </p>
+            <ul class="text-xs text-slate-600 space-y-1 pl-4 list-disc mb-3">
+              <li>รูปทรงความสมมาตร หรือความเบ้ซ้าย/เบ้ขวา</li>
+              <li>ช่วงคะแนนที่คนส่วนใหญ่ตกอยู่ (ยอดเขากราฟ)</li>
+              <li>ความกว้างของฐานกราฟ (การกระจายตัว)</li>
+            </ul>
+          </div>
+          <div class="p-2.5 bg-emerald-50 rounded-xl text-[11px] text-emerald-900 font-medium">
+            เหมาะที่สุดสำหรับ: ข้อมูลขนาดใหญ่ (N มากกว่า 50 ตัว)
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparing Measures & Dispersion -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-gradient-to-br from-slate-900 to-sky-950 text-white rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 text-sky-300 font-heading font-bold text-base mb-3">
+              <i class="fa-solid fa-arrows-split-up-and-left"></i> 1. การเปรียบเทียบค่ากลางอย่างรู้เท่าทัน
+            </div>
+            <div class="space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+              <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700">
+                <span class="text-amber-300 font-bold block mb-1">หลุมพรางของค่าเฉลี่ยเลขคณิต:</span>
+                ห้องที่มีค่าเฉลี่ยสูงกว่า อาจมีเพียงคนเก่งระดับเทพ 1-2 คนดึงค่าเฉลี่ยขึ้นไป ไม่ได้แปลว่านักเรียนทุกคนในห้องนั้นจะเก่งกว่าอีกห้องหนึ่ง
+              </div>
+              <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700">
+                <span class="text-emerald-300 font-bold block mb-1">มัธยฐานบอกระดับคนตรงกลาง:</span>
+                หากมัธยฐานของห้อง A สูงกว่าห้อง B แสดงว่าเกินครึ่งหนึ่งของห้อง A ทำคะแนนได้สูงกว่าระดับตรงกลางของห้อง B
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-700 text-xs text-slate-400">
+            *ข้อแนะนำ: ควรดูทั้งค่าเฉลี่ยและมัธยฐานควบคู่กันเสมอ
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 text-indigo-300 font-heading font-bold text-base mb-3">
+              <i class="fa-solid fa-chart-area"></i> 2. การวิเคราะห์การกระจายตัว (Dispersion)
+            </div>
+            <div class="space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+              <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700">
+                <span class="text-cyan-300 font-bold block mb-1">พิสัย (Range = ค่าสูงสุด - ค่าต่ำสุด):</span>
+                กลุ่มที่มีพิสัยแคบ แสดงว่าผลคะแนนเกาะกลุ่มใกล้เคียงกัน นักเรียนมีระดับความสามารถ <strong>"สม่ำเสมอ"</strong> ส่วนกลุ่มที่มีพิสัยกว้าง คะแนนจะต่างกันมาก
+              </div>
+              <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700">
+                <span class="text-purple-300 font-bold block mb-1">ความสม่ำเสมอ vs ศักยภาพ:</span>
+                บางห้องมีค่าเฉลี่ยเท่ากันเป๊ะ แต่ห้องหนึ่งกระจายตัวแคบ (เรียนทันกันทุกคน) อีกห้องกระจายตัวกว้างมาก (มีทั้งคนที่ได้คะแนนเต็มและคนที่ได้เกือบศูนย์)
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-700 text-xs text-slate-400">
+            *ค่ากลางบอกว่าอยู่ที่ไหน แต่การกระจายบอกว่าเกาะกลุ่มกันแน่นเพียงใด
+          </div>
+        </div>
+      </div>
+
+      <!-- Decision Making Framework -->
+      <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-2.5 text-sky-800 font-heading font-semibold text-base mb-3">
+          <i class="fa-solid fa-list-check text-sky-600"></i> แนวทางการสรุปผลเชิงสถิติที่ดี (4 ขั้นตอน)
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs sm:text-sm">
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="w-6 h-6 rounded-md bg-sky-600 text-white font-bold inline-flex items-center justify-center text-xs mb-1.5">1</span>
+            <div class="font-bold text-slate-800 mb-1">ระบุขนาดข้อมูล</div>
+            <div class="text-slate-500 text-xs">ตรวจสอบจำนวนข้อมูล (n) ของทั้ง 2 กลุ่มว่าเท่ากันหรือต่างกัน</div>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="w-6 h-6 rounded-md bg-sky-600 text-white font-bold inline-flex items-center justify-center text-xs mb-1.5">2</span>
+            <div class="font-bold text-slate-800 mb-1">เทียบจุดกึ่งกลาง</div>
+            <div class="text-slate-500 text-xs">เปรียบเทียบมัธยฐานและค่าเฉลี่ยเพื่อดูแนวโน้มคะแนนส่วนใหญ่</div>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="w-6 h-6 rounded-md bg-sky-600 text-white font-bold inline-flex items-center justify-center text-xs mb-1.5">3</span>
+            <div class="font-bold text-slate-800 mb-1">เทียบการกระจาย</div>
+            <div class="text-slate-500 text-xs">ดูพิสัยและการเกาะกลุ่ม กลุ่มใดมีความสม่ำเสมอมากกว่ากัน</div>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="w-6 h-6 rounded-md bg-sky-600 text-white font-bold inline-flex items-center justify-center text-xs mb-1.5">4</span>
+            <div class="font-bold text-slate-800 mb-1">สรุปพร้อมตัวเลขสนับสนุน</div>
+            <div class="text-slate-500 text-xs">อ้างอิงสถิติอย่างน้อย 2 ตัว เช่น "ห้อง A สม่ำเสมอกว่าเพราะพิสัย 12 เทียบกับ 28"</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive Comparison Lab -->
+    <section id="simulator" class="scroll-mt-16">
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-md border border-sky-100">
+        
+        <!-- Lab Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center text-lg font-bold shadow-md shadow-sky-200">
+              3
+            </div>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+                ห้องปฏิบัติการเปรียบเทียบข้อมูล (Comparison Lab)
+                <span class="text-xs bg-sky-100 text-sky-800 font-semibold px-2.5 py-0.5 rounded-full">3 Visualizations</span>
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500">เปรียบเทียบคะแนนสองกลุ่ม วิเคราะห์ค่ากลาง การกระจาย และสร้างบทสรุปอัตโนมัติ</p>
+            </div>
+          </div>
+
+          <!-- Diagram Style Tabs -->
+          <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium self-start sm:self-auto">
+            <button id="tabBtnDot" onclick="switchDiagramTab('dot')" class="px-3.5 py-1.5 rounded-lg bg-white text-sky-800 font-bold shadow-xs transition-all flex items-center gap-1.5">
+              <i class="fa-regular fa-circle-dot"></i> แผนภาพจุดคู่
+            </button>
+            <button id="tabBtnStem" onclick="switchDiagramTab('stem')" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+              <i class="fa-solid fa-tree"></i> ต้น–ใบชนกัน
+            </button>
+            <button id="tabBtnHist" onclick="switchDiagramTab('hist')" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+              <i class="fa-solid fa-chart-column"></i> ฮิสโทแกรมคู่
+            </button>
+          </div>
+        </div>
+
+        <!-- Presets Selection Bar -->
+        <div class="mt-6 space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-500 mr-1"><i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i> กรณีศึกษาจำลอง:</span>
+            <button onclick="loadComparisonPreset('sameMeanDiffSpread')" class="px-3 py-1 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs rounded-lg transition-colors font-medium border border-sky-200">
+              ⚖️ กรณีที่ 1: ค่าเฉลี่ยเท่ากันเป๊ะ แต่การกระจายต่างกันมาก
+            </button>
+            <button onclick="loadComparisonPreset('outlierDeception')" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg transition-colors font-medium">
+              🚀 กรณีที่ 2: ห้องหนึ่งค่าเฉลี่ยสูงกว่า เพราะมีคนเก่งโดดเดี่ยว (Outlier)
+            </button>
+            <button onclick="loadComparisonPreset('clearDifference')" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg transition-colors font-medium">
+              📈 กรณีที่ 3: ห้องหนึ่งมีผลคะแนนเหนือกว่าอย่างแท้จริง
+            </button>
+            <button onclick="loadComparisonPreset('beforeAfter')" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg transition-colors font-medium">
+              🔄 กรณีที่ 4: คะแนนก่อนเรียน vs หลังเรียน
+            </button>
+          </div>
+
+          <!-- 2 Group Data Editors -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Group A Panel -->
+            <div class="bg-sky-50/50 p-4 rounded-2xl border border-sky-200 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label for="inputDataA" class="text-xs sm:text-sm font-bold text-sky-950 flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-full bg-sky-600 inline-block shadow-xs"></span>
+                    <span>ชุดข้อมูลกลุ่ม A (เช่น ห้อง 1)</span>
+                  </label>
+                  <span id="badgeCountA" class="text-xs bg-sky-200/70 text-sky-900 px-2 py-0.5 rounded-md font-mono font-bold">10 คน</span>
+                </div>
+                <textarea id="inputDataA" rows="2"
+                  class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 font-mono"
+                  placeholder="เช่น 15, 18, 20, 22..."></textarea>
+              </div>
+              <div class="mt-2.5 pt-2.5 border-t border-sky-200/60 flex items-center justify-between text-xs">
+                <span class="text-slate-500">เพิ่ม/ลบด่วน:</span>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" id="quickAddValA" placeholder="คะแนน" class="w-16 px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs text-center font-mono">
+                  <button onclick="quickAdd('A')" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded-lg font-bold transition-colors">
+                    + เพิ่ม
+                  </button>
+                  <button onclick="quickRemove('A')" class="px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg transition-colors">
+                    - ลบท้าย
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group B Panel -->
+            <div class="bg-indigo-50/50 p-4 rounded-2xl border border-indigo-200 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label for="inputDataB" class="text-xs sm:text-sm font-bold text-indigo-950 flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-full bg-indigo-600 inline-block shadow-xs"></span>
+                    <span>ชุดข้อมูลกลุ่ม B (เช่น ห้อง 2)</span>
+                  </label>
+                  <span id="badgeCountB" class="text-xs bg-indigo-200/70 text-indigo-900 px-2 py-0.5 rounded-md font-mono font-bold">10 คน</span>
+                </div>
+                <textarea id="inputDataB" rows="2"
+                  class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+                  placeholder="เช่น 10, 12, 25, 30..."></textarea>
+              </div>
+              <div class="mt-2.5 pt-2.5 border-t border-indigo-200/60 flex items-center justify-between text-xs">
+                <span class="text-slate-500">เพิ่ม/ลบด่วน:</span>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" id="quickAddValB" placeholder="คะแนน" class="w-16 px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs text-center font-mono">
+                  <button onclick="quickAdd('B')" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-colors">
+                    + เพิ่ม
+                  </button>
+                  <button onclick="quickRemove('B')" class="px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg transition-colors">
+                    - ลบท้าย
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button onclick="applyManualInputs()" class="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-colors flex items-center gap-2">
+              <i class="fa-solid fa-arrows-rotate"></i> อัปเดตและประมวลผลข้อมูลใหม่
+            </button>
+          </div>
+        </div>
+
+        <!-- Visual Canvas Viewport -->
+        <div class="mt-6 bg-slate-900 rounded-2xl p-4 sm:p-6 shadow-inner text-white border border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4 text-xs pb-3 border-b border-slate-800">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="text-slate-300 font-mono" id="canvasTitleDisplay">การเปรียบเทียบด้วยแผนภาพจุดคู่ขนาน (Parallel Dot Plots)</span>
+            </div>
+            <!-- Legend -->
+            <div class="flex items-center gap-4 text-xs font-bold">
+              <span class="flex items-center gap-1.5 text-sky-400">
+                <span class="w-3 h-3 rounded-full bg-sky-500 inline-block"></span> กลุ่ม A
+              </span>
+              <span class="flex items-center gap-1.5 text-indigo-400">
+                <span class="w-3 h-3 rounded-full bg-indigo-500 inline-block"></span> กลุ่ม B
+              </span>
+            </div>
+          </div>
+
+          <!-- Dynamic Diagram Container -->
+          <div id="dynamicDiagramContainer" class="w-full overflow-x-auto min-h-[260px] flex items-center justify-center">
+            <!-- Injected by JavaScript -->
+          </div>
+
+          <div class="mt-3 pt-3 border-t border-slate-800/80 text-center text-xs text-slate-400">
+            <i class="fa-regular fa-hand-pointer mr-1 text-amber-400"></i> ชี้เมาส์ที่จุด แท่ง หรือใบตัวเลขเพื่อดูค่าข้อมูลจริง
+          </div>
+        </div>
+
+        <!-- Side-by-Side Statistics Comparison Table -->
+        <div class="mt-6 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-heading font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                <i class="fa-solid fa-table-columns text-sky-600"></i> ตารางเปรียบเทียบค่ากลางและสถิติการกระจายตัว
+              </h3>
+              <p class="text-xs text-slate-500">แสดงผลเปรียบเทียบเคียงข้างกันอย่างชัดเจนและแม่นยำ</p>
+            </div>
+            <span class="text-xs font-mono text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+              ระดับความแตกต่าง (Delta)
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 font-heading text-xs border-b border-slate-200">
+                  <th class="p-3">ค่าสถิติ</th>
+                  <th class="p-3 text-sky-800 font-bold">กลุ่ม A (ห้อง 1)</th>
+                  <th class="p-3 text-indigo-800 font-bold">กลุ่ม B (ห้อง 2)</th>
+                  <th class="p-3 text-slate-700">ผลการเปรียบเทียบ</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 font-mono text-slate-700">
+                <tr class="hover:bg-slate-50 transition-colors">
+                  <td class="p-3 font-sans font-semibold text-slate-800">จำนวนข้อมูล (n)</td>
+                  <td class="p-3 text-sky-700 font-bold" id="statNA">-</td>
+                  <td class="p-3 text-indigo-700 font-bold" id="statNB">-</td>
+                  <td class="p-3 font-sans text-xs text-slate-600" id="cmpN">-</td>
+                </tr>
+                <tr class="hover:bg-slate-50 transition-colors bg-sky-50/20">
+                  <td class="p-3 font-sans font-bold text-slate-900">ค่าเฉลี่ยเลขคณิต</td>
+                  <td class="p-3 text-sky-700 font-bold text-base" id="statMeanA">-</td>
+                  <td class="p-3 text-indigo-700 font-bold text-base" id="statMeanB">-</td>
+                  <td class="p-3 font-sans text-xs" id="cmpMean">-</td>
+                </tr>
+                <tr class="hover:bg-slate-50 transition-colors bg-emerald-50/20">
+                  <td class="p-3 font-sans font-bold text-slate-900">มัธยฐาน (จุดกึ่งกลาง)</td>
+                  <td class="p-3 text-emerald-700 font-bold text-base" id="statMedA">-</td>
+                  <td class="p-3 text-emerald-700 font-bold text-base" id="statMedB">-</td>
+                  <td class="p-3 font-sans text-xs" id="cmpMed">-</td>
+                </tr>
+                <tr class="hover:bg-slate-50 transition-colors">
+                  <td class="p-3 font-sans font-semibold text-slate-800">ฐานนิยม (ค่ายอดนิยม)</td>
+                  <td class="p-3 text-amber-700 font-bold" id="statModeA">-</td>
+                  <td class="p-3 text-amber-700 font-bold" id="statModeB">-</td>
+                  <td class="p-3 font-sans text-xs text-slate-600" id="cmpMode">-</td>
+                </tr>
+                <tr class="hover:bg-slate-50 transition-colors">
+                  <td class="p-3 font-sans font-semibold text-slate-800">ค่าต่ำสุด (Min)</td>
+                  <td class="p-3 text-slate-800" id="statMinA">-</td>
+                  <td class="p-3 text-slate-800" id="statMinB">-</td>
+                  <td class="p-3 font-sans text-xs text-slate-600" id="cmpMin">-</td>
+                </tr>
+                <tr class="hover:bg-slate-50 transition-colors">
+                  <td class="p-3 font-sans font-semibold text-slate-800">ค่าสูงสุด (Max)</td>
+                  <td class="p-3 text-slate-800" id="statMaxA">-</td>
+                  <td class="p-3 text-slate-800" id="statMaxB">-</td>
+                  <td class="p-3 font-sans text-xs text-slate-600" id="cmpMax">-</td>
+                </tr>
+                <tr class="hover:bg-slate-50 transition-colors bg-amber-50/20">
+                  <td class="p-3 font-sans font-bold text-slate-900">พิสัย (การกระจายตัว)</td>
+                  <td class="p-3 text-amber-700 font-bold text-base" id="statRangeA">-</td>
+                  <td class="p-3 text-amber-700 font-bold text-base" id="statRangeB">-</td>
+                  <td class="p-3 font-sans text-xs" id="cmpRange">-</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Automatic Insight & Reasoning Summary -->
+        <div class="mt-6 bg-gradient-to-br from-slate-900 to-sky-950 text-white rounded-2xl p-5 sm:p-6 border border-sky-800/60 shadow-md">
+          <div class="flex items-center gap-2.5 text-amber-400 font-heading font-bold text-base mb-3">
+            <i class="fa-solid fa-brain"></i> บทสรุปการวิเคราะห์เชิงลึกอัตโนมัติ (Automated Insight Summary)
+          </div>
+          <div id="autoInsightContent" class="text-xs sm:text-sm text-sky-100 space-y-2 leading-relaxed font-sans">
+            <!-- Generated dynamically based on the current data -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Section 4: Guided Discovery Questions -->
+    <section id="discovery" class="scroll-mt-16 space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-lg font-bold">
+          4
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามนำเพื่อค้นพบ (Guided Discovery Questions)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">ฝึกตั้งข้อสังเกตเพื่อไม่ให้ตกเป็นเหยื่อของการใช้ตัวเลขสถิติแบบผิดๆ (คลิกการ์ดเพื่อเปิดคำตอบ)</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Q1 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-sky-400 transition-all cursor-pointer group" onclick="toggleDiscoveryCard('disc5Ans1', this)">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-sky-50 group-hover:bg-sky-600 group-hover:text-white text-sky-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+                Q1
+              </span>
+              <div>
+                <h3 class="font-heading font-semibold text-slate-800 text-sm">
+                  ข้อมูลสองชุดที่มีค่าเฉลี่ยเท่ากัน จำเป็นต้องมีลักษณะเหมือนกันหรือไม่?
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">คลิกเพื่อดูคำตอบพร้อมตัวอย่างพิสูจน์</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform group-[.active]:rotate-180"></i>
+          </div>
+          <div id="disc5Ans1" class="hidden mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed bg-sky-50/50 p-3 rounded-xl border-l-4 border-l-sky-600">
+            <p class="font-semibold text-sky-950 mb-1">คำตอบ: ไม่จำเป็นเลย!</p>
+            เช่น ชุดที่ 1 คือ [20, 20, 20, 20, 20] (ค่าเฉลี่ย = 20, พิสัย = 0 คือทุกคนได้เท่ากันหมด)<br>
+            กับชุดที่ 2 คือ [0, 5, 20, 35, 40] (ค่าเฉลี่ย = 20 เท่ากันเป๊ะ แต่พิสัย = 40 กระจายกว้างมาก มีทั้งคนได้ศูนย์และคนได้เกือบเต็ม) ดังนั้นค่าเฉลี่ยอย่างเดียวไม่สามารถบอกรูปทรงหรือความแตกต่างของข้อมูลได้
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-sky-400 transition-all cursor-pointer group" onclick="toggleDiscoveryCard('disc5Ans2', this)">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-sky-50 group-hover:bg-sky-600 group-hover:text-white text-sky-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+                Q2
+              </span>
+              <div>
+                <h3 class="font-heading font-semibold text-slate-800 text-sm">
+                  ห้องที่มีค่าเฉลี่ยสูงกว่า จำเป็นต้องมีนักเรียนที่ได้คะแนนสูงกว่าทุกคนหรือไม่?
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">คลิกเพื่อดูการวิเคราะห์การเหลื่อมล้ำ</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform group-[.active]:rotate-180"></i>
+          </div>
+          <div id="disc5Ans2" class="hidden mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed bg-sky-50/50 p-3 rounded-xl border-l-4 border-l-sky-600">
+            <p class="font-semibold text-sky-950 mb-1">คำตอบ: ไม่จำเป็นอย่างยิ่ง</p>
+            ค่าเฉลี่ยเป็นเพียงตัวแทนภาพรวม เช่น ห้อง A อาจมีค่าเฉลี่ย 65 คะแนน แต่มีนักเรียนบางคนได้เพียง 30 คะแนน ในขณะที่ห้อง B มีค่าเฉลี่ย 60 คะแนน แต่คนที่ได้คะแนนต่ำสุดของห้อง B อาจเป็น 50 คะแนนก็ได้ การที่ห้องหนึ่งมีค่าเฉลี่ยสูงกว่า ไม่ได้รับประกันว่าสมาชิกทุกคนจะเหนือกว่าเสมอไป
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-sky-400 transition-all cursor-pointer group" onclick="toggleDiscoveryCard('disc5Ans3', this)">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-sky-50 group-hover:bg-sky-600 group-hover:text-white text-sky-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+                Q3
+              </span>
+              <div>
+                <h3 class="font-heading font-semibold text-slate-800 text-sm">
+                  การพิจารณาค่ากลางเพียงอย่างเดียวเพียงพอหรือไม่?
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">คลิกเพื่อดูเหตุผลความสำคัญของการกระจาย</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform group-[.active]:rotate-180"></i>
+          </div>
+          <div id="disc5Ans3" class="hidden mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed bg-sky-50/50 p-3 rounded-xl border-l-4 border-l-sky-600">
+            <p class="font-semibold text-sky-950 mb-1">คำตอบ: ไม่เพียงพออย่างยิ่ง!</p>
+            การดูเฉพาะค่ากลางเหมือนการดูคนไข้โดยดูแค่น้ำหนักตัวโดยไม่ดูส่วนสูงหรือความดันโลหิต ในทางสถิติต้องดู <strong>"การกระจายตัว (Dispersion)"</strong> เช่น พิสัย และดูแผนภาพประกอบด้วยเสมอ เพื่อให้รู้ว่าคะแนนเกาะกลุ่มสม่ำเสมอ หรือกระจายตัวแตกแยกมากน้อยเพียงใด
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-sky-400 transition-all cursor-pointer group" onclick="toggleDiscoveryCard('disc5Ans4', this)">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-sky-50 group-hover:bg-sky-600 group-hover:text-white text-sky-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+                Q4
+              </span>
+              <div>
+                <h3 class="font-heading font-semibold text-slate-800 text-sm">
+                  เราควรใช้ข้อมูลส่วนใดประกอบการตัดสินใจ?
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">คลิกเพื่อดูแนวทางบูรณาการสถิติ</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform group-[.active]:rotate-180"></i>
+          </div>
+          <div id="disc5Ans4" class="hidden mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed bg-sky-50/50 p-3 rounded-xl border-l-4 border-l-sky-600">
+            <p class="font-semibold text-sky-950 mb-1">แนวทางแบบรอบด้าน (Triangulation):</p>
+            1. <strong>มัธยฐาน:</strong> บอกระดับของคนส่วนใหญ่ตรงกลาง (ไม่โดนค่าสุดโต่งหลอก)<br>
+            2. <strong>ค่าเฉลี่ย:</strong> บอกผลงานเฉลี่ยต่อหัวทั้งหมด<br>
+            3. <strong>พิสัย / แผนภาพ:</strong> บอกความสม่ำเสมอและช่องว่างความเหลื่อมล้ำภายในกลุ่ม<br>
+            การตัดสินใจที่มีคุณภาพต้องอิงจากสถิติทั้งสามส่วนนี้ร่วมกันเสมอ
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Student Exercises & Quiz -->
+    <section id="exercises" class="scroll-mt-16 space-y-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-lg font-bold">
+            5
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">แบบฝึกหัดสำหรับนักเรียน (Student Exercises)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ทดสอบทักษะการเปรียบเทียบ แปลความหมาย และสรุปผล มีระบบตรวจทันที</p>
+          </div>
+        </div>
+        <div class="text-xs font-semibold px-3 py-1 bg-slate-100 text-slate-700 rounded-lg border border-slate-200" id="quizScoreTracker">
+          คะแนนที่ได้: 0 / 5 ข้อ
+        </div>
+      </div>
+
+      <div class="space-y-6">
+        
+        <!-- Exercise 1: Read Parallel Dot Plot -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="ex5Box1">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+            <span class="text-xs font-bold text-sky-700 uppercase bg-sky-50 px-2.5 py-1 rounded-md">ข้อที่ 1: การอ่านและแปลความหมายแผนภาพจุดเปรียบเทียบ</span>
+            <span id="badgeEx51" class="text-xs font-medium text-slate-400">ยังไม่ตอบ</span>
+          </div>
+
+          <p class="text-sm sm:text-base font-semibold text-slate-800 mb-2">
+            จากการสังเกตแผนภาพจุดแสดงผลการทดสอบสมรรถภาพของกลุ่มนักกีฬาชายและหญิง:
+          </p>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 mb-3 space-y-1 font-sans">
+            <div>• <strong>กลุ่มชาย:</strong> จุดกระจุกตัวแน่นที่ช่วง 18 - 22 คะแนน (พิสัย = 6 คะแนน)</div>
+            <div>• <strong>กลุ่มหญิง:</strong> จุดกระจายตัวกว้างตั้งแต่ 10 - 28 คะแนน (พิสัย = 18 คะแนน)</div>
+            <div>• ทั้งสองกลุ่มมีค่าเฉลี่ยและมัธยฐานอยู่ที่ประมาณ 20 คะแนนเท่ากัน</div>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 mb-4 font-medium">ข้อความใดสรุปเปรียบเทียบได้อย่างถูกต้องและมีเหตุผลที่สุด?</p>
+
+          <div class="space-y-2 text-xs sm:text-sm">
+            <button onclick="checkEx51(1, this)" class="q51-opt w-full p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ก. กลุ่มชายมีความสม่ำเสมอของสมรรถภาพมากกว่ากลุ่มหญิง เพราะคะแนนเกาะกลุ่มแน่นและมีพิสัยแคบกว่ามาก
+            </button>
+            <button onclick="checkEx51(2, this)" class="q51-opt w-full p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ข. กลุ่มหญิงมีสมรรถภาพดีกว่ากลุ่มชายทุกคน เพราะมีคนที่ทำคะแนนสูงสุดได้ถึง 28 คะแนน
+            </button>
+            <button onclick="checkEx51(3, this)" class="q51-opt w-full p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ค. ทั้งสองกลุ่มมีลักษณะการกระจายตัวของข้อมูลเหมือนกันทุกประการเนื่องจากค่าเฉลี่ยเท่ากัน
+            </button>
+          </div>
+          <div id="feedbackEx51" class="hidden mt-4 p-3 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Exercise 2: Compare Medians & Spread -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="ex5Box2">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+            <span class="text-xs font-bold text-indigo-700 uppercase bg-indigo-50 px-2.5 py-1 rounded-md">ข้อที่ 2: การเปรียบเทียบค่ากลางและการกระจาย</span>
+            <span id="badgeEx52" class="text-xs font-medium text-slate-400">ยังไม่ตอบ</span>
+          </div>
+
+          <p class="text-sm sm:text-base font-semibold text-slate-800 mb-2">
+            ข้อมูลคะแนนสอบของสองห้องเรียน:
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm font-mono mb-3">
+            <div class="p-3 bg-sky-50 rounded-xl border border-sky-200 text-sky-950">
+              <span class="font-bold font-sans block mb-1">ห้อง ม.3/1 (n = 7):</span>
+              คะแนน: 12, 14, 15, <strong>16</strong>, 17, 18, 19<br>
+              <span class="text-xs font-sans text-slate-600">มัธยฐาน = 16, พิสัย = 7</span>
+            </div>
+            <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200 text-indigo-950">
+              <span class="font-bold font-sans block mb-1">ห้อง ม.3/2 (n = 7):</span>
+              คะแนน: 10, 11, 12, <strong>13</strong>, 14, 15, 20<br>
+              <span class="text-xs font-sans text-slate-600">มัธยฐาน = 13, พิสัย = 10</span>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 mb-4 font-medium">ข้อใดเปรียบเทียบผลสัมฤทธิ์ของทั้งสองห้องได้ถูกต้อง?</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+            <button onclick="checkEx52(1, this)" class="q52-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              1. ห้อง ม.3/1 มีระดับคะแนนส่วนใหญ่สูงกว่า และคะแนนเกาะกลุ่มสม่ำเสมอกว่าห้อง ม.3/2
+            </button>
+            <button onclick="checkEx52(2, this)" class="q52-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              2. ห้อง ม.3/2 มีผลการเรียนดีกว่าเพราะมีคนที่ได้คะแนนสูงสุดถึง 20 คะแนน
+            </button>
+            <button onclick="checkEx52(3, this)" class="q52-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              3. ทั้งสองห้องมีมัธยฐานเท่ากัน
+            </button>
+            <button onclick="checkEx52(4, this)" class="q52-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              4. ห้อง ม.3/2 มีความสม่ำเสมอของคะแนนมากกว่าเพราะพิสัยกว้างกว่า
+            </button>
+          </div>
+          <div id="feedbackEx52" class="hidden mt-4 p-3 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Exercise 3: Outlier impact in Comparison -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="ex5Box3">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+            <span class="text-xs font-bold text-emerald-700 uppercase bg-emerald-50 px-2.5 py-1 rounded-md">ข้อที่ 3: อิทธิพลของค่าผิดปกติต่อการเปรียบเทียบ</span>
+            <span id="badgeEx53" class="text-xs font-medium text-slate-400">ยังไม่ตอบ</span>
+          </div>
+
+          <p class="text-sm sm:text-base font-semibold text-slate-800 mb-2">
+            ครูเปรียบเทียบคะแนนเฉลี่ยระหว่างห้อง ก และห้อง ข พบว่า:
+          </p>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 mb-3 space-y-1">
+            <p>• <strong>ห้อง ก:</strong> มีค่าเฉลี่ย 72 คะแนน และมัธยฐาน 72 คะแนน</p>
+            <p>• <strong>ห้อง ข:</strong> มีค่าเฉลี่ย 75 คะแนน แต่มัธยฐานเพียง 60 คะแนน</p>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 mb-3 font-medium">เหตุใดค่าเฉลี่ยของห้อง ข จึงสูงกว่ามัธยฐานอย่างมาก และครูควรสรุปอย่างไร?</p>
+
+          <div class="space-y-2 text-xs sm:text-sm">
+            <button onclick="checkEx53(1, this)" class="q53-opt w-full p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              A. ห้อง ข มีนักเรียนส่วนใหญ่ที่ได้คะแนนสูงมากทุกคน
+            </button>
+            <button onclick="checkEx53(2, this)" class="q53-opt w-full p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              B. ห้อง ข น่าจะมีนักเรียนบางคนได้คะแนนสูงผิดปกติ (Outlier) ช่วยดึงค่าเฉลี่ยขึ้น แต่คนส่วนใหญ่เกินครึ่งห้องได้คะแนนไม่เกิน 60
+            </button>
+            <button onclick="checkEx53(3, this)" class="q53-opt w-full p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              C. ข้อมูลของห้อง ก ผิดพลาดเนื่องจากค่าเฉลี่ยกับมัธยฐานเท่ากัน
+            </button>
+          </div>
+          <div id="feedbackEx53" class="hidden mt-4 p-3 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Exercise 4: Back-to-Back Stem & Leaf Analysis -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="ex5Box4">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+            <span class="text-xs font-bold text-amber-700 uppercase bg-amber-50 px-2.5 py-1 rounded-md">ข้อที่ 4: การอ่านแผนภาพต้น–ใบชนกัน</span>
+            <span id="badgeEx54" class="text-xs font-medium text-slate-400">ยังไม่ตอบ</span>
+          </div>
+
+          <p class="text-sm sm:text-base font-semibold text-slate-800 mb-2">
+            พิจารณาแผนภาพต้น–ใบเปรียบเทียบยอดขายสินค้า (ชิ้น) ระหว่างสาขา 1 และสาขา 2:
+          </p>
+
+          <div class="bg-slate-900 text-white font-mono p-3 rounded-xl max-w-sm mx-auto my-3 text-xs border border-slate-800">
+            <div class="grid grid-cols-5 text-center pb-1 border-b border-slate-700 font-sans font-bold">
+              <div class="col-span-2 text-sky-300">สาขา 1 (ใบ)</div>
+              <div class="col-span-1 text-amber-300">ต้น</div>
+              <div class="col-span-2 text-indigo-300">สาขา 2 (ใบ)</div>
+            </div>
+            <div class="grid grid-cols-5 text-center py-1 border-b border-slate-800">
+              <div class="col-span-2 text-right pr-2 text-sky-200">8 5</div>
+              <div class="col-span-1 font-bold text-white bg-slate-800">2</div>
+              <div class="col-span-2 text-left pl-2 text-indigo-200">1 4</div>
+            </div>
+            <div class="grid grid-cols-5 text-center py-1 border-b border-slate-800">
+              <div class="col-span-2 text-right pr-2 text-sky-200">9 4 2</div>
+              <div class="col-span-1 font-bold text-white bg-slate-800">3</div>
+              <div class="col-span-2 text-left pl-2 text-indigo-200">2 5 8</div>
+            </div>
+            <div class="grid grid-cols-5 text-center py-1">
+              <div class="col-span-2 text-right pr-2 text-sky-200">-</div>
+              <div class="col-span-1 font-bold text-white bg-slate-800">4</div>
+              <div class="col-span-2 text-left pl-2 text-indigo-200">0 2 5</div>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-2 text-center font-sans">กุญแจ: 5 | 2 | 1 หมายถึง สาขา 1 ขายได้ 25 ชิ้น และสาขา 2 ขายได้ 21 ชิ้น</div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-700 mb-3 text-center font-medium">สาขาใดมียอดขายสูงสุดเท่าใด และมีแนวโน้มยอดขายโดยรวมสูงกว่า?</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+            <button onclick="checkEx54(1, this)" class="q54-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              1. สาขา 2 มียอดขายสูงสุดคือ 45 ชิ้น และมีแนวโน้มยอดขายโดยรวมสูงกว่าสาขา 1
+            </button>
+            <button onclick="checkEx54(2, this)" class="q54-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              2. สาขา 1 มียอดขายสูงสุดคือ 39 ชิ้น และมียอดขายโดยรวมดีกว่า
+            </button>
+            <button onclick="checkEx54(3, this)" class="q54-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              3. ทั้งสองสาขามียอดขายสูงสุดเท่ากันคือ 45 ชิ้น
+            </button>
+            <button onclick="checkEx54(4, this)" class="q54-opt p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              4. สาขา 1 ขายได้มากกว่าเพราะมีตัวเลขใบหนาแน่นกว่า
+            </button>
+          </div>
+          <div id="feedbackEx54" class="hidden mt-4 p-3 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Exercise 5: Supporting a Decision with Evidence -->
+        <div class="bg-gradient-to-br from-slate-900 via-sky-950 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-sky-800/80">
+            <div>
+              <span class="text-xs font-bold text-amber-400 uppercase tracking-wider block">ข้อที่ 5: การสรุปผลและตัดสินใจเชิงกลยุทธ์</span>
+              <h3 class="text-lg sm:text-xl font-bold mt-1">การคัดเลือกตัวแทนนักเรียนไปแข่งขัน</h3>
+            </div>
+            <span id="badgeEx55" class="text-xs px-2.5 py-1 bg-sky-800/60 rounded-lg text-sky-200 font-mono">การประยุกต์ใช้จริง</span>
+          </div>
+
+          <p class="text-xs sm:text-sm text-sky-100 mb-4 leading-relaxed">
+            โรงเรียนต้องการเลือกนักเรียน 1 คน เพื่อเป็นตัวแทนไปแข่งขันตอบปัญหาระดับประเทศที่ต้องการ <strong>"คนที่ผลงานสม่ำเสมอ พลาดน้อยที่สุด"</strong> โดยทดสอบจำลอง 10 ครั้ง ได้ผลดังนี้:
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm font-sans mb-4 text-slate-800">
+            <div class="p-3 bg-white rounded-xl">
+              <strong class="text-sky-700 block mb-1">นาย ก:</strong>
+              ค่าเฉลี่ย 80 คะแนน, มัธยฐาน 80 คะแนน, พิสัย 6 คะแนน (คะแนน 77 - 83)
+            </div>
+            <div class="p-3 bg-white rounded-xl">
+              <strong class="text-indigo-700 block mb-1">นาย ข:</strong>
+              ค่าเฉลี่ย 82 คะแนน, มัธยฐาน 80 คะแนน, พิสัย 35 คะแนน (คะแนน 60 - 95)
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-sky-200 mb-3 font-medium">ตามเกณฑ์ที่โรงเรียนต้องการ ควรเลือกใครและเพราะเหตุผลใด?</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <button onclick="checkEx55(1, this)" class="q55-opt p-3.5 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition-colors">
+              ก. เลือก นาย ก เพราะคะแนนเกาะกลุ่มสม่ำเสมอ มีพิสัยเพียง 6 คะแนน บ่งบอกถึงความนิ่งและโอกาสผิดพลาดต่ำกว่า
+            </button>
+            <button onclick="checkEx55(2, this)" class="q55-opt p-3.5 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition-colors">
+              ข. เลือก นาย ข เพราะมีค่าเฉลี่ยสูงกว่า (82 คะแนน) และเคยทำคะแนนได้สูงสุดถึง 95 คะแนน
+            </button>
+            <button onclick="checkEx55(3, this)" class="q55-opt p-3.5 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition-colors">
+              ค. เลือกใครก็ได้เพราะทั้งสองคนมีมัธยฐาน 80 คะแนนเท่ากัน
+            </button>
+            <button onclick="checkEx55(4, this)" class="q55-opt p-3.5 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl text-left transition-colors">
+              ง. ข้อมูลไม่เพียงพอ ไม่สามารถตัดสินได้
+            </button>
+          </div>
+          <div id="feedbackEx55" class="hidden mt-4 p-3 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Footer Summary Section -->
+    <footer class="pt-8 border-t border-slate-200 text-center text-slate-500 text-xs sm:text-sm space-y-2">
+      <p class="font-heading font-semibold text-slate-700">สื่อการเรียนการสอนรายวิชาคณิตศาสตร์: เรื่องที่ 5 การเปรียบเทียบและวิเคราะห์ข้อมูล</p>
+      <p class="text-xs text-slate-400">พัฒนาตามหลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน (กลุ่มสาระการเรียนรู้คณิตศาสตร์)</p>
+    </footer>
+
+  </main>
+
+  <!-- Interactive JavaScript Engine -->
+  <script>
+    // State Management
+    let dataGroupA = [16, 17, 18, 18, 20, 20, 21, 22, 23, 25];
+    let dataGroupB = [10, 12, 15, 18, 20, 20, 22, 25, 28, 30];
+    let currentDiagramTab = 'dot'; // 'dot', 'stem', or 'hist'
+    let quizScores = { q1: 0, q2: 0, q3: 0, q4: 0, q5: 0 };
+
+    window.onload = function() {
+      syncTextareas();
+      processAndRenderAll();
+    };
+
+    function syncTextareas() {
+      document.getElementById('inputDataA').value = dataGroupA.join(', ');
+      document.getElementById('inputDataB').value = dataGroupB.join(', ');
+    }
+
+    // Switch diagram visualization tabs
+    function switchDiagramTab(tab) {
+      currentDiagramTab = tab;
+      const btnDot = document.getElementById('tabBtnDot');
+      const btnStem = document.getElementById('tabBtnStem');
+      const btnHist = document.getElementById('tabBtnHist');
+      const titleLabel = document.getElementById('canvasTitleDisplay');
+
+      const activeClass = 'px-3.5 py-1.5 rounded-lg bg-white text-sky-800 font-bold shadow-xs transition-all flex items-center gap-1.5';
+      const inactiveClass = 'px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5 font-medium';
+
+      btnDot.className = tab === 'dot' ? activeClass : inactiveClass;
+      btnStem.className = tab === 'stem' ? activeClass : inactiveClass;
+      btnHist.className = tab === 'hist' ? activeClass : inactiveClass;
+
+      if (tab === 'dot') titleLabel.innerText = 'การเปรียบเทียบด้วยแผนภาพจุดคู่ขนาน (Parallel Dot Plots)';
+      if (tab === 'stem') titleLabel.innerText = 'การเปรียบเทียบด้วยแผนภาพต้น–ใบแบบหันหลังชนกัน (Back-to-Back)';
+      if (tab === 'hist') titleLabel.innerText = 'การเปรียบเทียบด้วยฮิสโทแกรมคู่ (Dual Histograms)';
+
+      renderActiveDiagram();
+    }
+
+    // Quick Data Operations
+    function quickAdd(group) {
+      const inputEl = document.getElementById(group === 'A' ? 'quickAddValA' : 'quickAddValB');
+      const val = parseFloat(inputEl.value);
+      if (!isNaN(val)) {
+        if (group === 'A') dataGroupA.push(val);
+        else dataGroupB.push(val);
+        inputEl.value = '';
+        syncTextareas();
+        processAndRenderAll();
+      }
+    }
+
+    function quickRemove(group) {
+      if (group === 'A' && dataGroupA.length > 1) {
+        dataGroupA.pop();
+      } else if (group === 'B' && dataGroupB.length > 1) {
+        dataGroupB.pop();
+      }
+      syncTextareas();
+      processAndRenderAll();
+    }
+
+    function applyManualInputs() {
+      const parsedA = parseArray(document.getElementById('inputDataA').value);
+      const parsedB = parseArray(document.getElementById('inputDataB').value);
+      if (parsedA.length > 0 && parsedB.length > 0) {
+        dataGroupA = parsedA;
+        dataGroupB = parsedB;
+        processAndRenderAll();
+      }
+    }
+
+    function parseArray(str) {
+      if (!str || !str.trim()) return [];
+      return str.split(/[,\s]+/)
+        .map(x => parseFloat(x.trim()))
+        .filter(x => !isNaN(x));
+    }
+
+    // Presets Loader
+    function loadComparisonPreset(presetKey) {
+      if (presetKey === 'sameMeanDiffSpread') {
+        // Mean = 20 for both, but A has tiny spread, B has huge spread
+        dataGroupA = [18, 19, 19, 20, 20, 20, 21, 21, 22]; // Mean=20, Range=4
+        dataGroupB = [5, 10, 12, 18, 20, 22, 28, 30, 35];  // Mean=20, Range=30
+      } else if (presetKey === 'outlierDeception') {
+        // Group B has higher mean because of a single 95, but A has higher median
+        dataGroupA = [22, 24, 25, 26, 26, 27, 28, 30]; // Mean=26, Med=26
+        dataGroupB = [12, 14, 15, 16, 18, 19, 20, 94]; // Mean=26, Med=17
+      } else if (presetKey === 'clearDifference') {
+        // Group B completely outscores Group A
+        dataGroupA = [10, 12, 14, 15, 16, 17, 18, 20];
+        dataGroupB = [25, 28, 30, 32, 34, 35, 36, 40];
+      } else if (presetKey === 'beforeAfter') {
+        // Typical Pre-test vs Post-test
+        dataGroupA = [8, 10, 12, 14, 15, 15, 16, 18, 20]; // Pre-test
+        dataGroupB = [16, 18, 20, 22, 24, 25, 25, 28, 30]; // Post-test
+      }
+      syncTextareas();
+      processAndRenderAll();
+    }
+
+    // Statistical Engine
+    function computeStats(arr) {
+      if (!arr || arr.length === 0) return null;
+      const n = arr.length;
+      const sorted = [...arr].sort((a, b) => a - b);
+      const sum = sorted.reduce((a, b) => a + b, 0);
+      const mean = sum / n;
+      const min = sorted[0];
+      const max = sorted[sorted.length - 1];
+      const range = max - min;
+
+      // Median
+      let median = 0;
+      if (n % 2 === 1) {
+        median = sorted[Math.floor(n / 2)];
+      } else {
+        median = (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+      }
+
+      // Mode
+      const counts = {};
+      sorted.forEach(x => counts[x] = (counts[x] || 0) + 1);
+      let maxCount = 0;
+      for (let k in counts) {
+        if (counts[k] > maxCount) maxCount = counts[k];
+      }
+      let modes = [];
+      if (maxCount > 1) {
+        const keys = Object.keys(counts);
+        const allSame = keys.every(k => counts[k] === maxCount);
+        if (!allSame || keys.length === 1) {
+          for (let k in counts) {
+            if (counts[k] === maxCount) modes.push(parseFloat(k));
+          }
+        }
+      }
+
+      return { n, sorted, sum, mean, median, modes, min, max, range, maxCount };
+    }
+
+    // Process & Re-render everything
+    function processAndRenderAll() {
+      const statA = computeStats(dataGroupA);
+      const statB = computeStats(dataGroupB);
+      if (!statA || !statB) return;
+
+      // Update Count Badges
+      document.getElementById('badgeCountA').innerText = `${statA.n} คน`;
+      document.getElementById('badgeCountB').innerText = `${statB.n} คน`;
+
+      // Update Side-by-Side Table
+      document.getElementById('statNA').innerText = statA.n;
+      document.getElementById('statNB').innerText = statB.n;
+      document.getElementById('cmpN').innerText = statA.n === statB.n ? 'ขนาดกลุ่มเท่ากัน' : `ต่างกัน ${Math.abs(statA.n - statB.n)} คน`;
+
+      document.getElementById('statMeanA').innerText = statA.mean.toFixed(2);
+      document.getElementById('statMeanB').innerText = statB.mean.toFixed(2);
+      const diffMean = (statA.mean - statB.mean).toFixed(2);
+      if (Math.abs(diffMean) < 0.01) {
+        document.getElementById('cmpMean').innerHTML = '<span class="text-slate-600 font-bold">เท่ากันพอดี</span>';
+      } else if (diffMean > 0) {
+        document.getElementById('cmpMean').innerHTML = `<span class="text-sky-700 font-bold">กลุ่ม A สูงกว่าอยู่ +${Math.abs(diffMean)}</span>`;
+      } else {
+        document.getElementById('cmpMean').innerHTML = `<span class="text-indigo-700 font-bold">กลุ่ม B สูงกว่าอยู่ +${Math.abs(diffMean)}</span>`;
+      }
+
+      document.getElementById('statMedA').innerText = Number.isInteger(statA.median) ? statA.median : statA.median.toFixed(2);
+      document.getElementById('statMedB').innerText = Number.isInteger(statB.median) ? statB.median : statB.median.toFixed(2);
+      const diffMed = statA.median - statB.median;
+      if (Math.abs(diffMed) < 0.01) {
+        document.getElementById('cmpMed').innerHTML = '<span class="text-slate-600 font-bold">มัธยฐานเท่ากัน</span>';
+      } else if (diffMed > 0) {
+        document.getElementById('cmpMed').innerHTML = `<span class="text-emerald-700 font-bold">กลุ่ม A มัธยฐานสูงกว่า +${diffMed.toFixed(1)}</span>`;
+      } else {
+        document.getElementById('cmpMed').innerHTML = `<span class="text-emerald-700 font-bold">กลุ่ม B มัธยฐานสูงกว่า +${Math.abs(diffMed).toFixed(1)}</span>`;
+      }
+
+      document.getElementById('statModeA').innerText = statA.modes.length > 0 ? statA.modes.join(', ') : 'ไม่มี';
+      document.getElementById('statModeB').innerText = statB.modes.length > 0 ? statB.modes.join(', ') : 'ไม่มี';
+      document.getElementById('cmpMode').innerText = (statA.modes.length > 0 && statB.modes.length > 0 && statA.modes[0] === statB.modes[0]) ? 'ฐานนิยมตรงกัน' : 'ฐานนิยมต่างกัน';
+
+      document.getElementById('statMinA').innerText = statA.min;
+      document.getElementById('statMinB').innerText = statB.min;
+      document.getElementById('cmpMin').innerText = `ต่ำสุดรวม = ${Math.min(statA.min, statB.min)}`;
+
+      document.getElementById('statMaxA').innerText = statA.max;
+      document.getElementById('statMaxB').innerText = statB.max;
+      document.getElementById('cmpMax').innerText = `สูงสุดรวม = ${Math.max(statA.max, statB.max)}`;
+
+      document.getElementById('statRangeA').innerText = statA.range;
+      document.getElementById('statRangeB').innerText = statB.range;
+      if (statA.range < statB.range) {
+        document.getElementById('cmpRange').innerHTML = `<span class="text-sky-700 font-bold">กลุ่ม A สม่ำเสมอกว่า (พิสัยแคบกว่า ${statB.range - statA.range})</span>`;
+      } else if (statB.range < statA.range) {
+        document.getElementById('cmpRange').innerHTML = `<span class="text-indigo-700 font-bold">กลุ่ม B สม่ำเสมอกว่า (พิสัยแคบกว่า ${statA.range - statB.range})</span>`;
+      } else {
+        document.getElementById('cmpRange').innerHTML = '<span class="text-slate-600 font-bold">พิสัยเท่ากัน</span>';
+      }
+
+      // Generate Auto Insight
+      generateAutoInsight(statA, statB);
+
+      // Render the active diagram
+      renderActiveDiagram();
+    }
+
+    // Render Chosen Diagram
+    function renderActiveDiagram() {
+      const container = document.getElementById('dynamicDiagramContainer');
+      const statA = computeStats(dataGroupA);
+      const statB = computeStats(dataGroupB);
+      if (!statA || !statB) return;
+
+      if (currentDiagramTab === 'dot') {
+        renderParallelDotPlot(container, statA, statB);
+      } else if (currentDiagramTab === 'stem') {
+        renderBackToBackStemPlot(container, statA, statB);
+      } else if (currentDiagramTab === 'hist') {
+        renderDualHistogramPlot(container, statA, statB);
+      }
+    }
+
+    // 1. Parallel Dot Plots (SVG)
+    function renderParallelDotPlot(container, statA, statB) {
+      const width = 800;
+      const height = 260;
+      const allVals = [...dataGroupA, ...dataGroupB];
+      const minVal = Math.min(...allVals);
+      const maxVal = Math.max(...allVals);
+      let span = maxVal - minVal;
+      let pad = span * 0.1 || 2;
+      const domMin = Math.floor(minVal - pad);
+      const domMax = Math.ceil(maxVal + pad);
+
+      const padX = 65;
+      const scaleX = (val) => padX + ((val - domMin) / (domMax - domMin)) * (width - 2 * padX);
+
+      const axisYA = 90;
+      const axisYB = 205;
+      const dotR = 6.5;
+      const dotGap = 15;
+
+      let svg = `
+        <svg class="w-full min-w-[620px] h-[260px] select-none block" viewBox="0 0 ${width} ${height}">
+          <!-- Group A Title & Line -->
+          <text x="${padX - 45}" y="${axisYA - 50}" fill="#38bdf8" font-size="12" font-weight="bold" font-family="Prompt">กลุ่ม A (ห้อง 1)</text>
+          <line x1="${padX - 40}" y1="${axisYA}" x2="${width - padX + 20}" y2="${axisYA}" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+          
+          <!-- Group B Title & Line -->
+          <text x="${padX - 45}" y="${axisYB - 50}" fill="#818cf8" font-size="12" font-weight="bold" font-family="Prompt">กลุ่ม B (ห้อง 2)</text>
+          <line x1="${padX - 40}" y1="${axisYB}" x2="${width - padX + 20}" y2="${axisYB}" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+      `;
+
+      // Scale Ticks on both axes
+      const step = span <= 15 ? 1 : Math.ceil(span / 10);
+      for (let v = domMin; v <= domMax; v += step) {
+        const x = scaleX(v);
+        svg += `
+          <line x1="${x}" y1="${axisYA}" x2="${x}" y2="${axisYA + 6}" stroke="#64748b" stroke-width="1"/>
+          <text x="${x}" y="${axisYA + 17}" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="Prompt">${v}</text>
+          <line x1="${x}" y1="${axisYB}" x2="${x}" y2="${axisYB + 6}" stroke="#64748b" stroke-width="1"/>
+          <text x="${x}" y="${axisYB + 17}" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="Prompt">${v}</text>
+        `;
+      }
+
+      // Dots Group A
+      const stackA = {};
+      statA.sorted.forEach(val => {
+        const c = stackA[val] || 0;
+        stackA[val] = c + 1;
+        const cx = scaleX(val);
+        const cy = axisYA - 9 - (c * dotGap);
+        svg += `<circle cx="${cx}" cy="${cy}" r="${dotR}" fill="#0284c7" stroke="#ffffff" stroke-width="1" class="custom-pop cursor-pointer hover:fill-sky-300"><title>กลุ่ม A: ${val}</title></circle>`;
+      });
+
+      // Dots Group B
+      const stackB = {};
+      statB.sorted.forEach(val => {
+        const c = stackB[val] || 0;
+        stackB[val] = c + 1;
+        const cx = scaleX(val);
+        const cy = axisYB - 9 - (c * dotGap);
+        svg += `<circle cx="${cx}" cy="${cy}" r="${dotR}" fill="#6366f1" stroke="#ffffff" stroke-width="1" class="custom-pop cursor-pointer hover:fill-indigo-300"><title>กลุ่ม B: ${val}</title></circle>`;
+      });
+
+      // Mean Markers
+      const meanXA = scaleX(statA.mean);
+      const meanXB = scaleX(statB.mean);
+      svg += `
+        <!-- Mean A Flag -->
+        <polygon points="${meanXA},${axisYA} ${meanXA-4},${axisYA-9} ${meanXA+4},${axisYA-9}" fill="#facc15"/>
+        <text x="${meanXA}" y="${axisYA + 29}" fill="#facc15" font-size="10" font-weight="bold" text-anchor="middle">Mean: ${statA.mean.toFixed(1)}</text>
+
+        <!-- Mean B Flag -->
+        <polygon points="${meanXB},${axisYB} ${meanXB-4},${axisYB-9} ${meanXB+4},${axisYB-9}" fill="#facc15"/>
+        <text x="${meanXB}" y="${axisYB + 29}" fill="#facc15" font-size="10" font-weight="bold" text-anchor="middle">Mean: ${statB.mean.toFixed(1)}</text>
+      `;
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    // 2. Back-to-Back Stem-and-Leaf Plot
+    function renderBackToBackStemPlot(container, statA, statB) {
+      function splitStems(arr) {
+        const map = {};
+        arr.forEach(num => {
+          const stem = Math.floor(Math.abs(num) / 10);
+          const leaf = Math.abs(num) % 10;
+          if (!map[stem]) map[stem] = [];
+          map[stem].push({ leaf, original: num });
+        });
+        return map;
+      }
+
+      const mapA = splitStems(dataGroupA);
+      const mapB = splitStems(dataGroupB);
+
+      const allStems = Array.from(new Set([
+        ...Object.keys(mapA).map(Number),
+        ...Object.keys(mapB).map(Number)
+      ]));
+
+      if (allStems.length === 0) return;
+      const minStem = Math.min(...allStems);
+      const maxStem = Math.max(...allStems);
+
+      let stems = [];
+      for (let s = minStem; s <= maxStem; s++) stems.push(s);
+
+      let html = `
+        <div class="w-full max-w-2xl mx-auto font-mono text-sm py-2">
+          <div class="grid grid-cols-11 pb-2 mb-2 border-b border-slate-700 font-sans text-xs font-bold text-center">
+            <div class="col-span-5 text-right pr-4 text-sky-300">กลุ่ม A (ใบ) &larr;</div>
+            <div class="col-span-1 text-amber-300">ต้น</div>
+            <div class="col-span-5 pl-4 text-left text-indigo-300">&rarr; กลุ่ม B (ใบ)</div>
+          </div>
+          <div class="space-y-1.5">
+      `;
+
+      stems.forEach(stem => {
+        let leavesA = mapA[stem] ? [...mapA[stem]] : [];
+        let leavesB = mapB[stem] ? [...mapB[stem]] : [];
+
+        // Left side sorted outward (descending so smallest is nearest to stem)
+        leavesA.sort((a, b) => b.leaf - a.leaf);
+        // Right side sorted outward (ascending)
+        leavesB.sort((a, b) => a.leaf - b.leaf);
+
+        html += `
+          <div class="grid grid-cols-11 items-center hover:bg-slate-800/50 rounded-lg py-1 transition-colors">
+            <!-- Leaf A -->
+            <div class="col-span-5 pr-4 flex flex-wrap justify-end gap-1.5 items-center border-r-2 border-sky-400">
+        `;
+
+        if (leavesA.length === 0) {
+          html += `<span class="text-slate-600 text-xs italic">-</span>`;
+        } else {
+          leavesA.forEach(it => {
+            html += `<span class="inline-flex items-center justify-center w-6 h-6 rounded bg-sky-950 text-sky-200 font-bold border border-sky-500/50 text-xs cursor-pointer shadow-xs" title="กลุ่ม A: ${it.original}">${it.leaf}</span>`;
+          });
+        }
+
+        html += `
+            </div>
+            <!-- Stem -->
+            <div class="col-span-1 text-center font-bold text-white bg-slate-800 py-1 rounded">
+              ${stem}
+            </div>
+            <!-- Leaf B -->
+            <div class="col-span-5 pl-4 flex flex-wrap justify-start gap-1.5 items-center border-l-2 border-indigo-400">
+        `;
+
+        if (leavesB.length === 0) {
+          html += `<span class="text-slate-600 text-xs italic">-</span>`;
+        } else {
+          leavesB.forEach(it => {
+            html += `<span class="inline-flex items-center justify-center w-6 h-6 rounded bg-indigo-950 text-indigo-200 font-bold border border-indigo-500/50 text-xs cursor-pointer shadow-xs" title="กลุ่ม B: ${it.original}">${it.leaf}</span>`;
+          });
+        }
+
+        html += `
+            </div>
+          </div>
+        `;
+      });
+
+      html += `
+          </div>
+          <div class="mt-3 text-center text-xs text-amber-300 font-sans font-semibold">
+            กุญแจ: 5 | 2 | 8 หมายถึง กลุ่ม A ได้ 25 คะแนน และกลุ่ม B ได้ 28 คะแนน
+          </div>
+        </div>
+      `;
+      container.innerHTML = html;
+    }
+
+    // 3. Dual Histogram
+    function renderDualHistogramPlot(container, statA, statB) {
+      const width = 800;
+      const height = 260;
+      const allVals = [...dataGroupA, ...dataGroupB];
+      const min = Math.min(...allVals);
+      const max = Math.max(...allVals);
+      const numBins = 6;
+      const binWidth = Math.ceil((max - min + 1) / numBins) || 2;
+
+      const bins = [];
+      let cur = Math.floor(min);
+      for (let i = 0; i < numBins; i++) {
+        let hi = cur + binWidth - 1;
+        bins.push({ low: cur, high: hi, countA: 0, countB: 0 });
+        cur = hi + 1;
+      }
+
+      dataGroupA.forEach(v => {
+        for (let b of bins) {
+          if (v >= b.low && v <= b.high) { b.countA++; break; }
+        }
+      });
+      dataGroupB.forEach(v => {
+        for (let b of bins) {
+          if (v >= b.low && v <= b.high) { b.countB++; break; }
+        }
+      });
+
+      const maxCount = Math.max(...bins.map(b => Math.max(b.countA, b.countB)), 1);
+
+      const padL = 50;
+      const padR = 30;
+      const padB = 40;
+      const padT = 30;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+      const binSlotW = plotW / bins.length;
+      const singleBarW = binSlotW * 0.4;
+
+      let svg = `
+        <svg class="w-full min-w-[620px] h-[260px] select-none block" viewBox="0 0 ${width} ${height}">
+          <!-- Y-axis line -->
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="${padL}" y1="${padT + plotH}" x2="${width - padR}" y2="${padT + plotH}" stroke="#64748b" stroke-width="1.5"/>
+      `;
+
+      // Y-Ticks
+      for (let s = 0; s <= 4; s++) {
+        const val = Math.round((maxCount / 4) * s);
+        const y = padT + plotH - (val / maxCount) * plotH;
+        svg += `
+          <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#334155" stroke-dasharray="2 2"/>
+          <text x="${padL - 8}" y="${y + 4}" fill="#94a3b8" font-size="10" text-anchor="end">${val}</text>
+        `;
+      }
+
+      // Draw paired bars for each bin
+      bins.forEach((b, i) => {
+        const slotX = padL + i * binSlotW;
+        const hA = (b.countA / maxCount) * plotH;
+        const hB = (b.countB / maxCount) * plotH;
+        const yA = padT + plotH - hA;
+        const yB = padT + plotH - hB;
+
+        // Bar A (Sky)
+        svg += `
+          <rect x="${slotX + binSlotW * 0.08}" y="${yA}" width="${singleBarW}" height="${hA}" fill="#0284c7" stroke="#ffffff" stroke-width="0.5" class="hover:opacity-80">
+            <title>กลุ่ม A (${b.low}-${b.high}): ${b.countA} คน</title>
+          </rect>
+          <text x="${slotX + binSlotW * 0.08 + singleBarW / 2}" y="${yA - 4}" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="middle">${b.countA > 0 ? b.countA : ''}</text>
+        `;
+
+        // Bar B (Indigo)
+        svg += `
+          <rect x="${slotX + binSlotW * 0.52}" y="${yB}" width="${singleBarW}" height="${hB}" fill="#6366f1" stroke="#ffffff" stroke-width="0.5" class="hover:opacity-80">
+            <title>กลุ่ม B (${b.low}-${b.high}): ${b.countB} คน</title>
+          </rect>
+          <text x="${slotX + binSlotW * 0.52 + singleBarW / 2}" y="${yB - 4}" fill="#a5b4fc" font-size="9" font-weight="bold" text-anchor="middle">${b.countB > 0 ? b.countB : ''}</text>
+        `;
+
+        // Bin Label
+        svg += `
+          <text x="${slotX + binSlotW / 2}" y="${padT + plotH + 18}" fill="#94a3b8" font-size="9.5" text-anchor="middle" font-family="Prompt">${b.low}-${b.high}</text>
+        `;
+      });
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    // Auto Insights Generator (Plain Thai Text, Zero code/LaTeX)
+    function generateAutoInsight(sA, sB) {
+      const box = document.getElementById('autoInsightContent');
+      let insights = [];
+
+      // 1. Mean Comparison
+      const meanDiff = sA.mean - sB.mean;
+      if (Math.abs(meanDiff) < 0.1) {
+        insights.push(`• <strong>จุดศูนย์กลางเฉลี่ย:</strong> ทั้งสองกลุ่มมีค่าเฉลี่ยเลขคณิตใกล้เคียงกันมาก คือประมาณ ${sA.mean.toFixed(1)} คะแนน แสดงว่าภาพรวมคะแนนเฉลี่ยต่อคนไม่แตกต่างกัน`);
+      } else if (meanDiff > 0) {
+        insights.push(`• <strong>จุดศูนย์กลางเฉลี่ย:</strong> กลุ่ม A มีค่าเฉลี่ยสูงกว่ากลุ่ม B อยู่ ${meanDiff.toFixed(1)} คะแนน (กลุ่ม A = ${sA.mean.toFixed(1)}, กลุ่ม B = ${sB.mean.toFixed(1)})`);
+      } else {
+        insights.push(`• <strong>จุดศูนย์กลางเฉลี่ย:</strong> กลุ่ม B มีค่าเฉลี่ยสูงกว่ากลุ่ม A อยู่ ${Math.abs(meanDiff).toFixed(1)} คะแนน (กลุ่ม B = ${sB.mean.toFixed(1)}, กลุ่ม A = ${sA.mean.toFixed(1)})`);
+      }
+
+      // 2. Median vs Mean checking for Outliers
+      const skewA = Math.abs(sA.mean - sA.median);
+      const skewB = Math.abs(sB.mean - sB.median);
+      if (skewA >= 3.0) {
+        insights.push(`• <strong>ข้อสังเกตกลุ่ม A:</strong> ค่าเฉลี่ย (${sA.mean.toFixed(1)}) แตกต่างจากมัธยฐาน (${sA.median}) อย่างชัดเจน ส่อให้เห็นว่ามีข้อมูลค่าสุดโต่ง (Outlier) คอยดึงคะแนนอยู่`);
+      }
+      if (skewB >= 3.0) {
+        insights.push(`• <strong>ข้อสังเกตกลุ่ม B:</strong> ค่าเฉลี่ย (${sB.mean.toFixed(1)}) แตกต่างจากมัธยฐาน (${sB.median}) บ่งชี้ว่ามีคะแนนที่โดดสูงหรือต่ำผิดปกติ แนะนำให้ยึดค่ามัธยฐานเป็นตัวแทนหลัก`);
+      }
+
+      // 3. Spread & Consistency
+      if (sA.range < sB.range) {
+        insights.push(`• <strong>ความสม่ำเสมอของผลสัมฤทธิ์:</strong> <strong>กลุ่ม A มีความสม่ำเสมอมากกว่า</strong> อย่างชัดเจน เนื่องจากมีพิสัยเพียง ${sA.range} คะแนน ในขณะที่กลุ่ม B มีพิสัยกว้างถึง ${sB.range} คะแนน แสดงว่านักเรียนกลุ่ม A มีระดับความรู้ใกล้เคียงกันมากกว่า`);
+      } else if (sB.range < sA.range) {
+        insights.push(`• <strong>ความสม่ำเสมอของผลสัมฤทธิ์:</strong> <strong>กลุ่ม B มีความสม่ำเสมอมากกว่า</strong> เนื่องจากคะแนนเกาะกลุ่มแคบกว่า โดยมีพิสัย ${sB.range} คะแนน เทียบกับกลุ่ม A ที่มีพิสัย ${sA.range} คะแนน`);
+      } else {
+        insights.push(`• <strong>ความสม่ำเสมอ:</strong> ทั้งสองกลุ่มมีพิสัยของคะแนนเท่ากัน (${sA.range} คะแนน)`);
+      }
+
+      // 4. Concluding recommendation
+      if (sA.median > sB.median && sA.range <= sB.range) {
+        insights.push(`• <strong>บทสรุปเชิงประจักษ์:</strong> กลุ่ม A มีผลสัมฤทธิ์ดีกว่ากลุ่ม B ทั้งในแง่ระดับคะแนนของคนส่วนใหญ่ (มัธยฐานสูงกว่า) และความสม่ำเสมอของผลงาน`);
+      } else if (sB.median > sA.median && sB.range <= sA.range) {
+        insights.push(`• <strong>บทสรุปเชิงประจักษ์:</strong> กลุ่ม B มีผลสัมฤทธิ์ดีกว่ากลุ่ม A ทั้งในแง่ระดับคะแนนของคนส่วนใหญ่ (มัธยฐานสูงกว่า) และความสม่ำเสมอของผลงาน`);
+      } else {
+        insights.push(`• <strong>บทสรุปเชิงประจักษ์:</strong> การตัดสินใจขึ้นอยู่กับเป้าหมาย หากต้องการกลุ่มที่สม่ำเสมอควรเลือกกลุ่มที่มีพิสัยแคบกว่า แต่หากต้องการดูความสามารถของคนเกินครึ่งห้องควรเลือกกลุ่มที่มัธยฐานสูงกว่า`);
+      }
+
+      box.innerHTML = insights.join('<br>');
+    }
+
+    // Toggle discovery questions
+    function toggleDiscoveryCard(id, el) {
+      const box = document.getElementById(id);
+      if (box.classList.contains('hidden')) {
+        box.classList.remove('hidden');
+        el.classList.add('active', 'border-sky-400');
+      } else {
+        box.classList.add('hidden');
+        el.classList.remove('active', 'border-sky-400');
+      }
+    }
+
+    // Exercise Evaluation System
+    function updateQuizScoreUI() {
+      const total = quizScores.q1 + quizScores.q2 + quizScores.q3 + quizScores.q4 + quizScores.q5;
+      document.getElementById('quizScoreTracker').innerText = `คะแนนที่ได้: ${total} / 5 ข้อ`;
+    }
+
+    function checkEx51(opt, btn) {
+      const fb = document.getElementById('feedbackEx51');
+      const badge = document.getElementById('badgeEx51');
+      document.querySelectorAll('.q51-opt').forEach(b => b.classList.remove('bg-sky-50', 'border-sky-500', 'bg-rose-50', 'border-rose-400'));
+      fb.classList.remove('hidden', 'bg-sky-50', 'text-sky-900', 'border-sky-200', 'bg-rose-50', 'text-rose-900', 'border-rose-200');
+      fb.classList.add('border');
+
+      if (opt === 1) {
+        btn.classList.add('bg-sky-50', 'border-sky-500');
+        badge.innerHTML = '<span class="text-sky-600 font-bold">✓ ถูกต้อง</span>';
+        fb.classList.add('bg-sky-50', 'text-sky-900', 'border-sky-200');
+        fb.innerHTML = '<strong>ถูกต้องสมบูรณ์! 👏</strong> เมื่อค่ากลางเท่ากัน ให้ดูการกระจายตัว กลุ่มชายมีพิสัยเพียง 6 คะแนน (เกาะกลุ่มแน่น 18-22) บ่งบอกถึงความสม่ำเสมอของผลงานที่เหนือกว่ากลุ่มหญิงที่มีพิสัยถึง 18 คะแนน';
+        quizScores.q1 = 1;
+      } else {
+        btn.classList.add('bg-rose-50', 'border-rose-400');
+        badge.innerHTML = '<span class="text-rose-600 font-bold">✗ ยังไม่ถูก</span>';
+        fb.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-200');
+        fb.innerHTML = '<strong>ยังไม่ถูกต้องครับ</strong> ห้ามมองแค่คะแนนสูงสุดตัวเดียว (28 คะแนน) เพราะกลุ่มหญิงมีคนได้ต่ำสุดถึง 10 คะแนนด้วย และค่าเฉลี่ยเท่ากันไม่ได้แปลว่าข้อมูลเหมือนกัน';
+        quizScores.q1 = 0;
+      }
+      updateQuizScoreUI();
+    }
+
+    function checkEx52(opt, btn) {
+      const fb = document.getElementById('feedbackEx52');
+      const badge = document.getElementById('badgeEx52');
+      document.querySelectorAll('.q52-opt').forEach(b => b.classList.remove('bg-indigo-50', 'border-indigo-500', 'bg-rose-50', 'border-rose-400'));
+      fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-200', 'bg-rose-50', 'text-rose-900', 'border-rose-200');
+      fb.classList.add('border');
+
+      if (opt === 1) {
+        btn.classList.add('bg-emerald-50', 'border-emerald-500');
+        badge.innerHTML = '<span class="text-emerald-600 font-bold">✓ ถูกต้อง</span>';
+        fb.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-200');
+        fb.innerHTML = '<strong>ยอดเยี่ยมมาก! 🌟</strong> ห้อง ม.3/1 มีมัธยฐาน 16 (สูงกว่าห้อง ม.3/2 ที่ได้ 13) และมีพิสัยแคบกว่า (7 เทียบกับ 10) จึงสรุปได้ว่าทำคะแนนได้ดีกว่าและเกาะกลุ่มสม่ำเสมอกว่า';
+        quizScores.q2 = 1;
+      } else {
+        btn.classList.add('bg-rose-50', 'border-rose-400');
+        badge.innerHTML = '<span class="text-rose-600 font-bold">✗ ยังไม่ถูก</span>';
+        fb.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-200');
+        fb.innerHTML = '<strong>ยังไม่ตรงครับ</strong> ให้เปรียบเทียบค่ามัธยฐาน (16 เทียบกับ 13) และดูพิสัยเพื่อเปรียบเทียบความสม่ำเสมอ';
+        quizScores.q2 = 0;
+      }
+      updateQuizScoreUI();
+    }
+
+    function checkEx53(opt, btn) {
+      const fb = document.getElementById('feedbackEx53');
+      const badge = document.getElementById('badgeEx53');
+      document.querySelectorAll('.q53-opt').forEach(b => b.classList.remove('bg-emerald-50', 'border-emerald-500', 'bg-rose-50', 'border-rose-400'));
+      fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-200', 'bg-rose-50', 'text-rose-900', 'border-rose-200');
+      fb.classList.add('border');
+
+      if (opt === 2) {
+        btn.classList.add('bg-emerald-50', 'border-emerald-500');
+        badge.innerHTML = '<span class="text-emerald-600 font-bold">✓ ถูกต้อง</span>';
+        fb.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-200');
+        fb.innerHTML = '<strong>วิเคราะห์ได้แม่นยำมาก! 🏆</strong> เมื่อค่าเฉลี่ย (75) สูงกว่ามัธยฐาน (60) แสดงว่าข้อมูลเบ้ขวา เกิดจากนักเรียนส่วนน้อยที่ได้คะแนนสูงมากดึงค่าเฉลี่ยขึ้นไป ในความเป็นจริงคนเกินครึ่งห้อง ข ได้คะแนนไม่เกิน 60 คะแนน';
+        quizScores.q3 = 1;
+      } else {
+        btn.classList.add('bg-rose-50', 'border-rose-400');
+        badge.innerHTML = '<span class="text-rose-600 font-bold">✗ ยังไม่ถูก</span>';
+        fb.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-200');
+        fb.innerHTML = '<strong>ยังไม่ถูกต้องครับ</strong> มัธยฐาน 60 บอกว่ามีคนครึ่งหนึ่งได้ไม่เกิน 60 แต่ค่าเฉลี่ยโดดไปถึง 75 ได้เพราะมี Outlier ช่วยดึง';
+        quizScores.q3 = 0;
+      }
+      updateQuizScoreUI();
+    }
+
+    function checkEx54(opt, btn) {
+      const fb = document.getElementById('feedbackEx54');
+      const badge = document.getElementById('badgeEx54');
+      document.querySelectorAll('.q54-opt').forEach(b => b.classList.remove('bg-amber-50', 'border-amber-500', 'bg-rose-50', 'border-rose-400'));
+      fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-200', 'bg-rose-50', 'text-rose-900', 'border-rose-200');
+      fb.classList.add('border');
+
+      if (opt === 1) {
+        btn.classList.add('bg-emerald-50', 'border-emerald-500');
+        badge.innerHTML = '<span class="text-emerald-600 font-bold">✓ ถูกต้อง</span>';
+        fb.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-200');
+        fb.innerHTML = '<strong>ถูกต้องชัดเจน! 🌟</strong> สาขา 2 มียอดขายสูงสุดที่ต้น 4 ใบ 5 คือ 45 ชิ้น (สาขา 1 สูงสุดแค่ต้น 3 ใบ 9 = 39 ชิ้น) และสาขา 2 มีข้อมูลกระจุกตัวอยู่ที่ช่วง 30-40 ชิ้นมากกว่า จึงมียอดขายโดยรวมสูงกว่า';
+        quizScores.q4 = 1;
+      } else {
+        btn.classList.add('bg-rose-50', 'border-rose-400');
+        badge.innerHTML = '<span class="text-rose-600 font-bold">✗ ยังไม่ถูก</span>';
+        fb.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-200');
+        fb.innerHTML = '<strong>ยังไม่ตรงครับ</strong> ให้ดูที่ต้น 4 ของสาขา 2 มีเลข 0, 2, 5 แสดงว่ามียอดขาย 40, 42, 45 ชิ้น ซึ่งสูงที่สุดในแผนภาพ';
+        quizScores.q4 = 0;
+      }
+      updateQuizScoreUI();
+    }
+
+    function checkEx55(opt, btn) {
+      const fb = document.getElementById('feedbackEx55');
+      const badge = document.getElementById('badgeEx55');
+      document.querySelectorAll('.q55-opt').forEach(b => b.classList.remove('bg-emerald-500/20', 'border-emerald-400', 'bg-rose-500/20', 'border-rose-400'));
+      fb.classList.remove('hidden');
+
+      if (opt === 1) {
+        btn.classList.add('bg-emerald-500/20', 'border-emerald-400');
+        badge.innerHTML = '<span class="text-emerald-300 font-bold">✓ ถูกต้อง</span>';
+        fb.className = 'mt-4 p-3 rounded-xl text-xs sm:text-sm bg-emerald-500/20 text-emerald-200 border border-emerald-400/50';
+        fb.innerHTML = '<strong>ตัดสินใจได้ยอดเยี่ยมและตรงโจทย์ที่สุด! 🏆</strong> โจทย์ระบุชัดเจนว่าต้องการ "คนที่สม่ำเสมอ พลาดน้อยที่สุด" นาย ก มีพิสัยแคบมากเพียง 6 คะแนน ผลสอบคงที่ 77-83 คะแนน ในขณะที่ นาย ข แม้จะเคยได้ 95 แต่ก็เคยตกไปถึง 60 คะแนน (พิสัยกว้างถึง 35 คะแนน) ซึ่งมีความเสี่ยงสูงกว่า';
+        quizScores.q5 = 1;
+      } else {
+        btn.classList.add('bg-rose-500/20', 'border-rose-400');
+        badge.innerHTML = '<span class="text-rose-300 font-bold">✗ ยังไม่ถูก</span>';
+        fb.className = 'mt-4 p-3 rounded-xl text-xs sm:text-sm bg-rose-500/20 text-rose-200 border border-rose-400/50';
+        fb.innerHTML = '<strong>ยังไม่ตรงตามเกณฑ์ของโจทย์ครับ</strong> โจทย์เน้นความ "สม่ำเสมอและพลาดน้อยที่สุด" แม้นาย ข จะมีค่าเฉลี่ยสูงกว่าเล็กน้อย แต่คะแนนแกว่งมาก (มีช่วงที่หลุดไปถึง 60)';
+        quizScores.q5 = 0;
+      }
+      updateQuizScoreUI();
+    }
+  </script>
+</body>
+</html>

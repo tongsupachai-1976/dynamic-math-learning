@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เรื่องที่ 1 การนำเสนอข้อมูลด้วยแผนภาพจุด (Dot Plot)</title>
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome for crisp vector icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            heading: ['Prompt', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+    .dot-pop {
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      transform-origin: center;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0); opacity: 0; }
+      80% { transform: scale(1.2); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    /* Custom scrollbar for data tables */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased text-slate-800">
+
+  <!-- Header Banner -->
+  <header class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-violet-900 text-white shadow-lg border-b border-indigo-700/50">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-200 text-xs font-semibold tracking-wide border border-indigo-400/30 mb-3">
+            <i class="fa-solid fa-chart-simple text-amber-400"></i> สถิติศาสตร์เบื้องต้น ม.ปลาย / ม.ต้น
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
+            เรื่องที่ 1 การนำเสนอข้อมูลด้วยแผนภาพจุด <span class="text-indigo-300 font-normal">(Dot Plot)</span>
+          </h1>
+          <p class="mt-2 text-sm sm:text-base text-indigo-100 max-w-2xl font-light">
+            เรียนรู้การจัดระเบียบข้อมูลเชิงปริมาณ มองเห็นการกระจายตัว ฐานนิยม และเปรียบเทียบข้อมูลได้อย่างรวดเร็วและเป็นรูปธรรม
+          </p>
+        </div>
+        <div class="flex items-center gap-2 self-start md:self-center">
+          <a href="#simulator" class="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-indigo-950 rounded-xl font-heading font-semibold text-sm shadow-md transition-all flex items-center gap-2">
+            <i class="fa-solid fa-play"></i> ทดลองใช้เครื่องมือ
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Quick Nav -->
+  <div class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+      <nav class="flex items-center space-x-1 sm:space-x-4 overflow-x-auto py-2 text-xs sm:text-sm font-heading font-medium no-scrollbar">
+        <a href="#objectives" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 whitespace-nowrap transition-colors">1. วัตถุประสงค์</a>
+        <a href="#content" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 whitespace-nowrap transition-colors">2. เนื้อหาหลัก</a>
+        <a href="#simulator" class="px-3 py-1.5 rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 whitespace-nowrap transition-colors">3. แบบจำลองโต้ตอบ</a>
+        <a href="#discovery" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 whitespace-nowrap transition-colors">4. คำถามนำเพื่อค้นพบ</a>
+        <a href="#exercises" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 whitespace-nowrap transition-colors">5. แบบฝึกหัดทดสอบ</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Main Content Container with strictly defined width constraints -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-12">
+
+    <!-- Section 1: Learning Objectives -->
+    <section id="objectives" class="scroll-mt-16">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-bold">
+            1
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">วัตถุประสงค์การเรียนรู้</h2>
+            <p class="text-xs sm:text-sm text-slate-500">เป้าหมายที่นักเรียนจะสามารถปฏิบัติได้หลังจบการเรียนรู้</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100 flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="text-indigo-600 text-2xl mb-3"><i class="fa-solid fa-lightbulb"></i></div>
+            <div>
+              <span class="text-xs font-semibold text-indigo-700 uppercase tracking-wider block mb-1">ด้านความรู้</span>
+              <p class="font-medium text-slate-800 text-sm">อธิบายความหมายของแผนภาพจุดได้</p>
+            </div>
+            <div class="mt-3 text-xs text-slate-500">เข้าใจหลักการและประโยชน์ของการใช้จุดแทนข้อมูล</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-violet-50/60 border border-violet-100 flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="text-violet-600 text-2xl mb-3"><i class="fa-solid fa-pen-ruler"></i></div>
+            <div>
+              <span class="text-xs font-semibold text-violet-700 uppercase tracking-wider block mb-1">ด้านทักษะ</span>
+              <p class="font-medium text-slate-800 text-sm">สร้างแผนภาพจุดจากชุดข้อมูลที่กำหนดได้</p>
+            </div>
+            <div class="mt-3 text-xs text-slate-500">ลงจุดบนเส้นจำนวนตามสเกลที่ถูกต้องและแม่นยำ</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-100 flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="text-emerald-600 text-2xl mb-3"><i class="fa-solid fa-chart-column"></i></div>
+            <div>
+              <span class="text-xs font-semibold text-emerald-700 uppercase tracking-wider block mb-1">ด้านการแปลความ</span>
+              <p class="font-medium text-slate-800 text-sm">อ่านและแปลความหมายข้อมูลจากแผนภาพจุดได้</p>
+            </div>
+            <div class="mt-3 text-xs text-slate-500">ระบุค่าความถี่ ฐานนิยม และแนวโน้มข้อมูล</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-100 flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="text-amber-600 text-2xl mb-3"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+            <div>
+              <span class="text-xs font-semibold text-amber-700 uppercase tracking-wider block mb-1">ด้านการคิดวิเคราะห์</span>
+              <p class="font-medium text-slate-800 text-sm">วิเคราะห์การกระจายของข้อมูลเบื้องต้นได้</p>
+            </div>
+            <div class="mt-3 text-xs text-slate-500">สังเกตการเกาะกลุ่ม ช่องว่าง และค่าผิดปกติ</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Core Content -->
+    <section id="content" class="scroll-mt-16 space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-bold">
+          2
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">เนื้อหาหลัก (Core Content)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">สาระสำคัญในการนำเสนอข้อมูลเชิงปริมาณด้วยแผนภาพจุด</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Card 1: Definition & Visual Essence -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-indigo-200 transition-all flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2.5 text-indigo-600 font-heading font-semibold text-base mb-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-100 flex items-center justify-center text-sm font-bold">2.1</span>
+              ความหมายของแผนภาพจุด (Dot Plot)
+            </div>
+            <p class="text-slate-600 text-sm leading-relaxed mb-4">
+              <strong>แผนภาพจุด (Dot Plot)</strong> คือ รูปแบบหนึ่งของการนำเสนอข้อมูลเชิงปริมาณที่ใช้แสดงการแจกแจงความถี่ของข้อมูลที่มีขนาดไม่ใหญ่นัก โดยจะใช้ <strong>"จุด" (•)</strong> หนึ่งจุดแทนข้อมูลหนึ่งตัว วางไว้เหนือตำแหน่งของค่านั้นบนเส้นจำนวนแนวนอน
+            </p>
+            <div class="bg-indigo-50/70 p-4 rounded-xl border border-indigo-100 text-xs sm:text-sm text-slate-700 space-y-1.5">
+              <div class="flex items-center gap-2 text-indigo-900 font-semibold">
+                <i class="fa-solid fa-star text-amber-500"></i> จุดเด่นที่สำคัญ:
+              </div>
+              <p>• เห็นข้อมูลดิบทุกตัวได้โดยตรง ไม่สูญหายเหมือนฮิสโทแกรมแบบจัดกลุ่ม</p>
+              <p>• แสดงความถี่ได้ทันทีจากความสูงของแถวแนวตั้ง</p>
+              <p>• เหมาะอย่างยิ่งสำหรับข้อมูลที่มีขนาดไม่เกิน 30 - 50 ค่า</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Elements of Dot Plot -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-indigo-200 transition-all">
+          <div class="flex items-center gap-2.5 text-indigo-600 font-heading font-semibold text-base mb-3">
+            <span class="w-7 h-7 rounded-lg bg-indigo-100 flex items-center justify-center text-sm font-bold">2.2</span>
+            องค์ประกอบของแผนภาพจุด
+          </div>
+          <ul class="space-y-3 text-sm text-slate-600">
+            <li class="flex items-start gap-3">
+              <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-xs mt-0.5 shrink-0 font-bold">1</span>
+              <div>
+                <strong class="text-slate-800">เส้นจำนวนในแนวนอน (Horizontal Axis):</strong>
+                ระบุช่วงค่าของข้อมูลตั้งแต่ค่าน้อยสุดถึงมากสุด แบ่งระยะห่างเท่าๆ กัน
+              </div>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-xs mt-0.5 shrink-0 font-bold">2</span>
+              <div>
+                <strong class="text-slate-800">จุดข้อมูล (Data Dots):</strong>
+                จุดกลมขนาดสม่ำเสมอ วางเรียงซ้อนกันขึ้นไปในแนวตั้งเมื่อมีข้อมูลที่มีค่าซ้ำกัน
+              </div>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-xs mt-0.5 shrink-0 font-bold">3</span>
+              <div>
+                <strong class="text-slate-800">ชื่อแผนภาพและหน่วยวัด (Title & Units):</strong>
+                บอกให้ชัดเจนว่าแสดงข้อมูลอะไร เช่น "คะแนนสอบวิชาคณิตศาสตร์ (คะแนน)"
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Process Steps -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-2.5 text-indigo-600 font-heading font-semibold text-base mb-4">
+          <span class="w-7 h-7 rounded-lg bg-indigo-100 flex items-center justify-center text-sm font-bold">2.3</span>
+          ขั้นตอนการสร้างแผนภาพจุดทีละขั้น (Step-by-Step)
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="relative bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <span class="absolute -top-3 left-4 bg-indigo-600 text-white text-xs px-2.5 py-0.5 rounded-full font-bold">ขั้นที่ 1</span>
+            <h4 class="font-heading font-semibold text-slate-800 text-sm mt-1 mb-1.5">สำรวจและเรียงข้อมูล</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              หาค่าต่ำสุด (Min) และค่าสูงสุด (Max) ของชุดข้อมูล หากเรียงลำดับจากน้อยไปมากจะช่วยให้ลงจุดได้ไม่ตกหล่น
+            </p>
+          </div>
+          <div class="relative bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <span class="absolute -top-3 left-4 bg-indigo-600 text-white text-xs px-2.5 py-0.5 rounded-full font-bold">ขั้นที่ 2</span>
+            <h4 class="font-heading font-semibold text-slate-800 text-sm mt-1 mb-1.5">กำหนดสเกลบนแกนนอน</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              ลากเส้นตรงแนวนอน กำหนดขีดสเกลให้ครอบคลุมค่าต่ำสุดถึงสูงสุด โดยแต่ละช่วงต้องมีระยะห่างสม่ำเสมอเท่ากัน
+            </p>
+          </div>
+          <div class="relative bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <span class="absolute -top-3 left-4 bg-indigo-600 text-white text-xs px-2.5 py-0.5 rounded-full font-bold">ขั้นที่ 3</span>
+            <h4 class="font-heading font-semibold text-slate-800 text-sm mt-1 mb-1.5">ลงจุดตามความถี่</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              ใส่จุดกลมเหนือตัวเลขนั้นๆ หากมีข้อมูลซ้ำให้วางจุดซ้อนทับกันในแนวตั้งโดยให้ระดับความสูงของแต่ละจุดขนานกัน
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interpretation & Comparison -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-gradient-to-br from-indigo-50 to-white rounded-2xl p-6 border border-indigo-100 shadow-sm">
+          <div class="flex items-center gap-2.5 text-indigo-700 font-heading font-semibold text-base mb-3">
+            <span class="w-7 h-7 rounded-lg bg-indigo-200 text-indigo-800 flex items-center justify-center text-sm font-bold">2.4</span>
+            การอ่านและแปลความหมาย
+          </div>
+          <div class="space-y-3 text-xs sm:text-sm text-slate-700">
+            <div class="p-3 bg-white rounded-lg border border-slate-200 shadow-2xs">
+              <span class="font-semibold text-indigo-700">เสาที่สูงที่สุด (Peak):</span> บ่งบอกถึงค่าที่มีความถี่สูงสุด หรือ <strong>"ฐานนิยม (Mode)"</strong> ของข้อมูล
+            </div>
+            <div class="p-3 bg-white rounded-lg border border-slate-200 shadow-2xs">
+              <span class="font-semibold text-indigo-700">การเกาะกลุ่ม (Clusters) & ช่องว่าง (Gaps):</span> พื้นที่ที่มีจุดหนาแน่นแสดงว่าข้อมูลส่วนใหญ่ตกอยู่ในช่วงนั้น ส่วนช่องว่างที่ไม่มีจุดแสดงว่าไม่มีข้อมูลในช่วงนั้น
+            </div>
+            <div class="p-3 bg-white rounded-lg border border-slate-200 shadow-2xs">
+              <span class="font-semibold text-indigo-700">ค่าผิดปกติ (Outliers):</span> จุดที่อยู่โดดเดี่ยวห่างไกลจากกลุ่มข้อมูลส่วนใหญ่อย่างเห็นได้ชัด
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-purple-50 to-white rounded-2xl p-6 border border-purple-100 shadow-sm">
+          <div class="flex items-center gap-2.5 text-purple-700 font-heading font-semibold text-base mb-3">
+            <span class="w-7 h-7 rounded-lg bg-purple-200 text-purple-800 flex items-center justify-center text-sm font-bold">2.5</span>
+            การเปรียบเทียบข้อมูลสองชุด
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 mb-3 leading-relaxed">
+            เมื่อต้องการเปรียบเทียบข้อมูล 2 กลุ่ม เช่น คะแนนก่อนเรียน vs หลังเรียน หรือ ผลสอบห้อง ก vs ห้อง ข เราสามารถวางแผนภาพจุด 2 ชุดในสเกลแกนเดียวกัน:
+          </p>
+          <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+            <div class="flex items-start gap-2">
+              <i class="fa-solid fa-arrows-left-right text-purple-600 mt-1"></i>
+              <span><strong>ตำแหน่งศูนย์กลาง:</strong> กลุ่มใดมีแนวโน้มคะแนนเฉลี่ยหรือจุดศูนย์กลางอยู่ทางขวามากกว่า</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <i class="fa-solid fa-arrows-split-up-and-left text-purple-600 mt-1"></i>
+              <span><strong>การกระจายตัว (Spread):</strong> กลุ่มใดข้อมูลกระจายตัวกว้างกว่า (สังเกตจาก Min ถึง Max หรือพิสัย)</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <i class="fa-solid fa-layer-group text-purple-600 mt-1"></i>
+              <span><strong>ความสม่ำเสมอ:</strong> กลุ่มที่จุดเกาะกลุ่มแน่น แสดงถึงความสม่ำเสมอของผลข้อมูลมากกว่า</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive Dot Plot Simulator -->
+    <section id="simulator" class="scroll-mt-16">
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-md border border-indigo-100">
+        <!-- Title & Mode switcher -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg font-bold shadow-md shadow-indigo-200">
+              3
+            </div>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+                แบบจำลองโต้ตอบ (Dot Plot Simulator)
+                <span class="text-xs bg-indigo-100 text-indigo-700 font-semibold px-2 py-0.5 rounded-md">Real-time</span>
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500">สร้าง แฟกเตอร์ สังเกต และทดลองเปรียบเทียบแผนภาพจุดแบบเรียลไทม์</p>
+            </div>
+          </div>
+
+          <!-- Mode Toggle -->
+          <div class="inline-flex p-1 bg-slate-100 rounded-xl self-start sm:self-auto border border-slate-200 text-xs sm:text-sm font-medium">
+            <button id="singleModeBtn" onclick="setMode('single')" class="px-3.5 py-1.5 rounded-lg bg-white text-indigo-700 font-semibold shadow-xs transition-all flex items-center gap-1.5">
+              <i class="fa-regular fa-circle-dot"></i> ชุดข้อมูลเดียว
+            </button>
+            <button id="compareModeBtn" onclick="setMode('compare')" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+              <i class="fa-solid fa-code-compare"></i> เปรียบเทียบสองชุด
+            </button>
+          </div>
+        </div>
+
+        <!-- Controls Toolbar -->
+        <div class="mt-6 space-y-4">
+          <!-- Preset buttons -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-500 mr-1"><i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i> ตัวอย่างชุดข้อมูล:</span>
+            <button onclick="loadPreset('quiz')" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg transition-colors font-medium">
+              📝 คะแนนสอบย่อย (เต็ม 10)
+            </button>
+            <button onclick="loadPreset('commute')" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg transition-colors font-medium">
+              🚌 เวลาเดินทาง (นาที)
+            </button>
+            <button onclick="loadPreset('siblings')" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg transition-colors font-medium">
+              👨‍👩‍👧 จำนวนพี่น้อง (คน)
+            </button>
+            <button onclick="loadPreset('comparison')" class="px-3 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs rounded-lg transition-colors font-medium border border-indigo-200">
+              ⚖️ เปรียบเทียบ: ก่อนเรียน vs หลังเรียน
+            </button>
+          </div>
+
+          <!-- Inputs container -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Dataset A Panel -->
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200" id="panelDatasetA">
+              <div class="flex items-center justify-between mb-2">
+                <label for="datasetInputA" class="text-xs sm:text-sm font-semibold text-indigo-900 flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span>
+                  ชุดข้อมูล A <span id="labelAInfo" class="text-slate-500 font-normal text-xs">(คั่นด้วยเครื่องหมายจุลภาค , หรือเว้นวรรค)</span>
+                </label>
+                <button onclick="clearDataset('A')" class="text-xs text-rose-500 hover:text-rose-700 hover:underline">
+                  ล้างข้อมูล
+                </button>
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="datasetInputA" value="4, 5, 5, 6, 7, 7, 7, 8, 8, 9, 10" 
+                  class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  placeholder="เช่น 5, 8, 8, 12, 15">
+                <button onclick="applyInputs()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors">
+                  สร้างแผนภาพ
+                </button>
+              </div>
+
+              <!-- Quick Add/Remove Step tool -->
+              <div class="mt-3 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-slate-600">กดเพิ่มค่าด่วน:</span>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" id="quickAddValA" placeholder="ค่าตัวเลข" class="w-20 px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs text-center">
+                  <button onclick="quickAdd('A')" class="px-2.5 py-1 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 rounded-lg font-semibold transition-colors">
+                    + เพิ่ม
+                  </button>
+                  <button onclick="quickRemoveLast('A')" class="px-2.5 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg transition-colors">
+                    - ลบท้ายสุด
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dataset B Panel (Initially hidden or shown in compare mode) -->
+            <div id="panelDatasetB" class="bg-violet-50/70 p-4 rounded-2xl border border-violet-200 hidden lg:block">
+              <div class="flex items-center justify-between mb-2">
+                <label for="datasetInputB" class="text-xs sm:text-sm font-semibold text-violet-900 flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-violet-600 inline-block"></span>
+                  ชุดข้อมูล B <span class="text-slate-500 font-normal text-xs">(สำหรับโหมดเปรียบเทียบ)</span>
+                </label>
+                <button onclick="clearDataset('B')" class="text-xs text-rose-500 hover:text-rose-700 hover:underline">
+                  ล้างข้อมูล
+                </button>
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="datasetInputB" value="2, 3, 4, 4, 5, 5, 5, 6, 6, 7, 7, 8" 
+                  class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
+                  placeholder="เช่น 3, 4, 5, 5, 7">
+                <button onclick="applyInputs()" class="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors">
+                  อัปเดต
+                </button>
+              </div>
+
+              <!-- Quick Add/Remove Step tool B -->
+              <div class="mt-3 pt-3 border-t border-violet-200/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-slate-600">กดเพิ่มค่าด่วน:</span>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" id="quickAddValB" placeholder="ค่าตัวเลข" class="w-20 px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs text-center">
+                  <button onclick="quickAdd('B')" class="px-2.5 py-1 bg-violet-200 hover:bg-violet-300 text-violet-900 rounded-lg font-semibold transition-colors">
+                    + เพิ่ม
+                  </button>
+                  <button onclick="quickRemoveLast('B')" class="px-2.5 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg transition-colors">
+                    - ลบท้ายสุด
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Canvas / SVG Visualization Display -->
+        <div class="mt-6 bg-slate-900 rounded-2xl p-4 sm:p-6 shadow-inner text-white relative overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="text-slate-300 font-mono" id="canvasStatusText">กราฟแสดงผลแบบ Dynamic SVG</span>
+            </div>
+            <div class="flex items-center gap-4 text-slate-300">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-indigo-400 inline-block"></span> ชุดข้อมูล A
+              </span>
+              <span id="legendB" class="inline-flex items-center gap-1.5 hidden">
+                <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> ชุดข้อมูล B
+              </span>
+            </div>
+          </div>
+
+          <!-- Dynamic SVG Display Container -->
+          <div class="w-full overflow-x-auto pb-2">
+            <svg id="dotPlotSvg" class="w-full min-w-[580px] h-[340px] select-none block" viewBox="0 0 800 340">
+              <!-- Rendered via JavaScript -->
+            </svg>
+          </div>
+
+          <div class="mt-2 text-center text-xs text-slate-400">
+            <i class="fa-solid fa-hand-pointer mr-1"></i> เลื่อนเมาส์หรือแตะที่จุดเพื่อดูค่าความถี่และตัวเลข
+          </div>
+        </div>
+
+        <!-- Real-time Stats Cards & Frequency Table -->
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4" id="statsContainer">
+          <!-- Summary Metrics Dataset A -->
+          <div class="bg-indigo-50/50 p-4 rounded-2xl border border-indigo-100 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-indigo-900 uppercase">สถิติชุดข้อมูล A</span>
+              <span class="text-xs bg-indigo-200/70 text-indigo-800 px-2 py-0.5 rounded-full font-mono" id="statCountA">N = 0</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="p-2 bg-white rounded-lg border border-slate-200">
+                <span class="text-slate-400 block text-[10px]">ค่าต่ำสุด (Min)</span>
+                <span class="text-sm font-bold text-slate-800" id="statMinA">-</span>
+              </div>
+              <div class="p-2 bg-white rounded-lg border border-slate-200">
+                <span class="text-slate-400 block text-[10px]">ค่าสูงสุด (Max)</span>
+                <span class="text-sm font-bold text-slate-800" id="statMaxA">-</span>
+              </div>
+              <div class="p-2 bg-white rounded-lg border border-slate-200">
+                <span class="text-slate-400 block text-[10px]">พิสัย (Range)</span>
+                <span class="text-sm font-bold text-indigo-700" id="statRangeA">-</span>
+              </div>
+              <div class="p-2 bg-white rounded-lg border border-slate-200">
+                <span class="text-slate-400 block text-[10px]">ฐานนิยม (Mode)</span>
+                <span class="text-sm font-bold text-indigo-700" id="statModeA">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary Metrics Dataset B (Compare Mode) -->
+          <div id="statsBoxB" class="bg-violet-50/50 p-4 rounded-2xl border border-violet-100 flex flex-col justify-between hidden">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-violet-900 uppercase">สถิติชุดข้อมูล B</span>
+              <span class="text-xs bg-violet-200/70 text-violet-800 px-2 py-0.5 rounded-full font-mono" id="statCountB">N = 0</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="p-2 bg-white rounded-lg border border-slate-200">
+                <span class="text-slate-400 block text-[10px]">ค่าต่ำสุด (Min)</span>
+                <span class="text-sm font-bold text-slate-800" id="statMinB">-</span>
+              </div>
+              <div class="p-2 bg-white rounded-lg border border-slate-200">
+                <span class="text-slate-400 block text-[10px]">ค่าสูงสุด (Max)</span>
+                <span class="text-sm font-bold text-slate-800" id="statMaxB">-</span>
+              </div>
+              <div class="p-2 bg-white rounded-lg border border-slate-200">
+                <span class="text-slate-400 block text-[10px]">พิสัย (Range)</span>
+                <span class="text-sm font-bold text-violet-700" id="statRangeB">-</span>
+              </div>
+              <div class="p-2 bg-white rounded-lg border border-slate-200">
+                <span class="text-slate-400 block text-[10px]">ฐานนิยม (Mode)</span>
+                <span class="text-sm font-bold text-violet-700" id="statModeB">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Frequency Breakdown Table -->
+          <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 col-span-1 md:col-span-1 flex flex-col justify-between" id="freqTableCard">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-700">ตารางแจกแจงความถี่ (Frequency)</span>
+              <span class="text-[10px] text-slate-400">นับจำนวนจุด</span>
+            </div>
+            <div class="overflow-y-auto max-h-[110px] pr-1">
+              <table class="w-full text-xs text-left text-slate-600">
+                <thead class="text-[11px] text-slate-400 uppercase border-b border-slate-200 bg-slate-100/50 sticky top-0">
+                  <tr>
+                    <th class="py-1 px-2">ค่าข้อมูล (X)</th>
+                    <th class="py-1 px-2 text-center text-indigo-700">ความถี่ A</th>
+                    <th class="py-1 px-2 text-center text-violet-700 th-freq-b hidden">ความถี่ B</th>
+                  </tr>
+                </thead>
+                <tbody id="frequencyTableBody" class="divide-y divide-slate-100 font-mono">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Section 4: Guided Discovery Questions -->
+    <section id="discovery" class="scroll-mt-16 space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-bold">
+          4
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามนำเพื่อค้นพบ (Guided Discovery Questions)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">สังเกต คิด และทำความเข้าใจแบบแผนผ่านคำถามชวนคิด (คลิกที่การ์ดเพื่อเปิดคำเฉลย/แนวคิด)</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Question 1 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-indigo-300 transition-all cursor-pointer group" onclick="toggleAnswer('ans1', this)">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-50 group-hover:bg-indigo-600 group-hover:text-white text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+                Q1
+              </span>
+              <div>
+                <h3 class="font-heading font-semibold text-slate-800 text-sm">
+                  จุดที่อยู่ซ้อนกันหลายจุดแสดงความหมายอย่างไร?
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">คลิกเพื่อดูคำตอบและแนวคิด</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform group-[.active]:rotate-180"></i>
+          </div>
+          <div id="ans1" class="hidden mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed bg-indigo-50/50 p-3 rounded-xl border-l-4 border-l-indigo-600">
+            <p class="font-semibold text-indigo-900 mb-1">คำตอบ:</p>
+            แสดงว่าข้อมูลตัวเลขนั้นมี <strong>"ความถี่ (Frequency)"</strong> หรือมีผู้ที่มีค่านั้นซ้ำกันหลายคน ยิ่งกองจุดสูงมากเท่าใด แสดงว่าค่านั้นเกิดขึ้นบ่อยมากที่สุด และเสาที่สูงที่สุดก็คือ <strong>ฐานนิยม (Mode)</strong> ของข้อมูลนั่นเอง
+          </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-indigo-300 transition-all cursor-pointer group" onclick="toggleAnswer('ans2', this)">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-50 group-hover:bg-indigo-600 group-hover:text-white text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+                Q2
+              </span>
+              <div>
+                <h3 class="font-heading font-semibold text-slate-800 text-sm">
+                  ข้อมูลส่วนใหญ่กระจุกตัวอยู่บริเวณใด?
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">คลิกเพื่อดูคำตอบและแนวคิด</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform group-[.active]:rotate-180"></i>
+          </div>
+          <div id="ans2" class="hidden mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed bg-indigo-50/50 p-3 rounded-xl border-l-4 border-l-indigo-600">
+            <p class="font-semibold text-indigo-900 mb-1">แนวคิดการวิเคราะห์:</p>
+            บริเวณที่มีจุดเรียงติดกันอย่างหนาแน่น เรียกว่า <strong>การเกาะกลุ่ม (Cluster)</strong> เช่น หากจุดกองแน่นที่ช่วง 7 ถึง 9 แปลว่าคนส่วนใหญ่ทำคะแนนได้ในช่วงคะแนนนี้ ช่วยให้เห็นภาพรวมของกลุ่มข้อมูลได้ทันทีโดยไม่ต้องคำนวณสูตร
+          </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-indigo-300 transition-all cursor-pointer group" onclick="toggleAnswer('ans3', this)">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-50 group-hover:bg-indigo-600 group-hover:text-white text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+                Q3
+              </span>
+              <div>
+                <h3 class="font-heading font-semibold text-slate-800 text-sm">
+                  ข้อมูลที่มีค่าสูงสุดและต่ำสุดแตกต่างกันเท่าใด?
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">คลิกเพื่อดูคำตอบและแนวคิด</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform group-[.active]:rotate-180"></i>
+          </div>
+          <div id="ans3" class="hidden mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed bg-indigo-50/50 p-3 rounded-xl border-l-4 border-l-indigo-600">
+            <p class="font-semibold text-indigo-900 mb-1">การวัดการกระจาย (Range):</p>
+            ผลต่างระหว่างค่าสูงสุดกับค่าต่ำสุด เรียกว่า <strong>"พิสัย (Range)"</strong> คำนวณจาก <code class="bg-white px-2 py-0.5 rounded text-indigo-700 border border-indigo-200">ค่าสูงสุด - ค่าต่ำสุด</code> ซึ่งในแผนภาพจุด เราสามารถดูจุดซ้ายสุดและจุดขวาสุด แล้วลบกันได้ทันที แสดงถึงความกว้างของการกระจายของข้อมูล
+          </div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-indigo-300 transition-all cursor-pointer group" onclick="toggleAnswer('ans4', this)">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-50 group-hover:bg-indigo-600 group-hover:text-white text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+                Q4
+              </span>
+              <div>
+                <h3 class="font-heading font-semibold text-slate-800 text-sm">
+                  หากเพิ่มข้อมูลที่มีค่ามากที่สุด แผนภาพเปลี่ยนแปลงอย่างไร?
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">คลิกเพื่อดูคำตอบและแนวคิด</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform group-[.active]:rotate-180"></i>
+          </div>
+          <div id="ans4" class="hidden mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed bg-indigo-50/50 p-3 rounded-xl border-l-4 border-l-indigo-600">
+            <p class="font-semibold text-indigo-900 mb-1">ผลกระทบต่อแผนภาพ:</p>
+            1. สเกลเส้นจำนวนจะขยายความยาวไปทางขวา<br>
+            2. พิสัย (Range) จะมีค่าเพิ่มขึ้น<br>
+            3. หากค่านั้นอยู่ห่างจากกลุ่มเดิมมาก จะกลายเป็น <strong>"ค่าผิดปกติ (Outlier)"</strong> เกิดช่องว่าง (Gap) ขนาดใหญ่ระหว่างจุดเดิมกับจุดใหม่ทันที
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Student Exercises & Quiz -->
+    <section id="exercises" class="scroll-mt-16 space-y-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-bold">
+            5
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">แบบฝึกหัดสำหรับนักเรียน (Exercises & Quiz)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ทดสอบความเข้าใจ มีระบบตรวจคำตอบอัตโนมัติพร้อมเฉลยละเอียด</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Wrapper -->
+      <div class="space-y-6">
+        
+        <!-- Question Item 1: Read Frequency -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="quizBox1">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+            <span class="text-xs font-bold text-indigo-600 uppercase bg-indigo-50 px-2.5 py-1 rounded-md">ข้อที่ 1: การอ่านค่าความถี่และฐานนิยม</span>
+            <span id="quizBadge1" class="text-xs font-medium text-slate-400">ยังไม่ตอบ</span>
+          </div>
+
+          <div class="mb-4">
+            <p class="text-sm sm:text-base font-semibold text-slate-800 mb-3">
+              จากแผนภาพจุดแสดง "จำนวนหนังสือที่นักเรียนอ่านใน 1 เดือน" ด้านล่างนี้:
+            </p>
+            
+            <!-- Static SVG diagram for Q1 -->
+            <div class="bg-slate-900 p-4 rounded-xl max-w-xl mx-auto mb-4">
+              <svg viewBox="0 0 450 130" class="w-full h-auto">
+                <!-- Axis line -->
+                <line x1="40" y1="95" x2="410" y2="95" stroke="#94a3b8" stroke-width="2" />
+                <!-- Ticks and labels (1, 2, 3, 4, 5) -->
+                <!-- 1 (x=80) dots: 2 -->
+                <text x="80" y="115" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="sans-serif">1</text>
+                <circle cx="80" cy="80" r="7" fill="#818cf8" />
+                <circle cx="80" cy="62" r="7" fill="#818cf8" />
+                
+                <!-- 2 (x=150) dots: 4 -->
+                <text x="150" y="115" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="sans-serif">2</text>
+                <circle cx="150" cy="80" r="7" fill="#818cf8" />
+                <circle cx="150" cy="62" r="7" fill="#818cf8" />
+                <circle cx="150" cy="44" r="7" fill="#818cf8" />
+                <circle cx="150" cy="26" r="7" fill="#818cf8" />
+
+                <!-- 3 (x=220) dots: 5 -->
+                <text x="220" y="115" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="sans-serif">3</text>
+                <circle cx="220" cy="80" r="7" fill="#38bdf8" />
+                <circle cx="220" cy="62" r="7" fill="#38bdf8" />
+                <circle cx="220" cy="44" r="7" fill="#38bdf8" />
+                <circle cx="220" cy="26" r="7" fill="#38bdf8" />
+                <circle cx="220" cy="8" r="7" fill="#38bdf8" />
+
+                <!-- 4 (x=290) dots: 3 -->
+                <text x="290" y="115" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="sans-serif">4</text>
+                <circle cx="290" cy="80" r="7" fill="#818cf8" />
+                <circle cx="290" cy="62" r="7" fill="#818cf8" />
+                <circle cx="290" cy="44" r="7" fill="#818cf8" />
+
+                <!-- 5 (x=360) dots: 1 -->
+                <text x="360" y="115" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="sans-serif">5</text>
+                <circle cx="360" cy="80" r="7" fill="#818cf8" />
+              </svg>
+              <div class="text-center text-xs text-slate-400 mt-1">แกนนอน: จำนวนหนังสือที่อ่าน (เล่ม)</div>
+            </div>
+
+            <p class="text-sm text-slate-700">มีนักเรียนที่อ่านหนังสือ <strong>3 เล่ม</strong> ทั้งหมดกี่คน และค่าฐานนิยมของข้อมูลชุดนี้คือเท่าใด?</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+            <button onclick="checkQuiz1(1, this)" class="q1-choice p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ก. อ่าน 3 เล่ม จำนวน 3 คน และฐานนิยมคือ 2 เล่ม
+            </button>
+            <button onclick="checkQuiz1(2, this)" class="q1-choice p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ข. อ่าน 3 เล่ม จำนวน 5 คน และฐานนิยมคือ 3 เล่ม
+            </button>
+            <button onclick="checkQuiz1(3, this)" class="q1-choice p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ค. อ่าน 3 เล่ม จำนวน 5 คน และฐานนิยมคือ 5 เล่ม
+            </button>
+            <button onclick="checkQuiz1(4, this)" class="q1-choice p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              ง. อ่าน 3 เล่ม จำนวน 4 คน และฐานนิยมคือ 4 เล่ม
+            </button>
+          </div>
+
+          <div id="q1Feedback" class="hidden mt-4 p-3 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Question Item 2: Max, Min and Range -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="quizBox2">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+            <span class="text-xs font-bold text-violet-600 uppercase bg-violet-50 px-2.5 py-1 rounded-md">ข้อที่ 2: ค่าสูงสุด ต่ำสุด และพิสัย</span>
+            <span id="quizBadge2" class="text-xs font-medium text-slate-400">ยังไม่ตอบ</span>
+          </div>
+
+          <p class="text-sm sm:text-base font-semibold text-slate-800 mb-3">
+            กำหนดชุดข้อมูลคะแนนสอบเก็บคะแนน: <code class="bg-slate-100 px-2 py-0.5 rounded text-indigo-700 font-mono text-sm">12, 14, 14, 15, 17, 18, 18, 18, 20</code>
+          </p>
+          <p class="text-xs sm:text-sm text-slate-600 mb-4">
+            เมื่อนำไปลงแผนภาพจุด จงหาว่า ค่าต่ำสุด (Min), ค่าสูงสุด (Max) และพิสัย (Range) ของคะแนนชุดนี้มีค่าตรงกับข้อใด?
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+            <button onclick="checkQuiz2(1, this)" class="q2-choice p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              A. ต่ำสุด = 12, สูงสุด = 20, พิสัย = 8 คะแนน
+            </button>
+            <button onclick="checkQuiz2(2, this)" class="q2-choice p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              B. ต่ำสุด = 14, สูงสุด = 18, พิสัย = 4 คะแนน
+            </button>
+            <button onclick="checkQuiz2(3, this)" class="q2-choice p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              C. ต่ำสุด = 12, สูงสุด = 18, พิสัย = 6 คะแนน
+            </button>
+            <button onclick="checkQuiz2(4, this)" class="q2-choice p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              D. ต่ำสุด = 12, สูงสุด = 20, พิสัย = 9 คะแนน
+            </button>
+          </div>
+
+          <div id="q2Feedback" class="hidden mt-4 p-3 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Question Item 3: Comparing Two Dot Plots -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="quizBox3">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+            <span class="text-xs font-bold text-amber-600 uppercase bg-amber-50 px-2.5 py-1 rounded-md">ข้อที่ 3: การวิเคราะห์และเปรียบเทียบข้อมูลสองชุด</span>
+            <span id="quizBadge3" class="text-xs font-medium text-slate-400">ยังไม่ตอบ</span>
+          </div>
+
+          <p class="text-sm sm:text-base font-semibold text-slate-800 mb-2">
+            จากการสังเกตแผนภาพจุด 2 ชุด:
+          </p>
+          <div class="bg-slate-50 p-3 rounded-xl text-xs sm:text-sm text-slate-700 mb-4 border border-slate-200 space-y-1">
+            <p>• <strong>ห้อง ม.4/1:</strong> จุดข้อมูลกระจุกตัวอยู่ที่ช่วง 15 ถึง 18 คะแนน (พิสัย 14 - 19 = 5)</p>
+            <p>• <strong>ห้อง ม.4/2:</strong> จุดข้อมูลกระจายตัวทั่วถึงตั้งแต่ 8 ถึง 20 คะแนน (พิสัย 20 - 8 = 12)</p>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-700 mb-3">ข้อสรุปใดต่อไปนี้ถูกต้องที่สุด?</p>
+
+          <div class="space-y-2 text-xs sm:text-sm">
+            <button onclick="checkQuiz3(1, this)" class="q3-choice w-full p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              1. ห้อง ม.4/2 มีคะแนนที่เกาะกลุ่มและมีความสม่ำเสมอมากกว่าห้อง ม.4/1
+            </button>
+            <button onclick="checkQuiz3(2, this)" class="q3-choice w-full p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              2. ห้อง ม.4/1 มีการกระจายของคะแนนน้อยกว่า (คะแนนเกาะกลุ่มสม่ำเสมอกว่า) ห้อง ม.4/2
+            </button>
+            <button onclick="checkQuiz3(3, this)" class="q3-choice w-full p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50 transition-colors">
+              3. ทั้งสองห้องมีระดับความสามารถและการกระจายของคะแนนเท่ากันทุกประการ
+            </button>
+          </div>
+
+          <div id="q3Feedback" class="hidden mt-4 p-3 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Question Item 4: Interactive Dot-Builder Mini-Game -->
+        <div class="bg-gradient-to-br from-indigo-900 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-indigo-800/80">
+            <div>
+              <span class="text-xs font-bold text-amber-400 uppercase tracking-wider block">ข้อที่ 4: มินิเกมทดสอบภาคปฏิบัติ</span>
+              <h3 class="text-lg sm:text-xl font-bold mt-1">จงคลิกวางจุดให้ตรงกับตารางแจกแจงความถี่</h3>
+            </div>
+            <button onclick="resetMiniGame()" class="px-3 py-1.5 bg-indigo-700/60 hover:bg-indigo-600 rounded-lg text-xs font-medium text-indigo-100 transition-colors self-start sm:self-auto">
+              <i class="fa-solid fa-rotate-left mr-1"></i> เริ่มต้นใหม่
+            </button>
+          </div>
+
+          <p class="text-xs sm:text-sm text-indigo-200 mb-4">
+            โจทย์: จงคลิกที่ปุ่ม <span class="text-amber-300 font-bold">+</span> เหนือแต่ละตัวเลข เพื่อลงจุดข้อมูลให้ตรงกับตารางเป้าหมาย:
+          </p>
+
+          <!-- Target Table -->
+          <div class="bg-indigo-950/60 p-3 rounded-xl border border-indigo-700/50 mb-6 max-w-lg mx-auto">
+            <div class="text-xs font-semibold text-center text-amber-300 mb-2">ตารางเป้าหมายที่ต้องสร้าง:</div>
+            <div class="grid grid-cols-4 gap-2 text-center text-xs">
+              <div class="bg-indigo-900/50 p-2 rounded-lg border border-indigo-600/40">
+                <div class="text-indigo-300">แต้ม 1</div>
+                <div class="text-base font-bold text-white mt-0.5">2 จุด</div>
+              </div>
+              <div class="bg-indigo-900/50 p-2 rounded-lg border border-indigo-600/40">
+                <div class="text-indigo-300">แต้ม 2</div>
+                <div class="text-base font-bold text-white mt-0.5">4 จุด</div>
+              </div>
+              <div class="bg-indigo-900/50 p-2 rounded-lg border border-indigo-600/40">
+                <div class="text-indigo-300">แต้ม 3</div>
+                <div class="text-base font-bold text-white mt-0.5">3 จุด</div>
+              </div>
+              <div class="bg-indigo-900/50 p-2 rounded-lg border border-indigo-600/40">
+                <div class="text-indigo-300">แต้ม 4</div>
+                <div class="text-base font-bold text-white mt-0.5">1 จุด</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Board for Mini Game -->
+          <div class="bg-slate-950/80 p-4 sm:p-6 rounded-2xl border border-indigo-800/60 max-w-xl mx-auto">
+            <div class="grid grid-cols-4 gap-4 sm:gap-8 items-end h-48 sm:h-56 pb-2 border-b-2 border-indigo-400">
+              <!-- Column 1 -->
+              <div class="flex flex-col items-center justify-end h-full">
+                <div id="gameDots1" class="flex flex-col-reverse items-center gap-1.5 mb-2 w-full">
+                  <!-- Dots appear here -->
+                </div>
+                <button onclick="gameAddDot(1)" class="w-8 h-8 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold flex items-center justify-center text-sm shadow-md transition-transform active:scale-90">
+                  +
+                </button>
+              </div>
+
+              <!-- Column 2 -->
+              <div class="flex flex-col items-center justify-end h-full">
+                <div id="gameDots2" class="flex flex-col-reverse items-center gap-1.5 mb-2 w-full">
+                  <!-- Dots appear here -->
+                </div>
+                <button onclick="gameAddDot(2)" class="w-8 h-8 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold flex items-center justify-center text-sm shadow-md transition-transform active:scale-90">
+                  +
+                </button>
+              </div>
+
+              <!-- Column 3 -->
+              <div class="flex flex-col items-center justify-end h-full">
+                <div id="gameDots3" class="flex flex-col-reverse items-center gap-1.5 mb-2 w-full">
+                  <!-- Dots appear here -->
+                </div>
+                <button onclick="gameAddDot(3)" class="w-8 h-8 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold flex items-center justify-center text-sm shadow-md transition-transform active:scale-90">
+                  +
+                </button>
+              </div>
+
+              <!-- Column 4 -->
+              <div class="flex flex-col items-center justify-end h-full">
+                <div id="gameDots4" class="flex flex-col-reverse items-center gap-1.5 mb-2 w-full">
+                  <!-- Dots appear here -->
+                </div>
+                <button onclick="gameAddDot(4)" class="w-8 h-8 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold flex items-center justify-center text-sm shadow-md transition-transform active:scale-90">
+                  +
+                </button>
+              </div>
+            </div>
+
+            <!-- Labels row -->
+            <div class="grid grid-cols-4 gap-4 sm:gap-8 pt-2 text-center font-bold text-slate-300 text-sm">
+              <div>1</div>
+              <div>2</div>
+              <div>3</div>
+              <div>4</div>
+            </div>
+            <div class="text-center text-xs text-indigo-300 mt-2">คลิกที่ปุ่ม (+) เพื่อเติมจุด หรือคลิกที่ตัวจุดเพื่อลบจุดนั้นออก</div>
+          </div>
+
+          <div class="mt-6 flex flex-col items-center justify-center gap-3">
+            <button onclick="checkMiniGame()" class="px-6 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-heading font-bold text-sm rounded-xl shadow-lg transition-transform hover:scale-105 active:scale-95">
+              <i class="fa-solid fa-circle-check mr-1.5"></i> ส่งและตรวจคำตอบ
+            </button>
+            <div id="gameFeedback" class="hidden text-xs sm:text-sm font-medium px-4 py-2 rounded-xl text-center"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Footer Summary Section -->
+    <footer class="pt-8 border-t border-slate-200 text-center text-slate-500 text-xs sm:text-sm space-y-2">
+      <p class="font-heading font-semibold text-slate-700">สื่อการเรียนการสอนรายวิชาคณิตศาสตร์: เรื่องที่ 1 การนำเสนอข้อมูลด้วยแผนภาพจุด</p>
+      <p class="text-xs text-slate-400">พัฒนาตามหลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน (กลุ่มสาระการเรียนรู้คณิตศาสตร์)</p>
+    </footer>
+
+  </main>
+
+  <!-- Interactive Logic Script -->
+  <script>
+    // State management
+    let currentMode = 'single'; // 'single' or 'compare'
+    let dataA = [4, 5, 5, 6, 7, 7, 7, 8, 8, 9, 10];
+    let dataB = [2, 3, 4, 4, 5, 5, 5, 6, 6, 7, 7, 8];
+
+    // Mini game state
+    let gameCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    const targetCounts = { 1: 2, 2: 4, 3: 3, 4: 1 };
+
+    // Initialize application on window load
+    window.onload = function() {
+      applyInputs();
+      resetMiniGame();
+    };
+
+    // Mode switching handler
+    function setMode(mode) {
+      currentMode = mode;
+      const singleBtn = document.getElementById('singleModeBtn');
+      const compareBtn = document.getElementById('compareModeBtn');
+      const panelB = document.getElementById('panelDatasetB');
+      const statsBoxB = document.getElementById('statsBoxB');
+      const legendB = document.getElementById('legendB');
+      const thFreqB = document.querySelectorAll('.th-freq-b');
+
+      if (mode === 'single') {
+        singleBtn.className = 'px-3.5 py-1.5 rounded-lg bg-white text-indigo-700 font-semibold shadow-xs transition-all flex items-center gap-1.5';
+        compareBtn.className = 'px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5';
+        panelB.classList.add('hidden');
+        statsBoxB.classList.add('hidden');
+        legendB.classList.add('hidden');
+        thFreqB.forEach(el => el.classList.add('hidden'));
+      } else {
+        compareBtn.className = 'px-3.5 py-1.5 rounded-lg bg-white text-violet-700 font-semibold shadow-xs transition-all flex items-center gap-1.5';
+        singleBtn.className = 'px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5';
+        panelB.classList.remove('hidden');
+        statsBoxB.classList.remove('hidden');
+        legendB.classList.remove('hidden');
+        thFreqB.forEach(el => el.classList.remove('hidden'));
+      }
+      renderPlots();
+    }
+
+    // Parse input string safely into number array
+    function parseInput(inputStr) {
+      if (!inputStr || !inputStr.trim()) return [];
+      return inputStr
+        .split(/[,\s]+/)
+        .map(x => parseFloat(x.trim()))
+        .filter(x => !isNaN(x));
+    }
+
+    // Apply values from input textboxes
+    function applyInputs() {
+      const rawA = document.getElementById('datasetInputA').value;
+      const rawB = document.getElementById('datasetInputB').value;
+
+      dataA = parseInput(rawA);
+      dataB = parseInput(rawB);
+
+      renderPlots();
+    }
+
+    // Clear Dataset
+    function clearDataset(ds) {
+      if (ds === 'A') {
+        document.getElementById('datasetInputA').value = '';
+        dataA = [];
+      } else {
+        document.getElementById('datasetInputB').value = '';
+        dataB = [];
+      }
+      renderPlots();
+    }
+
+    // Quick add single number
+    function quickAdd(ds) {
+      const inputEl = document.getElementById(ds === 'A' ? 'quickAddValA' : 'quickAddValB');
+      const val = parseFloat(inputEl.value);
+      if (isNaN(val)) return;
+
+      if (ds === 'A') {
+        dataA.push(val);
+        document.getElementById('datasetInputA').value = dataA.join(', ');
+      } else {
+        dataB.push(val);
+        document.getElementById('datasetInputB').value = dataB.join(', ');
+      }
+      inputEl.value = '';
+      renderPlots();
+    }
+
+    // Quick remove last item
+    function quickRemoveLast(ds) {
+      if (ds === 'A' && dataA.length > 0) {
+        dataA.pop();
+        document.getElementById('datasetInputA').value = dataA.join(', ');
+      } else if (ds === 'B' && dataB.length > 0) {
+        dataB.pop();
+        document.getElementById('datasetInputB').value = dataB.join(', ');
+      }
+      renderPlots();
+    }
+
+    // Load predefined datasets
+    function loadPreset(type) {
+      if (type === 'quiz') {
+        setMode('single');
+        dataA = [5, 6, 6, 7, 7, 7, 8, 8, 8, 8, 9, 9, 10];
+        document.getElementById('datasetInputA').value = dataA.join(', ');
+      } else if (type === 'commute') {
+        setMode('single');
+        dataA = [10, 15, 15, 20, 20, 20, 25, 25, 30, 35, 45];
+        document.getElementById('datasetInputA').value = dataA.join(', ');
+      } else if (type === 'siblings') {
+        setMode('single');
+        dataA = [0, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 4];
+        document.getElementById('datasetInputA').value = dataA.join(', ');
+      } else if (type === 'comparison') {
+        setMode('compare');
+        dataA = [4, 5, 6, 6, 7, 7, 7, 8, 8, 9, 10]; // หลังเรียน
+        dataB = [2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 7]; // ก่อนเรียน
+        document.getElementById('datasetInputA').value = dataA.join(', ');
+        document.getElementById('datasetInputB').value = dataB.join(', ');
+      }
+      renderPlots();
+    }
+
+    // Compute frequency map
+    function getFreqMap(arr) {
+      const map = {};
+      arr.forEach(val => {
+        map[val] = (map[val] || 0) + 1;
+      });
+      return map;
+    }
+
+    // Compute descriptive statistics
+    function calcStats(arr) {
+      if (!arr || arr.length === 0) {
+        return { count: 0, min: '-', max: '-', range: '-', mode: '-' };
+      }
+      const sorted = [...arr].sort((a, b) => a - b);
+      const min = sorted[0];
+      const max = sorted[sorted.length - 1];
+      const range = max - min;
+
+      const freq = getFreqMap(arr);
+      let maxFreq = 0;
+      let modes = [];
+      for (const key in freq) {
+        if (freq[key] > maxFreq) {
+          maxFreq = freq[key];
+          modes = [key];
+        } else if (freq[key] === maxFreq) {
+          modes.push(key);
+        }
+      }
+
+      let modeStr = modes.join(', ');
+      if (maxFreq === 1 && sorted.length > 1) {
+        modeStr = 'ไม่มี (ความถี่เท่ากัน)';
+      }
+
+      return {
+        count: sorted.length,
+        min: min,
+        max: max,
+        range: range,
+        mode: modeStr
+      };
+    }
+
+    // Render SVG and Stats
+    function renderPlots() {
+      const svg = document.getElementById('dotPlotSvg');
+      svg.innerHTML = ''; // reset SVG content
+
+      const isCompare = currentMode === 'compare';
+      const statsA = calcStats(dataA);
+      const statsB = calcStats(dataB);
+
+      // Update stat cards
+      document.getElementById('statCountA').innerText = `N = ${statsA.count}`;
+      document.getElementById('statMinA').innerText = statsA.min;
+      document.getElementById('statMaxA').innerText = statsA.max;
+      document.getElementById('statRangeA').innerText = statsA.range;
+      document.getElementById('statModeA').innerText = statsA.mode;
+
+      if (isCompare) {
+        document.getElementById('statCountB').innerText = `N = ${statsB.count}`;
+        document.getElementById('statMinB').innerText = statsB.min;
+        document.getElementById('statMaxB').innerText = statsB.max;
+        document.getElementById('statRangeB').innerText = statsB.range;
+        document.getElementById('statModeB').innerText = statsB.mode;
+      }
+
+      // Collect all unique domain values to determine range
+      let allValues = [...dataA];
+      if (isCompare) allValues = allValues.concat(dataB);
+
+      if (allValues.length === 0) {
+        svg.innerHTML = `<text x="400" y="170" fill="#94a3b8" text-anchor="middle" font-size="16" font-family="Prompt">กรุณากรอกชุดข้อมูลตัวเลขเพื่อแสดงผล</text>`;
+        updateFreqTable({}, {});
+        return;
+      }
+
+      const minVal = Math.min(...allValues);
+      const maxVal = Math.max(...allValues);
+
+      // Create discrete integer scale if small span, or proportional ticks
+      const span = maxVal - minVal;
+      let domainMin = Math.floor(minVal);
+      let domainMax = Math.ceil(maxVal);
+
+      // Ensure at least 3 intervals for neat appearance
+      if (domainMin === domainMax) {
+        domainMin -= 2;
+        domainMax += 2;
+      } else if (domainMax - domainMin < 4) {
+        domainMin -= 1;
+        domainMax += 1;
+      }
+
+      const paddingX = 60;
+      const width = 800;
+      const scaleX = (val) => paddingX + ((val - domainMin) / (domainMax - domainMin)) * (width - 2 * paddingX);
+
+      // SVG Dimensions Setup
+      const freqA = getFreqMap(dataA);
+      const freqB = isCompare ? getFreqMap(dataB) : {};
+
+      updateFreqTable(freqA, freqB);
+
+      if (!isCompare) {
+        // SINGLE PLOT LAYOUT
+        const axisY = 270;
+        const dotRadius = 9;
+        const dotGap = 21;
+
+        // Draw horizontal axis line
+        svg.innerHTML += `
+          <line x1="${paddingX - 20}" y1="${axisY}" x2="${width - paddingX + 20}" y2="${axisY}" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" />
+          <polygon points="${width - paddingX + 26},${axisY} ${width - paddingX + 16},${axisY - 5} ${width - paddingX + 16},${axisY + 5}" fill="#64748b" />
+        `;
+
+        // Draw ticks and labels
+        const totalSpan = domainMax - domainMin;
+        const step = totalSpan <= 15 ? 1 : Math.ceil(totalSpan / 12);
+
+        for (let v = domainMin; v <= domainMax; v += step) {
+          const x = scaleX(v);
+          svg.innerHTML += `
+            <line x1="${x}" y1="${axisY}" x2="${x}" y2="${axisY + 8}" stroke="#94a3b8" stroke-width="1.5" />
+            <text x="${x}" y="${axisY + 28}" fill="#94a3b8" font-size="13" font-weight="500" text-anchor="middle" font-family="Prompt">${v}</text>
+          `;
+        }
+
+        // Render Dots for Dataset A
+        const currentStack = {};
+        dataA.forEach((val) => {
+          const count = currentStack[val] || 0;
+          currentStack[val] = count + 1;
+
+          const cx = scaleX(val);
+          const cy = axisY - 14 - (count * dotGap);
+
+          svg.innerHTML += `
+            <circle cx="${cx}" cy="${cy}" r="${dotRadius}" fill="#6366f1" stroke="#c7d2fe" stroke-width="1.5" class="dot-pop cursor-pointer hover:fill-indigo-400">
+              <title>ค่า: ${val} (จุดที่ ${count + 1})</title>
+            </circle>
+          `;
+        });
+
+      } else {
+        // COMPARISON LAYOUT (Two stacked sub-plots)
+        const axisYA = 145; // Upper axis for Dataset A
+        const axisYB = 285; // Lower axis for Dataset B
+        const dotRadius = 7.5;
+        const dotGap = 17;
+
+        // Labels for sets
+        svg.innerHTML += `
+          <text x="${paddingX}" y="25" fill="#818cf8" font-size="14" font-weight="700" font-family="Prompt">ชุดข้อมูล A (คะแนน / ปริมาณ)</text>
+          <line x1="${paddingX - 20}" y1="${axisYA}" x2="${width - paddingX + 20}" y2="${axisYA}" stroke="#64748b" stroke-width="2" stroke-linecap="round" />
+          
+          <text x="${paddingX}" y="175" fill="#fbbf24" font-size="14" font-weight="700" font-family="Prompt">ชุดข้อมูล B (คะแนน / ปริมาณ)</text>
+          <line x1="${paddingX - 20}" y1="${axisYB}" x2="${width - paddingX + 20}" y2="${axisYB}" stroke="#64748b" stroke-width="2" stroke-linecap="round" />
+        `;
+
+        // Ticks for both
+        const totalSpan = domainMax - domainMin;
+        const step = totalSpan <= 15 ? 1 : Math.ceil(totalSpan / 12);
+
+        for (let v = domainMin; v <= domainMax; v += step) {
+          const x = scaleX(v);
+          // Axis A ticks
+          svg.innerHTML += `
+            <line x1="${x}" y1="${axisYA}" x2="${x}" y2="${axisYA + 6}" stroke="#64748b" stroke-width="1" />
+            <text x="${x}" y="${axisYA + 18}" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="Prompt">${v}</text>
+          `;
+          // Axis B ticks
+          svg.innerHTML += `
+            <line x1="${x}" y1="${axisYB}" x2="${x}" y2="${axisYB + 6}" stroke="#64748b" stroke-width="1" />
+            <text x="${x}" y="${axisYB + 18}" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="Prompt">${v}</text>
+          `;
+        }
+
+        // Render Dots A
+        const stackA = {};
+        dataA.forEach((val) => {
+          const count = stackA[val] || 0;
+          stackA[val] = count + 1;
+          const cx = scaleX(val);
+          const cy = axisYA - 11 - (count * dotGap);
+          svg.innerHTML += `
+            <circle cx="${cx}" cy="${cy}" r="${dotRadius}" fill="#818cf8" stroke="#ffffff" stroke-width="1" class="dot-pop cursor-pointer hover:fill-indigo-300">
+              <title>ชุด A - ค่า: ${val} (จุดที่ ${count + 1})</title>
+            </circle>
+          `;
+        });
+
+        // Render Dots B
+        const stackB = {};
+        dataB.forEach((val) => {
+          const count = stackB[val] || 0;
+          stackB[val] = count + 1;
+          const cx = scaleX(val);
+          const cy = axisYB - 11 - (count * dotGap);
+          svg.innerHTML += `
+            <circle cx="${cx}" cy="${cy}" r="${dotRadius}" fill="#fbbf24" stroke="#ffffff" stroke-width="1" class="dot-pop cursor-pointer hover:fill-amber-300">
+              <title>ชุด B - ค่า: ${val} (จุดที่ ${count + 1})</title>
+            </circle>
+          `;
+        });
+      }
+    }
+
+    // Update the frequency table
+    function updateFreqTable(freqA, freqB) {
+      const tbody = document.getElementById('frequencyTableBody');
+      const isCompare = currentMode === 'compare';
+      tbody.innerHTML = '';
+
+      const keysA = Object.keys(freqA).map(Number);
+      const keysB = Object.keys(freqB).map(Number);
+      const allKeys = Array.from(new Set([...keysA, ...keysB])).sort((a, b) => a - b);
+
+      if (allKeys.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" class="text-center py-2 text-slate-400">ไม่มีข้อมูล</td></tr>`;
+        return;
+      }
+
+      allKeys.forEach(k => {
+        const countA = freqA[k] || 0;
+        const countB = freqB[k] || 0;
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        tr.innerHTML = `
+          <td class="py-1 px-2 font-semibold text-slate-700">${k}</td>
+          <td class="py-1 px-2 text-center text-indigo-600 font-bold">${countA > 0 ? countA : '-'}</td>
+          <td class="py-1 px-2 text-center text-violet-600 font-bold ${isCompare ? '' : 'hidden'} th-freq-b">${countB > 0 ? countB : '-'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Toggle discovery questions
+    function toggleAnswer(id, cardElement) {
+      const ans = document.getElementById(id);
+      if (ans.classList.contains('hidden')) {
+        ans.classList.remove('hidden');
+        cardElement.classList.add('active', 'border-indigo-400');
+      } else {
+        ans.classList.add('hidden');
+        cardElement.classList.remove('active', 'border-indigo-400');
+      }
+    }
+
+    // Quiz 1 logic
+    function checkQuiz1(choice, btn) {
+      const fb = document.getElementById('q1Feedback');
+      const badge = document.getElementById('quizBadge1');
+      const allChoices = document.querySelectorAll('.q1-choice');
+
+      allChoices.forEach(b => b.classList.remove('bg-indigo-50', 'border-indigo-500', 'bg-rose-50', 'border-rose-300'));
+      fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+      fb.classList.add('border');
+
+      if (choice === 2) {
+        btn.classList.add('bg-emerald-50', 'border-emerald-500');
+        badge.innerHTML = '<span class="text-emerald-600 font-bold">✓ ถูกต้อง</span>';
+        fb.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+        fb.innerHTML = `<strong>ถูกต้องแล้วครับ! 🎉</strong> ที่ค่าเลข 3 มีจุดเรียงซ้อนกัน 5 จุด แสดงว่ามีนักเรียนอ่าน 3 เล่ม จำนวน 5 คน และเนื่องจากเป็นแถวที่สูงที่สุด จึงเป็นค่าฐานนิยม (Mode) ของข้อมูลชุดนี้`;
+      } else {
+        btn.classList.add('bg-rose-50', 'border-rose-400');
+        badge.innerHTML = '<span class="text-rose-600 font-bold">✗ ลองใหม่อีกครั้ง</span>';
+        fb.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+        fb.innerHTML = `<strong>ยังไม่ถูกต้องครับ</strong> ลองนับจำนวนจุดกลมๆ ในแนวตั้งเหนือเลข 3 ดูว่ามีกี่จุด และแถวใดที่สูงที่สุด`;
+      }
+    }
+
+    // Quiz 2 logic
+    function checkQuiz2(choice, btn) {
+      const fb = document.getElementById('q2Feedback');
+      const badge = document.getElementById('quizBadge2');
+      const allChoices = document.querySelectorAll('.q2-choice');
+
+      allChoices.forEach(b => b.classList.remove('bg-violet-50', 'border-violet-500', 'bg-rose-50', 'border-rose-300'));
+      fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+      fb.classList.add('border');
+
+      if (choice === 1) {
+        btn.classList.add('bg-emerald-50', 'border-emerald-500');
+        badge.innerHTML = '<span class="text-emerald-600 font-bold">✓ ถูกต้อง</span>';
+        fb.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+        fb.innerHTML = `<strong>ถูกต้องยอดเยี่ยม! 👏</strong> ค่าต่ำสุดคือจุดซ้ายสุด (12) และค่าสูงสุดคือจุดขวาสุด (20) พิสัย = 20 - 12 = 8 คะแนน`;
+      } else {
+        btn.classList.add('bg-rose-50', 'border-rose-400');
+        badge.innerHTML = '<span class="text-rose-600 font-bold">✗ ยังไม่ถูก</span>';
+        fb.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+        fb.innerHTML = `<strong>ยังไม่ถูกต้องครับ</strong> ให้ดูตัวเลขที่น้อยที่สุดคือ 12 และมากที่สุดคือ 20 แล้วนำมาลบกันเพื่อหาพิสัย`;
+      }
+    }
+
+    // Quiz 3 logic
+    function checkQuiz3(choice, btn) {
+      const fb = document.getElementById('q3Feedback');
+      const badge = document.getElementById('quizBadge3');
+      const allChoices = document.querySelectorAll('.q3-choice');
+
+      allChoices.forEach(b => b.classList.remove('bg-amber-50', 'border-amber-500', 'bg-rose-50', 'border-rose-300'));
+      fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+      fb.classList.add('border');
+
+      if (choice === 2) {
+        btn.classList.add('bg-emerald-50', 'border-emerald-500');
+        badge.innerHTML = '<span class="text-emerald-600 font-bold">✓ ถูกต้อง</span>';
+        fb.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+        fb.innerHTML = `<strong>ถูกต้องสมบูรณ์แบบ! 🌟</strong> ห้อง ม.4/1 มีพิสัยเพียง 5 คะแนน และจุดเกาะกลุ่มแน่น แสดงว่าคะแนนของนักเรียนในห้องมีความใกล้เคียงและสม่ำเสมอกว่าห้อง ม.4/2 ที่คะแนนกระจายกว้างถึง 12 คะแนน`;
+      } else {
+        btn.classList.add('bg-rose-50', 'border-rose-400');
+        badge.innerHTML = '<span class="text-rose-600 font-bold">✗ ลองทบทวนดูอีกครั้ง</span>';
+        fb.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+        fb.innerHTML = `<strong>ยังไม่ตรงครับ</strong> ชุดข้อมูลที่ "กระจายตัวน้อย" หรือมี "พิสัยแคบ" จะแสดงถึงความเกาะกลุ่มและความสม่ำเสมอของข้อมูลที่มากกว่า`;
+      }
+    }
+
+    // Mini-game functions
+    function gameAddDot(col) {
+      if (gameCounts[col] >= 6) return; // Limit stack to 6
+      gameCounts[col]++;
+      renderMiniGameColumn(col);
+    }
+
+    function gameRemoveDot(col) {
+      if (gameCounts[col] > 0) {
+        gameCounts[col]--;
+        renderMiniGameColumn(col);
+      }
+    }
+
+    function renderMiniGameColumn(col) {
+      const container = document.getElementById(`gameDots${col}`);
+      container.innerHTML = '';
+      for (let i = 0; i < gameCounts[col]; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'w-7 h-7 rounded-full bg-amber-400 border-2 border-amber-200 cursor-pointer shadow-md dot-pop hover:bg-rose-500 transition-colors';
+        dot.title = 'คลิกเพื่อลบจุดนี้';
+        dot.onclick = () => gameRemoveDot(col);
+        container.appendChild(dot);
+      }
+    }
+
+    function resetMiniGame() {
+      gameCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      for (let c = 1; c <= 4; c++) {
+        renderMiniGameColumn(c);
+      }
+      const fb = document.getElementById('gameFeedback');
+      fb.className = 'hidden text-xs sm:text-sm font-medium px-4 py-2 rounded-xl text-center';
+      fb.innerHTML = '';
+    }
+
+    function checkMiniGame() {
+      const fb = document.getElementById('gameFeedback');
+      fb.classList.remove('hidden');
+
+      let isCorrect = true;
+      for (let c = 1; c <= 4; c++) {
+        if (gameCounts[c] !== targetCounts[c]) {
+          isCorrect = false;
+          break;
+        }
+      }
+
+      if (isCorrect) {
+        fb.className = 'text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl text-center bg-emerald-500/20 text-emerald-300 border border-emerald-400/50';
+        fb.innerHTML = '<i class="fa-solid fa-trophy text-amber-400 mr-1.5"></i> ยอดเยี่ยมมาก! คุณสร้างแผนภาพจุดได้ตรงตามตารางแจกแจงความถี่ครบทุกค่า';
+      } else {
+        fb.className = 'text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl text-center bg-rose-500/20 text-rose-300 border border-rose-400/50';
+        fb.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1.5"></i> ยังไม่ตรงตามเป้าหมาย ลองตรวจสอบจำนวนจุดในแต่ละแต้มอีกครั้งนะ (ปัจจุบัน: แต้ม 1=${gameCounts[1]}, 2=${gameCounts[2]}, 3=${gameCounts[3]}, 4=${gameCounts[4]})`;
+      }
+    }
+  </script>
+</body>
+</html>
