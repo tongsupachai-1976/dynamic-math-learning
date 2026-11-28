@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เรื่องที่ 2: ระบบพิกัดฉาก (Cartesian Coordinate System)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        body: ['Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        canvas {
+            touch-action: none;
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+    <!-- Header Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm backdrop-blur-md bg-white/95">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-sky-100">
+                    <i class="fa-solid fa-arrows-cross text-lg"></i>
+                </span>
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-sky-600 block">บทเรียนคณิตศาสตร์พื้นฐาน</span>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-800 leading-tight">เรื่องที่ 2: ระบบพิกัดฉาก (Cartesian Coordinate System)</h1>
+                </div>
+            </div>
+            <nav class="hidden md:flex items-center space-x-1 text-sm font-medium text-slate-600">
+                <a href="#objectives" class="px-3 py-1.5 rounded-lg hover:text-sky-600 hover:bg-sky-50 transition">วัตถุประสงค์</a>
+                <a href="#content" class="px-3 py-1.5 rounded-lg hover:text-sky-600 hover:bg-sky-50 transition">เนื้อหาหลัก</a>
+                <a href="#simulator" class="px-3 py-1.5 rounded-lg hover:text-sky-600 hover:bg-sky-50 transition">แบบจำลองโต้ตอบ</a>
+                <a href="#inquiry" class="px-3 py-1.5 rounded-lg hover:text-sky-600 hover:bg-sky-50 transition">คำถามค้นพบ</a>
+                <a href="#quiz" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white hover:bg-sky-700 transition shadow-sm">แบบฝึกหัด</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container: ขนาดคงที่ตามข้อกำหนดเป๊ะ 1,152px -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10">
+
+        <!-- Hero Banner -->
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-sky-950 to-indigo-950 text-white p-6 sm:p-10 shadow-xl">
+            <div class="relative z-10 max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 text-xs sm:text-sm font-medium mb-4 backdrop-blur-sm">
+                    <i class="fa-solid fa-compass text-amber-300"></i> ทำความเข้าใจแผนที่แห่งคณิตศาสตร์
+                </div>
+                <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3">
+                    สำรวจ "ระบบพิกัดฉาก" และจตุภาคทั้งสี่
+                </h2>
+                <p class="text-slate-200 text-sm sm:text-base leading-relaxed font-light mb-6">
+                    เรียนรู้โครงสร้างของระนาบพิกัด 2 มิติที่คิดค้นโดย <em>เรเน เดการ์ต (René Descartes)</em> สังเกตความเชื่อมโยงระหว่างเครื่องหมายบวก-ลบของพิกัด <strong class="text-amber-300">(x, y)</strong> กับตำแหน่งในจตุภาคต่างๆ ผ่านแบบจำลองที่ลากจุดได้ด้วยตนเอง
+                </p>
+                <div class="flex flex-wrap gap-3">
+                    <a href="#simulator" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold text-sm transition shadow-md">
+                        <i class="fa-solid fa-hand-pointer"></i> ทดลองลากจุดบนกระดาน
+                    </a>
+                    <a href="#quiz" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-medium text-sm transition backdrop-blur-sm">
+                        <i class="fa-solid fa-list-check"></i> ทำแบบทดสอบวัดผล
+                    </a>
+                </div>
+            </div>
+            <!-- Decorative Visual -->
+            <div class="absolute -right-6 -bottom-10 opacity-15 pointer-events-none text-[170px] font-black text-white select-none">
+                XY
+            </div>
+        </section>
+
+        <!-- 1. วัตถุประสงค์การเรียนรู้ (Learning Objectives) -->
+        <section id="objectives" class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center font-bold text-lg">1</span>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">วัตถุประสงค์การเรียนรู้ (Learning Objectives)</h2>
+                    <p class="text-sm text-slate-500">สิ่งที่นักเรียนจะสามารถเข้าใจและปฏิบัติได้หลังจบบทเรียนนี้</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-sky-200 hover:bg-sky-50/30 transition">
+                    <span class="mt-1 w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs flex-shrink-0">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 text-sm">เข้าใจระบบพิกัดฉาก</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">อธิบายความหมายและองค์ประกอบของระบบพิกัดฉากได้อย่างถูกต้อง</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-sky-200 hover:bg-sky-50/30 transition">
+                    <span class="mt-1 w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs flex-shrink-0">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 text-sm">ระบุแกน X และแกน Y</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">จำแนกแกนนอน (แกน X) และแกนตั้ง (แกน Y) พร้อมทิศทางบวก-ลบ</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-sky-200 hover:bg-sky-50/30 transition">
+                    <span class="mt-1 w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs flex-shrink-0">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 text-sm">ระบุจุดกำเนิด Origin</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">บอกตำแหน่งและพิกัดของจุดกำเนิด (0, 0) ซึ่งเป็นจุดเริ่มต้นอ้างอิงได้</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-sky-200 hover:bg-sky-50/30 transition">
+                    <span class="mt-1 w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs flex-shrink-0">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 text-sm">อธิบายจตุภาคทั้งสี่</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">อธิบายความหมายและเครื่องหมายของพิกัดในแต่ละจตุภาค (Q1 - Q4) ได้</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-sky-200 hover:bg-sky-50/30 transition lg:col-span-2">
+                    <span class="mt-1 w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs flex-shrink-0">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 text-sm">ระบุตำแหน่งของจุด</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">ระบุตำแหน่งของจุดในระบบพิกัดฉาก และบอกได้ว่าจุดอยู่บนจตุภาคใดหรืออยู่บนแกนใด</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. เนื้อหาหลัก (Core Concepts) -->
+        <section id="content" class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center font-bold text-lg">2</span>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">เนื้อหาหลัก (Core Concepts)</h2>
+                    <p class="text-sm text-slate-500">โครงสร้าง ส่วนประกอบ และเครื่องหมายในระบบพิกัดฉาก</p>
+                </div>
+            </div>
+
+            <!-- Grid 3 กล่องหลัก -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- ส่วนประกอบพื้นฐาน -->
+                <div class="p-5 rounded-2xl bg-sky-50/60 border border-sky-200/80 space-y-3">
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-sky-100 text-sky-800 inline-block">1. แกนอ้างอิงและจุดกำเนิด</span>
+                    <h3 class="text-base font-bold text-slate-800">แกน X, แกน Y และจุด (0,0)</h3>
+                    <ul class="text-xs sm:text-sm text-slate-600 space-y-2">
+                        <li><strong class="text-sky-700">แกน X (X-axis):</strong> เส้นจำนวนใน <em>แนวนอน</em> ทางขวาเป็นบวก (+) ทางซ้ายเป็นลบ (-)</li>
+                        <li><strong class="text-indigo-700">แกน Y (Y-axis):</strong> เส้นจำนวนใน <em>แนวตั้ง</em> ด้านบนเป็นบวก (+) ด้านล่างเป็นลบ (-)</li>
+                        <li><strong class="text-emerald-700">จุดกำเนิด (Origin):</strong> จุดตัดตั้งฉากของแกนทั้งสอง แทนด้วยจุด <span class="font-mono font-bold bg-white px-1.5 py-0.5 rounded border border-emerald-300">O(0, 0)</span></li>
+                    </ul>
+                </div>
+
+                <!-- จุดบนแกน -->
+                <div class="p-5 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-3">
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-100 text-amber-800 inline-block">2. ตำแหน่งจุดบนแกน</span>
+                    <h3 class="text-base font-bold text-slate-800">จุดที่ไม่อยู่ในจตุภาคใด</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        จุดที่อยู่บนแกนพอดี <strong>จะไม่ถือว่าอยู่ในจตุภาคใดๆ</strong> โดยมีรูปแบบพิกัดเฉพาะ:
+                    </p>
+                    <div class="space-y-1.5 text-xs sm:text-sm">
+                        <div class="p-2 rounded bg-white border border-amber-200">
+                            <strong>อยู่บนแกน X:</strong> พิกัดคือ <span class="font-mono text-amber-700 font-bold">(x, 0)</span> มีค่า y = 0 เสมอ
+                        </div>
+                        <div class="p-2 rounded bg-white border border-amber-200">
+                            <strong>อยู่บนแกน Y:</strong> พิกัดคือ <span class="font-mono text-amber-700 font-bold">(0, y)</span> มีค่า x = 0 เสมอ
+                        </div>
+                    </div>
+                </div>
+
+                <!-- การแบ่งจตุภาค -->
+                <div class="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-200/80 space-y-3">
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 inline-block">3. ทวนเข็มนาฬิกา</span>
+                    <h3 class="text-base font-bold text-slate-800">การนับจตุภาคทั้งสี่ (Quadrants)</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        เส้นแกน X และ Y จะแบ่งระนาบออกเป็น 4 อาณาเขต โดยเริ่มนับ <strong>จตุภาคที่ 1 จากขวาบน แล้ววน "ทวนเข็มนาฬิกา"</strong> ไปยังจตุภาคที่ 2, 3 และ 4
+                    </p>
+                    <div class="p-2.5 rounded-lg bg-white border border-indigo-200 text-xs text-indigo-900 font-medium text-center">
+                        Q1 (ขวาบน) &rarr; Q2 (ซ้ายบน) &rarr; Q3 (ซ้ายล่าง) &rarr; Q4 (ขวาล่าง)
+                    </div>
+                </div>
+            </div>
+
+            <!-- ตารางสรุปเครื่องหมายพิกัดและตัวอย่าง -->
+            <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm mt-4">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-100 text-slate-700 text-xs uppercase font-bold tracking-wider border-b border-slate-200">
+                        <tr>
+                            <th class="py-3 px-4">จตุภาค (Quadrant)</th>
+                            <th class="py-3 px-4">ตำแหน่งในระนาบ</th>
+                            <th class="py-3 px-4">เครื่องหมายของพิกัด (x, y)</th>
+                            <th class="py-3 px-4">ตัวอย่างพิกัด</th>
+                            <th class="py-3 px-4">คำอธิบายประกอบ</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 font-body text-xs sm:text-sm">
+                        <tr class="hover:bg-sky-50/50 transition">
+                            <td class="py-3 px-4 font-bold text-sky-700 font-mono">จตุภาคที่ 1 (Quadrant I)</td>
+                            <td class="py-3 px-4 text-slate-600">บนขวา</td>
+                            <td class="py-3 px-4"><span class="font-mono font-bold bg-sky-100 text-sky-800 px-2 py-0.5 rounded border border-sky-200">(+, +)</span></td>
+                            <td class="py-3 px-4 font-mono font-bold text-slate-800">(3, 4)</td>
+                            <td class="py-3 px-4 text-slate-600">x เป็นบวก (ไปทางขวา 3), y เป็นบวก (ขึ้นบน 4)</td>
+                        </tr>
+                        <tr class="hover:bg-amber-50/50 transition">
+                            <td class="py-3 px-4 font-bold text-amber-700 font-mono">จตุภาคที่ 2 (Quadrant II)</td>
+                            <td class="py-3 px-4 text-slate-600">บนซ้าย</td>
+                            <td class="py-3 px-4"><span class="font-mono font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded border border-amber-200">(-, +)</span></td>
+                            <td class="py-3 px-4 font-mono font-bold text-slate-800">(-3, 4)</td>
+                            <td class="py-3 px-4 text-slate-600">x เป็นลบ (ไปทางซ้าย 3), y เป็นบวก (ขึ้นบน 4)</td>
+                        </tr>
+                        <tr class="hover:bg-rose-50/50 transition">
+                            <td class="py-3 px-4 font-bold text-rose-700 font-mono">จตุภาคที่ 3 (Quadrant III)</td>
+                            <td class="py-3 px-4 text-slate-600">ล่างซ้าย</td>
+                            <td class="py-3 px-4"><span class="font-mono font-bold bg-rose-100 text-rose-800 px-2 py-0.5 rounded border border-rose-200">(-, -)</span></td>
+                            <td class="py-3 px-4 font-mono font-bold text-slate-800">(-3, -4)</td>
+                            <td class="py-3 px-4 text-slate-600">x เป็นลบ (ไปทางซ้าย 3), y เป็นลบ (ลงล่าง 4)</td>
+                        </tr>
+                        <tr class="hover:bg-emerald-50/50 transition">
+                            <td class="py-3 px-4 font-bold text-emerald-700 font-mono">จตุภาคที่ 4 (Quadrant IV)</td>
+                            <td class="py-3 px-4 text-slate-600">ล่างขวา</td>
+                            <td class="py-3 px-4"><span class="font-mono font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded border border-emerald-200">(+, -)</span></td>
+                            <td class="py-3 px-4 font-mono font-bold text-slate-800">(3, -4)</td>
+                            <td class="py-3 px-4 text-slate-600">x เป็นบวก (ไปทางขวา 3), y เป็นลบ (ลงล่าง 4)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 3. แบบจำลองโต้ตอบ (Interactive Coordinate System Explorer) -->
+        <section id="simulator" class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center font-bold text-lg">3</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">แบบจำลองระบบพิกัดฉาก (Interactive Explorer)</h2>
+                        <p class="text-sm text-slate-500">คลิกหรือลากจุดบนระนาบ สังเกตการเปลี่ยนเครื่องหมายและจตุภาคแบบสดๆ</p>
+                    </div>
+                </div>
+                <!-- Toggle Quad Tint -->
+                <div class="flex items-center gap-2">
+                    <button id="btnToggleTint" class="px-3.5 py-1.5 text-xs sm:text-sm rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-palette text-sky-600"></i> สลับไฮไลต์สีจตุภาค
+                    </button>
+                    <button id="btnResetSim" class="px-3.5 py-1.5 text-xs sm:text-sm rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i> รีเซ็ต
+                    </button>
+                </div>
+            </div>
+
+            <!-- Simulation Main Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Left Control Panel (5 Cols) -->
+                <div class="lg:col-span-5 space-y-4">
+                    
+                    <!-- Live Status Badge Card -->
+                    <div id="statusCard" class="p-5 rounded-2xl border-2 transition-all duration-300 bg-sky-50/70 border-sky-300">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">พิกัดปัจจุบัน</span>
+                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white shadow-sm border text-slate-700" id="signBadge">(+, +)</span>
+                        </div>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <div class="text-3xl font-black font-mono tracking-tight text-slate-800" id="liveCoordText">
+                                (3, 4)
+                            </div>
+                            <div class="text-sm font-bold px-3 py-1 rounded-xl bg-white shadow-sm border border-slate-200" id="liveQuadrantText">
+                                จตุภาคที่ 1 (Q1)
+                            </div>
+                        </div>
+                        <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-200/60 pt-2.5" id="liveExplanation">
+                            x เป็นบวก (3) และ y เป็นบวก (4) จุดอยู่บริเวณบนขวา
+                        </p>
+                    </div>
+
+                    <!-- Coordinates Sliders -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center justify-between">
+                            <span>ปรับค่าพิกัด X และ Y</span>
+                            <span class="text-[11px] font-normal text-slate-400">คลิก/ลากบนตารางได้เช่นกัน</span>
+                        </h4>
+
+                        <!-- X Slider -->
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                <span>พิกัด X (แนวนอน):</span>
+                                <span class="font-mono text-sky-600 text-sm font-bold" id="valX">3</span>
+                            </div>
+                            <input type="range" id="sliderX" min="-6" max="6" value="3" step="1" 
+                                class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sky-600">
+                            <div class="flex justify-between text-[10px] text-slate-400 font-mono mt-0.5">
+                                <span>-6 (ซ้าย)</span>
+                                <span>0</span>
+                                <span>+6 (ขวา)</span>
+                            </div>
+                        </div>
+
+                        <!-- Y Slider -->
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                <span>พิกัด Y (แนวตั้ง):</span>
+                                <span class="font-mono text-indigo-600 text-sm font-bold" id="valY">4</span>
+                            </div>
+                            <input type="range" id="sliderY" min="-6" max="6" value="4" step="1" 
+                                class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                            <div class="flex justify-between text-[10px] text-slate-400 font-mono mt-0.5">
+                                <span>-6 (ล่าง)</span>
+                                <span>0</span>
+                                <span>+6 (บน)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Presets Shortcuts -->
+                    <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-2.5">
+                        <span class="text-xs font-bold text-slate-700 block">กดเพื่อทดลองกระโดดไปยังตำแหน่งเฉพาะ:</span>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs font-semibold">
+                            <button class="preset-btn px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition" data-x="4" data-y="3">
+                                Q1 (4, 3)
+                            </button>
+                            <button class="preset-btn px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition" data-x="-4" data-y="3">
+                                Q2 (-4, 3)
+                            </button>
+                            <button class="preset-btn px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition" data-x="-4" data-y="-3">
+                                Q3 (-4, -3)
+                            </button>
+                            <button class="preset-btn px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition" data-x="4" data-y="-3">
+                                Q4 (4, -3)
+                            </button>
+                            <button class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition col-span-2" data-x="5" data-y="0">
+                                อยู่บนแกน X (5, 0)
+                            </button>
+                            <button class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition col-span-2" data-x="0" data-y="-4">
+                                อยู่บนแกน Y (0, -4)
+                            </button>
+                            <button class="preset-btn px-2.5 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 transition col-span-4" data-x="0" data-y="0">
+                                จุดกำเนิด Origin (0, 0)
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right Coordinate Grid Canvas (7 Cols) -->
+                <div class="lg:col-span-7 flex flex-col items-center">
+                    <div class="w-full bg-slate-900 rounded-2xl p-4 shadow-xl flex flex-col items-center border border-slate-800">
+                        <div class="w-full flex items-center justify-between text-slate-300 text-xs mb-2">
+                            <span class="font-medium flex items-center gap-2">
+                                <i class="fa-solid fa-crosshairs text-sky-400"></i> ระนาบพิกัดฉาก 2 มิติ (Cartesian Plane)
+                            </span>
+                            <span class="text-slate-400 text-[11px] bg-slate-800 px-2 py-0.5 rounded border border-slate-700">
+                                แตะหรือลากจุดบนจอได้โดยตรง
+                            </span>
+                        </div>
+
+                        <!-- Canvas Area -->
+                        <div class="w-full aspect-square max-w-[480px] bg-slate-950 rounded-xl overflow-hidden relative border border-slate-800 shadow-inner cursor-pointer" id="canvasContainer">
+                            <canvas id="coordCanvas" class="w-full h-full block"></canvas>
+                        </div>
+
+                        <!-- Sub-caption -->
+                        <div class="w-full mt-3 px-1 flex flex-wrap items-center justify-between text-slate-400 text-xs gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                                <span>เส้นประสีฟ้า = ระยะฉายไปยังแกน</span>
+                            </div>
+                            <span class="font-mono text-slate-400">มาตราส่วน: -6 ถึง 6</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. คำถามนำเพื่อค้นพบ (Guided Discovery Questions) -->
+        <section id="inquiry" class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center font-bold text-lg">4</span>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามนำเพื่อการค้นพบ (Guided Discovery)</h2>
+                    <p class="text-sm text-slate-500">คลิกที่คำถามเพื่อเรียนรู้และทำความเข้าใจตรรกะเบื้องหลัง</p>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <!-- Q1 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <button class="inquiry-btn w-full p-4 text-left font-semibold text-slate-800 bg-slate-50 hover:bg-sky-50/50 flex items-center justify-between transition" data-target="inq1">
+                        <span class="flex items-center gap-3 text-sm sm:text-base">
+                            <span class="w-6 h-6 rounded-full bg-sky-600 text-white flex items-center justify-center text-xs flex-shrink-0">1</span>
+                            เหตุใดระบบพิกัดฉากจึงต้องมีแกนสองแกนที่ตั้งฉากกัน?
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 text-sm transition-transform duration-200"></i>
+                    </button>
+                    <div id="inq1" class="hidden p-4 sm:p-5 bg-white border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2">
+                        <p class="font-medium text-sky-900">แนวคิดสำคัญ:</p>
+                        <p>เพราะระนาบหรือพื้นผิวเป็นพื้นที่ <strong>2 มิติ (ความกว้างและความยาว)</strong> หากมีเส้นจำนวนเพียงแกนเดียว เราจะบอกตำแหน่งได้แค่จุดบนเส้นตรงเท่านั้น การมีสองแกนที่ตั้งฉากกัน (แนวนอน X และแนวตั้ง Y) ช่วยให้เราสามารถระบุตำแหน่งของจุดใดๆ บนพื้นผิวได้อย่างแม่นยำ ไม่กำกวม และครอบคลุมทั่วทั้งระนาบ</p>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <button class="inquiry-btn w-full p-4 text-left font-semibold text-slate-800 bg-slate-50 hover:bg-sky-50/50 flex items-center justify-between transition" data-target="inq2">
+                        <span class="flex items-center gap-3 text-sm sm:text-base">
+                            <span class="w-6 h-6 rounded-full bg-sky-600 text-white flex items-center justify-center text-xs flex-shrink-0">2</span>
+                            จุดกำเนิด (0, 0) มีความสำคัญอย่างไร?
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 text-sm transition-transform duration-200"></i>
+                    </button>
+                    <div id="inq2" class="hidden p-4 sm:p-5 bg-white border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2">
+                        <p class="font-medium text-sky-900">แนวคิดสำคัญ:</p>
+                        <p>จุดกำเนิด Origin หรือ <span class="font-mono font-bold">(0, 0)</span> ทำหน้าที่เป็น <strong>"จุดอ้างอิงเริ่มต้น"</strong> ของระบบพิกัดทั้งหมด การนับระยะทางทุกตำแหน่งจะต้องเริ่มนับจากจุดกำเนิดเสมอ หากไม่มีจุดกำเนิด เราจะไม่สามารถบอกได้ว่า "ไปทางขวา 3 หน่วย" หรือ "ขึ้นบน 4 หน่วย" นั้นเริ่มต้นวัดมาจากตรงไหน</p>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <button class="inquiry-btn w-full p-4 text-left font-semibold text-slate-800 bg-slate-50 hover:bg-sky-50/50 flex items-center justify-between transition" data-target="inq3">
+                        <span class="flex items-center gap-3 text-sm sm:text-base">
+                            <span class="w-6 h-6 rounded-full bg-sky-600 text-white flex items-center justify-center text-xs flex-shrink-0">3</span>
+                            เครื่องหมายของพิกัดสัมพันธ์กับตำแหน่งของจุดอย่างไร?
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 text-sm transition-transform duration-200"></i>
+                    </button>
+                    <div id="inq3" class="hidden p-4 sm:p-5 bg-white border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2">
+                        <p class="font-medium text-sky-900">แนวคิดสำคัญ:</p>
+                        <p>เครื่องหมายบอก <strong>"ทิศทาง"</strong> ของการเคลื่อนที่จากจุดกำเนิด:</p>
+                        <ul class="list-disc list-inside space-y-1 text-slate-700 ml-2">
+                            <li><strong class="font-mono">x เป็นบวก</strong> = ไปทางขวา | <strong class="font-mono">x เป็นลบ</strong> = ไปทางซ้าย</li>
+                            <li><strong class="font-mono">y เป็นบวก</strong> = ขึ้นไปด้านบน | <strong class="font-mono">y เป็นลบ</strong> = ลงมาด้านล่าง</li>
+                        </ul>
+                        <p class="mt-1">ดังนั้น เพียงแค่เห็นเครื่องหมายของคู่ลำดับ เช่น <span class="font-mono font-bold">(-, +)</span> เราก็ระบุได้ทันทีว่าจุดต้องอยู่ทาง <em>"ซ้าย-บน"</em> ซึ่งก็คือ <strong>จตุภาคที่ 2</strong></p>
+                    </div>
+                </div>
+
+                <!-- Q4 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <button class="inquiry-btn w-full p-4 text-left font-semibold text-slate-800 bg-slate-50 hover:bg-sky-50/50 flex items-center justify-between transition" data-target="inq4">
+                        <span class="flex items-center gap-3 text-sm sm:text-base">
+                            <span class="w-6 h-6 rounded-full bg-sky-600 text-white flex items-center justify-center text-xs flex-shrink-0">4</span>
+                            จุดที่อยู่บนแกน X และแกน Y มีลักษณะพิกัดอย่างไร และอยู่ในจตุภาคใด?
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 text-sm transition-transform duration-200"></i>
+                    </button>
+                    <div id="inq4" class="hidden p-4 sm:p-5 bg-white border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2">
+                        <p class="font-medium text-sky-900">ข้อควรจำทางคณิตศาสตร์:</p>
+                        <ul class="list-disc list-inside space-y-1.5 text-slate-700 ml-2">
+                            <li>จุดบน <strong>แกน X</strong> จะมีระยะในแนวตั้งเป็น 0 เสมอ พิกัดจึงมีรูปทั่วไปเป็น <span class="font-mono font-bold">(x, 0)</span> เช่น (4, 0), (-2, 0)</li>
+                            <li>จุดบน <strong>แกน Y</strong> จะมีระยะในแนวนอนเป็น 0 เสมอ พิกัดจึงมีรูปทั่วไปเป็น <span class="font-mono font-bold">(0, y)</span> เช่น (0, 5), (0, -3)</li>
+                        </ul>
+                        <p class="p-2.5 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 font-medium">
+                            <strong>สำคัญมาก:</strong> จุดที่อยู่บนแกน X, แกน Y และจุดกำเนิด (0,0) <strong>ไม่ถือว่าอยู่ในจตุภาคใดเลย</strong> เพราะแกนคือเส้นแบ่งขอบเขตของแต่ละจตุภาค
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. แบบฝึกหัดสำหรับนักเรียน (Student Exercises) -->
+        <section id="quiz" class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center font-bold text-lg">5</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">แบบฝึกหัดสำหรับนักเรียน (Exercises)</h2>
+                        <p class="text-sm text-slate-500">ทดสอบความเข้าใจ 5 ข้อ พร้อมระบบตรวจและเฉลยละเอียดทันที</p>
+                    </div>
+                </div>
+                <!-- Score Display -->
+                <div class="flex items-center gap-2 bg-sky-50 border border-sky-200 px-4 py-2 rounded-xl">
+                    <span class="text-xs font-semibold text-sky-800">คะแนนของคุณ:</span>
+                    <span id="quizScoreText" class="font-mono text-lg font-bold text-sky-600">0 / 5</span>
+                </div>
+            </div>
+
+            <!-- Quiz Questions List -->
+            <div class="space-y-6">
+
+                <!-- ข้อ 1 -->
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200" id="q1-box">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-600 bg-sky-100 px-2.5 py-1 rounded-md">ข้อที่ 1 : ส่วนประกอบระบบพิกัดฉาก</span>
+                        <span id="status-q1" class="text-xs font-semibold"></span>
+                    </div>
+                    <p class="text-sm sm:text-base font-semibold text-slate-800 mb-3">
+                        จุดตัดที่แกนนอน (แกน X) และแกนตั้ง (แกน Y) ตัดกันเป็นมุมฉาก เรียกว่าอะไร และมีพิกัดเป็นเท่าใด?
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q1" value="A" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700">จุดศูนย์กลาง พิกัด (1, 1)</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q1" value="B" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700">จุดกำเนิด (Origin) พิกัด (0, 0)</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q1" value="C" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700">จุดจตุภาค พิกัด (0, 1)</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q1" value="D" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700">จุดสมดุล พิกัด (-1, -1)</span>
+                        </label>
+                    </div>
+                    <div id="feedback-q1" class="mt-3 text-xs sm:text-sm hidden rounded-lg p-3"></div>
+                </div>
+
+                <!-- ข้อ 2 -->
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200" id="q2-box">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-600 bg-sky-100 px-2.5 py-1 rounded-md">ข้อที่ 2 : ระบุจตุภาคจากเครื่องหมาย</span>
+                        <span id="status-q2" class="text-xs font-semibold"></span>
+                    </div>
+                    <p class="text-sm sm:text-base font-semibold text-slate-800 mb-3">
+                        จุด <span class="font-mono text-sky-600 font-bold bg-white px-2 py-0.5 rounded border border-slate-300">(-5, 7)</span> อยู่ในจตุภาคใดของระบบพิกัดฉาก?
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q2" value="A" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700">จตุภาคที่ 1 (Quadrant I)</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q2" value="B" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700">จตุภาคที่ 2 (Quadrant II)</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q2" value="C" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700">จตุภาคที่ 3 (Quadrant III)</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q2" value="D" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700">จตุภาคที่ 4 (Quadrant IV)</span>
+                        </label>
+                    </div>
+                    <div id="feedback-q2" class="mt-3 text-xs sm:text-sm hidden rounded-lg p-3"></div>
+                </div>
+
+                <!-- ข้อ 3 -->
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200" id="q3-box">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-600 bg-sky-100 px-2.5 py-1 rounded-md">ข้อที่ 3 : จำแนกตำแหน่งของจุด</span>
+                        <span id="status-q3" class="text-xs font-semibold"></span>
+                    </div>
+                    <p class="text-sm sm:text-base font-semibold text-slate-800 mb-3">
+                        จุด <span class="font-mono text-sky-600 font-bold bg-white px-2 py-0.5 rounded border border-slate-300">(4, -6)</span> มีตำแหน่งสัมพันธ์กับแกนอย่างไร และอยู่ในจตุภาคใด?
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q3" value="A" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700">อยู่ทางขวาของแกน Y และอยู่ใต้แกน X &rarr; จตุภาคที่ 4</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q3" value="B" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700">อยู่ทางซ้ายของแกน Y และอยู่ใต้แกน X &rarr; จตุภาคที่ 3</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q3" value="C" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700">อยู่ทางขวาของแกน Y และอยู่เหนือแกน X &rarr; จตุภาคที่ 1</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q3" value="D" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700">อยู่ทางซ้ายของแกน Y และอยู่เหนือแกน X &rarr; จตุภาคที่ 2</span>
+                        </label>
+                    </div>
+                    <div id="feedback-q3" class="mt-3 text-xs sm:text-sm hidden rounded-lg p-3"></div>
+                </div>
+
+                <!-- ข้อ 4 -->
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200" id="q4-box">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-600 bg-sky-100 px-2.5 py-1 rounded-md">ข้อที่ 4 : ระบุพิกัดของจุดที่อยู่บนแกน</span>
+                        <span id="status-q4" class="text-xs font-semibold"></span>
+                    </div>
+                    <p class="text-sm sm:text-base font-semibold text-slate-800 mb-3">
+                        จุด A อยู่บน <strong>แกน X</strong> และอยู่ห่างจากจุดกำเนิดไปทางซ้ายเป็นระยะ 3 หน่วย จุด A มีพิกัดตรงกับข้อใด?
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q4" value="A" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700 font-mono">(0, -3)</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q4" value="B" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700 font-mono">(3, 0)</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q4" value="C" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700 font-mono">(-3, 0)</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q4" value="D" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700 font-mono">(-3, -3)</span>
+                        </label>
+                    </div>
+                    <div id="feedback-q4" class="mt-3 text-xs sm:text-sm hidden rounded-lg p-3"></div>
+                </div>
+
+                <!-- ข้อ 5 -->
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200" id="q5-box">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-600 bg-sky-100 px-2.5 py-1 rounded-md">ข้อที่ 5 : วิเคราะห์การเปลี่ยนเครื่องหมาย</span>
+                        <span id="status-q5" class="text-xs font-semibold"></span>
+                    </div>
+                    <p class="text-sm sm:text-base font-semibold text-slate-800 mb-3">
+                        ถ้ากำหนดให้จุด <span class="font-mono text-sky-600 font-bold bg-white px-2 py-0.5 rounded border border-slate-300">(x, y)</span> อยู่ในจตุภาคที่ 1 แล้ว จุดที่มีพิกัดเป็น <span class="font-mono text-indigo-600 font-bold bg-white px-2 py-0.5 rounded border border-slate-300">(-x, y)</span> จะอยู่ในจตุภาคใด?
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q5" value="A" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700">จตุภาคที่ 2</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q5" value="B" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700">จตุภาคที่ 3</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q5" value="C" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700">จตุภาคที่ 4</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-sky-400 transition">
+                            <input type="radio" name="q5" value="D" class="text-sky-600 focus:ring-sky-500">
+                            <span class="ml-2.5 text-slate-700">ยังคงอยู่ในจตุภาคที่ 1</span>
+                        </label>
+                    </div>
+                    <div id="feedback-q5" class="mt-3 text-xs sm:text-sm hidden rounded-lg p-3"></div>
+                </div>
+
+            </div>
+
+            <!-- Quiz Buttons -->
+            <div class="pt-4 flex flex-wrap items-center justify-between gap-4">
+                <button id="btnCheckQuiz" class="px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-md shadow-sky-100 transition active:scale-95 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check"></i> ตรวจคำตอบทั้งหมด
+                </button>
+                <button id="btnResetQuiz" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 font-medium text-xs sm:text-sm transition">
+                    ล้างคำตอบเพื่อเริ่มใหม่
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-6xl w-full mx-auto px-4">
+            สื่อการจัดการเรียนรู้วิชาคณิตศาสตร์ เรื่องที่ 2: ระบบพิกัดฉาก (Cartesian Coordinate System) &bull; สื่อสร้างสรรค์เพื่อการเรียนรู้
+        </div>
+    </footer>
+
+    <!-- Interactive Logic Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            /* ========================================================
+               1. Interactive Coordinate Plane Canvas
+               ======================================================== */
+            const canvas = document.getElementById('coordCanvas');
+            const ctx = canvas.getContext('2d');
+            const sliderX = document.getElementById('sliderX');
+            const sliderY = document.getElementById('sliderY');
+            const valX = document.getElementById('valX');
+            const valY = document.getElementById('valY');
+            const liveCoordText = document.getElementById('liveCoordText');
+            const liveQuadrantText = document.getElementById('liveQuadrantText');
+            const liveExplanation = document.getElementById('liveExplanation');
+            const signBadge = document.getElementById('signBadge');
+            const statusCard = document.getElementById('statusCard');
+            const btnResetSim = document.getElementById('btnResetSim');
+            const btnToggleTint = document.getElementById('btnToggleTint');
+
+            const GRID_RANGE = 6;
+            let showQuadrantTint = true;
+            let isDragging = false;
+
+            function resizeCanvas() {
+                const rect = canvas.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                ctx.scale(dpr, dpr);
+                drawCoordinatePlane();
+            }
+
+            function toScreen(x, y, w, h) {
+                const step = w / (GRID_RANGE * 2);
+                return {
+                    x: (w / 2) + (x * step),
+                    y: (h / 2) - (y * step),
+                    step: step
+                };
+            }
+
+            function fromScreen(screenX, screenY, w, h) {
+                const step = w / (GRID_RANGE * 2);
+                const x = (screenX - (w / 2)) / step;
+                const y = ((h / 2) - screenY) / step;
+                return {
+                    x: Math.round(Math.max(-GRID_RANGE, Math.min(GRID_RANGE, x))),
+                    y: Math.round(Math.max(-GRID_RANGE, Math.min(GRID_RANGE, y)))
+                };
+            }
+
+            function drawCoordinatePlane() {
+                const rect = canvas.getBoundingClientRect();
+                const w = rect.width;
+                const h = rect.height;
+                ctx.clearRect(0, 0, w, h);
+
+                const cx = w / 2;
+                const cy = h / 2;
+                const step = w / (GRID_RANGE * 2);
+
+                // 1. Optional Soft Quadrant Background Colors
+                if (showQuadrantTint) {
+                    // Q1 (Top-Right)
+                    ctx.fillStyle = 'rgba(14, 165, 233, 0.07)'; // sky
+                    ctx.fillRect(cx, 0, cx, cy);
+
+                    // Q2 (Top-Left)
+                    ctx.fillStyle = 'rgba(245, 158, 11, 0.07)'; // amber
+                    ctx.fillRect(0, 0, cx, cy);
+
+                    // Q3 (Bottom-Left)
+                    ctx.fillStyle = 'rgba(244, 63, 94, 0.07)'; // rose
+                    ctx.fillRect(0, cy, cx, cy);
+
+                    // Q4 (Bottom-Right)
+                    ctx.fillStyle = 'rgba(16, 185, 129, 0.07)'; // emerald
+                    ctx.fillRect(cx, cy, cx, cy);
+                }
+
+                // 2. Quadrant Watermarks
+                ctx.font = 'bold 24px Prompt, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                ctx.fillStyle = 'rgba(14, 165, 233, 0.22)';
+                ctx.fillText('จตุภาคที่ 1 (Q1)', cx + (cx / 2), cy / 2);
+
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+                ctx.fillText('จตุภาคที่ 2 (Q2)', cx / 2, cy / 2);
+
+                ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+                ctx.fillText('จตุภาคที่ 3 (Q3)', cx / 2, cy + (cy / 2));
+
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+                ctx.fillText('จตุภาคที่ 4 (Q4)', cx + (cx / 2), cy + (cy / 2));
+
+                // 3. Sub-grid lines
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = '#1e293b'; // slate-800
+                for (let i = -GRID_RANGE; i <= GRID_RANGE; i++) {
+                    const gx = cx + i * step;
+                    const gy = cy + i * step;
+
+                    ctx.beginPath();
+                    ctx.moveTo(gx, 0);
+                    ctx.lineTo(gx, h);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(0, gy);
+                    ctx.lineTo(w, gy);
+                    ctx.stroke();
+                }
+
+                // 4. Main Axes (X & Y)
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#94a3b8'; // slate-400
+
+                // X-axis line & arrow
+                ctx.beginPath();
+                ctx.moveTo(0, cy);
+                ctx.lineTo(w, cy);
+                ctx.stroke();
+
+                // Y-axis line & arrow
+                ctx.beginPath();
+                ctx.moveTo(cx, 0);
+                ctx.lineTo(cx, h);
+                ctx.stroke();
+
+                // 5. Scale numbers
+                ctx.fillStyle = '#64748b';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+
+                for (let i = -GRID_RANGE; i <= GRID_RANGE; i++) {
+                    if (i === 0) continue;
+                    const p = toScreen(i, 0, w, h);
+                    ctx.fillText(i, p.x, cy + 4);
+                }
+
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                for (let i = -GRID_RANGE; i <= GRID_RANGE; i++) {
+                    if (i === 0) continue;
+                    const p = toScreen(0, i, w, h);
+                    ctx.fillText(i, cx - 6, p.y);
+                }
+
+                // Labels for Axes
+                ctx.fillStyle = '#38bdf8'; // sky-400
+                ctx.font = 'bold 13px Inter, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText('+X แกน X', w - 10, cy - 14);
+
+                ctx.fillStyle = '#818cf8'; // indigo-400
+                ctx.textAlign = 'left';
+                ctx.fillText('+Y แกน Y', cx + 10, 14);
+
+                // Origin (0,0)
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText('O(0,0)', cx - 8, cy + 12);
+
+                // 6. Draw Current Selected Point
+                const curX = parseInt(sliderX.value);
+                const curY = parseInt(sliderY.value);
+                const pt = toScreen(curX, curY, w, h);
+
+                // Projections to axes (dashed lines)
+                ctx.save();
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = '#38bdf8';
+                ctx.globalAlpha = 0.8;
+
+                // Projection to X
+                ctx.beginPath();
+                ctx.moveTo(pt.x, pt.y);
+                ctx.lineTo(pt.x, cy);
+                ctx.stroke();
+
+                // Projection to Y
+                ctx.beginPath();
+                ctx.moveTo(pt.x, pt.y);
+                ctx.lineTo(cx, pt.y);
+                ctx.stroke();
+                ctx.restore();
+
+                // Glowing outer ring for point
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 14, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+                ctx.fill();
+
+                // Solid Point
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 8, 0, Math.PI * 2);
+                ctx.fillStyle = '#0284c7';
+                ctx.fill();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+
+                // Point Label Tag
+                const tagText = `P(${curX}, ${curY})`;
+                ctx.font = 'bold 12px Inter, sans-serif';
+                const tagWidth = ctx.measureText(tagText).width;
+
+                let tx = pt.x + 12;
+                let ty = pt.y - 12;
+                if (curX > 3) tx = pt.x - tagWidth - 20;
+                if (curY > 4) ty = pt.y + 24;
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                ctx.fillRect(tx - 4, ty - 12, tagWidth + 10, 18);
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(tx - 4, ty - 12, tagWidth + 10, 18);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'left';
+                ctx.fillText(tagText, tx, ty + 1);
+            }
+
+            function updateState() {
+                const x = parseInt(sliderX.value);
+                const y = parseInt(sliderY.value);
+
+                valX.textContent = x;
+                valY.textContent = y;
+                liveCoordText.textContent = `(${x}, ${y})`;
+
+                // Determine position & quadrant
+                let quad = "";
+                let sign = "";
+                let explain = "";
+                let themeBorder = "border-sky-300";
+                let themeBg = "bg-sky-50/70";
+
+                if (x === 0 && y === 0) {
+                    quad = "จุดกำเนิด (Origin)";
+                    sign = "(0, 0)";
+                    explain = "จุดตัดระหว่างแกน X และ แกน Y พอดี จุดอ้างอิงเริ่มต้นของทั้งระนาบ";
+                    themeBorder = "border-purple-300";
+                    themeBg = "bg-purple-50/70";
+                } else if (y === 0) {
+                    quad = "อยู่บนแกน X";
+                    sign = `(${x > 0 ? '+' : '-'}, 0)`;
+                    explain = `เนื่องจาก y = 0 จุดนี้จึงวางอยู่บนเส้นแนวนอนของแกน X พอดี (ไม่อยู่ในจตุภาคใด)`;
+                    themeBorder = "border-slate-400";
+                    themeBg = "bg-slate-100";
+                } else if (x === 0) {
+                    quad = "อยู่บนแกน Y";
+                    sign = `(0, ${y > 0 ? '+' : '-'})`;
+                    explain = `เนื่องจาก x = 0 จุดนี้จึงวางอยู่บนเส้นแนวตั้งของแกน Y พอดี (ไม่อยู่ในจตุภาคใด)`;
+                    themeBorder = "border-slate-400";
+                    themeBg = "bg-slate-100";
+                } else if (x > 0 && y > 0) {
+                    quad = "จตุภาคที่ 1 (Quadrant I)";
+                    sign = "(+, +)";
+                    explain = "x เป็นบวก (ไปทางขวา) และ y เป็นบวก (ขึ้นด้านบน) บริเวณขวาบน";
+                    themeBorder = "border-sky-300";
+                    themeBg = "bg-sky-50/70";
+                } else if (x < 0 && y > 0) {
+                    quad = "จตุภาคที่ 2 (Quadrant II)";
+                    sign = "(-, +)";
+                    explain = "x เป็นลบ (ไปทางซ้าย) และ y เป็นบวก (ขึ้นด้านบน) บริเวณซ้ายบน";
+                    themeBorder = "border-amber-300";
+                    themeBg = "bg-amber-50/70";
+                } else if (x < 0 && y < 0) {
+                    quad = "จตุภาคที่ 3 (Quadrant III)";
+                    sign = "(-, -)";
+                    explain = "x เป็นลบ (ไปทางซ้าย) และ y เป็นลบ (ลงด้านล่าง) บริเวณซ้ายล่าง";
+                    themeBorder = "border-rose-300";
+                    themeBg = "bg-rose-50/70";
+                } else if (x > 0 && y < 0) {
+                    quad = "จตุภาคที่ 4 (Quadrant IV)";
+                    sign = "(+, -)";
+                    explain = "x เป็นบวก (ไปทางขวา) และ y เป็นลบ (ลงด้านล่าง) บริเวณขวาล่าง";
+                    themeBorder = "border-emerald-300";
+                    themeBg = "bg-emerald-50/70";
+                }
+
+                liveQuadrantText.textContent = quad;
+                signBadge.textContent = sign;
+                liveExplanation.textContent = explain;
+                statusCard.className = `p-5 rounded-2xl border-2 transition-all duration-300 ${themeBorder} ${themeBg}`;
+
+                drawCoordinatePlane();
+            }
+
+            // Slider Listeners
+            sliderX.addEventListener('input', updateState);
+            sliderY.addEventListener('input', updateState);
+
+            // Presets
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    sliderX.value = btn.getAttribute('data-x');
+                    sliderY.value = btn.getAttribute('data-y');
+                    updateState();
+                });
+            });
+
+            // Reset Simulator
+            btnResetSim.addEventListener('click', () => {
+                sliderX.value = 3;
+                sliderY.value = 4;
+                updateState();
+            });
+
+            // Toggle Quadrant Tint
+            btnToggleTint.addEventListener('click', () => {
+                showQuadrantTint = !showQuadrantTint;
+                drawCoordinatePlane();
+            });
+
+            // Interactive Drag/Click on Canvas
+            function handleCanvasPointer(e) {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const canvasX = clientX - rect.left;
+                const canvasY = clientY - rect.top;
+
+                const coords = fromScreen(canvasX, canvasY, rect.width, rect.height);
+                sliderX.value = coords.x;
+                sliderY.value = coords.y;
+                updateState();
+            }
+
+            canvas.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                handleCanvasPointer(e);
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (isDragging) handleCanvasPointer(e);
+            });
+            window.addEventListener('mouseup', () => { isDragging = false; });
+
+            // Touch events
+            canvas.addEventListener('touchstart', (e) => {
+                isDragging = true;
+                handleCanvasPointer(e);
+                e.preventDefault();
+            }, { passive: false });
+            window.addEventListener('touchmove', (e) => {
+                if (isDragging) {
+                    handleCanvasPointer(e);
+                    e.preventDefault();
+                }
+            }, { passive: false });
+            window.addEventListener('touchend', () => { isDragging = false; });
+
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+            updateState();
+
+
+            /* ========================================================
+               2. Inquiry Accordion Interaction
+               ======================================================== */
+            const inquiryBtns = document.querySelectorAll('.inquiry-btn');
+            inquiryBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetId = btn.getAttribute('data-target');
+                    const targetEl = document.getElementById(targetId);
+                    const icon = btn.querySelector('.fa-chevron-down');
+
+                    if (targetEl.classList.contains('hidden')) {
+                        targetEl.classList.remove('hidden');
+                        icon.style.transform = 'rotate(180deg)';
+                    } else {
+                        targetEl.classList.add('hidden');
+                        icon.style.transform = 'rotate(0deg)';
+                    }
+                });
+            });
+
+
+            /* ========================================================
+               3. Student Quiz Evaluation & Feedback
+               ======================================================== */
+            const quizKey = {
+                q1: { correct: 'B', text: 'จุดตัดของแกน X และแกน Y คือจุดกำเนิด Origin พิกัด (0, 0)' },
+                q2: { correct: 'B', text: 'จุด (-5, 7) มี x เป็นลบ และ y เป็นบวก จึงอยู่ในจตุภาคที่ 2 (บนซ้าย)' },
+                q3: { correct: 'A', text: 'จุด (4, -6) มี x เป็นบวก (ขวา) และ y เป็นลบ (ใต้แกน X) อยู่ในจตุภาคที่ 4' },
+                q4: { correct: 'C', text: 'อยู่บนแกน X แปลว่า y = 0 และไปทางซ้าย 3 หน่วย แปลว่า x = -3 พิกัดคือ (-3, 0)' },
+                q5: { correct: 'A', text: 'จุดใน Q1 มีพิกัด (+, +) เมื่อเปลี่ยนเป็น (-x, y) จะได้เครื่องหมาย (-, +) ซึ่งอยู่ในจตุภาคที่ 2' }
+            };
+
+            const btnCheckQuiz = document.getElementById('btnCheckQuiz');
+            const btnResetQuiz = document.getElementById('btnResetQuiz');
+            const quizScoreText = document.getElementById('quizScoreText');
+
+            btnCheckQuiz.addEventListener('click', () => {
+                let score = 0;
+
+                for (let q in quizKey) {
+                    const selected = document.querySelector(`input[name="${q}"]:checked`);
+                    const fb = document.getElementById(`feedback-${q}`);
+                    const st = document.getElementById(`status-${q}`);
+                    const card = document.getElementById(`${q}-box`);
+
+                    fb.className = "mt-3 text-xs sm:text-sm rounded-lg p-3";
+
+                    if (!selected) {
+                        fb.classList.remove('hidden');
+                        fb.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200');
+                        fb.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> กรุณาตอบข้อนี้ก่อนตรวจ';
+                        st.innerHTML = '<span class="text-amber-600 font-normal">ยังไม่ได้ตอบ</span>';
+                        continue;
+                    }
+
+                    if (selected.value === quizKey[q].correct) {
+                        score++;
+                        fb.classList.remove('hidden');
+                        fb.classList.add('bg-emerald-50', 'text-emerald-900', 'border', 'border-emerald-200');
+                        fb.innerHTML = `<strong><i class="fa-solid fa-check text-emerald-600 mr-1"></i> ถูกต้อง!</strong> ${quizKey[q].text}`;
+                        st.innerHTML = '<span class="text-emerald-600 font-bold"><i class="fa-solid fa-circle-check"></i> ถูก</span>';
+                        card.classList.add('border-emerald-200');
+                    } else {
+                        fb.classList.remove('hidden');
+                        fb.classList.add('bg-rose-50', 'text-rose-900', 'border', 'border-rose-200');
+                        fb.innerHTML = `<strong><i class="fa-solid fa-xmark text-rose-600 mr-1"></i> ยังไม่ถูกต้อง:</strong> ${quizKey[q].text}`;
+                        st.innerHTML = '<span class="text-rose-600 font-bold"><i class="fa-solid fa-circle-xmark"></i> ผิด</span>';
+                        card.classList.add('border-rose-200');
+                    }
+                }
+
+                quizScoreText.textContent = `${score} / 5`;
+                if (score === 5) {
+                    quizScoreText.className = "font-mono text-lg font-bold text-emerald-600 animate-bounce";
+                } else {
+                    quizScoreText.className = "font-mono text-lg font-bold text-sky-600";
+                }
+            });
+
+            btnResetQuiz.addEventListener('click', () => {
+                document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+                for (let q in quizKey) {
+                    const fb = document.getElementById(`feedback-${q}`);
+                    const st = document.getElementById(`status-${q}`);
+                    const card = document.getElementById(`${q}-box`);
+
+                    fb.classList.add('hidden');
+                    fb.innerHTML = '';
+                    st.innerHTML = '';
+                    card.classList.remove('border-emerald-200', 'border-rose-200');
+                }
+                quizScoreText.textContent = '0 / 5';
+                quizScoreText.className = "font-mono text-lg font-bold text-sky-600";
+            });
+
+        });
+    </script>
+</body>
+</html>

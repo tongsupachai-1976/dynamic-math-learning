@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แผนที่ 6: การคูณและการหารเศษส่วน</title>
+
+  <!-- Google Fonts: Prompt & Sarabun สำหรับภาษาไทยที่อ่านง่ายและคมชัด -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- KaTeX CSS & JS สำหรับการแสดงผลทางคณิตศาสตร์ที่แม่นยำ 100% -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false}
+      ],
+      throwOnError: false
+    });"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc; /* slate-50 */
+      color: #1e293b; /* slate-800 */
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Prompt', sans-serif;
+    }
+
+    /* ปรับแต่งขนาด KaTeX ให้กลมกลืนกับฟอนต์ไทย */
+    .katex {
+      font-size: 1.12em;
+    }
+    .katex-display {
+      margin: 0.5rem 0;
+    }
+
+    /* แอนิเมชัน 3D สำหรับเครื่องพลิกส่วนกลับ 180 องศา */
+    .flip-stage {
+      perspective: 1000px;
+    }
+    .flip-card-inner {
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.is-flipped {
+      transform: rotateX(180deg);
+    }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-face-back {
+      transform: rotateX(180deg);
+    }
+
+    /* เอฟเฟกต์ตัวเลขหมุนพลิก 180 องศา */
+    .num-spin {
+      display: inline-block;
+      transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .num-spin.flipped {
+      transform: rotate(360deg);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 text-white shadow-md">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-indigo-100 text-xs sm:text-sm font-medium mb-2">
+            <span>🧭 บทเรียนคณิตศาสตร์เชิงโต้ตอบ</span>
+            <span>•</span>
+            <span>ระบบจำนวนตรรกยะ</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight">
+            แผนที่ 6: การคูณและการหารเศษส่วน
+          </h1>
+          <p class="text-indigo-100 mt-1.5 text-sm sm:text-base max-w-2xl">
+            เรียนรู้หลักการคูณและหารเศษส่วนทั้งบวกและลบ ผ่านโมเดลภาพตัดแบ่งพื้นที่และเครื่องพลิกส่วนกลับแบบเห็นภาพชัดเจน
+          </p>
+        </div>
+
+        <!-- Quick Navigation Pills -->
+        <nav class="flex flex-wrap gap-2 text-xs sm:text-sm font-display">
+          <a href="#section-1" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition">1. จุดประสงค์</a>
+          <a href="#section-2" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition">2. สรุปเนื้อหา</a>
+          <a href="#section-3" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-900 font-semibold hover:bg-amber-300 transition shadow-sm">3. โมเดลทดลอง</a>
+          <a href="#section-4" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition">4. คำถามหลังทดลอง</a>
+          <a href="#section-5" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition">5. คำถามสรุป</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 divide-y divide-slate-200/70">
+
+    <!-- ==================== ส่วนที่ 1: จุดประสงค์การเรียนรู้ ==================== -->
+    <section id="section-1">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-7">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 font-display font-bold flex items-center justify-center text-lg">1</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">จุดประสงค์การเรียนรู้</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 font-bold mt-0.5">✓</div>
+              <p class="text-slate-700 leading-relaxed">
+                <strong>หาผลคูณและผลหาร</strong> ของเศษส่วนและจำนวนคละได้
+              </p>
+            </div>
+
+            <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 font-bold mt-0.5">✓</div>
+              <p class="text-slate-700 leading-relaxed">
+                <strong>ใช้การตัดทอนเศษส่วนก่อนการคูณ</strong> เพื่อลดความซับซ้อนของการคำนวณได้
+              </p>
+            </div>
+
+            <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 font-bold mt-0.5">✓</div>
+              <p class="text-slate-700 leading-relaxed">
+                <strong>อธิบายหลักการเปลี่ยนหารเป็นคูณ</strong> ด้วยส่วนกลับของตัวหารได้
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ส่วนที่ 2: สรุปเนื้อหา ==================== -->
+    <section id="section-2">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 font-display font-bold flex items-center justify-center text-lg">2</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-800">สรุปเนื้อหาสำคัญ</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- การ์ดที่ 1: การคูณ -->
+          <div class="bg-white rounded-2xl shadow-sm border border-indigo-100 p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-display font-semibold text-sm mb-3">
+                <span>✖️ การคูณเศษส่วน</span>
+              </div>
+              <p class="text-slate-700 leading-relaxed mb-4">
+                นำ <strong>ตัวเศษคูณตัวเศษ</strong> และ <strong>ตัวส่วนคูณตัวส่วน</strong> สามารถตัดทอนตัวเศษกับตัวส่วนคู่ใดก็ได้ก่อนคูณ หากเป็นจำนวนคละ<strong>ต้องแปลงเป็นเศษเกินก่อนเสมอ</strong>
+              </p>
+            </div>
+            <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3.5 text-center text-indigo-950">
+              $$\frac{a}{b} \times \frac{c}{d} = \frac{a \times c}{b \times d}$$
+              <span class="text-xs text-indigo-600 block mt-1">(เมื่อ $b \neq 0$ และ $d \neq 0$)</span>
+            </div>
+          </div>
+
+          <!-- การ์ดที่ 2: การหาร -->
+          <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-display font-semibold text-sm mb-3">
+                <span>➗ การหารเศษส่วน</span>
+              </div>
+              <p class="text-slate-700 leading-relaxed mb-4">
+                เปลี่ยนเครื่องหมายหาร ($\div$) เป็นคูณ ($\times$) แล้ว<strong>กลับตัวเศษเป็นตัวส่วนของตัวหาร</strong> (ส่วนกลับของตัวหาร)
+              </p>
+            </div>
+            <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-3.5 text-center text-emerald-950">
+              $$\frac{a}{b} \div \frac{c}{d} = \frac{a}{b} \times \frac{d}{c}$$
+              <span class="text-xs text-emerald-700 block mt-1">(เมื่อ $b, c, d \neq 0$)</span>
+            </div>
+          </div>
+
+          <!-- การ์ดที่ 3: กฎเครื่องหมาย -->
+          <div class="bg-white rounded-2xl shadow-sm border border-amber-200/80 p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-50 text-amber-800 font-display font-semibold text-sm mb-3">
+                <span>➕➖ หลักการเครื่องหมาย</span>
+              </div>
+              <p class="text-slate-700 leading-relaxed mb-4">
+                ใช้กฎเดียวกับการคูณและการหารจำนวนเต็ม: <strong>เหมือนกันได้บวก ($+$) ต่างกันได้ลบ ($-$)</strong> และเมื่อหาส่วนกลับ เครื่องหมายของจำนวนนั้นยังคงเดิม
+              </p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-center text-sm">
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-emerald-900">
+                <div class="font-bold text-base">เหมือนกัน $\rightarrow$ $+$</div>
+                <div class="text-xs text-emerald-700 mt-0.5">$(+) \times (+)$ หรือ $(-) \times (-)$</div>
+              </div>
+              <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-rose-900">
+                <div class="font-bold text-base">ต่างกัน $\rightarrow$ $-$</div>
+                <div class="text-xs text-rose-700 mt-0.5">$(+) \times (-)$ หรือ $(-) \times (+)$</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ส่วนที่ 3: โมเดลอินเทอร์แรกทีฟ ==================== -->
+    <section id="section-3" class="bg-slate-100/70">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+          <div>
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-amber-400 text-slate-900 font-display font-bold flex items-center justify-center text-lg shadow-sm">3</span>
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 font-display">Interactive Model</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800">
+                  Fraction-of-a-Fraction Slicer &amp; Reciprocal Flipper
+                </h2>
+              </div>
+            </div>
+            <p class="text-slate-600 text-sm sm:text-base mt-1.5">
+              เครื่องตัดแบ่งเศษส่วนซ้อนและเครื่องพลิกส่วนกลับ — ทดลองปรับค่าเพื่อสังเกตความสัมพันธ์เชิงพื้นที่และหลักการพลิกส่วนกลับ
+            </p>
+          </div>
+
+          <!-- ปุ่มสลับโหมดโมเดล -->
+          <div class="inline-flex p-1.5 bg-white rounded-xl border border-slate-200 shadow-sm self-start md:self-auto">
+            <button id="tab-mult" onclick="switchModelTab('mult')"
+              class="px-4 py-2 rounded-lg text-sm font-display font-semibold transition bg-indigo-600 text-white shadow-sm">
+              1) เครื่องตัดแบ่งพื้นที่ (การคูณ)
+            </button>
+            <button id="tab-div" onclick="switchModelTab('div')"
+              class="px-4 py-2 rounded-lg text-sm font-display font-semibold transition text-slate-600 hover:text-slate-900">
+              2) เครื่องพลิกส่วนกลับ (การหาร)
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== โหมด 1: การคูณ (Fraction-of-a-Fraction Slicer) ==================== -->
+        <div id="panel-mult" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
+          <!-- Presets ตัวอย่างในบทเรียน -->
+          <div class="flex flex-wrap items-center gap-2 pb-5 mb-6 border-b border-slate-100">
+            <span class="text-sm font-semibold text-slate-600 mr-1">ตัวอย่างด่วน:</span>
+            <button onclick="setMultPreset(2, 3, 3, 4)" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-medium border border-indigo-200 transition">
+              โจทย์ $\frac{2}{3} \times \frac{3}{4}$ (ข้อ 1)
+            </button>
+            <button onclick="setMultPreset(4, 9, 3, 8)" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-medium border border-indigo-200 transition">
+              โจทย์ $\frac{4}{9} \times \frac{3}{8}$ (ข้อ 2)
+            </button>
+            <button onclick="setMultPreset(1, 2, 1, 3)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+              $\frac{1}{2} \times \frac{1}{3}$
+            </button>
+            <button onclick="setMultPreset(3, 5, 2, 3)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+              $\frac{3}{5} \times \frac{2}{3}$
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- ส่วนควบคุมค่าตัวตั้งและตัวคูณ (5 คอลัมน์) -->
+            <div class="lg:col-span-5 space-y-5">
+              <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100">
+                <h3 class="font-display font-semibold text-indigo-950 mb-3 flex items-center justify-between">
+                  <span>กำหนดค่าเศษส่วน</span>
+                  <span class="text-xs font-normal text-indigo-600">รองรับตัวส่วนสูงสุด 10</span>
+                </h3>
+
+                <div class="flex items-center justify-center gap-4 py-2">
+                  <!-- ตัวคูณ (ซ้าย: แบ่งแนวตั้งซ้อนทับ หรือ โจทย์ a/b ของ c/d) -->
+                  <div class="flex flex-col items-center bg-white p-3 rounded-xl border border-amber-300 shadow-sm">
+                    <span class="text-xs font-semibold text-amber-700 mb-1">ตัวแรก (แนวตั้ง)</span>
+                    <input id="m-num1" type="number" min="1" max="10" value="2" onchange="updateMultModel()"
+                      class="w-16 text-center font-bold text-lg text-amber-700 border border-slate-300 rounded-lg py-1 focus:ring-2 focus:ring-amber-400 outline-none" />
+                    <div class="w-14 h-0.5 bg-slate-800 my-1.5"></div>
+                    <input id="m-den1" type="number" min="1" max="10" value="3" onchange="updateMultModel()"
+                      class="w-16 text-center font-bold text-lg text-amber-700 border border-slate-300 rounded-lg py-1 focus:ring-2 focus:ring-amber-400 outline-none" />
+                  </div>
+
+                  <div class="text-2xl font-bold text-slate-500">×</div>
+
+                  <!-- ตัวตั้ง (ขวา: แบ่งแนวนอน) -->
+                  <div class="flex flex-col items-center bg-white p-3 rounded-xl border border-blue-300 shadow-sm">
+                    <span class="text-xs font-semibold text-blue-700 mb-1">ตัวที่สอง (แนวนอน)</span>
+                    <input id="m-num2" type="number" min="1" max="10" value="3" onchange="updateMultModel()"
+                      class="w-16 text-center font-bold text-lg text-blue-700 border border-slate-300 rounded-lg py-1 focus:ring-2 focus:ring-blue-400 outline-none" />
+                    <div class="w-14 h-0.5 bg-slate-800 my-1.5"></div>
+                    <input id="m-den2" type="number" min="1" max="10" value="4" onchange="updateMultModel()"
+                      class="w-16 text-center font-bold text-lg text-blue-700 border border-slate-300 rounded-lg py-1 focus:ring-2 focus:ring-blue-400 outline-none" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- กล่องแสดงขั้นตอนการคำนวณและการตัดทอน -->
+              <div id="mult-steps-box" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <!-- เติมด้วย JS -->
+              </div>
+            </div>
+
+            <!-- ส่วนแสดงภาพสี่เหลี่ยมผืนผ้าตัดแบ่งพื้นที่ (7 คอลัมน์) -->
+            <div class="lg:col-span-7 flex flex-col items-center">
+              <div class="w-full bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span id="mult-visual-title" class="font-display font-semibold text-slate-800 text-sm sm:text-base">
+                    ภาพแสดงพื้นที่ $\frac{2}{3}$ ของ $\frac{3}{4}$
+                  </span>
+                  <div class="flex flex-wrap items-center gap-3 text-xs">
+                    <span class="inline-flex items-center gap-1.5">
+                      <span class="w-3.5 h-3.5 rounded bg-blue-300/70 border border-blue-500 inline-block"></span> แนวนอน
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                      <span class="w-3.5 h-3.5 rounded bg-amber-300/70 border border-amber-500 inline-block"></span> แนวตั้ง
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 font-bold text-emerald-800">
+                      <span class="w-3.5 h-3.5 rounded bg-emerald-500 border border-emerald-700 inline-block"></span> ซ้อนทับ (คำตอบ)
+                    </span>
+                  </div>
+                </div>
+
+                <!-- กริดสี่เหลี่ยมแสดงการตัดแบ่ง -->
+                <div class="max-w-md mx-auto my-3">
+                  <div id="mult-grid-container" class="w-full aspect-[4/3] bg-white border-2 border-slate-700 rounded-lg overflow-hidden grid shadow-inner">
+                    <!-- สร้างช่องอัตโนมัติด้วย JS -->
+                  </div>
+                </div>
+
+                <!-- สรุปจำนวนช่องใต้ภาพ -->
+                <div id="mult-grid-summary" class="mt-4 text-center text-sm sm:text-base text-slate-700 bg-white p-3 rounded-xl border border-slate-200">
+                  <!-- เติมด้วย JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== โหมด 2: การหาร (Reciprocal Flipper) ==================== -->
+        <div id="panel-div" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
+          <!-- Presets ตัวอย่างในบทเรียน -->
+          <div class="flex flex-wrap items-center gap-2 pb-5 mb-6 border-b border-slate-100">
+            <span class="text-sm font-semibold text-slate-600 mr-1">ตัวอย่างด่วน:</span>
+            <button onclick="setDivPreset(1, -5, 7, 1, 1, 1, 'flipOnly')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-sm font-medium border border-emerald-200 transition">
+              พลิกตัวหาร $-\frac{5}{7}$ (ข้อ 3)
+            </button>
+            <button onclick="setDivPreset(1, 2, 1, 1, 1, 4, 'full')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-sm font-medium border border-emerald-200 transition">
+              โจทย์ $2 \div \frac{1}{4}$ (ข้อ 4)
+            </button>
+            <button onclick="setDivPreset(-1, 3, 4, 1, 1, 2, 'full')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+              $-\frac{3}{4} \div \frac{1}{2}$
+            </button>
+            <button onclick="setDivPreset(1, 3, 2, -1, 3, 4, 'full')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+              $\frac{3}{2} \div \left(-\frac{3}{4}\right)$
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- ส่วนควบคุมตัวตั้งและตัวหาร (5 คอลัมน์) -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-100 space-y-4">
+                <h3 class="font-display font-semibold text-emerald-950">กำหนดค่าตัวตั้งและตัวหาร</h3>
+
+                <!-- ตัวตั้ง -->
+                <div class="bg-white p-3 rounded-xl border border-slate-200">
+                  <div class="text-xs font-bold text-slate-500 uppercase mb-2">ตัวตั้ง (Dividend)</div>
+                  <div class="flex items-center gap-2">
+                    <select id="d-sign1" onchange="resetFlipAndUpdate()" class="px-2 py-1.5 rounded-lg border border-slate-300 font-bold text-slate-700 bg-slate-50">
+                      <option value="1">+</option>
+                      <option value="-1">−</option>
+                    </select>
+                    <div class="flex items-center gap-2">
+                      <input id="d-num1" type="number" min="1" max="20" value="2" onchange="resetFlipAndUpdate()"
+                        class="w-16 text-center font-bold border border-slate-300 rounded-lg py-1" placeholder="เศษ" />
+                      <span class="text-slate-400 font-bold">/</span>
+                      <input id="d-den1" type="number" min="1" max="20" value="1" onchange="resetFlipAndUpdate()"
+                        class="w-16 text-center font-bold border border-slate-300 rounded-lg py-1" placeholder="ส่วน" />
+                    </div>
+                    <span class="text-xs text-slate-400 ml-1">(ส่วน=1 คือจำนวนเต็ม)</span>
+                  </div>
+                </div>
+
+                <!-- ตัวหาร -->
+                <div class="bg-white p-3 rounded-xl border border-amber-200">
+                  <div class="text-xs font-bold text-amber-700 uppercase mb-2">ตัวหาร (Divisor - ตัวที่จะถูกพลิก)</div>
+                  <div class="flex items-center gap-2">
+                    <select id="d-sign2" onchange="resetFlipAndUpdate()" class="px-2 py-1.5 rounded-lg border border-slate-300 font-bold text-slate-700 bg-slate-50">
+                      <option value="1">+</option>
+                      <option value="-1">−</option>
+                    </select>
+                    <div class="flex items-center gap-2">
+                      <input id="d-num2" type="number" min="1" max="20" value="1" onchange="resetFlipAndUpdate()"
+                        class="w-16 text-center font-bold border border-slate-300 rounded-lg py-1" placeholder="เศษ" />
+                      <span class="text-slate-400 font-bold">/</span>
+                      <input id="d-den2" type="number" min="1" max="20" value="4" onchange="resetFlipAndUpdate()"
+                        class="w-16 text-center font-bold border border-slate-300 rounded-lg py-1" placeholder="ส่วน" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- ปุ่มกดเล่นแอนิเมชันพลิกส่วนกลับ -->
+                <button id="btn-flip" onclick="toggleReciprocalFlip()"
+                  class="w-full py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-500 active:scale-[0.99] text-slate-950 font-display font-bold shadow-sm transition flex items-center justify-center gap-2">
+                  <span>🔄 กดเพื่อพลิกส่วนกลับตัวหาร 180°</span>
+                </button>
+              </div>
+
+              <!-- กล่องอธิบายผลลัพธ์การหาร -->
+              <div id="div-steps-box" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-sm sm:text-base">
+                <!-- เติมด้วย JS -->
+              </div>
+            </div>
+
+            <!-- ส่วนแสดงแอนิเมชัน 180 องศา และแถบ Visual Bar Model (7 คอลัมน์) -->
+            <div class="lg:col-span-7 space-y-5">
+              <!-- เวทีแอนิเมชันพลิกส่วนกลับ -->
+              <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-inner">
+                <div class="flex items-center justify-between text-xs text-slate-400 mb-4">
+                  <span>เวทีจำลองการเปลี่ยนหารเป็นคูณด้วยส่วนกลับ</span>
+                  <span id="flip-status-badge" class="px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300 font-semibold">
+                    สถานะ: ก่อนพลิกส่วนกลับ
+                  </span>
+                </div>
+
+                <div class="flex items-center justify-center gap-4 sm:gap-7 py-4 text-2xl sm:text-3xl font-bold">
+                  <!-- ตัวตั้ง -->
+                  <div id="stage-dividend" class="flex items-center gap-1.5 bg-slate-800/90 px-4 py-3 rounded-xl border border-slate-700">
+                    <!-- เติมด้วย JS -->
+                  </div>
+
+                  <!-- เครื่องหมาย ÷ / × -->
+                  <div id="stage-operator" class="w-12 h-12 rounded-full bg-indigo-600 flex items-center justify-center text-2xl sm:text-3xl shadow-md transition-transform duration-500">
+                    ÷
+                  </div>
+
+                  <!-- ตัวหารพร้อมกรอบพลิก 180 องศา -->
+                  <div class="flex items-center gap-1.5 bg-slate-800/90 px-4 py-3 rounded-xl border-2 border-amber-400/80 relative">
+                    <span id="stage-divisor-sign" class="text-rose-400 font-bold text-2xl sm:text-3xl"></span>
+                    <div class="flip-stage">
+                      <div id="flip-card" class="flip-card-inner w-16 h-20 relative flex items-center justify-center">
+                        <!-- ด้านหน้า (ก่อนพลิก) -->
+                        <div class="flip-face absolute inset-0 flex flex-col items-center justify-center">
+                          <span id="stage-div-num" class="text-amber-300 leading-none">1</span>
+                          <span class="w-12 h-0.5 bg-white my-1.5"></span>
+                          <span id="stage-div-den" class="text-sky-300 leading-none">4</span>
+                        </div>
+                        <!-- ด้านหลัง (หลังพลิก 180 องศา) -->
+                        <div class="flip-face flip-face-back absolute inset-0 flex flex-col items-center justify-center">
+                          <span id="stage-div-den-flipped" class="text-sky-300 leading-none">4</span>
+                          <span class="w-12 h-0.5 bg-white my-1.5"></span>
+                          <span id="stage-div-num-flipped" class="text-amber-300 leading-none">1</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <p id="flip-caption" class="text-center text-xs sm:text-sm text-slate-300 mt-2">
+                  สังเกต: เมื่อพลิกส่วนกลับ 180° ตัวเศษและตัวส่วนสลับที่กัน แต่เครื่องหมายยังคงเดิม
+                </p>
+              </div>
+
+              <!-- Visual Bar Model: แสดงจำนวนครั้งที่ตัวหารบรรจุลงในตัวตั้ง -->
+              <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5">
+                <h4 class="font-display font-semibold text-slate-800 text-sm sm:text-base mb-1">
+                  แผนภาพแท่งแสดงจำนวนครั้งที่ตัวหารบรรจุลงในตัวตั้ง
+                </h4>
+                <p id="bar-model-desc" class="text-xs sm:text-sm text-slate-600 mb-3">
+                  <!-- เติมด้วย JS -->
+                </p>
+                <div id="bar-model-container" class="space-y-2.5">
+                  <!-- เติมด้วย JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ส่วนที่ 4: คำถามหลังการทดลอง (5 ข้อ) ==================== -->
+    <section id="section-4">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 font-display font-bold flex items-center justify-center text-lg">4</span>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามหลังการทดลอง (5 ข้อ)</h2>
+              <p class="text-slate-600 text-sm">ทดลองใช้โมเดลด้านบนแล้วตอบคำถามเพื่อตรวจสอบความเข้าใจ</p>
+            </div>
+          </div>
+          <button onclick="revealAllExpAnswers()" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-display font-semibold border border-indigo-200 transition">
+            แสดงเฉลยทุกข้อ
+          </button>
+        </div>
+
+        <div id="exp-questions-list" class="space-y-4">
+          <!-- สร้างรายการคำถาม 5 ข้อด้วย JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ส่วนที่ 5: คำถามสรุป (5 ข้อ) ==================== -->
+    <section id="section-5" class="bg-slate-100/60">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-display font-bold flex items-center justify-center text-lg">5</span>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามสรุปวัดความเข้าใจ (5 ข้อ)</h2>
+              <p class="text-slate-600 text-sm">เลือกคำตอบที่ถูกต้องแล้วกดตรวจคำตอบเพื่อดูวิธีทำทีละขั้นตอน</p>
+            </div>
+          </div>
+          <div id="quiz-score-badge" class="px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-sm text-sm font-display font-semibold text-slate-700">
+            คะแนนสะสม: <span id="quiz-score" class="text-emerald-600 font-bold">0</span> / 5 ข้อ
+          </div>
+        </div>
+
+        <div id="summary-quiz-list" class="space-y-5">
+          <!-- สร้างแบบทดสอบ 5 ข้อด้วย JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-slate-900 text-slate-400 text-sm">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <span class="text-white font-display font-semibold">แผนที่ 6: การคูณและการหารเศษส่วน</span>
+        <span class="mx-2 hidden sm:inline">•</span>
+        <span class="block sm:inline text-xs sm:text-sm">สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ</span>
+      </div>
+      <div class="text-xs text-slate-500">
+        สัญลักษณ์คณิตศาสตร์แสดงผลด้วย KaTeX เพื่อความถูกต้องแม่นยำ 100%
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // ฟังก์ชันช่วยแปลงข้อความที่มี LaTeX ให้ KaTeX เรนเดอร์ใหม่ทุกครั้งที่อัปเดต DOM
+    function renderMath(el = document.body) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // หา ห.ร.ม. (GCD) สำหรับการตัดทอนเศษส่วน
+    function gcd(a, b) {
+      a = Math.abs(a);
+      b = Math.abs(b);
+      while (b !== 0) {
+        let t = b;
+        b = a % b;
+        a = t;
+      }
+      return a || 1;
+    }
+
+    // สลับแท็บโมเดลระหว่าง การคูณ และ การหาร
+    function switchModelTab(mode) {
+      const tabMult = document.getElementById('tab-mult');
+      const tabDiv = document.getElementById('tab-div');
+      const panelMult = document.getElementById('panel-mult');
+      const panelDiv = document.getElementById('panel-div');
+
+      if (mode === 'mult') {
+        tabMult.className = 'px-4 py-2 rounded-lg text-sm font-display font-semibold transition bg-indigo-600 text-white shadow-sm';
+        tabDiv.className = 'px-4 py-2 rounded-lg text-sm font-display font-semibold transition text-slate-600 hover:text-slate-900';
+        panelMult.classList.remove('hidden');
+        panelDiv.classList.add('hidden');
+        updateMultModel();
+      } else {
+        tabDiv.className = 'px-4 py-2 rounded-lg text-sm font-display font-semibold transition bg-emerald-600 text-white shadow-sm';
+        tabMult.className = 'px-4 py-2 rounded-lg text-sm font-display font-semibold transition text-slate-600 hover:text-slate-900';
+        panelDiv.classList.remove('hidden');
+        panelMult.classList.add('hidden');
+        updateDivModel();
+      }
+    }
+
+    // ==================== 1. LOGIC โหมดการคูณ ====================
+    function setMultPreset(n1, d1, n2, d2) {
+      document.getElementById('m-num1').value = n1;
+      document.getElementById('m-den1').value = d1;
+      document.getElementById('m-num2').value = n2;
+      document.getElementById('m-den2').value = d2;
+      updateMultModel();
+    }
+
+    function updateMultModel() {
+      let n1 = Math.max(1, Math.min(10, parseInt(document.getElementById('m-num1').value) || 1));
+      let d1 = Math.max(1, Math.min(10, parseInt(document.getElementById('m-den1').value) || 1));
+      let n2 = Math.max(1, Math.min(10, parseInt(document.getElementById('m-num2').value) || 1));
+      let d2 = Math.max(1, Math.min(10, parseInt(document.getElementById('m-den2').value) || 1));
+
+      if (n1 > d1) n1 = d1; // จำกัดให้เป็นเศษส่วนแท้เพื่อความชัดเจนของภาพพื้นที่ 1 หน่วย
+      if (n2 > d2) n2 = d2;
+
+      document.getElementById('m-num1').value = n1;
+      document.getElementById('m-den1').value = d1;
+      document.getElementById('m-num2').value = n2;
+      document.getElementById('m-den2').value = d2;
+
+      // อัปเดตหัวข้อภาพ
+      const titleEl = document.getElementById('mult-visual-title');
+      titleEl.innerHTML = `ภาพแสดงพื้นที่ $\\frac{${n1}}{${d1}}$ ของ $\\frac{${n2}}{${d2}}$`;
+
+      // สร้างตาราง Grid: แบ่งแนวนอนเป็น d2 แถว (ตัวที่สอง), แบ่งแนวตั้งเป็น d1 คอลัมน์ (ตัวแรก)
+      const grid = document.getElementById('mult-grid-container');
+      grid.style.gridTemplateColumns = `repeat(${d1}, minmax(0, 1fr))`;
+      grid.style.gridTemplateRows = `repeat(${d2}, minmax(0, 1fr))`;
+
+      let cellsHTML = '';
+      // แนวนอนระบาย n2 แถวจากล่างขึ้นบน (เพื่อให้ดูเป็นธรรมชาติ)
+      for (let r = 0; r < d2; r++) {
+        const isRowShaded = (d2 - 1 - r) < n2;
+        for (let c = 0; c < d1; c++) {
+          const isColShaded = c < n1;
+          let bgClass = 'bg-white';
+          let label = '';
+
+          if (isRowShaded && isColShaded) {
+            bgClass = 'bg-emerald-500/85 text-white font-bold';
+            label = '✓';
+          } else if (isRowShaded) {
+            bgClass = 'bg-blue-200/80';
+          } else if (isColShaded) {
+            bgClass = 'bg-amber-200/80';
+          }
+
+          cellsHTML += `<div class="border border-slate-300/90 flex items-center justify-center text-xs sm:text-sm transition-colors ${bgClass}">${label}</div>`;
+        }
+      }
+      grid.innerHTML = cellsHTML;
+
+      const overlapCount = n1 * n2;
+      const totalCells = d1 * d2;
+      const commonDiv = gcd(overlapCount, totalCells);
+      const simpNum = overlapCount / commonDiv;
+      const simpDen = totalCells / commonDiv;
+
+      // สรุปใต้ภาพ
+      const summaryEl = document.getElementById('mult-grid-summary');
+      summaryEl.innerHTML = `
+        พื้นที่สีเขียวที่ซ้อนทับกันมีทั้งหมด <strong class="text-emerald-700 text-lg">${overlapCount}</strong> ช่อง
+        จากทั้งหมด <strong class="text-slate-900 text-lg">${totalCells}</strong> ช่อง
+        คิดเป็น $\\frac{${overlapCount}}{${totalCells}}$
+        ${commonDiv > 1 ? `หรือทอนเป็นอย่างต่ำได้ <strong class="text-indigo-700">$\\frac{${simpNum}}{${simpDen}}$</strong>` : ''}
+      `;
+
+      // ขั้นตอนการตัดทอนและคำนวณ
+      const g1 = gcd(n1, d2); // ตัดทอนไขว้คู่ที่ 1
+      const g2 = gcd(n2, d1); // ตัดทอนไขว้คู่ที่ 2
+      let cancelNote = '';
+      if (g1 > 1 || g2 > 1) {
+        let pairs = [];
+        if (g1 > 1) pairs.push(`ตัดทอน $${n1}$ กับ $${d2}$ ด้วย $${g1}$ (เหลือ $${n1 / g1}$ กับ $${d2 / g1}$)`);
+        if (g2 > 1) pairs.push(`ตัดทอน $${n2}$ กับ $${d1}$ ด้วย $${g2}$ (เหลือ $${n2 / g2}$ กับ $${d1 / g2}$)`);
+        cancelNote = `
+          <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm">
+            <strong>💡 เคล็ดลับการตัดทอนก่อนคูณ:</strong> ${pairs.join(' และ ')}
+          </div>
+        `;
+      } else {
+        cancelNote = `
+          <div class="p-2.5 rounded-lg bg-slate-100 text-slate-600 text-xs sm:text-sm">
+            คู่นี้ไม่มีตัวประกอบร่วมที่ตัดทอนไขว้ได้ จึงนำตัวเศษคูณตัวเศษ และตัวส่วนคูณตัวส่วนโดยตรง
+          </div>
+        `;
+      }
+
+      const stepsBox = document.getElementById('mult-steps-box');
+      stepsBox.innerHTML = `
+        <div class="font-display font-semibold text-slate-800 text-sm">ขั้นตอนการคำนวณ</div>
+        ${cancelNote}
+        <div class="bg-white p-3 rounded-xl border border-slate-200 text-center overflow-x-auto">
+          $$\\frac{${n1}}{${d1}} \\times \\frac{${n2}}{${d2}} = \\frac{${n1} \\times ${n2}}{${d1} \\times ${d2}} = \\frac{${overlapCount}}{${totalCells}}${commonDiv > 1 ? ` = \\frac{${simpNum}}{${simpDen}}` : ''}$$
+        </div>
+      `;
+
+      renderMath(document.getElementById('panel-mult'));
+    }
+
+    // ==================== 2. LOGIC โหมดการหาร (Reciprocal Flipper) ====================
+    let isFlipped = false;
+
+    function setDivPreset(s1, n1, d1, s2, n2, d2, mode) {
+      document.getElementById('d-sign1').value = s1;
+      document.getElementById('d-num1').value = n1;
+      document.getElementById('d-den1').value = d1;
+      document.getElementById('d-sign2').value = s2;
+      document.getElementById('d-num2').value = n2;
+      document.getElementById('d-den2').value = d2;
+      isFlipped = false;
+      updateDivModel();
+    }
+
+    function resetFlipAndUpdate() {
+      isFlipped = false;
+      updateDivModel();
+    }
+
+    function toggleReciprocalFlip() {
+      isFlipped = !isFlipped;
+      updateDivModel();
+    }
+
+    function formatSignedFractionLatex(sign, num, den) {
+      const g = gcd(num, den);
+      const sn = num / g;
+      const sd = den / g;
+      const prefix = sign < 0 ? '-' : '';
+      if (sd === 1) return `${prefix}${sn}`;
+      return `${prefix}\\frac{${sn}}{${sd}}`;
+    }
+
+    function updateDivModel() {
+      const s1 = parseInt(document.getElementById('d-sign1').value) || 1;
+      const n1 = Math.max(1, Math.min(20, parseInt(document.getElementById('d-num1').value) || 1));
+      const d1 = Math.max(1, Math.min(20, parseInt(document.getElementById('d-den1').value) || 1));
+
+      const s2 = parseInt(document.getElementById('d-sign2').value) || 1;
+      const n2 = Math.max(1, Math.min(20, parseInt(document.getElementById('d-num2').value) || 1));
+      const d2 = Math.max(1, Math.min(20, parseInt(document.getElementById('d-den2').value) || 1));
+
+      // อัปเดตตัวตั้งบนเวที
+      const stageDividend = document.getElementById('stage-dividend');
+      const sign1Str = s1 < 0 ? '<span class="text-rose-400">−</span>' : '';
+      if (d1 === 1) {
+        stageDividend.innerHTML = `${sign1Str}<span>${n1}</span>`;
+      } else {
+        stageDividend.innerHTML = `
+          ${sign1Str}
+          <div class="flex flex-col items-center">
+            <span class="leading-none">${n1}</span>
+            <span class="w-10 h-0.5 bg-white my-1.5"></span>
+            <span class="leading-none">${d1}</span>
+          </div>
+        `;
+      }
+
+      // อัปเดตตัวหารและการ์ดพลิก 180 องศา
+      document.getElementById('stage-divisor-sign').textContent = s2 < 0 ? '−' : '';
+      document.getElementById('stage-div-num').textContent = n2;
+      document.getElementById('stage-div-den').textContent = d2;
+      document.getElementById('stage-div-den-flipped').textContent = d2;
+      document.getElementById('stage-div-num-flipped').textContent = n2;
+
+      const flipCard = document.getElementById('flip-card');
+      const opEl = document.getElementById('stage-operator');
+      const badgeEl = document.getElementById('flip-status-badge');
+      const btnFlip = document.getElementById('btn-flip');
+
+      if (isFlipped) {
+        flipCard.classList.add('is-flipped');
+        opEl.textContent = '×';
+        opEl.classList.remove('bg-indigo-600');
+        opEl.classList.add('bg-emerald-500', 'text-slate-950');
+        badgeEl.textContent = 'สถานะ: พลิกส่วนกลับ 180° แล้ว!';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold';
+        btnFlip.innerHTML = '<span>↩️ กดเพื่อย้อนกลับเป็นเครื่องหมายหาร</span>';
+      } else {
+        flipCard.classList.remove('is-flipped');
+        opEl.textContent = '÷';
+        opEl.classList.add('bg-indigo-600');
+        opEl.classList.remove('bg-emerald-500', 'text-slate-950');
+        badgeEl.textContent = 'สถานะ: ก่อนพลิกส่วนกลับ';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300 font-semibold';
+        btnFlip.innerHTML = '<span>🔄 กดเพื่อพลิกส่วนกลับตัวหาร 180°</span>';
+      }
+
+      // คำนวณผลหาร: (s1 * n1/d1) ÷ (s2 * n2/d2) = (s1*s2) * (n1*d2)/(d1*n2)
+      const resSign = s1 * s2;
+      const resNum = n1 * d2;
+      const resDen = d1 * n2;
+      const resLatex = formatSignedFractionLatex(resSign, resNum, resDen);
+
+      const div1Latex = s1 < 0 ? `\\left(-${d1 === 1 ? n1 : `\\frac{${n1}}{${d1}}`}\\right)` : (d1 === 1 ? `${n1}` : `\\frac{${n1}}{${d1}}`);
+      const div2Latex = s2 < 0 ? `\\left(-\\frac{${n2}}{${d2}}\\right)` : `\\frac{${n2}}{${d2}}`;
+      const recipLatex = s2 < 0 ? `\\left(-\\frac{${d2}}{${n2}}\\right)` : `\\frac{${d2}}{${n2}}`;
+
+      const stepsBox = document.getElementById('div-steps-box');
+      stepsBox.innerHTML = `
+        <div class="font-display font-semibold text-slate-800">ขั้นตอนการเปลี่ยนหารเป็นคูณ</div>
+        <div class="bg-white p-3 rounded-xl border border-slate-200 text-center overflow-x-auto">
+          $$${div1Latex} \\div ${div2Latex} = ${div1Latex} \\times ${recipLatex} = ${resLatex}$$
+        </div>
+        <div class="text-xs text-slate-600">
+          • ส่วนกลับของตัวหารคือ $${recipLatex}$ (เครื่องหมาย${s2 < 0 ? 'ยังคงเป็นลบเหมือนเดิม' : 'เป็นบวกเหมือนเดิม'})
+        </div>
+      `;
+
+      // แผนภาพแท่ง Visual Bar Model (แสดงขนาดสัมบูรณ์ว่าตัวหารบรรจุลงในตัวตั้งได้กี่ครั้ง)
+      const val1 = n1 / d1;
+      const val2 = n2 / d2;
+      const timesFit = val1 / val2;
+      const barDesc = document.getElementById('bar-model-desc');
+      const barContainer = document.getElementById('bar-model-container');
+
+      const wholeUnits = Math.max(1, Math.ceil(Math.max(val1, val2)));
+      if (wholeUnits <= 6 && timesFit <= 24) {
+        barDesc.innerHTML = `ขนาดของตัวตั้ง ($${d1 === 1 ? n1 : `\\frac{${n1}}{${d1}}`}$) แบ่งออกเป็นส่วนละ $${d2 === 1 ? n2 : `\\frac{${n2}}{${d2}}`}$ จะบรรจุได้ทั้งหมด <strong class="text-emerald-700">${Number.isInteger(timesFit) ? timesFit : timesFit.toFixed(2)}</strong> ครั้ง`;
+
+        const pct1 = Math.min(100, (val1 / wholeUnits) * 100);
+        const pieceCount = Math.floor(timesFit + 1e-9);
+        const remainderFrac = timesFit - pieceCount;
+        const singlePiecePct = (val2 / wholeUnits) * 100;
+
+        let piecesHTML = '';
+        for (let i = 0; i < pieceCount; i++) {
+          piecesHTML += `<div style="width: ${singlePiecePct}%" class="h-full bg-amber-400 border-r border-amber-700 flex items-center justify-center text-[11px] font-bold text-slate-900 shrink-0">${i + 1}</div>`;
+        }
+        if (remainderFrac > 0.02) {
+          piecesHTML += `<div style="width: ${remainderFrac * singlePiecePct}%" class="h-full bg-amber-200 border-r border-amber-500 flex items-center justify-center text-[10px] text-amber-900 shrink-0">เศษ</div>`;
+        }
+
+        barContainer.innerHTML = `
+          <div>
+            <div class="flex justify-between text-xs text-slate-500 mb-1">
+              <span>แถบตัวตั้ง (ขนาด ${d1 === 1 ? n1 : `${n1}/${d1}`} หน่วย)</span>
+              <span>เต็มสเกล ${wholeUnits} หน่วย</span>
+            </div>
+            <div class="w-full h-7 bg-slate-200 rounded-lg overflow-hidden p-0.5">
+              <div style="width: ${pct1}%" class="h-full bg-indigo-500 rounded-md flex items-center px-2 text-xs text-white font-semibold">
+                ตัวตั้ง
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-slate-500 mb-1">
+              <span>แบ่งด้วยตัวหารทีละ ${d2 === 1 ? n2 : `${n2}/${d2}`} หน่วย</span>
+              <span class="font-semibold text-emerald-700">ได้ ${Number.isInteger(timesFit) ? timesFit : timesFit.toFixed(2)} ชิ้น</span>
+            </div>
+            <div class="w-full h-7 bg-slate-200 rounded-lg overflow-hidden p-0.5 flex">
+              ${piecesHTML}
+            </div>
+          </div>
+        `;
+      } else {
+        barDesc.innerHTML = `ตัวตั้งมีขนาดเป็น <strong class="text-emerald-700">${Number.isInteger(timesFit) ? timesFit : timesFit.toFixed(2)}</strong> เท่าของตัวหาร`;
+        barContainer.innerHTML = `<div class="text-xs text-slate-500 italic">ปรับค่าตัวเลขให้เล็กลง (ไม่เกิน 6 หน่วย) เพื่อดูการแบ่งช่องบนแถบภาพอย่างละเอียด</div>`;
+      }
+
+      renderMath(document.getElementById('panel-div'));
+    }
+
+    // ==================== 3. LOGIC ส่วนที่ 4: คำถามหลังการทดลอง (5 ข้อ) ====================
+    const expQuestions = [
+      {
+        q: 'จากโมเดลสี่เหลี่ยม $\\frac{2}{3} \\times \\frac{3}{4}$ พื้นที่ที่ถูกระบายสีซ้อนกันมีทั้งหมดกี่ช่อง จากทั้งหมดกี่ช่อง?',
+        hint: 'ลองกดปุ่มตัวอย่าง "โจทย์ $\\frac{2}{3} \\times \\frac{3}{4}$" ในโมเดลแล้วนับช่องสีเขียว',
+        answer: '<strong>6 ช่อง จากทั้งหมด 12 ช่อง</strong> คิดเป็นเศษส่วน $\\frac{6}{12}$ หรือทอนเป็นอย่างต่ำได้ <strong>$\\frac{1}{2}$</strong>'
+      },
+      {
+        q: 'ในขั้นตอนการคูณ $\\frac{4}{9} \\times \\frac{3}{8}$ สามารถจับคู่ตัวเศษและตัวส่วนคู่ใดตัดทอนกันได้ก่อน?',
+        hint: 'สังเกตตัวประกอบร่วมในแนวทแยง (4 กับ 8 และ 3 กับ 9)',
+        answer: 'จับคู่ <strong>$4$ กับ $8$</strong> ตัดทอนด้วย $4$ (เหลือ $1$ กับ $2$) และจับคู่ <strong>$3$ กับ $9$</strong> ตัดทอนด้วย $3$ (เหลือ $1$ กับ $3$) จะได้ผลคูณเป็น $\\frac{1 \\times 1}{3 \\times 2} = \\frac{1}{6}$'
+      },
+      {
+        q: 'เมื่อใช้เครื่องพลิกส่วนกลับกับตัวหาร $-\\frac{5}{7}$ ส่วนกลับที่ได้คือจำนวนใด (เครื่องหมายเปลี่ยนหรือไม่)?',
+        hint: 'สลับที่ระหว่างตัวเศษ $5$ กับตัวส่วน $7$ แล้วสังเกตเครื่องหมายลบด้านหน้า',
+        answer: 'ส่วนกลับที่ได้คือ <strong>$-\\frac{7}{5}$</strong> โดย<strong>เครื่องหมายไม่เปลี่ยน</strong> ยังคงเป็นจำนวนลบเหมือนเดิม'
+      },
+      {
+        q: 'โจทย์ $2 \\div \\frac{1}{4}$ ในโมเดลแสดงให้เห็นว่า แบ่ง $2$ หน่วยออกเป็นชิ้นละ $\\frac{1}{4}$ จะได้ทั้งหมดกี่ชิ้น?',
+        hint: 'ใน $1$ หน่วย แบ่งชิ้นละ $\\frac{1}{4}$ ได้ $4$ ชิ้น ดังนั้น $2$ หน่วยจะได้กี่ชิ้น?',
+        answer: 'จะได้ทั้งหมด <strong>$8$ ชิ้น</strong> (เพราะ $2 \\div \\frac{1}{4} = 2 \\times \\frac{4}{1} = 8$)'
+      },
+      {
+        q: 'หากตัวตั้งและตัวหารเป็นจำนวนคละ โมเดลบังคับให้ทำขั้นตอนใดก่อนเป็นอันดับแรก?',
+        hint: 'ทบทวนกฎสำคัญในหัวข้อสรุปเนื้อหาข้อ 2',
+        answer: 'ต้อง <strong>แปลงจำนวนคละให้เป็นเศษเกินก่อนเสมอ</strong> แล้วจึงดำเนินการตัดทอน คูณ หรือพลิกส่วนกลับเพื่อหาร'
+      }
+    ];
+
+    function renderExpQuestions() {
+      const container = document.getElementById('exp-questions-list');
+      container.innerHTML = expQuestions.map((item, idx) => `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-start gap-2.5">
+                <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-display font-bold text-sm shrink-0 mt-0.5">
+                  ข้อ ${idx + 1}
+                </span>
+                <p class="font-semibold text-slate-800 text-base sm:text-lg leading-relaxed">${item.q}</p>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-500 pl-12">คำใบ้: ${item.hint}</p>
+            </div>
+
+            <button onclick="toggleExpAnswer(${idx})" id="btn-exp-${idx}"
+              class="self-start shrink-0 px-4 py-2 rounded-xl bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-700 text-sm font-display font-medium transition">
+              ดูเฉลย
+            </button>
+          </div>
+
+          <div id="ans-exp-${idx}" class="hidden mt-4 pt-3.5 border-t border-slate-100 pl-0 sm:pl-12">
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-sm sm:text-base">
+              <span class="font-bold text-emerald-700">เฉลย:</span> ${item.answer}
+            </div>
+          </div>
+        </div>
+      `).join('');
+      renderMath(container);
+    }
+
+    function toggleExpAnswer(idx) {
+      const box = document.getElementById(`ans-exp-${idx}`);
+      const btn = document.getElementById(`btn-exp-${idx}`);
+      const isHidden = box.classList.contains('hidden');
+      if (isHidden) {
+        box.classList.remove('hidden');
+        btn.textContent = 'ซ่อนเฉลย';
+        btn.classList.add('bg-indigo-600', 'text-white');
+        btn.classList.remove('bg-slate-100', 'text-slate-700');
+      } else {
+        box.classList.add('hidden');
+        btn.textContent = 'ดูเฉลย';
+        btn.classList.remove('bg-indigo-600', 'text-white');
+        btn.classList.add('bg-slate-100', 'text-slate-700');
+      }
+    }
+
+    function revealAllExpAnswers() {
+      expQuestions.forEach((_, idx) => {
+        const box = document.getElementById(`ans-exp-${idx}`);
+        if (box.classList.contains('hidden')) toggleExpAnswer(idx);
+      });
+    }
+
+    // ==================== 4. LOGIC ส่วนที่ 5: คำถามสรุป (5 ข้อ) ====================
+    const summaryQuizData = [
+      {
+        question: 'จงหาผลคูณของ $\\left(-\\frac{8}{15}\\right) \\times \\frac{5}{12}$',
+        options: [
+          '$-\\frac{2}{9}$',
+          '$\\frac{2}{9}$',
+          '$-\\frac{40}{180}$ (ยังไม่ทอน)',
+          '$-\\frac{3}{10}$'
+        ],
+        correctIndex: 0,
+        solution: `
+          <ol class="list-decimal list-inside space-y-1">
+            <li>พิจารณาเครื่องหมาย: ลบคูณบวกได้ <strong>ลบ ($-$)</strong></li>
+            <li>ตัดทอนก่อนคูณ: ตัดทอน $8$ กับ $12$ ด้วย $4$ (เหลือ $2$ กับ $3$) และตัดทอน $5$ กับ $15$ ด้วย $5$ (เหลือ $1$ กับ $3$)</li>
+            <li>คำนวณผลลัพธ์: $-\\left(\\frac{2 \\times 1}{3 \\times 3}\\right) = -\\frac{2}{9}$</li>
+          </ol>
+        `
+      },
+      {
+        question: 'จงหาผลคูณของ $\\left(-1\\frac{3}{4}\\right) \\times \\left(-2\\frac{2}{7}\\right)$',
+        options: [
+          '$-4$',
+          '$4$',
+          '$2\\frac{6}{28}$',
+          '$-\\frac{4}{7}$'
+        ],
+        correctIndex: 1,
+        solution: `
+          <ol class="list-decimal list-inside space-y-1">
+            <li>แปลงจำนวนคละเป็นเศษเกิน: $-1\\frac{3}{4} = -\\frac{7}{4}$ และ $-2\\frac{2}{7} = -\\frac{16}{7}$</li>
+            <li>พิจารณาเครื่องหมาย: ลบคูณลบได้ <strong>บวก ($+$)</strong></li>
+            <li>ตัดทอนก่อนคูณ: ตัดทอน $7$ กับ $7$ เหลือ $1$ และตัดทอน $16$ กับ $4$ ด้วย $4$ เหลือ $4$ กับ $1$</li>
+            <li>คำนวณผลลัพธ์: $+\\left(\\frac{1 \\times 4}{1 \\times 1}\\right) = 4$</li>
+          </ol>
+        `
+      },
+      {
+        question: 'จงหาผลหารของ $\\frac{9}{10} \\div \\left(-\\frac{3}{5}\\right)$',
+        options: [
+          '$\\frac{3}{2}$',
+          '$-\\frac{27}{50}$',
+          '$-\\frac{3}{2}$ หรือ $-1\\frac{1}{2}$',
+          '$-\\frac{2}{3}$'
+        ],
+        correctIndex: 2,
+        solution: `
+          <ol class="list-decimal list-inside space-y-1">
+            <li>เปลี่ยนหารเป็นคูณด้วยส่วนกลับของตัวหาร: $\\frac{9}{10} \\times \\left(-\\frac{5}{3}\\right)$</li>
+            <li>พิจารณาเครื่องหมาย: บวกคูณลบได้ <strong>ลบ ($-$)</strong></li>
+            <li>ตัดทอนก่อนคูณ: ตัดทอน $9$ กับ $3$ ด้วย $3$ (เหลือ $3$ กับ $1$) และตัดทอน $5$ กับ $10$ ด้วย $5$ (เหลือ $1$ กับ $2$)</li>
+            <li>คำนวณผลลัพธ์: $-\\left(\\frac{3 \\times 1}{2 \\times 1}\\right) = -\\frac{3}{2} = -1\\frac{1}{2}$</li>
+          </ol>
+        `
+      },
+      {
+        question: 'จงหาผลหารของ $\\left(-3\\frac{1}{3}\\right) \\div 1\\frac{2}{3}$',
+        options: [
+          '$2$',
+          '$-2$',
+          '$-\\frac{1}{2}$',
+          '$-5\\frac{5}{9}$'
+        ],
+        correctIndex: 1,
+        solution: `
+          <ol class="list-decimal list-inside space-y-1">
+            <li>แปลงจำนวนคละเป็นเศษเกิน: $\\left(-\\frac{10}{3}\\right) \\div \\frac{5}{3}$</li>
+            <li>เปลี่ยนหารเป็นคูณด้วยส่วนกลับ: $\\left(-\\frac{10}{3}\\right) \\times \\frac{3}{5}$</li>
+            <li>ตัดทอน $3$ กับ $3$ เหลือ $1$ และตัดทอน $10$ กับ $5$ ด้วย $5$ เหลือ $2$ กับ $1$</li>
+            <li>ลบคูณบวกได้ลบ: $-\\left(\\frac{2 \\times 1}{1 \\times 1}\\right) = -2$</li>
+          </ol>
+        `
+      },
+      {
+        question: 'มีน้ำส้มอยู่ $6\\frac{3}{4}$ ลิตร ต้องการแบ่งใส่ขวด ขวดละ $\\frac{3}{4}$ ลิตร จะแบ่งได้ทั้งหมดกี่ขวด?',
+        options: [
+          '$8$ ขวด',
+          '$9$ ขวด',
+          '$10$ ขวด',
+          '$12$ ขวด'
+        ],
+        correctIndex: 1,
+        solution: `
+          <ol class="list-decimal list-inside space-y-1">
+            <li>เขียนประโยคสัญลักษณ์: $6\\frac{3}{4} \\div \\frac{3}{4}$</li>
+            <li>แปลงจำนวนคละเป็นเศษเกิน: $\\frac{27}{4} \\div \\frac{3}{4}$</li>
+            <li>เปลี่ยนหารเป็นคูณด้วยส่วนกลับ: $\\frac{27}{4} \\times \\frac{4}{3}$</li>
+            <li>ตัดทอน $4$ กับ $4$ เหลือ $1$ และ $27 \\div 3 = 9$ ดังนั้นแบ่งได้ทั้งหมด <strong>$9$ ขวด</strong></li>
+          </ol>
+        `
+      }
+    ];
+
+    const userQuizState = new Array(summaryQuizData.length).fill(null);
+
+    function renderSummaryQuiz() {
+      const container = document.getElementById('summary-quiz-list');
+      container.innerHTML = summaryQuizData.map((item, qIdx) => `
+        <div id="quiz-card-${qIdx}" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="flex items-start gap-3 mb-4">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-display font-bold text-sm shrink-0">
+              ข้อที่ ${qIdx + 1}
+            </span>
+            <h3 class="font-semibold text-slate-800 text-base sm:text-lg leading-relaxed">${item.question}</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+            ${item.options.map((opt, oIdx) => `
+              <label id="opt-label-${qIdx}-${oIdx}"
+                class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 cursor-pointer transition">
+                <input type="radio" name="quiz-${qIdx}" value="${oIdx}" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500" />
+                <span class="text-slate-800 font-medium">${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button onclick="checkQuizAnswer(${qIdx})"
+              class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-semibold text-sm shadow-sm transition">
+              ตรวจคำตอบและดูวิธีทำ
+            </button>
+            <span id="quiz-feedback-${qIdx}" class="text-sm font-display font-semibold"></span>
+          </div>
+
+          <div id="quiz-solution-${qIdx}" class="hidden mt-4 pt-4 border-t border-slate-100">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-sm sm:text-base">
+              <div class="font-display font-bold text-indigo-900 mb-1.5">📝 วิธีทำอย่างละเอียด:</div>
+              ${item.solution}
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      renderMath(container);
+    }
+
+    function checkQuizAnswer(qIdx) {
+      const selected = document.querySelector(`input[name="quiz-${qIdx}"]:checked`);
+      const feedbackEl = document.getElementById(`quiz-feedback-${qIdx}`);
+      const solutionEl = document.getElementById(`quiz-solution-${qIdx}`);
+
+      if (!selected) {
+        feedbackEl.textContent = '⚠️ กรุณาเลือกคำตอบก่อนกดตรวจคำตอบ';
+        feedbackEl.className = 'text-sm font-display font-semibold text-amber-600';
+        return;
+      }
+
+      const chosenIdx = parseInt(selected.value);
+      const correctIdx = summaryQuizData[qIdx].correctIndex;
+      const isCorrect = chosenIdx === correctIdx;
+
+      userQuizState[qIdx] = isCorrect;
+
+      // ไฮไลต์ตัวเลือก
+      summaryQuizData[qIdx].options.forEach((_, oIdx) => {
+        const lbl = document.getElementById(`opt-label-${qIdx}-${oIdx}`);
+        lbl.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+        if (oIdx === correctIdx) {
+          lbl.classList.add('border-emerald-500', 'bg-emerald-50');
+        } else if (oIdx === chosenIdx && !isCorrect) {
+          lbl.classList.add('border-rose-500', 'bg-rose-50');
+        }
+      });
+
+      if (isCorrect) {
+        feedbackEl.textContent = '✅ ถูกต้อง! เก่งมาก';
+        feedbackEl.className = 'text-sm font-display font-bold text-emerald-600';
+      } else {
+        feedbackEl.textContent = '❌ ยังไม่ถูกต้อง ลองดูวิธีทำด้านล่างนะ';
+        feedbackEl.className = 'text-sm font-display font-bold text-rose-600';
+      }
+
+      solutionEl.classList.remove('hidden');
+
+      // อัปเดตคะแนนสะสม
+      const score = userQuizState.filter(Boolean).length;
+      document.getElementById('quiz-score').textContent = score;
+    }
+
+    // เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+    window.addEventListener('DOMContentLoaded', () => {
+      updateMultModel();
+      updateDivModel();
+      renderExpQuestions();
+      renderSummaryQuiz();
+      setTimeout(() => renderMath(document.body), 150);
+    });
+  </script>
+</body>
+</html>

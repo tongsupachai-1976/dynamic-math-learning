@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 1: ทบทวนแนวคิดเกี่ยวกับจำนวนเต็มและค่าสัมบูรณ์บนเส้นจำนวน</title>
+
+    <!-- ระบบตรวจสอบ Token ป้องกันการเข้าถึงโดยไม่ล็อกอิน -->
+    <script>
+      const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbziyI-6qIQzCU0_c0IiCg42xdq24LKDUzKwvqvA4wfwW124Uja3lQEiJtrRacdLF3j05g/exec";
+      const token = localStorage.getItem("dms_m1_token");
+      const userEmail = localStorage.getItem("dms_m1_user_email");
+
+      if (!token || token === "undefined" || !userEmail) {
+        window.location.replace("../login.html");
+      } else {
+        const cb = "verify_cb_" + Math.round(100000 * Math.random());
+        const script = document.createElement("script");
+
+        window[cb] = (res) => {
+          delete window[cb];
+          if (script.parentNode) script.parentNode.removeChild(script);
+
+          if (!res || res.status !== "valid") {
+            localStorage.removeItem("dms_m1_token");
+            localStorage.removeItem("dms_m1_user_email");
+            localStorage.removeItem("dms_m1_user_name");
+            localStorage.removeItem("dms_m1_user_role");
+            localStorage.removeItem("dms_m1_expire_date");
+            window.location.replace("../login.html");
+          }
+        };
+
+        script.src = `${SCRIPT_URL}?action=verify&email=${encodeURIComponent(userEmail)}&token=${encodeURIComponent(token)}&callback=${cb}`;
+        document.head.appendChild(script);
+      }
+    </script>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- KaTeX for mathematical notation -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" 
+        onload="renderMathInElement(document.body, {
+            delimiters: [
+                {left: '$$', right: '$$', display: true},
+                {left: '$', right: '$', display: false},
+                {left: '\\(', right: '\\)', display: false},
+                {left: '\\[', right: '\\]', display: true}
+            ]
+        });"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Sarabun', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Main Container with Fixed Max Width 1152px -->
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- Header / Banner -->
+        <header class="glass-card rounded-3xl p-6 sm:p-10 shadow-xl mb-8 relative overflow-hidden border-t-4 border-brand-600">
+            <div class="absolute -right-10 -bottom-10 opacity-10 text-brand-900 pointer-events-none">
+                <i class="fa-solid fa-compass-drafting text-9xl"></i>
+            </div>
+            <div class="flex items-center gap-3 text-brand-700 font-semibold mb-2 text-sm sm:text-base">
+                <span class="bg-brand-100 px-3 py-1 rounded-full text-brand-800">แผนที่การเรียนรู้ที่ 1</span>
+                <span><i class="fa-solid fa-book-open mr-1"></i> คณิตศาสตร์พื้นฐาน</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 mb-3 tracking-tight">
+                ทบทวนแนวคิดเกี่ยวกับจำนวนเต็มและค่าสัมบูรณ์บนเส้นจำนวน
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-lg max-w-3xl">
+                สำรวจ ทำความเข้าใจ และทดลองลากเส้นจำนวนเพื่อเรียนรู้ประเภทของจำนวนเต็ม การเปรียบเทียบค่า และความหมายทางเรขาคณิตของค่าสัมบูรณ์แบบเรียลไทม์
+            </p>
+        </header>
+
+        <!-- 1. Learning Objectives -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-4 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-500 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                1. จุดประสงค์การเรียนรู้
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-brand-50/50 p-5 rounded-xl border border-brand-100 flex flex-col justify-between">
+                    <div class="w-8 h-8 rounded-full bg-brand-200 text-brand-800 flex items-center font-bold justify-center mb-3">1</div>
+                    <p class="text-slate-700 text-sm sm:text-base">ระบุและจำแนกประเภทของจำนวนเต็ม (จำนวนเต็มบวก ศูนย์ และจำนวนเต็มลบ) ได้อย่างถูกต้อง</p>
+                </div>
+                <div class="bg-brand-50/50 p-5 rounded-xl border border-brand-100 flex flex-col justify-between">
+                    <div class="w-8 h-8 rounded-full bg-brand-200 text-brand-800 flex items-center font-bold justify-center mb-3">2</div>
+                    <p class="text-slate-700 text-sm sm:text-base">เปรียบเทียบจำนวนเต็มสองจำนวนโดยใช้ตำแหน่งบนเส้นจำนวนได้</p>
+                </div>
+                <div class="bg-brand-50/50 p-5 rounded-xl border border-brand-100 flex flex-col justify-between">
+                    <div class="w-8 h-8 rounded-full bg-brand-200 text-brand-800 flex items-center font-bold justify-center mb-3">3</div>
+                    <p class="text-slate-700 text-sm sm:text-base">อธิบายความหมายและหาค่าสัมบูรณ์ (Absolute Value) ของจำนวนเต็มที่กำหนดให้ได้</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Content Summary -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-bookmark"></i>
+                </div>
+                2. สรุปเนื้อหาสำคัญ
+            </h2>
+            <div class="space-y-6 text-slate-700">
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-slate-900 mb-2 flex items-center gap-2 text-lg text-emerald-700">
+                        <i class="fa-solid fa-circle-dot text-sm"></i> จำนวนเต็ม (Integers)
+                    </h3>
+                    <p class="mb-2">ประกอบด้วย 3 ส่วนหลัก ได้แก่:</p>
+                    <ul class="list-disc list-inside space-y-1 pl-2 text-slate-600">
+                        <li><strong>จำนวนเต็มบวก:</strong> จำนวนที่มีค่ามากกว่า $0$ เช่น $1, 2, 3, \dots$</li>
+                        <li><strong>ศูนย์ ($0$):</strong> ไม่เป็นจำนวนเต็มบวกและไม่เป็นจำนวนเต็มลบ</li>
+                        <li><strong>จำนวนเต็มลบ:</strong> จำนวนที่มีค่าน้อยกว่า $0$ เช่น $-1, -2, -3, \dots$</li>
+                    </ul>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <h3 class="font-bold text-slate-900 mb-2 flex items-center gap-2 text-lg text-emerald-700">
+                            <i class="fa-solid fa-arrow-right-arrow-left text-sm"></i> การเปรียบเทียบจำนวนเต็ม
+                        </h3>
+                        <p class="text-slate-600">บนเส้นจำนวนแนวนอน จำนวนที่อยู่ทาง<strong>ขวา</strong>จะมีค่ามากกว่าจำนวนที่อยู่ทาง<strong>ซ้าย</strong>เสมอ และจำนวนทางซ้ายจะมีค่าน้อยกว่าเสมอ</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <h3 class="font-bold text-slate-900 mb-2 flex items-center gap-2 text-lg text-emerald-700">
+                            <i class="fa-solid fa-ruler-horizontal text-sm"></i> ค่าสัมบูรณ์ ($|a|$)
+                        </h3>
+                        <p class="text-slate-600">คือ ระยะห่างระหว่างจำนวนเต็มนั้นกับ $0$ บนเส้นจำนวน ซึ่งระยะทางมีค่าเป็นบวกหรือศูนย์เสมอ เช่น $|-4| = 4$ และ $|4| = 4$</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Interactive Model: Number Line Explorer -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-xl mb-8 border-2 border-brand-500/30">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 pb-4 border-b border-slate-200 gap-4">
+                <div>
+                    <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-1 inline-block">Interactive Model</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-3">
+                        <i class="fa-solid fa-sliders text-brand-600"></i> โมเดลอินเทอร์แอกทีฟ: "นักสำรวจเส้นจำนวน"
+                    </h2>
+                </div>
+                <div class="flex bg-slate-200 p-1 rounded-xl">
+                    <button id="modeExplorerBtn" onclick="switchMode('explorer')" class="px-4 py-2 rounded-lg font-medium text-sm transition shadow-sm bg-white text-brand-700">โหมดสำรวจ (เดี่ยว)</button>
+                    <button id="modeCompareBtn" onclick="switchMode('compare')" class="px-4 py-2 rounded-lg font-medium text-sm transition text-slate-600 hover:text-slate-900">โหมดเปรียบเทียบ (จุด A &amp; B)</button>
+                </div>
+            </div>
+
+            <!-- Explorer Mode Container -->
+            <div id="explorerSection" class="space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 bg-brand-50 p-4 rounded-xl border border-brand-100">
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm font-semibold text-slate-700">เลือกตำแหน่งตัวละคร ($x$):</span>
+                        <span id="currentXBadge" class="bg-brand-600 text-white font-bold px-3 py-1 rounded-lg text-lg shadow-sm">0</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="stepX(-1)" class="w-10 h-10 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 active:scale-95 font-bold shadow-sm">-</button>
+                        <input type="range" id="xSlider" min="-10" max="10" value="0" step="1" oninput="updateExplorer(this.value)" class="w-36 sm:w-64 accent-brand-600 cursor-pointer">
+                        <button onclick="stepX(1)" class="w-10 h-10 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 active:scale-95 font-bold shadow-sm">+</button>
+                        <button onclick="updateExplorer(0)" class="text-xs bg-slate-200 hover:bg-slate-300 px-3 py-2 rounded-lg font-medium ml-2">รีเซ็ต</button>
+                    </div>
+                </div>
+
+                <!-- Visual Number Line Graphic Container -->
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-inner relative overflow-x-auto">
+                    <!-- Distance indicator summary box -->
+                    <div class="mb-8 text-center bg-slate-50 py-3 px-4 rounded-xl border border-slate-200 flex flex-wrap justify-center items-center gap-4">
+                        <div>
+                            <span class="text-slate-500 text-sm">ตำแหน่ง ($x$):</span> 
+                            <strong id="displayX" class="text-brand-700 text-lg">0</strong>
+                        </div>
+                        <div class="text-slate-300">|</div>
+                        <div>
+                            <span class="text-slate-500 text-sm">ประเภท:</span> 
+                            <strong id="displayType" class="text-slate-800 text-sm bg-slate-200 px-2 py-0.5 rounded">ศูนย์</strong>
+                        </div>
+                        <div class="text-slate-300">|</div>
+                        <div>
+                            <span class="text-slate-500 text-sm">ค่าสัมบูรณ์ ($|x|$):</span> 
+                            <strong id="displayAbs" class="text-emerald-600 text-lg">0</strong> หน่วย
+                        </div>
+                    </div>
+
+                    <!-- SVG Graphic Number Line -->
+                    <div class="min-w-[650px] py-8 relative">
+                        <svg class="w-full h-32 overflow-visible" viewBox="0 0 700 120">
+                            <!-- Distance Arc / Dashed Line from 0 to X -->
+                            <g id="distanceGroup">
+                                <path id="distArc" d="M 350,60 Q 350,15 350,15" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,4" />
+                                <text id="distText" x="350" y="5" text-anchor="middle" class="text-xs font-bold fill-red-500">|0| = 0</text>
+                            </g>
+
+                            <!-- Main Horizontal Number Line -->
+                            <line x1="20" y1="60" x2="680" y2="60" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" />
+                            <polygon points="680,54 695,60 680,66" fill="#cbd5e1" />
+                            <polygon points="20,54 5,60 20,66" fill="#cbd5e1" />
+
+                            <!-- Ticks and Numbers -->
+                            <g id="numberTicks"></g>
+
+                            <!-- Character Marker -->
+                            <g id="characterMarker" class="transition-all duration-300 ease-out" transform="translate(350, 60)">
+                                <circle cx="0" cy="0" r="18" class="fill-brand-600 shadow-lg animate-pulse" />
+                                <text x="0" y="6" text-anchor="middle" class="fill-white text-xs font-bold" id="markerEmoji">🎯</text>
+                                <text x="0" y="32" text-anchor="middle" class="fill-slate-800 text-xs font-bold" id="markerLabel">0</text>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compare Mode Container (Hidden by default) -->
+            <div id="compareSection" class="space-y-6 hidden">
+                <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-100 flex flex-wrap items-center justify-between gap-4">
+                    <p class="text-sm text-indigo-900">
+                        <i class="fa-solid fa-circle-info mr-1 text-indigo-600"></i> ลากจุด <strong>A</strong> และ <strong>B</strong> บนเส้นจำนวนเพื่อเปรียบเทียบค่า ระบบจะคำนวณและแสดงผลเครื่องหมายอัตโนมัติ
+                    </p>
+                    <div class="flex items-center gap-4">
+                        <div>
+                            <label class="text-xs font-bold text-indigo-700 mr-2">จุด A:</label>
+                            <input type="range" id="sliderA" min="-10" max="10" value="-4" step="1" oninput="updateCompare()" class="w-28 accent-indigo-600">
+                            <span id="valABadge" class="ml-1 font-bold text-indigo-800">-4</span>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-purple-700 mr-2">จุด B:</label>
+                            <input type="range" id="sliderB" min="-10" max="10" value="3" step="1" oninput="updateCompare()" class="w-28 accent-purple-600">
+                            <span id="valBBadge" class="ml-1 font-bold text-purple-800">3</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Compare Result Card -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 text-center shadow-inner">
+                    <div class="text-slate-500 text-sm mb-2">ผลการเปรียบเทียบตำแหน่งบนเส้นจำนวน</div>
+                    <div class="flex items-center justify-center gap-4 text-2xl sm:text-3xl font-bold">
+                        <span class="text-indigo-600" id="compAVal">A (-4)</span>
+                        <span id="compSign" class="bg-brand-100 text-brand-800 px-4 py-1 rounded-xl border border-brand-200">&lt;</span>
+                        <span class="text-purple-600" id="compBVal">B (3)</span>
+                    </div>
+                    <p id="compDescription" class="text-sm text-slate-600 mt-3">จุด A อยู่ทางซ้ายของจุด B ดังนั้น A มีค่าน้อยกว่า B</p>
+                </div>
+
+                <!-- Compare SVG Number Line -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-inner relative overflow-x-auto">
+                    <div class="min-w-[650px] py-6">
+                        <svg class="w-full h-28 overflow-visible" viewBox="0 0 700 100">
+                            <line x1="20" y1="50" x2="680" y2="50" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" />
+                            <polygon points="680,44 695,50 680,56" fill="#cbd5e1" />
+                            <polygon points="20,44 5,50 20,56" fill="#cbd5e1" />
+                            <g id="compareTicks"></g>
+                            <!-- Point A Marker -->
+                            <g id="markerA" class="transition-all duration-200" transform="translate(100, 50)">
+                                <circle cx="0" cy="0" r="16" class="fill-indigo-600" />
+                                <text x="0" y="5" text-anchor="middle" class="fill-white text-xs font-bold">A</text>
+                                <text x="0" y="28" text-anchor="middle" class="fill-indigo-700 text-xs font-bold" id="labelTextA">-4</text>
+                            </g>
+                            <!-- Point B Marker -->
+                            <g id="markerB" class="transition-all duration-200" transform="translate(500, 50)">
+                                <circle cx="0" cy="0" r="16" class="fill-purple-600" />
+                                <text x="0" y="5" text-anchor="middle" class="fill-white text-xs font-bold">B</text>
+                                <text x="0" y="28" text-anchor="middle" class="fill-purple-700 text-xs font-bold" id="labelTextB">3</text>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Post-Lab Questions (5 items) -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-purple-500 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-clipboard-question"></i>
+                </div>
+                4. คำถามหลังการทดลอง (5 ข้อ)
+            </h2>
+            <div class="space-y-6">
+                <!-- Question 1 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 1</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">เมื่อเลื่อนตัวละครไปที่ตำแหน่ง $-7$ และ $+7$ เส้นประแสดงระยะห่างจาก $0$ มีความยาวเท่ากันหรือไม่ อย่างไร</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('ans1')" class="text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="ans1" class="hidden mt-3 p-4 bg-purple-50/60 rounded-xl text-slate-700 text-sm border border-purple-100">
+                            <strong>แนวคำตอบ:</strong> มีความยาวเท่ากัน เนื่องจากทั้งสองตำแหน่งอยู่ห่างจากจุด $0$ เป็นระยะทาง $7$ หน่วยเท่ากัน (นั่นคือ $|-7| = 7$ และ $|7| = 7$) ค่าสัมบูรณ์จึงมีค่าเท่ากันแม้จะอยู่คนละฝั่งของเส้นจำนวน
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 2</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">หากต้องการให้ระยะห่างจาก $0$ เท่ากับ $5$ หน่วย ผู้เรียนสามารถวางตัวละครไว้ที่ตำแหน่งใดได้บ้าง</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('ans2')" class="text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="ans2" class="hidden mt-3 p-4 bg-purple-50/60 rounded-xl text-slate-700 text-sm border border-purple-100">
+                            <strong>แนวคำตอบ:</strong> สามารถวางไว้ที่ตำแหน่ง $-5$ และ $+5$ (หรือ $5$) เพราะทั้งสองจุดนี้อยู่ห่างจาก $0$ บนเส้นจำนวนเป็นระยะทาง $5$ หน่วยพอดี
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 3</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">เมื่อวางจุด A ที่ $-8$ และจุด B ที่ $-3$ จุดใดอยู่ทางขวามือมากกว่า และเครื่องหมายเปรียบเทียบระหว่าง $-8$ กับ $-3$ คืออะไร</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('ans3')" class="text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="ans3" class="hidden mt-3 p-4 bg-purple-50/60 rounded-xl text-slate-700 text-sm border border-purple-100">
+                            <strong>แนวคำตอบ:</strong> จุด B ($-3$) อยู่ทางขวามือมากกว่าจุด A ($-8$) เครื่องหมายเปรียบเทียบคือ $-8 &lt; -3$ เนื่องจากอยู่ทางซ้ายจึงมีค่าน้อยกว่า
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 4</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">ถ้าเลื่อนตัวละครไปทางซ้ายเรื่อยๆ ค่าของจำนวนเต็มจะเพิ่มขึ้นหรือลดลง แต่ค่าสัมบูรณ์จะเปลี่ยนไปอย่างไร</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('ans4')" class="text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="ans4" class="hidden mt-3 p-4 bg-purple-50/60 rounded-xl text-slate-700 text-sm border border-purple-100">
+                            <strong>แนวคำตอบ:</strong> ค่าของจำนวนเต็มจะ<strong>ลดลง</strong>เรื่อยๆ (ติดลบมากขึ้น) แต่ค่าสัมบูรณ์ (ระยะห่างจาก $0$) จะ<strong>เพิ่มขึ้น</strong>เรื่อยๆ เพราะตัวละครถอยห่างจากจุด $0$ ออกไปทางซ้ายมากขึ้น
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 5</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">มีจำนวนเต็มใดบ้างที่ระยะห่างจาก $0$ น้อยกว่า $2$ หน่วย (ลองลากจุดเพื่อตรวจสอบทั้งหมด)</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('ans5')" class="text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="ans5" class="hidden mt-3 p-4 bg-purple-50/60 rounded-xl text-slate-700 text-sm border border-purple-100">
+                            <strong>แนวคำตอบ:</strong> มีจำนวนเต็ม $3$ จำนวน ได้แก่ $-1, 0,$ และ $1$ (เนื่องจาก $|-1| = 1 &lt; 2$, $|0| = 0 &lt; 2$, และ $|1| = 1 &lt; 2$)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Conclusion / Summary Questions (5 items) -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                5. คำถามสรุป (5 ข้อ)
+            </h2>
+            <div class="space-y-6">
+                <!-- Summary Question 1 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 1</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">จำนวนเต็มแบ่งออกเป็นกี่ประเภท อะไรบ้าง จงยกตัวอย่างประเภทละ 2 จำนวน</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('sum1')" class="text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="sum1" class="hidden mt-3 p-4 bg-blue-50/60 rounded-xl text-slate-700 text-sm border border-blue-100">
+                            <strong>แนวคำตอบ:</strong> แบ่งออกเป็น 3 ประเภท ได้แก่:
+                            <ul class="list-disc list-inside mt-1 space-y-1">
+                                <li><strong>จำนวนเต็มบวก:</strong> เช่น $5, 12$</li>
+                                <li><strong>ศูนย์:</strong> $0$ (มีประเภทเดียว)</li>
+                                <li><strong>จำนวนเต็มลบ:</strong> เช่น $-3, -19$</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Question 2 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 2</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">จงเรียงลำดับจำนวนต่อไปนี้จากน้อยไปมาก: $-5, 0, 4, -12, 2, -1$</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('sum2')" class="text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="sum2" class="hidden mt-3 p-4 bg-blue-50/60 rounded-xl text-slate-700 text-sm border border-blue-100">
+                            <strong>แนวคำตอบ:</strong> เรียงจากน้อยไปมากได้ดังนี้: $-12, -5, -1, 0, 2, 4$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Question 3 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 3</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">ค่าสัมบูรณ์ของ $-15$ มีค่าเท่าใด และมีความหมายว่าอย่างไรบนเส้นจำนวน</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('sum3')" class="text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="sum3" class="hidden mt-3 p-4 bg-blue-50/60 rounded-xl text-slate-700 text-sm border border-blue-100">
+                            <strong>แนวคำตอบ:</strong> ค่าสัมบูรณ์ของ $-15$ คือ $15$ ($|-15| = 15$) มีความหมายว่าตำแหน่งของ $-15$ อยู่ห่างจากจุด $0$ บนเส้นจำนวนเป็นระยะทาง $15$ หน่วย
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Question 4 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 4</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">จงเติมเครื่องหมาย $&gt;$, $&lt;$ หรือ $=$ ลงในช่องว่าง: $|-9|$ _____ $|6|$</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('sum4')" class="text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="sum4" class="hidden mt-3 p-4 bg-blue-50/60 rounded-xl text-slate-700 text-sm border border-blue-100">
+                            <strong>แนวคำตอบ:</strong> เติมเครื่องหมาย $&gt;$ ($|-9| = 9$ และ $|6| = 6$, เนื่องจาก $9 &gt; 6$ ดังนั้น $|-9| &gt; |6|$)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Question 5 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 5</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">"จำนวนเต็มลบที่มีค่าสัมบูรณ์มากกว่า จะมีค่าน้อยกว่าเสมอ" ข้อความนี้เป็นจริงหรือเท็จ จงอธิบายเหตุผล</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('sum5')" class="text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="sum5" class="hidden mt-3 p-4 bg-blue-50/60 rounded-xl text-slate-700 text-sm border border-blue-100">
+                            <strong>แนวคำตอบ:</strong> <strong>เป็นจริง</strong> เนื่องจากจำนวนเต็มลบที่ยิ่งมีค่าสัมบูรณ์มาก จะยิ่งอยู่ห่างจากจุด $0$ ไปทางซ้ายมากยิ่งขึ้น ทำให้มีค่าน้อยลง ตัวอย่างเช่น $-10$ มีค่าสัมบูรณ์เท่ากับ $10$ และ $-3$ มีค่าสัมบูรณ์เท่ากับ $3$ จะเห็นว่า $|-10| &gt; |-3|$ แต่ $-10 &lt; -3$ เป็นต้น
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-slate-500 text-xs sm:text-sm py-6 border-t border-slate-200">
+            <p>สื่อการเรียนรู้อินเทอร์แอกทีฟ คณิตศาสตร์พื้นฐาน | ออกแบบด้วยมาตรฐานความกว้างสูงสุด 1152px (max-w-6xl)</p>
+        </footer>
+
+    </div>
+
+    <!-- JavaScript for Interactive Logic -->
+    <script>
+        function toggleAnswer(id) {
+            const el = document.getElementById(id);
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+            } else {
+                el.classList.add('hidden');
+            }
+        }
+
+        let currentMode = 'explorer';
+        function switchMode(mode) {
+            currentMode = mode;
+            const expSec = document.getElementById('explorerSection');
+            const compSec = document.getElementById('compareSection');
+            const expBtn = document.getElementById('modeExplorerBtn');
+            const compBtn = document.getElementById('modeCompareBtn');
+
+            if (mode === 'explorer') {
+                expSec.classList.remove('hidden');
+                compSec.classList.add('hidden');
+                expBtn.className = "px-4 py-2 rounded-lg font-medium text-sm transition shadow-sm bg-white text-brand-700";
+                compBtn.className = "px-4 py-2 rounded-lg font-medium text-sm transition text-slate-600 hover:text-slate-900";
+            } else {
+                expSec.classList.add('hidden');
+                compSec.classList.remove('hidden');
+                compBtn.className = "px-4 py-2 rounded-lg font-medium text-sm transition shadow-sm bg-white text-brand-700";
+                expBtn.className = "px-4 py-2 rounded-lg font-medium text-sm transition text-slate-600 hover:text-slate-900";
+                updateCompare();
+            }
+        }
+
+        function renderTicks() {
+            let svgTicksHtml = '';
+            for (let i = -10; i <= 10; i++) {
+                const cx = 350 + (i * 31);
+                const isZero = i === 0;
+                const strokeColor = isZero ? '#0284c7' : '#94a3b8';
+                const strokeWidth = isZero ? '3' : '1.5';
+                const height = isZero ? 14 : 8;
+
+                svgTicksHtml += `<line x1="${cx}" y1="${60 - height}" x2="${cx}" y2="${60 + height}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />`;
+                svgTicksHtml += `<text x="${cx}" y="82" text-anchor="middle" class="text-[11px] font-semibold ${isZero ? 'fill-brand-700 font-bold' : 'fill-slate-600'}">${i}</text>`;
+            }
+            document.getElementById('numberTicks').innerHTML = svgTicksHtml;
+            document.getElementById('compareTicks').innerHTML = svgTicksHtml;
+        }
+
+        function stepX(delta) {
+            const slider = document.getElementById('xSlider');
+            let val = parseInt(slider.value) + delta;
+            if (val >= -10 && val <= 10) {
+                slider.value = val;
+                updateExplorer(val);
+            }
+        }
+
+        function updateExplorer(val) {
+            val = parseInt(val);
+            document.getElementById('xSlider').value = val;
+            document.getElementById('currentXBadge').innerText = val;
+            document.getElementById('displayX').innerText = val;
+            
+            let typeStr = "ศูนย์";
+            let emoji = "🎯";
+            if (val > 0) {
+                typeStr = "จำนวนเต็มบวก";
+                emoji = "🧗‍♂️";
+            } else if (val < 0) {
+                typeStr = "จำนวนเต็มลบ";
+                emoji = "🤿";
+            }
+            document.getElementById('displayType').innerText = typeStr;
+            document.getElementById('markerEmoji').innerText = emoji;
+            document.getElementById('markerLabel').innerText = val;
+
+            const absVal = Math.abs(val);
+            document.getElementById('displayAbs').innerText = absVal;
+
+            const targetX = 350 + (val * 31);
+            const marker = document.getElementById('characterMarker');
+            marker.setAttribute('transform', `translate(${targetX}, 60)`);
+
+            const arc = document.getElementById('distArc');
+            const distText = document.getElementById('distText');
+
+            if (val === 0) {
+                arc.setAttribute('d', 'M 350,60 Q 350,45 350,45');
+                distText.setAttribute('x', 350);
+                distText.setAttribute('y', 35);
+                distText.textContent = '|0| = 0';
+            } else {
+                const midX = 350 + (targetX - 350) / 2;
+                const arcHeight = Math.max(20, Math.min(60, absVal * 6));
+                arc.setAttribute('d', `M 350,60 Q ${midX},${60 - arcHeight} ${targetX},60`);
+                distText.setAttribute('x', midX);
+                distText.setAttribute('y', 60 - arcHeight - 8);
+                distText.textContent = `|${val}| = ${absVal}`;
+            }
+        }
+
+        function updateCompare() {
+            let valA = parseInt(document.getElementById('sliderA').value);
+            let valB = parseInt(document.getElementById('sliderB').value);
+
+            document.getElementById('valABadge').innerText = valA;
+            document.getElementById('valBBadge').innerText = valB;
+            document.getElementById('compAVal').innerText = `A (${valA})`;
+            document.getElementById('compBVal').innerText = `B (${valB})`;
+            document.getElementById('labelTextA').innerText = valA;
+            document.getElementById('labelTextB').innerText = valB;
+
+            const coordA = 350 + (valA * 31);
+            const coordB = 350 + (valB * 31);
+            document.getElementById('markerA').setAttribute('transform', `translate(${coordA}, 50)`);
+            document.getElementById('markerB').setAttribute('transform', `translate(${coordB}, 50)`);
+
+            let sign = '=';
+            let desc = `จุด A และจุด B อยู่ที่ตำแหน่งเดียวกัน (${valA} = ${valB})`;
+
+            if (valA > valB) {
+                sign = '>';
+                desc = `จุด A (${valA}) อยู่ทางขวาของจุด B (${valB}) ดังนั้น A มีค่ามากกว่า B`;
+            } else if (valA < valB) {
+                sign = '<';
+                desc = `จุด A (${valA}) อยู่ทางซ้ายของจุด B (${valB}) ดังนั้น A มีค่าน้อยกว่า B`;
+            }
+
+            document.getElementById('compSign').innerText = sign;
+            document.getElementById('compDescription').innerText = desc;
+        }
+
+        window.onload = function() {
+            renderTicks();
+            updateExplorer(0);
+            updateCompare();
+        };
+    </script>
+</body>
+</html>

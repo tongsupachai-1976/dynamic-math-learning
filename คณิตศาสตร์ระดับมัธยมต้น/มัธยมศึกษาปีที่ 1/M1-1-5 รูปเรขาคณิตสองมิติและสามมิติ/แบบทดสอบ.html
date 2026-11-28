@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง รูปเรขาคณิตสองมิติและสามมิติ</title>
+    
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- MathJax 3 Configuration & CDN -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            chtml: {
+                scale: 1.05
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* ปรับแต่งการแสดงผลของ MathJax ให้กลมกลืนกับฟอนต์ไทยและไม่ตกบรรทัดแปลก ๆ */
+        mjx-container {
+            display: inline-grid !important;
+            vertical-align: middle;
+            margin: 0 2px;
+        }
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+        .option-circle {
+            transition: all 0.2s ease;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-r from-indigo-900 via-blue-800 to-indigo-800 text-white shadow-lg">
+        <div class="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/40 text-indigo-100 text-xs sm:text-sm font-medium mb-2">
+                        กลุ่มสาระการเรียนรู้คณิตศาสตร์ | แบบทดสอบมาตรฐาน 30 ข้อ
+                    </span>
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-snug">
+                        แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน<br class="hidden sm:inline"> เรื่อง รูปเรขาคณิตสองมิติและสามมิติ
+                    </h1>
+                    <p class="text-indigo-200 text-sm sm:text-base mt-1">
+                        ครอบคลุมระดับความยาก (ง่าย 10 / กลาง 10 / ยาก 10) และการวัดผลด้าน K, P, A อย่างละ 10 ข้อ
+                    </p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 flex items-center gap-4 shrink-0">
+                    <div class="text-center">
+                        <div class="text-xs text-indigo-200">ทำไปแล้ว</div>
+                        <div class="font-display text-2xl font-bold text-white">
+                            <span id="answered-count">0</span><span class="text-base font-normal text-indigo-200">/30</span>
+                        </div>
+                    </div>
+                    <div class="h-10 w-px bg-white/20"></div>
+                    <div class="w-24 sm:w-32">
+                        <div class="flex justify-between text-xs text-indigo-200 mb-1">
+                            <span>ความคืบหน้า</span>
+                            <span id="progress-percent">0%</span>
+                        </div>
+                        <div class="w-full bg-indigo-950/60 rounded-full h-2.5 overflow-hidden">
+                            <div id="progress-bar" class="bg-emerald-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sticky Control & Filter Bar -->
+    <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                
+                <!-- Filters -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                        <span class="text-xs font-semibold text-slate-500 px-2">ระดับ:</span>
+                        <button onclick="setFilter('difficulty', 'all')" id="diff-all" class="filter-diff-btn px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white shadow-sm transition">ทั้งหมด</button>
+                        <button onclick="setFilter('difficulty', 'ง่าย')" id="diff-ง่าย" class="filter-diff-btn px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-white transition">ง่าย (10)</button>
+                        <button onclick="setFilter('difficulty', 'กลาง')" id="diff-กลาง" class="filter-diff-btn px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-white transition">กลาง (10)</button>
+                        <button onclick="setFilter('difficulty', 'ยาก')" id="diff-ยาก" class="filter-diff-btn px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-white transition">ยาก (10)</button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                        <span class="text-xs font-semibold text-slate-500 px-2">ด้าน:</span>
+                        <button onclick="setFilter('domain', 'all')" id="dom-all" class="filter-dom-btn px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white shadow-sm transition">ทั้งหมด</button>
+                        <button onclick="setFilter('domain', 'K')" id="dom-K" class="filter-dom-btn px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-white transition">K (10)</button>
+                        <button onclick="setFilter('domain', 'P')" id="dom-P" class="filter-dom-btn px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-white transition">P (10)</button>
+                        <button onclick="setFilter('domain', 'A')" id="dom-A" class="filter-dom-btn px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-white transition">A (10)</button>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="submitQuiz()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-medium text-xs sm:text-sm shadow-sm transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        ตรวจคำตอบทั้งหมด
+                    </button>
+                    <button onclick="toggleAllSolutions()" id="toggle-all-btn" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-medium text-xs sm:text-sm transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        <span id="toggle-all-text">เปิดเฉลยทั้งหมด</span>
+                    </button>
+                    <button onclick="openResetModal()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 hover:border-rose-200 font-medium text-xs sm:text-sm transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        เริ่มทำใหม่
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto px-4 py-6 flex-1 w-full">
+        
+        <!-- Score Summary Dashboard (Hidden until submitted) -->
+        <section id="score-dashboard" class="hidden mb-8 bg-white rounded-2xl border-2 border-indigo-200 shadow-lg overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-white/20 rounded-xl">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    </div>
+                    <div>
+                        <h2 class="font-display text-lg sm:text-xl font-bold">สรุปผลการประเมินผลสัมฤทธิ์ทางการเรียน</h2>
+                        <p class="text-xs text-indigo-100">วิเคราะห์คะแนนรายระดับความยากและรายด้าน K, P, A</p>
+                    </div>
+                </div>
+                <span id="grade-badge" class="px-4 py-1.5 rounded-full bg-white text-indigo-800 font-display font-bold text-sm shadow-sm">
+                    ระดับคุณภาพ: ดีเยี่ยม
+                </span>
+            </div>
+
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Total Score Card -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col items-center justify-center text-center">
+                        <span class="text-sm font-semibold text-slate-500 mb-1">คะแนนรวมทั้งหมด</span>
+                        <div class="font-display text-5xl font-bold text-indigo-700 my-1">
+                            <span id="total-score">0</span><span class="text-2xl text-slate-400 font-normal">/30</span>
+                        </div>
+                        <div class="text-sm font-medium text-slate-600 mt-1">
+                            คิดเป็นร้อยละ <span id="total-percent" class="font-bold text-indigo-600">0.00</span>%
+                        </div>
+                        <p id="feedback-message" class="text-xs text-slate-500 mt-3 leading-relaxed"></p>
+                    </div>
+
+                    <!-- Difficulty Breakdown -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200">
+                        <h3 class="font-display font-semibold text-slate-800 text-sm mb-3 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                            จำแนกตามระดับความยาก
+                        </h3>
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between text-xs font-medium mb-1">
+                                    <span class="text-emerald-700 font-semibold">ระดับง่าย (Easy)</span>
+                                    <span id="score-easy" class="text-slate-700 font-bold">0 / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div id="bar-easy" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-medium mb-1">
+                                    <span class="text-amber-700 font-semibold">ระดับปานกลาง (Medium)</span>
+                                    <span id="score-medium" class="text-slate-700 font-bold">0 / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div id="bar-medium" class="bg-amber-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-medium mb-1">
+                                    <span class="text-rose-700 font-semibold">ระดับยาก (Hard)</span>
+                                    <span id="score-hard" class="text-slate-700 font-bold">0 / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div id="bar-hard" class="bg-rose-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPA Breakdown -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200">
+                        <h3 class="font-display font-semibold text-slate-800 text-sm mb-3 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                            จำแนกตามด้านการวัดผล (K / P / A)
+                        </h3>
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between text-xs font-medium mb-1">
+                                    <span class="text-blue-700 font-semibold">ด้าน K (ความรู้ความเข้าใจ)</span>
+                                    <span id="score-K" class="text-slate-700 font-bold">0 / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div id="bar-K" class="bg-blue-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-medium mb-1">
+                                    <span class="text-purple-700 font-semibold">ด้าน P (ทักษะ/กระบวนการ)</span>
+                                    <span id="score-P" class="text-slate-700 font-bold">0 / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div id="bar-P" class="bg-purple-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-medium mb-1">
+                                    <span class="text-teal-700 font-semibold">ด้าน A (เจตคติ/การประยุกต์)</span>
+                                    <span id="score-A" class="text-slate-700 font-bold">0 / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div id="bar-A" class="bg-teal-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filter Info Status -->
+        <div id="filter-status-bar" class="mb-4 flex items-center justify-between text-sm text-slate-600 bg-white px-4 py-2.5 rounded-xl border border-slate-200">
+            <div>
+                กำลังแสดงข้อสอบ: <span id="visible-count" class="font-bold text-indigo-700">30</span> ข้อ
+            </div>
+            <div class="text-xs text-slate-500">
+                คลิกที่วงกลม ก, ข, ค, ง เพื่อเลือกคำตอบ
+            </div>
+        </div>
+
+        <!-- Questions Container -->
+        <div id="questions-container" class="space-y-6">
+            <!-- Questions will be dynamically rendered here -->
+        </div>
+
+        <!-- Bottom Submit Button -->
+        <div class="mt-8 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-sm text-slate-600 text-center sm:text-left">
+                ตรวจสอบความเรียบร้อยของคำตอบทั้ง 30 ข้อก่อนกดส่งเพื่อวิเคราะห์ผลสัมฤทธิ์
+            </div>
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-sm transition cursor-pointer">
+                    ขึ้นด้านบนสุด
+                </button>
+                <button onclick="submitQuiz()" class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-semibold text-sm shadow-md transition cursor-pointer">
+                    ส่งคำตอบและตรวจคะแนน
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-6 mt-12">
+        <div class="max-w-5xl mx-auto px-4 text-center">
+            <p>แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง รูปเรขาคณิตสองมิติและสามมิติ (2D and 3D Geometry)</p>
+            <p class="mt-1 text-slate-500">ออกแบบตามโครงสร้างผังการสร้างข้อสอบ (Test Blueprint) ครอบคลุมด้าน K, P, A และระดับความยาก 3 ระดับ</p>
+        </div>
+    </footer>
+
+    <!-- Custom Modal for Confirmation & Alerts (No alert/confirm used) -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="modal-icon-bg" class="p-2.5 rounded-full bg-amber-100 text-amber-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                </div>
+                <h3 id="modal-title" class="font-display text-lg font-bold text-slate-800">ยืนยันการดำเนินการ</h3>
+            </div>
+            <p id="modal-message" class="text-sm text-slate-600 leading-relaxed mb-6">
+                ข้อความแจ้งเตือน
+            </p>
+            <div id="modal-buttons" class="flex justify-end gap-2.5">
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-medium transition cursor-pointer">
+                    ยกเลิก
+                </button>
+                <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium shadow-sm transition cursor-pointer">
+                    ยืนยัน
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ข้อมูลข้อสอบทั้ง 30 ข้อ
+        // โครงสร้างสมดุลสมบูรณ์:
+        // - ระดับง่าย (Easy) 10 ข้อ: K (4 ข้อ), P (3 ข้อ), A (3 ข้อ)
+        // - ระดับกลาง (Medium) 10 ข้อ: K (3 ข้อ), P (4 ข้อ), A (3 ข้อ)
+        // - ระดับยาก (Hard) 10 ข้อ: K (3 ข้อ), P (3 ข้อ), A (4 ข้อ)
+        // รวม: ง่าย 10, กลาง 10, ยาก 10 และ K = 10, P = 10, A = 10
+        const questionsData = [
+            // ================= ระดับง่าย (10 ข้อ) =================
+            {
+                id: 1,
+                difficulty: "ง่าย",
+                domain: "K",
+                domainLabel: "K (ความรู้ความเข้าใจ)",
+                indicator: "ลักษณะและสมบัติของรูปเรขาคณิต 2 มิติและ 3 มิติ",
+                question: "ข้อใดกล่าวถึงลักษณะของ <strong>ปริซึมห้าเหลี่ยม</strong> ได้ถูกต้องที่สุด",
+                svg: `<svg viewBox="0 0 220 120" class="w-48 h-28 mx-auto my-2">
+                        <polygon points="60,20 95,40 82,75 38,75 25,40" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/>
+                        <polygon points="150,20 185,40 172,75 128,75 115,40" fill="#c7d2fe" stroke="#4338ca" stroke-width="2" fill-opacity="0.6"/>
+                        <line x1="60" y1="20" x2="150" y2="20" stroke="#4338ca" stroke-width="2"/>
+                        <line x1="95" y1="40" x2="185" y2="40" stroke="#4338ca" stroke-width="2"/>
+                        <line x1="82" y1="75" x2="172" y2="75" stroke="#4338ca" stroke-width="2"/>
+                        <line x1="38" y1="75" x2="128" y2="75" stroke="#4338ca" stroke-width="2" stroke-dasharray="4,3"/>
+                        <line x1="25" y1="40" x2="115" y2="40" stroke="#4338ca" stroke-width="2" stroke-dasharray="4,3"/>
+                      </svg>`,
+                options: [
+                    "มีฐานเป็นรูปห้าเหลี่ยมที่เท่ากันทุกประการและขนานกัน 2 หน้า และมีหน้าข้างเป็นรูปสี่เหลี่ยมด้านขนาน 5 หน้า",
+                    "มีฐานเป็นรูปห้าเหลี่ยม 1 หน้า และมีหน้าข้างเป็นรูปสามเหลี่ยม 5 หน้า",
+                    "มีหน้าทุกหน้าเป็นรูปห้าเหลี่ยมด้านเท่ามุมเท่าทั้งหมด 7 หน้า",
+                    "มีหน้าตัดเป็นรูปสี่เหลี่ยมและมีจุดยอดมุมรวมทั้งหมด 6 จุด"
+                ],
+                correctIndex: 0,
+                explanation: "<strong>แนวคิดและหลักการ:</strong><br>1. ปริซึม (Prism) คือ รูปเรขาคณิตสามมิติที่มีฐานทั้งสองเป็นรูปหลายเหลี่ยมที่เท่ากันทุกประการ และอยู่บนระนาบที่ขนานกัน<br>2. หน้าข้างแต่ละหน้าของปริซึมจะเป็นรูปสี่เหลี่ยมด้านขนาน (หรือรูปสี่เหลี่ยมมุมฉากในกรณีปริซึมตรง)<br>3. สำหรับปริซึมห้าเหลี่ยม มีฐานเป็นรูปห้าเหลี่ยม $2$ หน้า และมีด้านข้างเป็นรูปสี่เหลี่ยมด้านขนาน $5$ หน้า รวมทั้งหมด $7$ หน้า ดังนั้น <strong>ตัวเลือก ก.</strong> ถูกต้อง"
+            },
+            {
+                id: 2,
+                difficulty: "ง่าย",
+                domain: "K",
+                domainLabel: "K (ความรู้ความเข้าใจ)",
+                indicator: "รูปคลี่ (Nets) ของรูปเรขาคณิตสามมิติ",
+                question: "เมื่อคลี่รูปเรขาคณิตสามมิติชนิดหนึ่งออกบนระนาบ พบว่าประกอบด้วย <strong>รูปวงกลม $1$ รูป</strong> และ <strong>รูปเซกเตอร์ของวงกลม (ฐานโค้ง) $1$ รูป</strong> รูปเรขาคณิตสามมิตินี้คือรูปใด",
+                svg: `<svg viewBox="0 0 220 110" class="w-48 h-24 mx-auto my-2">
+                        <path d="M 90,65 L 45,25 A 60,60 0 0,1 135,25 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                        <circle cx="90" cy="83" r="18" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+                      </svg>`,
+                options: [
+                    "ทรงกระบอก",
+                    "กรวย",
+                    "ทรงกลม",
+                    "พีระมิดฐานวงกลม"
+                ],
+                correctIndex: 1,
+                explanation: "<strong>แนวคิดและหลักการ:</strong><br>1. รูปคลี่ของ <strong>กรวย (Cone)</strong> ประกอบด้วยฐานที่เป็นรูปวงกลม $1$ รูป และผิวข้างที่เมื่อคลี่ออกจะเป็นส่วนของวงกลม (เซกเตอร์) $1$ รูป<br>2. ส่วนทรงกระบอกจะประกอบด้วยวงกลม $2$ รูป และสี่เหลี่ยมผืนผ้า $1$ รูป<br>ดังนั้นคำตอบที่ถูกต้องคือ <strong>ตัวเลือก ข. กรวย</strong>"
+            },
+            {
+                id: 3,
+                difficulty: "ง่าย",
+                domain: "K",
+                domainLabel: "K (ความรู้ความเข้าใจ)",
+                indicator: "หน้าตัด (Cross-sections) ของรูปเรขาคณิตสามมิติ",
+                question: "หากนำมีดตัด <strong>ทรงกลม (Sphere)</strong> ในแนวระนาบใด ๆ ก็ตามที่ไม่ผ่านจุดศูนย์กลาง หน้าตัดที่ได้จะเป็นรูปเรขาคณิตสองมิติชนิดใดเสมอ",
+                options: [
+                    "รูปวงรี",
+                    "รูปครึ่งวงกลม",
+                    "รูปวงกลม",
+                    "รูปพาราโบลา"
+                ],
+                correctIndex: 2,
+                explanation: "<strong>แนวคิดและหลักการ:</strong><br>สมบัติสำคัญของทรงกลมคือ ไม่ว่าจะใช้ระนาบตัดผ่านทรงกลมในทิศทางใดก็ตาม (ทั้งผ่านจุดศูนย์กลางหรือไม่ผ่านจุดศูนย์กลาง) รอยตัดหรือหน้าตัดที่เกิดขึ้นบนทรงกลมจะเป็น <strong>รูปวงกลม</strong> เสมอ (หากผ่านจุดศูนย์กลางจะได้วงกลมใหญ่ที่สุด) ดังนั้น <strong>ตัวเลือก ค.</strong> ถูกต้อง"
+            },
+            {
+                id: 4,
+                difficulty: "ง่าย",
+                domain: "K",
+                domainLabel: "K (ความรู้ความเข้าใจ)",
+                indicator: "พื้นที่ผิวและปริมาตรของปริซึมและทรงกระบอก",
+                question: "ทรงกระบอกรูปหนึ่งมีรัศมีของฐานยาว $r$ หน่วย และมีความสูง $h$ หน่วย สูตรการหา <strong>พื้นที่ผิวทั้งหมด</strong> ของทรงกระบอกนี้คือข้อใด",
+                options: [
+                    "$\\pi r^2 h$",
+                    "$2\\pi r h$",
+                    "$\\pi r^2 + 2\\pi r h$",
+                    "$2\\pi r^2 + 2\\pi r h$"
+                ],
+                correctIndex: 3,
+                explanation: "<strong>แนวคิดและหลักการ:</strong><br>พื้นที่ผิวทั้งหมดของทรงกระบอก ประกอบด้วย 2 ส่วน ได้แก่:<br>1. พื้นที่ฐานทั้งสองด้าน (วงกลม $2$ วง) $= 2 \\times (\\pi r^2) = 2\\pi r^2$ ตารางหน่วย<br>2. พื้นที่ผิวข้าง (สี่เหลี่ยมผืนผ้าที่มีความยาวเท่ากับเส้นรอบวงฐาน $2\\pi r$ และกว้าง $h$) $= 2\\pi r h$ ตารางหน่วย<br>รวมพื้นที่ผิวทั้งหมด $= 2\\pi r^2 + 2\\pi r h$ ดังนั้น <strong>ตัวเลือก ง.</strong> ถูกต้อง"
+            },
+            {
+                id: 5,
+                difficulty: "ง่าย",
+                domain: "P",
+                domainLabel: "P (ทักษะ/กระบวนการ)",
+                indicator: "พื้นที่ผิวและปริมาตรของปริซึมและทรงกระบอก",
+                question: "กล่องทรงสี่เหลี่ยมมุมฉากใบหนึ่งมีขนาดกว้าง $4$ เซนติเมตร ยาว $6$ เซนติเมตร และสูง $5$ เซนติเมตร กล่องใบนี้มีปริมาตรเท่าใด",
+                options: [
+                    "$15\\text{ ลบ.ซม.}$",
+                    "$120\\text{ ลบ.ซม.}$",
+                    "$148\\text{ ลบ.ซม.}$",
+                    "$240\\text{ ลบ.ซม.}$"
+                ],
+                correctIndex: 1,
+                explanation: "<strong>ขั้นตอนวิธีคิด:</strong><br>1. สูตรปริมาตรของปริซึมสี่เหลี่ยมมุมฉาก $= \\text{กว้าง} \\times \\text{ยาว} \\times \\text{สูง}$<br>2. แทนค่าลงในสูตร: $\\text{ปริมาตร} = 4 \\times 6 \\times 5 = 120\\text{ ลูกบาศก์เซนติเมตร}$<br>ดังนั้น <strong>ตัวเลือก ข.</strong> ถูกต้อง"
+            },
+            {
+                id: 6,
+                difficulty: "ง่าย",
+                domain: "P",
+                domainLabel: "P (ทักษะ/กระบวนการ)",
+                indicator: "พื้นที่ผิวและปริมาตรของพีระมิด กรวย และทรงกลม",
+                question: "พีระมิดฐานสี่เหลี่ยมจัตุรัสมีด้านฐานยาวด้านละ $6$ เซนติเมตร และมีความสูงตรง $10$ เซนติเมตร พีระมิดนี้มีปริมาตรกี่ลูกบาศก์เซนติเมตร",
+                options: [
+                    "$60\\text{ ลบ.ซม.}$",
+                    "$120\\text{ ลบ.ซม.}$",
+                    "$180\\text{ ลบ.ซม.}$",
+                    "$360\\text{ ลบ.ซม.}$"
+                ],
+                correctIndex: 1,
+                explanation: "<strong>ขั้นตอนวิธีคิด:</strong><br>1. สูตรปริมาตรของพีระมิด $= \\frac{1}{3} \\times \\text{พื้นที่ฐาน} \\times \\text{สูงตรง}$<br>2. หาพื้นที่ฐานสี่เหลี่ยมจัตุรัส $= 6 \\times 6 = 36\\text{ ตารางเซนติเมตร}$<br>3. คำนวณปริมาตร $= \\frac{1}{3} \\times 36 \\times 10 = 12 \\times 10 = 120\\text{ ลูกบาศก์เซนติเมตร}$<br>ดังนั้น <strong>ตัวเลือก ข.</strong> ถูกต้อง"
+            },
+            {
+                id: 7,
+                difficulty: "ง่าย",
+                domain: "P",
+                domainLabel: "P (ทักษะ/กระบวนการ)",
+                indicator: "ภาพที่ได้จากการมองด้านหน้า ด้านข้าง และด้านบน",
+                question: "รูปเรขาคณิตสามมิติที่ประกอบขึ้นจากลูกบาศก์ขนาดเท่ากันจำนวน $4$ ลูก ดังภาพ เมื่อมองจาก <strong>ด้านบน (Top View)</strong> จะเห็นเป็นภาพในข้อใด",
+                svg: `<svg viewBox="0 0 240 130" class="w-56 h-32 mx-auto my-2">
+                        <!-- Isometric L-shape of 4 cubes: 3 base in L, 1 stacked on back-left -->
+                        <!-- Back-left bottom cube -->
+                        <polygon points="80,55 110,40 140,55 110,70" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+                        <!-- Back-left top cube -->
+                        <polygon points="80,25 110,10 140,25 110,40" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.5"/>
+                        <polygon points="80,25 110,40 110,70 80,55" fill="#60a5fa" stroke="#1e3a8a" stroke-width="1.5"/>
+                        <polygon points="110,40 140,25 140,55 110,70" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.5"/>
+                        <!-- Front-left cube -->
+                        <polygon points="50,70 80,55 110,70 80,85" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.5"/>
+                        <polygon points="50,70 80,85 80,115 50,100" fill="#60a5fa" stroke="#1e3a8a" stroke-width="1.5"/>
+                        <polygon points="80,85 110,70 110,100 80,115" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.5"/>
+                        <!-- Back-right cube -->
+                        <polygon points="110,70 140,55 170,70 140,85" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.5"/>
+                        <polygon points="110,70 140,85 140,115 110,100" fill="#60a5fa" stroke="#1e3a8a" stroke-width="1.5"/>
+                        <polygon points="140,85 170,70 170,100 140,115" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.5"/>
+                        <text x="35" y="122" font-size="11" fill="#1e293b" font-weight="bold">ด้านหน้า ↗</text>
+                        <text x="155" y="122" font-size="11" fill="#1e293b" font-weight="bold">↖ ด้านข้าง</text>
+                      </svg>`,
+                options: [
+                    "รูปสี่เหลี่ยมจัตุรัสเรียงต่อกันเป็นแถวตรง $3$ ช่อง",
+                    "รูปตัว L ประกอบด้วยรูปสี่เหลี่ยมจัตุรัส $3$ ช่อง (แถวบน $2$ ช่อง แถวล่างซ้าย $1$ ช่อง)",
+                    "รูปสี่เหลี่ยมจัตุรัสเรียงต่อกันเป็นรูปตัว T จำนวน $4$ ช่อง",
+                    "รูปสี่เหลี่ยมจัตุรัสขนาด $2 \\times 2$ จำนวน $4$ ช่อง"
+                ],
+                correctIndex: 1,
+                explanation: "<strong>ขั้นตอนวิธีคิด:</strong><br>1. เมื่อมองตรงลงมาจากด้านบน (Top View) เราจะเห็นพื้นผิวด้านบนของลูกบาศก์ที่วางอยู่บนพื้น $3$ ตำแหน่ง คือ ตำแหน่งมุมหลังซ้าย (ซ้อนกัน $2$ ชั้น), ตำแหน่งหน้าซ้าย ($1$ ชั้น) และตำแหน่งหลังขวา ($1$ ชั้น)<br>2. ภาพที่ปรากฏเมื่อมองจากด้านบนจึงเป็นรูปตัว L ที่ประกอบด้วยช่องสี่เหลี่ยมจัตุรัส $3$ ช่อง โดยมีแถวบน $2$ ช่อง และแถวล่างซ้าย $1$ ช่อง<br>ดังนั้น <strong>ตัวเลือก ข.</strong> ถูกต้อง"
+            },
+            {
+                id: 8,
+                difficulty: "ง่าย",
+                domain: "A",
+                domainLabel: "A (เจตคติ/การประยุกต์)",
+                indicator: "การประยุกต์ใช้ความรู้เกี่ยวกับรูปเรขาคณิตในการแก้ปัญหาในชีวิตจริง",
+                question: "ในชีวิตประจำวัน วิศวกรนิยมออกแบบโครงสร้างหลังคาบ้าน สะพานเหล็ก และเสาส่งไฟฟ้าแรงสูงให้ประกอบด้วย <strong>รูปสามเหลี่ยม</strong> ต่อกันเป็นจำนวนมาก เหตุผลสำคัญทางเรขาคณิตที่สนับสนุนการออกแบบนี้คือข้อใด",
+                options: [
+                    "รูปสามเหลี่ยมเป็นรูปหลายเหลี่ยมที่ใช้ความยาวเส้นรอบรูปมากที่สุด",
+                    "รูปสามเหลี่ยมมีความแข็งแรงคงรูป ไม่บิดเบี้ยวเสียรูปทรงได้ง่ายเมื่อรับแรงกดหรือแรงดึง",
+                    "รูปสามเหลี่ยมมีพื้นที่มากกว่าสี่เหลี่ยมที่มีความยาวรอบรูปเท่ากันเสมอ",
+                    "รูปสามเหลี่ยมสามารถนำมาเรียงต่อกันโดยไม่เหลือช่องว่างได้เพียงชนิดเดียว"
+                ],
+                correctIndex: 1,
+                explanation: "<strong>เหตุผลและการประยุกต์ใช้:</strong><br>ในทางวิศวกรรมและเรขาคณิต <strong>รูปสามเหลี่ยม</strong> เป็นรูปหลายเหลี่ยมชนิดเดียวที่มีความคงรูป (Rigidity) กล่าวคือ หากกำหนดความยาวด้านทั้งสามด้านแล้ว จะไม่สามารถเปลี่ยนมุมหรือบิดเบี้ยวรูปทรงได้โดยไม่ทำให้ด้านหักหรืองอ ต่างจากรูปสี่เหลี่ยมที่สามารถโย้เป็นรูปสี่เหลี่ยมด้านขนานได้ จึงนิยมใช้สร้างโครงถัก (Truss) เพื่อความปลอดภัยและแข็งแรง ดังนั้น <strong>ตัวเลือก ข.</strong> ถูกต้อง"
+            },
+            {
+                id: 9,
+                difficulty: "ง่าย",
+                domain: "A",
+                domainLabel: "A (เจตคติ/การประยุกต์)",
+                indicator: "การประยุกต์ใช้ความรู้เกี่ยวกับรูปเรขาคณิตในการแก้ปัญหาในชีวิตจริง",
+                question: "นักเรียนคนหนึ่งคำนวณปริมาตรของแก้วน้ำทรงกระบอกใบหนึ่งสำหรับดื่มน้ำในชีวิตประจำวันได้คำตอบเท่ากับ $250,000\\text{ ลูกบาศก์เซนติเมตร}$ ข้อใดเป็นการประเมินความสมเหตุสมผลของคำตอบนี้ได้อย่างถูกต้อง",
+                options: [
+                    "สมเหตุสมผล เพราะแก้วน้ำขนาดใหญ่สามารถจุน้ำได้จำนวนมาก",
+                    "สมเหตุสมผล เพราะ $250,000\\text{ ลูกบาศก์เซนติเมตร}$ เท่ากับ $2.5\\text{ ลิตร}$",
+                    "ไม่สมเหตุสมผล เพราะ $250,000\\text{ ลูกบาศก์เซนติเมตร}$ เท่ากับ $250\\text{ ลิตร}$ ซึ่งมีขนาดเท่าถังน้ำขนาดใหญ่ ไม่ใช่แก้วน้ำ",
+                    "ไม่สมเหตุสมผล เพราะปริมาตรของทรงกระบอกต้องมีหน่วยเป็นตารางเซนติเมตร"
+                ],
+                correctIndex: 2,
+                explanation: "<strong>การประเมินความสมเหตุสมผล:</strong><br>1. เนื่องจาก $1,000\\text{ ลูกบาศก์เซนติเมตร} = 1\\text{ ลิตร}$<br>2. ดังนั้น $250,000\\text{ ลบ.ซม.} = \\frac{250,000}{1,000} = 250\\text{ ลิตร}$ ซึ่งเป็นขนาดของถังเก็บน้ำขนาดใหญ่ (แก้วน้ำทั่วไปจุประมาณ $200 - 350\\text{ ลบ.ซม.}$)<br>3. การตรวจสอบความสมเหตุสมผลช่วยป้องกันความผิดพลาดจากการแปลงหน่วยหรือการคำนวณ ดังนั้น <strong>ตัวเลือก ค.</strong> ถูกต้อง"
+            },
+            {
+                id: 10,
+                difficulty: "ง่าย",
+                domain: "A",
+                domainLabel: "A (เจตคติ/การประยุกต์)",
+                indicator: "การประยุกต์ใช้ความรู้เกี่ยวกับรูปเรขาคณิตในการแก้ปัญหาในชีวิตจริง",
+                question: "หากต้องการออกแบบกระป๋องบรรจุเครื่องดื่มเพื่อวางเรียงในตู้แช่ของร้านค้าให้ประหยัดพื้นที่ว่างระหว่างกระป๋องมากที่สุด และหยิบจับได้ถนัดมือ ผู้ผลิตควรคำนึงถึงสมบัติทางเรขาคณิตในข้อใด",
+                options: [
+                    "เลือกใช้ทรงกลม เพราะมีพื้นที่ผิวน้อยที่สุดเมื่อเทียบกับปริมาตร",
+                    "เลือกใช้ปริซึมฐานสี่เหลี่ยมจัตุรัส เพราะวางชิดติดกันได้สนิทไม่มีช่องว่างระหว่างกล่อง",
+                    "เลือกใช้พีระมิดฐานสามเหลี่ยม เพราะวางซ้อนทับกันเป็นชั้นได้ง่าย",
+                    "เลือกใช้กรวยคว่ำ เพราะตั้งบนชั้นวางได้อย่างมั่นคง"
+                ],
+                correctIndex: 1,
+                explanation: "<strong>การประยุกต์ใช้ในชีวิตจริง:</strong><br>แม้กระป๋องทรงกระบอกจะนิยมใช้เพราะทนแรงดันก๊าซได้ดี แต่หากโจทย์เน้นการวางเรียงในตู้แช่ให้ <strong>ประหยัดพื้นที่ว่างระหว่างบรรจุภัณฑ์มากที่สุด</strong> รูปทรงปริซึมฐานสี่เหลี่ยม (เช่น กล่องนม UHT) สามารถวางเรียงชิดติดกันได้เต็มพื้นที่ $100\\%$ โดยไม่เกิดช่องว่างระหว่างชิ้นเหมือนทรงกระบอกหรือทรงกลม ดังนั้น <strong>ตัวเลือก ข.</strong> ถูกต้อง"
+            },
+
+            // ================= ระดับปานกลาง (10 ข้อ) =================
+            {
+                id: 11,
+                difficulty: "กลาง",
+                domain: "K",
+                domainLabel: "K (ความรู้ความเข้าใจ)",
+                indicator: "ลักษณะและสมบัติของรูปเรขาคณิต 2 มิติและ 3 มิติ",
+                question: "ความสัมพันธ์ของออยเลอร์ (Euler's Formula) สำหรับรูปทรงหลายหน้า (Polyhedron) นูนทั่วไป ระบุว่า $V - E + F = 2$ เมื่อ $V$ คือจำนวนจุดยอดมุม, $E$ คือจำนวนเส้นขอบ และ $F$ คือจำนวนหน้า สำหรับ <strong>พีระมิดฐานหกเหลี่ยม</strong> ค่าของ $V + E + F$ เท่ากับเท่าใด",
+                options: [
+                    "$24$",
+                    "$26$",
+                    "$28$",
+                    "$30$"
+                ],
+                correctIndex: 1,
+                explanation: "<strong>ขั้นตอนวิธีคิด:</strong><br>พิจารณาส่วนประกอบของ <strong>พีระมิดฐานหกเหลี่ยม</strong>:<br>1. จำนวนจุดยอดมุม ($V$): มีจุดยอดที่ฐาน $6$ จุด และจุดยอดแหลมด้านบน $1$ จุด รวม $V = 6 + 1 = 7$ จุด<br>2. จำนวนเส้นขอบ ($E$): มีเส้นขอบที่ฐาน $6$ เส้น และสันด้านข้าง $6$ เส้น รวม $E = 6 + 6 = 12$ เส้น<br>3. จำนวนหน้า ($F$): มีฐาน $1$ หน้า และหน้าข้างรูปสามเหลี่ยม $6$ หน้า รวม $F = 1 + 6 = 7$ หน้า<br>ตรวจสอบสูตรออยเลอร์: $V - E + F = 7 - 12 + 7 = 2$ (ถูกต้อง)<br>ดังนั้น $V + E + F = 7 + 12 + 7 = 26$ <strong>ตัวเลือก ข.</strong> ถูกต้อง"
+            },
+            {
+                id: 12,
+                difficulty: "กลาง",
+                domain: "K",
+                domainLabel: "K (ความรู้ความเข้าใจ)",
+                indicator: "หน้าตัด (Cross-sections) ของรูปเรขาคณิตสามมิติ",
+                question: "เมื่อใช้ระนาบตัดผ่าน <strong>ลูกบาศก์ (Cube)</strong> ในแนวเฉียงโดยให้ระนาบตัดผ่านจุดกึ่งกลางของเส้นขอบทั้งหมด $6$ เส้นดังภาพ หน้าตัดที่เกิดขึ้นจะเป็นรูปเรขาคณิตสองมิติชนิดใด",
+                svg: `<svg viewBox="0 0 200 160" class="w-44 h-36 mx-auto my-2">
+                        <!-- Cube wireframe -->
+                        <polygon points="60,30 140,30 140,110 60,110" fill="none" stroke="#64748b" stroke-width="1.5"/>
+                        <polygon points="40,50 120,50 120,130 40,130" fill="none" stroke="#334155" stroke-width="2"/>
+                        <line x1="60" y1="30" x2="40" y2="50" stroke="#334155" stroke-width="2"/>
+                        <line x1="140" y1="30" x2="120" y2="50" stroke="#334155" stroke-width="2"/>
+                        <line x1="140" y1="110" x2="120" y2="130" stroke="#334155" stroke-width="2"/>
+                        <line x1="60" y1="110" x2="40" y2="130" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,3"/>
+                        <!-- Regular hexagon cross section -->
+                        <polygon points="100,30 140,70 130,120 80,130 40,90 50,40" fill="#fde047" fill-opacity="0.55" stroke="#ca8a04" stroke-width="2.5"/>
+                      </svg>`,
+                options: [
+                    "รูปสี่เหลี่ยมขนมเปียกปูน",
+                    "รูปห้าเหลี่ยมด้านไม่เท่า",
+                    "รูปหกเหลี่ยมด้านเท่ามุมเท่า",
+                    "รูปแปดเหลี่ยมด้านเท่า"
+                ],
+                correctIndex: 2,
+                explanation: "<strong>แนวคิดและหลักการ:</strong><br>เมื่อตัดลูกบาศก์ที่มีความยาวด้าน $a$ ด้วยระนาบที่ตั้งฉากกับเส้นทแยงมุมหลักของลูกบาศก์ โดยผ่านจุดกึ่งกลางของเส้นขอบ $6$ เส้น ด้านแต่ละด้านของหน้าตัดจะยาวเท่ากับ $\\frac{\\sqrt{2}}{2}a$ เท่ากันทั้งหมด และมีมุมภายในเท่ากันทุกมุม หน้าตัดที่ได้จึงเป็น <strong>รูปหกเหลี่ยมด้านเท่ามุมเท่า (Regular Hexagon)</strong> ดังนั้น <strong>ตัวเลือก ค.</strong> ถูกต้อง"
+            },
+            {
+                id: 13,
+                difficulty: "กลาง",
+                domain: "K",
+                domainLabel: "K (ความรู้ความเข้าใจ)",
+                indicator: "พื้นที่ผิวและปริมาตรของพีระมิด กรวย และทรงกลม",
+                question: "ทรงกระบอกและกรวยคู่หนึ่งมี <strong>พื้นที่ฐานเท่ากัน</strong> และมี <strong>ความสูงเท่ากัน</strong> หากนำน้ำตวงใส่กรวยให้เต็มแล้วเทลงในทรงกระบอกเปล่าจะต้องเทกี่ครั้งจึงจะเต็มทรงกระบอกพอดี และปริมาตรของกรวยคิดเป็นร้อยละเท่าใดของปริมาตรทรงกระบอก",
+                options: [
+                    "เท $2$ ครั้ง, คิดเป็นร้อยละ $50$",
+                    "เท $3$ ครั้ง, คิดเป็นร้อยละ $33.33$",
+                    "เท $4$ ครั้ง, คิดเป็นร้อยละ $25$",
+                    "เท $3$ ครั้ง, คิดเป็นร้อยละ $66.67$"
+                ],
+                correctIndex: 1,
+                explanation: "<strong>แนวคิดและหลักการ:</strong><br>1. ปริมาตรทรงกระบอก $= \\pi r^2 h$<br>2. ปริมาตรกรวย $= \\frac{1}{3}\\pi r^2 h$<br>3. จะเห็นว่าปริมาตรของกรวยเป็น $\\frac{1}{3}$ ของปริมาตรทรงกระบอกที่มีฐานและความสูงเท่ากัน ดังนั้นต้องตวงน้ำจากกรวยเทใส่ทรงกระบอกจำนวน $3$ ครั้งจึงจะเต็มพอดี<br>4. คิดเป็นร้อยละ $\\frac{1}{3} \\times 100\\% \\approx 33.33\\%$ ดังนั้น <strong>ตัวเลือก ข.</strong> ถูกต้อง"
+            },
+            {
+                id: 14,
+                difficulty: "กลาง",
+                domain: "P",
+                domainLabel: "P (ทักษะ/กระบวนการ)",
+                indicator: "พื้นที่ผิวและปริมาตรของพีระมิด กรวย และทรงกลม",
+                question: "กรวยตันอันหนึ่งมีรัศมีของฐานยาว $7$ เซนติเมตร และมีความสูงตรง $24$ เซนติเมตร จงหา <strong>พื้นที่ผิวข้าง</strong> ของกรวยอันนี้ (กำหนดให้ $\\pi \\approx \\frac{22}{7}$)",
+                options: [
+                    "$528\\text{ ตร.ซม.}$",
+                    "$550\\text{ ตร.ซม.}$",
+                    "$704\\text{ ตร.ซม.}$",
+                    "$1,232\\text{ ตร.ซม.}$"
+                ],
+                correctIndex: 1,
+                explanation: "<strong>ขั้นตอนวิธีคิด:</strong><br>1. สูตรพื้นที่ผิวข้างของกรวย $= \\pi r l$ เมื่อ $l$ คือความสูงเอียง<br>2. หาความสูงเอียง $l$ โดยใช้ทฤษฎีบทพีทาโกรัส: $l^2 = r^2 + h^2$<br>$$l^2 = 7^2 + 24^2 = 49 + 576 = 625 \\implies l = \\sqrt{625} = 25\\text{ เซนติเมตร}$$<br>3. คำนวณพื้นที่ผิวข้าง: $\\pi r l = \\frac{22}{7} \\times 7 \\times 25 = 22 \\times 25 = 550\\text{ ตารางเซนติเมตร}$<br>ดังนั้น <strong>ตัวเลือก ข.</strong> ถูกต้อง"
+            },
+            {
+                id: 15,
+                difficulty: "กลาง",
+                domain: "P",
+                domainLabel: "P (ทักษะ/กระบวนการ)",
+                indicator: "พื้นที่ผิวและปริมาตรของปริซึมและทรงกระบอก",
+                question: "ปริซึมฐานสามเหลี่ยมมุมฉากมีความยาวด้านประกอบมุมฉากยาว $3$ เซนติเมตร และ $4$ เซนติเมตร ถ้าปริซึมแท่งนี้มีความสูง $10$ เซนติเมตร จะมี <strong>พื้นที่ผิวทั้งหมด</strong> เท่าใด",
+                options: [
+                    "$60\\text{ ตร.ซม.}$",
+                    "$120\\text{ ตร.ซม.}$",
+                    "$126\\text{ ตร.ซม.}$",
+                    "$132\\text{ ตร.ซม.}$"
+                ],
+                correctIndex: 3,
+                explanation: "<strong>ขั้นตอนวิธีคิด:</strong><br>1. หาด้านตรงข้ามมุมฉากของฐานสามเหลี่ยม: $c = \\sqrt{3^2 + 4^2} = \\sqrt{9 + 16} = 5\\text{ ซม.}$<br>2. หาพื้นที่ฐานทั้งสองด้าน (สามเหลี่ยมมุมฉาก $2$ รูป):<br>$$\\text{พื้นที่ฐานรวม} = 2 \\times \\left(\\frac{1}{2} \\times 3 \\times 4\\right) = 12\\text{ ตร.ซม.}$$<br>3. หาพื้นที่ผิวข้าง $= \\text{ความยาวรอบฐาน} \\times \\text{สูง} = (3 + 4 + 5) \\times 10 = 12 \\times 10 = 120\\text{ ตร.ซม.}$<br>4. พื้นที่ผิวทั้งหมด $= 12 + 120 = 132\\text{ ตารางเซนติเมตร}$<br>ดังนั้น <strong>ตัวเลือก ง.</strong> ถูกต้อง"
+            },
+            {
+                id: 16,
+                difficulty: "กลาง",
+                domain: "P",
+                domainLabel: "P (ทักษะ/กระบวนการ)",
+                indicator: "ภาพที่ได้จากการมองด้านหน้า ด้านข้าง และด้านบน",
+                question: "กำหนดภาพฉาย 3 ด้าน (ด้านหน้า ด้านข้าง และด้านบน) ของรูปเรขาคณิตสามมิติที่ประกอบขึ้นจากลูกบาศก์ดังภาพ รูปเรขาคณิตสามมิตินี้ประกอบขึ้นจากลูกบาศก์ <strong>อย่างน้อยที่สุด</strong> กี่ลูก",
+                svg: `<svg viewBox="0 0 320 110" class="w-full max-w-sm h-28 mx-auto my-2">
+                        <!-- Front View: 2x2 -->
+                        <g transform="translate(20,15)">
+                            <rect x="0" y="0" width="25" height="25" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1.5"/>
+                            <rect x="25" y="0" width="25" height="25" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1.5"/>
+                            <rect x="0" y="25" width="25" height="25" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1.5"/>
+                            <rect x="25" y="25" width="25" height="25" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1.5"/>
+                            <text x="25" y="68" text-anchor="middle" font-size="11" fill="#334155" font-weight="bold">ด้านหน้า</text>
+                        </g>
+                        <!-- Side View: L shape (left col 2, right col 1) -->
+                        <g transform="translate(130,15)">
+                            <rect x="0" y="0" width="25" height="25" fill="#bbf7d0" stroke="#15803d" stroke-width="1.5"/>
+                            <rect x="0" y="25" width="25" height="25" fill="#bbf7d0" stroke="#15803d" stroke-width="1.5"/>
+                            <rect x="25" y="25" width="25" height="25" fill="#bbf7d0" stroke="#15803d" stroke-width="1.5"/>
+                            <text x="25" y="68" text-anchor="middle" font-size="11" fill="#334155" font-weight="bold">ด้านข้าง</text>
+                        </g>
+                        <!-- Top View: 2x2 -->
+                        <g transform="translate(240,15)">
+                            <rect x="0" y="0" width="25" height="25" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+                            <rect x="25" y="0" width="25" height="25" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+                            <rect x="0" y="25" width="25" height="25" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+                            <rect x="25" y="25" width="25" height="25" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+                            <text x="25" y="68" text-anchor="middle" font-size="11" fill="#334155" font-weight="bold">ด้านบน</text>
+                        </g>
+                      </svg>`,
+                options: [
+                    "$4$ ลูก",
+                    "$5$ ลูก",
+                    "$6$ ลูก",
+                    "$8$ ลูก"
+                ],
+                correctIndex: 2,
+                explanation: "<strong>ขั้นตอนวิธีคิด:</strong><br>1. จากภาพด้านบน (Top View) เป็นตาราง $2 \\times 2$ แสดงว่าชั้นล่างสุด (ชั้นที่ $1$) ต้องมีลูกบาศก์วางเต็มทั้ง $4$ ช่อง ($4$ ลูก)<br>2. จากภาพด้านหน้า (Front View) เห็นเต็ม $2 \\times 2$ แสดงว่าชั้นที่ $2$ ต้องมีลูกบาศก์อย่างน้อย $1$ ลูกในคอลัมน์ซ้าย และ $1$ ลูกในคอลัมน์ขวา<br>3. จากภาพด้านข้าง (Side View) ชั้นที่ $2$ มีเฉพาะแถวหลัง (ด้านซ้ายของภาพด้านข้าง) แสดงว่าชั้นที่ $2$ วางซ้อนเฉพาะแถวหลังทั้งซ้ายและขวา ($2$ ลูก)<br>4. รวมจำนวนลูกบาศก์อย่างน้อยที่สุด $= 4 + 2 = 6$ ลูก ดังนั้น <strong>ตัวเลือก ค.</strong> ถูกต้อง"
+            },
+            {
+                id: 17,
+                difficulty: "กลาง",
+                domain: "P",
+                domainLabel: "P (ทักษะ/กระบวนการ)",
+                indicator: "พื้นที่ผิวและปริมาตรของพีระมิด กรวย และทรงกลม",
+                question: "ลูกเหล็กทรงกลมตันลูกหนึ่งมีรัศมียาว $3$ เซนติเมตร นำมาหลอมรวมกับลูกเหล็กทรงกลมตันอีกลูกหนึ่งที่มีรัศมียาว $4$ เซนติเมตร และอีกลูกหนึ่งที่มีรัศมียาว $5$ เซนติเมตร เพื่อปั้นเป็นทรงกลมตันลูกใหญ่เพียงลูกเดียว ทรงกลมลูกใหม่นี้จะมีรัศมียาวกี่เซนติเมตร",
+                options: [
+                    "$6$ เซนติเมตร",
+                    "$8$ เซนติเมตร",
+                    "$10$ เซนติเมตร",
+                    "$12$ เซนติเมตร"
+                ],
+                correctIndex: 0,
+                explanation: "<strong>ขั้นตอนวิธีคิด:</strong><br>1. ปริมาตรทรงกลมลูกใหม่ $=$ ผลรวมปริมาตรทรงกลมทั้ง $3$ ลูก<br>$$\\frac{4}{3}\\pi R^3 = \\frac{4}{3}\\pi (3^3) + \\frac{4}{3}\\pi (4^3) + \\frac{4}{3}\\pi (5^3)$$<br>2. หารตลอดทั้งสมการด้วย $\\frac{4}{3}\\pi$:<br>$$R^3 = 3^3 + 4^3 + 5^3 = 27 + 64 + 125 = 216$$<br>3. หารากที่สามของ $216$: เนื่องจาก $6 \\times 6 \\times 6 = 216$ ดังนั้น $R = 6$ เซนติเมตร<br>ดังนั้น <strong>ตัวเลือก ก.</strong> ถูกต้อง"
+            },
+            {
+                id: 18,
+                difficulty: "กลาง",
+                domain: "A",
+                domainLabel: "A (เจตคติ/การประยุกต์)",
+                indicator: "การประยุกต์ใช้ความรู้เกี่ยวกับรูปเรขาคณิตในการแก้ปัญหาในชีวิตจริง",
+                question: "ร้านขายน้ำผลไม้ต้องการสั่งผลิตกระป๋องทรงกระบอกที่มีความจุคงที่เท่ากับ $500\\text{ ลูกบาศก์เซนติเมตร}$ เพื่อลดต้นทุนค่าแผ่นโลหะในการผลิตกระป๋องให้ประหยัดที่สุด ผู้ผลิตควรออกแบบสัดส่วนของกระป๋องอย่างไร",
+                options: [
+                    "ออกแบบให้กระป๋องสูงมาก ๆ และมีรัศมีฐานแคบที่สุด",
+                    "ออกแบบให้กระป๋องเตี้ยมาก ๆ และมีรัศมีฐานกว้างที่สุด",
+                    "ออกแบบให้ความสูงของกระป๋องมีค่าเท่ากับเส้นผ่านศูนย์กลางของฐาน ($h = 2r$)",
+                    "ออกแบบให้ความสูงของกระป๋องมีค่าเท่ากับรัศมีของฐาน ($h = r$)"
+                ],
+                correctIndex: 2,
+                explanation: "<strong>การประยุกต์ใช้คณิตศาสตร์เพื่อความคุ้มค่า:</strong><br>ในทางคณิตศาสตร์และอุตสาหกรรมบรรจุภัณฑ์ เมื่อกำหนดปริมาตรของทรงกระบอกให้คงที่ รูปทรงกระบอกที่ใช้พื้นที่ผิวน้อยที่สุด (ประหยัดวัสดุในการผลิตมากที่สุด) จะเกิดขึ้นเมื่อ <strong>ความสูงเท่ากับเส้นผ่านศูนย์กลางของฐาน ($h = 2r$)</strong> ซึ่งเราจะสังเกตเห็นได้จากกระป๋องอาหารสำเร็จรูปทั่วไป ดังนั้น <strong>ตัวเลือก ค.</strong> ถูกต้อง"
+            },
+            {
+                id: 19,
+                difficulty: "กลาง",
+                domain: "A",
+                domainLabel: "A (เจตคติ/การประยุกต์)",
+                indicator: "การประยุกต์ใช้ความรู้เกี่ยวกับรูปเรขาคณิตในการแก้ปัญหาในชีวิตจริง",
+                question: "ในการทำขนมเทียน ซึ่งเป็นขนมไทยที่มีรูปทรงเป็น <strong>พีระมิดฐานสี่เหลี่ยมจัตุรัส</strong> หากคุณแม่ต้องการห่อขนมเทียนให้มีขนาดใหญ่ขึ้น โดยเพิ่มความยาวของฐานแต่ละด้านเป็น $2$ เท่าของเดิม และเพิ่มความสูงเป็น $2$ เท่าของเดิม ปริมาณแป้งและไส้ขนมที่ใช้ต่อชิ้นจะต้องเพิ่มขึ้นเป็นกี่เท่าของเดิม",
+                options: [
+                    "$2$ เท่าของเดิม",
+                    "$4$ เท่าของเดิม",
+                    "$6$ เท่าของเดิม",
+                    "$8$ เท่าของเดิม"
+                ],
+                correctIndex: 3,
+                explanation: "<strong>การคิดวิเคราะห์และการวางแผน:</strong><br>1. สูตรปริมาตรพีระมิดเดิม: $V_{\\text{เดิม}} = \\frac{1}{3} a^2 h$<br>2. เมื่อเพิ่มด้านฐานเป็น $2a$ และความสูงเป็น $2h$:<br>$$V_{\\text{ใหม่}} = \\frac{1}{3} (2a)^2 (2h) = \\frac{1}{3} (4a^2)(2h) = 8 \\left(\\frac{1}{3} a^2 h\\right) = 8 V_{\\text{เดิม}}$$<br>3. การเพิ่มความยาวทุกมิติเป็น $2$ เท่า ทำให้ปริมาตรเพิ่มขึ้นถึง $2^3 = 8$ เท่า การตระหนักถึงอัตรานี้ช่วยให้ผู้ประกอบการคำนวณวัตถุดิบได้อย่างแม่นยำ ไม่ขาดทุน ดังนั้น <strong>ตัวเลือก ง.</strong> ถูกต้อง"
+            },
+            {
+                id: 20,
+                difficulty: "กลาง",
+                domain: "A",
+                domainLabel: "A (เจตคติ/การประยุกต์)",
+                indicator: "การประยุกต์ใช้ความรู้เกี่ยวกับรูปเรขาคณิตในการแก้ปัญหาในชีวิตจริง",
+                question: "ร้านพิซซ่าแห่งหนึ่งจำหน่ายพิซซ่าทรงกลมบางเฉียบ 2 ขนาด คือ ขนาดเล็กเส้นผ่านศูนย์กลาง $6$ นิ้ว ราคา $100$ บาท และขนาดใหญ่เส้นผ่านศูนย์กลาง $12$ นิ้ว ราคา $300$ บาท หากนักเรียนต้องการซื้อพิซซ่าให้คุ้มค่ากับปริมาณเนื้อพิซซ่าต่อราคามากที่สุด ควรตัดสินใจอย่างไร",
+                options: [
+                    "ซื้อขนาดเล็ก $3$ ถาด เพราะได้พิซซ่ารวมเส้นผ่านศูนย์กลาง $18$ นิ้ว ซึ่งมากกว่าขนาดใหญ่",
+                    "ซื้อขนาดเล็ก $2$ ถาด เพราะจ่ายเพียง $200$ บาท ก็ได้ขนาดเท่ากับถาดใหญ่ $12$ นิ้วแล้ว",
+                    "ซื้อขนาดใหญ่ $1$ ถาด เพราะได้ปริมาณพิซซ่ามากกว่าขนาดเล็กถึง $4$ เท่า ในขณะที่ราคาแพงกว่าเพียง $3$ เท่า",
+                    "ซื้อขนาดใดก็คุ้มค่าเท่ากัน เพราะอัตราส่วนระหว่างเส้นผ่านศูนย์กลางกับราคาใกล้เคียงกัน"
+                ],
+                correctIndex: 2,
+                explanation: "<strong>การตัดสินใจอย่างสมเหตุสมผลโดยใช้คณิตศาสตร์:</strong><br>1. พื้นที่วงกลมแปรผันตรงกับกำลังสองของรัศมีหรือเส้นผ่านศูนย์กลาง ($A = \\pi r^2$)<br>2. พิซซ่าขนาด $6$ นิ้ว ($r = 3$) มีพื้นที่ $= \\pi (3^2) = 9\\pi$ ตารางนิ้ว (ราคา $100$ บาท ได้ $0.09\\pi$ ตร.นิ้ว/บาท)<br>3. พิซซ่าขนาด $12$ นิ้ว ($r = 6$) มีพื้นที่ $= \\pi (6^2) = 36\\pi$ ตารางนิ้ว (ราคา $300$ บาท ได้ $0.12\\pi$ ตร.นิ้ว/บาท)<br>4. จะเห็นว่าถาดใหญ่ $1$ ถาด มีพื้นที่มากกว่าถาดเล็กถึง $4$ เท่า (เทียบเท่าถาดเล็ก $4$ ถาดมูลค่า $400$ บาท) แต่จ่ายเพียง $300$ บาท จึงคุ้มค่ากว่ามาก ดังนั้น <strong>ตัวเลือก ค.</strong> ถูกต้อง"
+            },
+
+            // ================= ระดับยาก (10 ข้อ) =================
+            {
+                id: 21,
+                difficulty: "ยาก",
+                domain: "K",
+                domainLabel: "K (ความรู้ความเข้าใจ)",
+                indicator: "พื้นที่ผิวและปริมาตรของพีระมิด กรวย และทรงกลม",
+                question: "นักคณิตศาสตร์กรีกโบราณ <strong>อาร์คิมิดีส (Archimedes)</strong> ค้นพบความสัมพันธ์อันงดงามของรูปเรขาคณิตสามมิติ 3 ชนิด ได้แก่ <strong>กรวย ทรงกลม และทรงกระบอก</strong> ที่มีเส้นผ่านศูนย์กลางฐานและความสูงเท่ากัน ($h = 2r$) อัตราส่วนของปริมาตร <strong>กรวย : ทรงกลม : ทรงกระบอก</strong> ตรงกับข้อใด",
+                svg: `<svg viewBox="0 0 260 100" class="w-60 h-24 mx-auto my-2">
+                        <!-- Cone -->
+                        <g transform="translate(20,10)">
+                            <polygon points="30,5 5,70 55,70" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+                            <ellipse cx="30" cy="70" rx="25" ry="6" fill="#93c5fd" stroke="#2563eb" stroke-width="1.5"/>
+                            <text x="30" y="88" text-anchor="middle" font-size="10" fill="#1e293b">กรวย</text>
+                        </g>
+                        <!-- Sphere -->
+                        <g transform="translate(100,10)">
+                            <circle cx="30" cy="40" r="32.5" fill="#fce7f3" stroke="#db2777" stroke-width="1.5"/>
+                            <ellipse cx="30" cy="40" rx="32.5" ry="8" fill="none" stroke="#db2777" stroke-width="1" stroke-dasharray="3,2"/>
+                            <text x="30" y="88" text-anchor="middle" font-size="10" fill="#1e293b">ทรงกลม</text>
+                        </g>
+                        <!-- Cylinder -->
+                        <g transform="translate(180,10)">
+                            <rect x="5" y="7.5" width="50" height="65" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+                            <ellipse cx="30" cy="7.5" rx="25" ry="6" fill="#86efac" stroke="#16a34a" stroke-width="1.5"/>
+                            <ellipse cx="30" cy="72.5" rx="25" ry="6" fill="#86efac" stroke="#16a34a" stroke-width="1.5"/>
+                            <text x="30" y="88" text-anchor="middle" font-size="10" fill="#1e293b">ทรงกระบอก</text>
+                        </g>
+                      </svg>`,
+                options: [
+                    "$1 : 2 : 3$",
+                    "$1 : 3 : 4$",
+                    "$2 : 3 : 4$",
+                    "$1 : 2 : 4$"
+                ],
+                correctIndex: 0,
+                explanation: "<strong>การพิสูจน์ทางคณิตศาสตร์:</strong><br>กำหนดให้รัศมีฐาน $= r$ และความสูง $h = 2r$:<br>1. ปริมาตรกรวย $= \\frac{1}{3}\\pi r^2 h = \\frac{1}{3}\\pi r^2 (2r) = \\frac{2}{3}\\pi r^3$<br>2. ปริมาตรทรงกลม $= \\frac{4}{3}\\pi r^3$<br>3. ปริมาตรทรงกระบอก $= \\pi r^2 h = \\pi r^2 (2r) = 2\\pi r^3 = \\frac{6}{3}\\pi r^3$<br>ดังนั้น อัตราส่วนปริมาตร <strong>กรวย : ทรงกลม : ทรงกระบอก</strong> $= \\frac{2}{3}\\pi r^3 : \\frac{4}{3}\\pi r^3 : \\frac{6}{3}\\pi r^3 = 2 : 4 : 6 = 1 : 2 : 3$<br>ดังนั้น <strong>ตัวเลือก ก.</strong> ถูกต้อง"
+            },
+            {
+                id: 22,
+                difficulty: "ยาก",
+                domain: "K",
+                domainLabel: "K (ความรู้ความเข้าใจ)",
+                indicator: "รูปคลี่ (Nets) ของรูปเรขาคณิตสามมิติ",
+                question: "พิจารณา <strong>ลูกบาศก์ (Cube)</strong> มาตรฐาน $1$ ลูก ที่มีเส้นขอบทั้งหมด $12$ เส้น หากต้องการตัดตามแนวเส้นขอบของลูกบาศก์เพื่อคลี่ออกให้เป็นรูปคลี่ $1$ ชิ้นที่ทุกหน้ายังเชื่อมต่อกันอยู่ (ไม่ขาดออกจากกัน) จะต้องใช้กรรไกรตัดตามเส้นขอบทั้งหมดกี่เส้น",
+                options: [
+                    "$5$ เส้น",
+                    "$6$ เส้น",
+                    "$7$ เส้น",
+                    "$8$ เส้น"
+                ],
+                correctIndex: 2,
+                explanation: "<strong>การวิเคราะห์เชิงทอพอโลยีและเรขาคณิต:</strong><br>1. ลูกบาศก์มีทั้งหมด $6$ หน้า และมีเส้นขอบทั้งหมด $12$ เส้น<br>2. เมื่อคลี่ออกเป็นรูปคลี่ที่เชื่อมติดกันเป็นชิ้นเดียว รูปสี่เหลี่ยมจัตุรัสทั้ง $6$ รูปจะต้องมีรอยต่อที่เชื่อมกันอยู่อย่างน้อย $6 - 1 = 5$ เส้นขอบ (ลักษณะเป็น Spanning Tree ของกราฟหน้าทั้ง $6$)<br>3. ดังนั้น เส้นขอบที่ต้องถูกตัดออกจึงมีจำนวนเท่ากับ $12 - 5 = 7$ เส้นขอบเสมอ (ไม่ว่าจะคลี่ออกมาเป็นรูปคลี่แบบใดใน $11$ แบบก็ตาม)<br>ดังนั้น <strong>ตัวเลือก ค.</strong> ถูกต้อง"
+            },
+            {
+                id: 23,
+                difficulty: "ยาก",
+                domain: "K",
+                domainLabel: "K (ความรู้ความเข้าใจ)",
+                indicator: "ลักษณะและสมบัติของรูปเรขาคณิต 2 มิติและ 3 มิติ",
+                question: "ทรงหลายหน้าปกติ (Platonic Solids) คือรูปเรขาคณิตสามมิติที่ทุกหน้าเป็นรูปหลายเหลี่ยมด้านเท่ามุมเท่าที่เท่ากันทุกประการ และมีจำนวนหน้ามาบรรจบกันที่จุดยอดแต่ละจุดเท่ากัน ซึ่งมีเพียง $5$ ชนิดในโลก ข้อใด <strong>ไม่ใช่</strong> ทรงหลายหน้าปกติ",
+                options: [
+                    "ทรงสี่หน้าปกติ (Regular Tetrahedron) ที่มีหน้าเป็นรูปสามเหลี่ยมด้านเท่า $4$ หน้า",
+                    "ทรงแปดหน้าปกติ (Regular Octahedron) ที่มีหน้าเป็นรูปสามเหลี่ยมด้านเท่า $8$ หน้า",
+                    "ทรงสิบสองหน้าปกติ (Regular Dodecahedron) ที่มีหน้าเป็นรูปห้าเหลี่ยมด้านเท่า $12$ หน้า",
+                    "ทรงสิบสี่หน้า (Cuboctahedron) ที่มีหน้าเป็นรูปสามเหลี่ยมด้านเท่า $8$ หน้า และรูปสี่เหลี่ยมจัตุรัส $6$ หน้า"
+                ],
+                correctIndex: 3,
+                explanation: "<strong>แนวคิดและหลักการ:</strong><br>1. ทรงหลายหน้าปกติ (Platonic Solids) มีเงื่อนไขสำคัญคือ <strong>ทุกหน้าต้องเป็นรูปหลายเหลี่ยมด้านเท่ามุมเท่าชนิดเดียวกันทั้งหมด</strong><br>2. ได้แก่ ทรงสี่หน้าปกติ ($4$ สามเหลี่ยม), ลูกบาศก์ ($6$ สี่เหลี่ยม), ทรงแปดหน้าปกติ ($8$ สามเหลี่ยม), ทรงสิบสองหน้าปกติ ($12$ ห้าเหลี่ยม) และทรงยี่สิบหน้าปกติ ($20$ สามเหลี่ยม)<br>3. ส่วน Cuboctahedron มีหน้าผสมกันระหว่างรูปสามเหลี่ยมและรูปสี่เหลี่ยม จึงจัดเป็นทรงหลายหน้ากึ่งปกติ (Archimedean Solid) ไม่ใช่ Platonic Solid ดังนั้น <strong>ตัวเลือก ง.</strong> ถูกต้อง"
+            },
+            {
+                id: 24,
+                difficulty: "ยาก",
+                domain: "P",
+                domainLabel: "P (ทักษะ/กระบวนการ)",
+                indicator: "พื้นที่ผิวและปริมาตรของพีระมิด กรวย และทรงกลม",
+                question: "นำแผ่นโลหะรูปครึ่งวงกลมที่มีรัศมี $14$ เซนติเมตร มาม้วนให้ขอบตรงมาชนกันพอดีเพื่อขึ้นรูปเป็น <strong>กรวยกลมตรง</strong> (ไม่รวมฝาปิดฐาน) กรวยใบนี้จะมีความสูงตรงเท่ากับข้อใด",
+                svg: `<svg viewBox="0 0 260 110" class="w-60 h-28 mx-auto my-2">
+                        <!-- Semicircle -->
+                        <path d="M 20,75 A 45,45 0 0,1 110,75 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+                        <text x="65" y="92" text-anchor="middle" font-size="10" fill="#334155">รัศมี 14 ซม.</text>
+                        <!-- Arrow -->
+                        <path d="M 122,55 L 148,55" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+                        <!-- Cone -->
+                        <polygon points="195,15 165,80 225,80" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+                        <ellipse cx="195" cy="80" rx="30" ry="7" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+                        <line x1="195" y1="15" x2="195" y2="80" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3,2"/>
+                        <text x="205" y="55" font-size="11" fill="#dc2626" font-weight="bold">h = ?</text>
+                      </svg>`,
+                options: [
+                    "$7\\text{ เซนติเมตร}$",
+                    "$7\\sqrt{2}\\text{ เซนติเมตร}$",
+                    "$7\\sqrt{3}\\text{ เซนติเมตร}$",
+                    "$14\\text{ เซนติเมตร}$"
+                ],
+                correctIndex: 2,
+                explanation: "<strong>ขั้นตอนวิธีคิด:</strong><br>1. รัศมีของแผ่นครึ่งวงกลมจะกลายเป็น <strong>ความสูงเอียง ($l$)</strong> ของกรวย ดังนั้น $l = 14$ เซนติเมตร<br>2. ความยาวส่วนโค้งของครึ่งวงกลมจะกลายเป็น <strong>เส้นรอบวงฐานของกรวย</strong>:<br>$$\\text{เส้นรอบวงฐานกรวย} = \\frac{1}{2}(2\\pi \\times 14) = 14\\pi$$<br>$$2\\pi r = 14\\pi \\implies r = 7\\text{ เซนติเมตร}$$<br>3. หาความสูงตรง $h$ จากทฤษฎีบทพีทาโกรัส $h^2 + r^2 = l^2$:<br>$$h^2 = 14^2 - 7^2 = 196 - 49 = 147 = 49 \\times 3 \\implies h = 7\\sqrt{3}\\text{ เซนติเมตร}$$<br>ดังนั้น <strong>ตัวเลือก ค.</strong> ถูกต้อง"
+            },
+            {
+                id: 25,
+                difficulty: "ยาก",
+                domain: "P",
+                domainLabel: "P (ทักษะ/กระบวนการ)",
+                indicator: "พื้นที่ผิวและปริมาตรของพีระมิด กรวย และทรงกลม",
+                question: "ยอดเจดีย์ทรง <strong>พีระมิดฐานสี่เหลี่ยมจัตุรัส</strong> แห่งหนึ่งมีด้านฐานยาวด้านละ $10$ เมตร และมีความสูงตรง $12$ เมตร หากต้องการทาสีทองบริเวณ <strong>ผิวข้างทั้งหมด</strong> ของยอดเจดีย์นี้ จะต้องทาสีเป็นพื้นที่ทั้งหมดกี่ตารางเมตร",
+                options: [
+                    "$240\\text{ ตารางเมตร}$",
+                    "$260\\text{ ตารางเมตร}$",
+                    "$360\\text{ ตารางเมตร}$",
+                    "$400\\text{ ตารางเมตร}$"
+                ],
+                correctIndex: 1,
+                explanation: "<strong>ขั้นตอนวิธีคิด:</strong><br>1. พื้นที่ผิวข้างของพีระมิดฐานสี่เหลี่ยมจัตุรัส $= \\frac{1}{2} \\times \\text{ความยาวรอบฐาน} \\times \\text{สูงเอียง}$<br>2. หาความสูงเอียง ($l$): ระยะจากจุดกึ่งกลางฐานไปยังกึ่งกลางด้านฐานยาว $\\frac{10}{2} = 5$ เมตร และสูงตรง $h = 12$ เมตร<br>$$l = \\sqrt{5^2 + 12^2} = \\sqrt{25 + 144} = \\sqrt{169} = 13\\text{ เมตร}$$<br>3. ความยาวรอบฐาน $= 4 \\times 10 = 40$ เมตร<br>4. พื้นที่ผิวข้างทั้งหมด $= \\frac{1}{2} \\times 40 \\times 13 = 20 \\times 13 = 260\\text{ ตารางเมตร}$<br>ดังนั้น <strong>ตัวเลือก ข.</strong> ถูกต้อง"
+            },
+            {
+                id: 26,
+                difficulty: "ยาก",
+                domain: "P",
+                domainLabel: "P (ทักษะ/กระบวนการ)",
+                indicator: "พื้นที่ผิวและปริมาตรของปริซึมและทรงกระบอก",
+                question: "ถังทรงกระบอกใบหนึ่งมีรัศมีภายใน $10$ เซนติเมตร บรรจุน้ำไว้ระดับหนึ่ง เมื่อหย่อนลูกเหล็กทรงกลมตันที่มีรัศมี $6$ เซนติเมตร ลงไปในถังจนจมมิดใต้ผิวน้ำโดยน้ำไม่ล้นถัง ระดับน้ำในถังทรงกระบอกจะสูงขึ้นจากเดิมกี่เซนติเมตร",
+                options: [
+                    "$1.44\\text{ เซนติเมตร}$",
+                    "$2.16\\text{ เซนติเมตร}$",
+                    "$2.88\\text{ เซนติเมตร}$",
+                    "$3.60\\text{ เซนติเมตร}$"
+                ],
+                correctIndex: 2,
+                explanation: "<strong>ขั้นตอนวิธีคิด:</strong><br>1. ปริมาตรของน้ำที่สูงขึ้นในทรงกระบอก $=$ ปริมาตรของลูกเหล็กทรงกลมที่เข้าไปแทนที่น้ำ<br>$$\\pi R_{\\text{ถัง}}^2 \\Delta h = \\frac{4}{3}\\pi r_{\\text{เหล็ก}}^3$$<br>2. หารทั้งสองข้างด้วย $\\pi$ และแทนค่า $R_{\\text{ถัง}} = 10$, $r_{\\text{เหล็ก}} = 6$:<br>$$10^2 \\times \\Delta h = \\frac{4}{3} \\times 6^3$$<br>$$100 \\Delta h = \\frac{4}{3} \\times 216 = 4 \\times 72 = 288$$<br>$$\\Delta h = \\frac{288}{100} = 2.88\\text{ เซนติเมตร}$$<br>ดังนั้น <strong>ตัวเลือก ค.</strong> ถูกต้อง"
+            },
+            {
+                id: 27,
+                difficulty: "ยาก",
+                domain: "A",
+                domainLabel: "A (เจตคติ/การประยุกต์)",
+                indicator: "การประยุกต์ใช้ความรู้เกี่ยวกับรูปเรขาคณิตในการแก้ปัญหาในชีวิตจริง",
+                question: "โรงงานผลิตลูกเทนนิสต้องการออกแบบกล่องบรรจุลูกเทนนิสทรงกลมจำนวน $3$ ลูก ที่มีรัศมีลูกละ $r$ เซนติเมตร โดยเปรียบเทียบระหว่าง <strong>กล่องทรงกระบอกสูง</strong> (เรียงลูกเทนนิสซ้อนกันในแนวตั้ง $3$ ลูกพอดี) กับ <strong>กล่องปริซึมฐานสี่เหลี่ยมจัตุรัส</strong> (ขนาด $2r \\times 2r \\times 6r$) ข้อใดเปรียบเทียบ <strong>ปริมาตรพื้นที่ว่างที่สูญเปล่า</strong> ภายในกล่องทั้งสองได้อย่างถูกต้อง",
+                options: [
+                    "กล่องทรงกระบอกมีพื้นที่ว่างสูญเปล่ามากกว่ากล่องปริซึมสี่เหลี่ยม",
+                    "กล่องทั้งสองแบบมีพื้นที่ว่างสูญเปล่าเท่ากัน เพราะบรรจุลูกเทนนิส $3$ ลูกเท่ากัน",
+                    "กล่องทรงกระบอกมีพื้นที่ว่างสูญเปล่าคิดเป็น $\\frac{1}{3}$ ของปริมาตรกล่อง ซึ่งน้อยกว่ากล่องปริซึมสี่เหลี่ยมอย่างมาก",
+                    "กล่องปริซึมสี่เหลี่ยมมีพื้นที่ว่างสูญเปล่าน้อยกว่า เพราะมุมกล่องช่วยประคองลูกเทนนิส"
+                ],
+                correctIndex: 2,
+                explanation: "<strong>การวิเคราะห์เชิงวิศวกรรมบรรจุภัณฑ์:</strong><br>1. ปริมาตรลูกเทนนิส $3$ ลูก $= 3 \\times \\frac{4}{3}\\pi r^3 = 4\\pi r^3$<br>2. กล่องทรงกระบอก ($R = r, H = 6r$) มีปริมาตร $= \\pi r^2 (6r) = 6\\pi r^3$<br>   - พื้นที่ว่างในทรงกระบอก $= 6\\pi r^3 - 4\\pi r^3 = 2\\pi r^3$ คิดเป็น $\\frac{2\\pi r^3}{6\\pi r^3} = \\frac{1}{3}$ (หรือ $33.33\\%$) ของกล่อง<br>3. กล่องปริซึมสี่เหลี่ยมมีปริมาตร $= (2r)(2r)(6r) = 24r^3 \\approx 7.64\\pi r^3$ ซึ่งมีพื้นที่ว่างมากถึงประมาณ $47.6\\%$ ของกล่อง<br>ดังนั้น กล่องทรงกระบอกจึงประหยัดวัสดุและลดพื้นที่ว่างได้ดีกว่ามาก <strong>ตัวเลือก ค.</strong> ถูกต้อง"
+            },
+            {
+                id: 28,
+                difficulty: "ยาก",
+                domain: "A",
+                domainLabel: "A (เจตคติ/การประยุกต์)",
+                indicator: "การประยุกต์ใช้ความรู้เกี่ยวกับรูปเรขาคณิตในการแก้ปัญหาในชีวิตจริง",
+                question: "ในการออกแบบ <strong>รวงผึ้ง</strong> ในธรรมชาติ ผึ้งสร้างช่องเก็บน้ำผึ้งเป็นรูป <strong>ปริซึมหกเหลี่ยมด้านเท่ามุมเท่า</strong> เรียงต่อกัน การเลือกใช้รูปหกเหลี่ยมด้านเท่าแทนรูปสามเหลี่ยมด้านเท่าหรือรูปสี่เหลี่ยมจัตุรัสที่มีพื้นที่หน้าตัดเท่ากัน สะท้อนถึงคุณค่าทางคณิตศาสตร์ในด้านใดมากที่สุด",
+                options: [
+                    "รูปหกเหลี่ยมด้านเท่าเป็นรูปหลายเหลี่ยมชนิดเดียวที่สามารถปูเต็มระนาบโดยไม่เหลือช่องว่าง",
+                    "รูปหกเหลี่ยมด้านเท่าใช้ความยาวเส้นรอบรูป (ปริมาณขี้ผึ้งในการสร้างผนัง) น้อยที่สุดเมื่อเทียบกับรูปสามเหลี่ยมและสี่เหลี่ยมที่มีพื้นที่เท่ากัน",
+                    "รูปหกเหลี่ยมด้านเท่าทำให้ตัวอ่อนของผึ้งมีพื้นที่มากกว่าปริมาตรของช่องเก็บน้ำผึ้ง",
+                    "รูปหกเหลี่ยมด้านเท่ามีเส้นทแยงมุมที่ตั้งฉากกันทุกเส้น ทำให้รับน้ำหนักน้ำผึ้งได้ไม่จำกัด"
+                ],
+                correctIndex: 1,
+                explanation: "<strong>การเห็นคุณค่าของคณิตศาสตร์ในธรรมชาติ (Honeycomb Conjecture):</strong><br>1. รูปหลายเหลี่ยมปกติที่ปูเต็มระนาบได้โดยไม่เหลือช่องว่างมี $3$ ชนิด คือ สามเหลี่ยมด้านเท่า สี่เหลี่ยมจัตุรัส และหกเหลี่ยมด้านเท่า<br>2. เมื่อเปรียบเทียบที่ <strong>พื้นที่หน้าตัดเท่ากัน</strong> รูปหกเหลี่ยมด้านเท่ามีความยาวเส้นรอบรูปสั้นที่สุด (ตามทฤษฎีบท Honeycomb Conjecture) ทำให้ผึ้งใช้พลังงานและขี้ผึ้งน้อยที่สุดในการสร้างผนังกั้นแต่ละช่องแต่จุน้ำผึ้งได้มากที่สุด ดังนั้น <strong>ตัวเลือก ข.</strong> ถูกต้อง"
+            },
+            {
+                id: 29,
+                difficulty: "ยาก",
+                domain: "A",
+                domainLabel: "A (เจตคติ/การประยุกต์)",
+                indicator: "การประยุกต์ใช้ความรู้เกี่ยวกับรูปเรขาคณิตในการแก้ปัญหาในชีวิตจริง",
+                question: "ช่างก่อสร้างต้องการสร้างถังเก็บน้ำคอนกรีตทรงกระบอกแบบมีฝาปิด ซึ่งมีความจุ $10$ ลูกบาศก์เมตร แต่เนื่องจากพื้นที่วางถังมีข้อจำกัดด้านความกว้าง จึงต้องลดรัศมีฐานลงครึ่งหนึ่งจากแบบเดิม และเพิ่มความสูงเป็น $4$ เท่าของแบบเดิมเพื่อให้ได้ความจุ $10$ ลูกบาศก์เมตรเท่าเดิม การปรับแบบเช่นนี้ส่งผลต่อต้นทุนค่าแผ่นคอนกรีต (พื้นที่ผิว) อย่างไร",
+                options: [
+                    "ใช้แผ่นคอนกรีตเท่าเดิม เพราะปริมาตรของถังเท่าเดิมคือ $10$ ลูกบาศก์เมตร",
+                    "ใช้แผ่นคอนกรีตน้อยลง เพราะฐานของถังมีขนาดเล็กลงกว่าเดิมมาก",
+                    "ใช้แผ่นคอนกรีตเพิ่มขึ้น เพราะพื้นที่ผิวข้างเพิ่มขึ้นเป็น $2$ เท่า แม้พื้นที่ฐานจะลดลง",
+                    "ไม่สามารถสรุปได้ เนื่องจากไม่ทราบค่าประมาณของ $\\pi$"
+                ],
+                correctIndex: 2,
+                explanation: "<strong>การวิเคราะห์ต้นทุนและพื้นที่ผิว:</strong><br>1. เดิม: พื้นที่ฐานรวม $= 2\\pi r^2$, พื้นที่ผิวข้าง $= 2\\pi r h$<br>2. แบบใหม่ ($r_{\\text{ใหม่}} = \\frac{1}{2}r$, $h_{\\text{ใหม่}} = 4h$):<br>   - ปริมาตรใหม่ $= \\pi (\\frac{1}{2}r)^2 (4h) = \\pi (\\frac{1}{4}r^2)(4h) = \\pi r^2 h$ (เท่าเดิม)<br>   - พื้นที่ฐานใหม่ $= 2\\pi (\\frac{1}{2}r)^2 = \\frac{1}{2}\\pi r^2$ (ลดลง $1.5\\pi r^2$)<br>   - พื้นที่ผิวข้างใหม่ $= 2\\pi (\\frac{1}{2}r)(4h) = 4\\pi r h$ (เพิ่มขึ้นถึง $2\\pi r h$)<br>3. โดยทั่วไปในถังทรงกระบอก $h \\ge r$ ดังนั้นส่วนที่เพิ่มขึ้น ($2\\pi r h$) จะมากกว่าส่วนที่ลดลง ($1.5\\pi r^2$) ทำให้ต้องใช้วัสดุและต้นทุนมากขึ้น ดังนั้น <strong>ตัวเลือก ค.</strong> ถูกต้อง"
+            },
+            {
+                id: 30,
+                difficulty: "ยาก",
+                domain: "A",
+                domainLabel: "A (เจตคติ/การประยุกต์)",
+                indicator: "การประยุกต์ใช้ความรู้เกี่ยวกับรูปเรขาคณิตในการแก้ปัญหาในชีวิตจริง",
+                question: "ในการออกแบบ <strong>กรวยกระดาษใส่น้ำดื่ม</strong> สำหรับตู้กดน้ำสาธารณะ ผู้ผลิตเลือกใช้รูปทรงกรวยแทนแก้วทรงกระบอกใบเล็ก เหตุผลใดสะท้อนการประยุกต์ใช้ความรู้ทางเรขาคณิตและจิตสำนึกด้านสิ่งแวดล้อมได้รอบด้านที่สุด",
+                options: [
+                    "กรวยกระดาษมีปริมาตรมากกว่าทรงกระบอกที่มีรัศมีและความสูงเท่ากันถึง $3$ เท่า",
+                    "กรวยกระดาษใช้พื้นที่กระดาษในการผลิตน้อยกว่าแก้วทรงกระบอกที่ความสูงและปากแก้วเท่ากัน ซ้อนเก็บได้จำนวนมากประหยัดพื้นที่ขนส่ง และป้องกันการวางทิ้งไว้ตามจุดต่าง ๆ",
+                    "กรวยกระดาษสามารถนำกลับมาล้างใช้ซ้ำได้หลายครั้งเนื่องจากมีจุดยอดแหลมช่วยระบายน้ำ",
+                    "กรวยกระดาษมีพื้นที่ผิวข้างเป็นรูปสี่เหลี่ยมผืนผ้าจึงตัดเศษกระดาษได้โดยไม่เหลือเศษ"
+                ],
+                correctIndex: 1,
+                explanation: "<strong>การประยุกต์ใช้และจิตสำนึกด้านทรัพยากร:</strong><br>1. กรวยกระดาษใช้กระดาษน้อยกว่า (พื้นที่ผิวข้าง $\\pi r l$ ไม่มีแผ่นก้นแก้วแยกชิ้น) ลดการใช้ทรัพยากรป่าไม้<br>2. รูปทรงกรวยสามารถสวมซ้อนกันได้แนบสนิทประหยัดพื้นที่จัดเก็บและลดพลังงานในการขนส่ง<br>3. ไม่สามารถวางตั้งทิ้งไว้บนโต๊ะหรือพื้นได้ ทำให้ผู้ดื่มดื่มน้ำหมดแล้วทิ้งลงถังขยะทันที ลดปัญหาขยะเกลื่อนกลาด ดังนั้น <strong>ตัวเลือก ข.</strong> ถูกต้อง"
+            }
+        ];
+
+        // State Variables
+        let userAnswers = {}; // { questionId: selectedOptionIndex }
+        let isSubmitted = false;
+        let allSolutionsOpen = false;
+        let currentDiffFilter = 'all';
+        let currentDomFilter = 'all';
+        const thaiLetters = ['ก', 'ข', 'ค', 'ง'];
+
+        // Initialize Quiz
+        document.addEventListener('DOMContentLoaded', () => {
+            renderQuestions();
+            updateProgress();
+        });
+
+        // Set Filter
+        function setFilter(type, value) {
+            if (type === 'difficulty') {
+                currentDiffFilter = value;
+                document.querySelectorAll('.filter-diff-btn').forEach(btn => {
+                    btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                    btn.classList.add('text-slate-600', 'hover:bg-white');
+                });
+                const activeBtn = document.getElementById(`diff-${value}`);
+                if (activeBtn) {
+                    activeBtn.classList.remove('text-slate-600', 'hover:bg-white');
+                    activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+                }
+            } else if (type === 'domain') {
+                currentDomFilter = value;
+                document.querySelectorAll('.filter-dom-btn').forEach(btn => {
+                    btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                    btn.classList.add('text-slate-600', 'hover:bg-white');
+                });
+                const activeBtn = document.getElementById(`dom-${value}`);
+                if (activeBtn) {
+                    activeBtn.classList.remove('text-slate-600', 'hover:bg-white');
+                    activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+                }
+            }
+            renderQuestions();
+        }
+
+        // Get Badge Styling
+        function getDifficultyBadgeStyle(diff) {
+            if (diff === 'ง่าย') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            if (diff === 'กลาง') return 'bg-amber-50 text-amber-700 border-amber-200';
+            return 'bg-rose-50 text-rose-700 border-rose-200';
+        }
+
+        function getDomainBadgeStyle(dom) {
+            if (dom === 'K') return 'bg-blue-50 text-blue-700 border-blue-200';
+            if (dom === 'P') return 'bg-purple-50 text-purple-700 border-purple-200';
+            return 'bg-teal-50 text-teal-700 border-teal-200';
+        }
+
+        // Render Questions
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            const filtered = questionsData.filter(q => {
+                const matchDiff = currentDiffFilter === 'all' || q.difficulty === currentDiffFilter;
+                const matchDom = currentDomFilter === 'all' || q.domain === currentDomFilter;
+                return matchDiff && matchDom;
+            });
+
+            document.getElementById('visible-count').textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-10 text-center border border-slate-200">
+                        <p class="text-slate-500 font-medium">ไม่พบข้อสอบที่ตรงกับเงื่อนไขตัวกรองที่เลือก</p>
+                        <button onclick="setFilter('difficulty', 'all'); setFilter('domain', 'all');" class="mt-3 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-xl text-sm font-medium hover:bg-indigo-100 transition cursor-pointer">
+                            แสดงข้อสอบทั้งหมด
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            filtered.forEach(q => {
+                const selectedIdx = userAnswers[q.id];
+                const isAnswered = selectedIdx !== undefined;
+                const isCorrect = isSubmitted && selectedIdx === q.correctIndex;
+                const isWrong = isSubmitted && isAnswered && selectedIdx !== q.correctIndex;
+
+                let cardBorder = 'border-slate-200';
+                if (isSubmitted) {
+                    if (isCorrect) cardBorder = 'border-emerald-300 ring-1 ring-emerald-200';
+                    else if (isWrong) cardBorder = 'border-rose-300 ring-1 ring-rose-200';
+                    else cardBorder = 'border-amber-300';
+                } else if (isAnswered) {
+                    cardBorder = 'border-indigo-300';
+                }
+
+                html += `
+                <article id="q-card-${q.id}" class="bg-white rounded-2xl p-5 sm:p-6 border ${cardBorder} shadow-xs transition-all">
+                    <!-- Badges Row -->
+                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-3.5 pb-3 border-b border-slate-100">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-800 text-white font-display font-semibold text-xs">
+                            ข้อที่ ${q.id}
+                        </span>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg border text-xs font-semibold ${getDifficultyBadgeStyle(q.difficulty)}">
+                            ระดับ: ${q.difficulty}
+                        </span>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg border text-xs font-semibold ${getDomainBadgeStyle(q.domain)}">
+                            ด้าน ${q.domainLabel}
+                        </span>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border border-slate-200 text-xs font-medium">
+                            ตัวชี้วัด: ${q.indicator}
+                        </span>
+                    </div>
+
+                    <!-- Question Text & Optional SVG -->
+                    <div class="text-slate-800 text-base sm:text-[17px] leading-relaxed font-medium mb-4">
+                        ${q.question}
+                    </div>
+                    ${q.svg ? `<div class="my-3 bg-slate-50/80 rounded-xl p-3 border border-slate-100">${q.svg}</div>` : ''}
+
+                    <!-- Options Grid -->
+                    <div class="grid grid-cols-1 gap-2.5 mt-4">
+                        ${q.options.map((opt, idx) => {
+                            const isSelected = selectedIdx === idx;
+                            let btnClass = 'bg-white border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 text-slate-700';
+                            let circleClass = 'bg-slate-100 text-slate-600 border-slate-300';
+                            let statusIcon = '';
+
+                            if (isSubmitted) {
+                                if (idx === q.correctIndex) {
+                                    btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-medium';
+                                    circleClass = 'bg-emerald-600 text-white border-emerald-600';
+                                    statusIcon = `<span class="ml-auto text-emerald-600 font-bold text-xs flex items-center gap-1 shrink-0">✓ ถูกต้อง</span>`;
+                                } else if (isSelected && idx !== q.correctIndex) {
+                                    btnClass = 'bg-rose-50 border-rose-400 text-rose-900';
+                                    circleClass = 'bg-rose-600 text-white border-rose-600';
+                                    statusIcon = `<span class="ml-auto text-rose-600 font-bold text-xs flex items-center gap-1 shrink-0">✕ ผิด</span>`;
+                                } else {
+                                    btnClass = 'bg-slate-50/60 border-slate-200 text-slate-500 opacity-75';
+                                }
+                            } else if (isSelected) {
+                                btnClass = 'bg-indigo-50/80 border-indigo-600 text-indigo-950 font-medium shadow-xs';
+                                circleClass = 'bg-indigo-600 text-white border-indigo-600';
+                            }
+
+                            return `
+                            <button type="button" onclick="selectOption(${q.id}, ${idx})" 
+                                class="option-btn w-full text-left p-3 sm:p-3.5 rounded-xl border-2 flex items-center gap-3 cursor-pointer ${btnClass}">
+                                <span class="option-circle w-8 h-8 rounded-full border flex items-center justify-center font-display font-bold text-sm shrink-0 ${circleClass}">
+                                    ${thaiLetters[idx]}
+                                </span>
+                                <span class="text-sm sm:text-base leading-snug">${opt}</span>
+                                ${statusIcon}
+                            </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Footer Actions: Toggle Solution -->
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <div class="text-xs text-slate-400">
+                            ${isSubmitted ? (isCorrect ? '<span class="text-emerald-600 font-semibold">คุณตอบถูกต้อง (+1 คะแนน)</span>' : (isAnswered ? '<span class="text-rose-600 font-semibold">คุณตอบผิด (0 คะแนน)</span>' : '<span class="text-amber-600 font-semibold">ไม่ได้เลือกคำตอบ (0 คะแนน)</span>')) : (isAnswered ? '<span class="text-indigo-600 font-medium">บันทึกคำตอบแล้ว</span>' : 'ยังไม่ได้เลือกคำตอบ')}
+                        </div>
+                        <button type="button" onclick="toggleSolution(${q.id})" 
+                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 text-xs sm:text-sm font-medium transition cursor-pointer">
+                            <svg id="sol-icon-${q.id}" class="w-4 h-4 transition-transform ${allSolutionsOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            <span id="sol-btn-text-${q.id}">${allSolutionsOpen ? 'ซ่อนเฉลยละเอียด' : 'ดูเฉลยและวิธีคิด'}</span>
+                        </button>
+                    </div>
+
+                    <!-- Collapsible Solution Box -->
+                    <div id="solution-box-${q.id}" class="${allSolutionsOpen ? '' : 'hidden'} mt-3 p-4 rounded-xl bg-amber-50/70 border border-amber-200/80 text-slate-800 text-sm leading-relaxed">
+                        <div class="flex items-center gap-2 font-display font-bold text-amber-900 mb-2 pb-1.5 border-b border-amber-200/60">
+                            <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-xs">เฉลย: ตัวเลือก ${thaiLetters[q.correctIndex]}.</span>
+                            <span>คำอธิบายและขั้นตอนวิธีคิดละเอียด</span>
+                        </div>
+                        <div class="space-y-1.5 text-slate-700">
+                            ${q.explanation}
+                        </div>
+                    </div>
+                </article>
+                `;
+            });
+
+            container.innerHTML = html;
+            triggerMathJax();
+        }
+
+        // Select an option
+        function selectOption(questionId, optionIndex) {
+            userAnswers[questionId] = optionIndex;
+            updateProgress();
+            
+            // Re-render only the specific card for smooth UX and fast MathJax
+            const q = questionsData.find(item => item.id === questionId);
+            if (!q) return;
+
+            const solBox = document.getElementById(`solution-box-${questionId}`);
+            const isSolCurrentlyOpen = solBox && !solBox.classList.contains('hidden');
+
+            // Update card state without losing solution visibility
+            const card = document.getElementById(`q-card-${questionId}`);
+            if (card) {
+                const selectedIdx = userAnswers[q.id];
+                const isAnswered = selectedIdx !== undefined;
+                const isCorrect = isSubmitted && selectedIdx === q.correctIndex;
+                const isWrong = isSubmitted && isAnswered && selectedIdx !== q.correctIndex;
+
+                card.className = `bg-white rounded-2xl p-5 sm:p-6 border shadow-xs transition-all ${
+                    isSubmitted 
+                        ? (isCorrect ? 'border-emerald-300 ring-1 ring-emerald-200' : (isWrong ? 'border-rose-300 ring-1 ring-rose-200' : 'border-amber-300'))
+                        : 'border-indigo-300'
+                }`;
+
+                // Update buttons inside this card
+                const buttons = card.querySelectorAll('.option-btn');
+                buttons.forEach((btn, idx) => {
+                    const isSelected = selectedIdx === idx;
+                    const circle = btn.querySelector('.option-circle');
+                    
+                    btn.className = 'option-btn w-full text-left p-3 sm:p-3.5 rounded-xl border-2 flex items-center gap-3 cursor-pointer ';
+                    circle.className = 'option-circle w-8 h-8 rounded-full border flex items-center justify-center font-display font-bold text-sm shrink-0 ';
+
+                    // Remove old status badge if any
+                    const oldStatus = btn.querySelector('.status-badge');
+                    if (oldStatus) oldStatus.remove();
+
+                    if (isSubmitted) {
+                        if (idx === q.correctIndex) {
+                            btn.className += 'bg-emerald-50 border-emerald-500 text-emerald-900 font-medium';
+                            circle.className += 'bg-emerald-600 text-white border-emerald-600';
+                            btn.insertAdjacentHTML('beforeend', `<span class="status-badge ml-auto text-emerald-600 font-bold text-xs flex items-center gap-1 shrink-0">✓ ถูกต้อง</span>`);
+                        } else if (isSelected && idx !== q.correctIndex) {
+                            btn.className += 'bg-rose-50 border-rose-400 text-rose-900';
+                            circle.className += 'bg-rose-600 text-white border-rose-600';
+                            btn.insertAdjacentHTML('beforeend', `<span class="status-badge ml-auto text-rose-600 font-bold text-xs flex items-center gap-1 shrink-0">✕ ผิด</span>`);
+                        } else {
+                            btn.className += 'bg-slate-50/60 border-slate-200 text-slate-500 opacity-75';
+                            circle.className += 'bg-slate-100 text-slate-600 border-slate-300';
+                        }
+                    } else if (isSelected) {
+                        btn.className += 'bg-indigo-50/80 border-indigo-600 text-indigo-950 font-medium shadow-xs';
+                        circle.className += 'bg-indigo-600 text-white border-indigo-600';
+                    } else {
+                        btn.className += 'bg-white border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 text-slate-700';
+                        circle.className += 'bg-slate-100 text-slate-600 border-slate-300';
+                    }
+                });
+
+                // Update footer status text
+                const statusDiv = card.querySelector('.mt-4.pt-3 > div');
+                if (statusDiv) {
+                    if (isSubmitted) {
+                        statusDiv.innerHTML = isCorrect 
+                            ? '<span class="text-emerald-600 font-semibold">คุณตอบถูกต้อง (+1 คะแนน)</span>' 
+                            : '<span class="text-rose-600 font-semibold">คุณตอบผิด (0 คะแนน)</span>';
+                    } else {
+                        statusDiv.innerHTML = '<span class="text-indigo-600 font-medium">บันทึกคำตอบแล้ว</span>';
+                    }
+                }
+            }
+
+            if (isSubmitted) {
+                calculateAndShowScore(false);
+            }
+        }
+
+        // Toggle Individual Solution
+        function toggleSolution(questionId) {
+            const box = document.getElementById(`solution-box-${questionId}`);
+            const text = document.getElementById(`sol-btn-text-${questionId}`);
+            const icon = document.getElementById(`sol-icon-${questionId}`);
+            if (!box) return;
+
+            const isHidden = box.classList.contains('hidden');
+            if (isHidden) {
+                box.classList.remove('hidden');
+                if (text) text.textContent = 'ซ่อนเฉลยละเอียด';
+                if (icon) icon.classList.add('rotate-180');
+                triggerMathJax(box);
+            } else {
+                box.classList.add('hidden');
+                if (text) text.textContent = 'ดูเฉลยและวิธีคิด';
+                if (icon) icon.classList.remove('rotate-180');
+            }
+        }
+
+        // Toggle All Solutions
+        function toggleAllSolutions() {
+            allSolutionsOpen = !allSolutionsOpen;
+            const btnText = document.getElementById('toggle-all-text');
+            btnText.textContent = allSolutionsOpen ? 'ปิดเฉลยทั้งหมด' : 'เปิดเฉลยทั้งหมด';
+
+            questionsData.forEach(q => {
+                const box = document.getElementById(`solution-box-${q.id}`);
+                const text = document.getElementById(`sol-btn-text-${q.id}`);
+                const icon = document.getElementById(`sol-icon-${q.id}`);
+                if (box) {
+                    if (allSolutionsOpen) {
+                        box.classList.remove('hidden');
+                        if (text) text.textContent = 'ซ่อนเฉลยละเอียด';
+                        if (icon) icon.classList.add('rotate-180');
+                    } else {
+                        box.classList.add('hidden');
+                        if (text) text.textContent = 'ดูเฉลยและวิธีคิด';
+                        if (icon) icon.classList.remove('rotate-180');
+                    }
+                }
+            });
+
+            if (allSolutionsOpen) {
+                triggerMathJax();
+            }
+        }
+
+        // Update Progress Bar
+        function updateProgress() {
+            const count = Object.keys(userAnswers).length;
+            const percent = Math.round((count / questionsData.length) * 100);
+            document.getElementById('answered-count').textContent = count;
+            document.getElementById('progress-percent').textContent = `${percent}%`;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+        }
+
+        // Submit Quiz & Show Analytics
+        function submitQuiz() {
+            const answeredCount = Object.keys(userAnswers).length;
+            if (answeredCount < questionsData.length && !isSubmitted) {
+                const remaining = questionsData.length - answeredCount;
+                showModal(
+                    'ยังทำข้อสอบไม่ครบทุกข้อ',
+                    `คุณทำข้อสอบไปแล้ว ${answeredCount} ข้อ ยังเหลืออีก ${remaining} ข้อที่ยังไม่ได้เลือกคำตอบ ต้องการตรวจคำตอบเลยหรือไม่?`,
+                    () => {
+                        closeModal();
+                        finalizeSubmission();
+                    },
+                    'ตรวจคำตอบเลย',
+                    'bg-emerald-600 hover:bg-emerald-700'
+                );
+            } else {
+                finalizeSubmission();
+            }
+        }
+
+        function finalizeSubmission() {
+            isSubmitted = true;
+            // Reset filters to show all results clearly
+            setFilter('difficulty', 'all');
+            setFilter('domain', 'all');
+            calculateAndShowScore(true);
+        }
+
+        function calculateAndShowScore(shouldScroll) {
+            let total = 0;
+            let diffScores = { 'ง่าย': 0, 'กลาง': 0, 'ยาก': 0 };
+            let domScores = { 'K': 0, 'P': 0, 'A': 0 };
+
+            questionsData.forEach(q => {
+                if (userAnswers[q.id] === q.correctIndex) {
+                    total++;
+                    diffScores[q.difficulty]++;
+                    domScores[q.domain]++;
+                }
+            });
+
+            const percent = ((total / 30) * 100).toFixed(2);
+            document.getElementById('total-score').textContent = total;
+            document.getElementById('total-percent').textContent = percent;
+
+            // Difficulty Bars
+            document.getElementById('score-easy').textContent = `${diffScores['ง่าย']} / 10`;
+            document.getElementById('bar-easy').style.width = `${diffScores['ง่าย'] * 10}%`;
+
+            document.getElementById('score-medium').textContent = `${diffScores['กลาง']} / 10`;
+            document.getElementById('bar-medium').style.width = `${diffScores['กลาง'] * 10}%`;
+
+            document.getElementById('score-hard').textContent = `${diffScores['ยาก']} / 10`;
+            document.getElementById('bar-hard').style.width = `${diffScores['ยาก'] * 10}%`;
+
+            // KPA Bars
+            document.getElementById('score-K').textContent = `${domScores['K']} / 10`;
+            document.getElementById('bar-K').style.width = `${domScores['K'] * 10}%`;
+
+            document.getElementById('score-P').textContent = `${domScores['P']} / 10`;
+            document.getElementById('bar-P').style.width = `${domScores['P'] * 10}%`;
+
+            document.getElementById('score-A').textContent = `${domScores['A']} / 10`;
+            document.getElementById('bar-A').style.width = `${domScores['A'] * 10}%`;
+
+            // Quality Level & Feedback
+            const gradeBadge = document.getElementById('grade-badge');
+            const feedbackMsg = document.getElementById('feedback-message');
+
+            if (total >= 24) {
+                gradeBadge.textContent = 'ระดับคุณภาพ: ดีเยี่ยม (Excellent)';
+                gradeBadge.className = 'px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-display font-bold text-sm shadow-sm';
+                feedbackMsg.textContent = 'ยอดเยี่ยมมาก! คุณมีความเข้าใจสมบัติเรขาคณิต ทักษะการคำนวณ และการประยุกต์ใช้ในระดับสูง';
+            } else if (total >= 18) {
+                gradeBadge.textContent = 'ระดับคุณภาพ: ดี (Good)';
+                gradeBadge.className = 'px-4 py-1.5 rounded-full bg-blue-100 text-blue-800 font-display font-bold text-sm shadow-sm';
+                feedbackMsg.textContent = 'ทำได้ดี! ลองทบทวนเฉลยในข้อระดับยากและข้อที่ผิดเพื่อพัฒนาทักษะให้สมบูรณ์ยิ่งขึ้น';
+            } else if (total >= 15) {
+                gradeBadge.textContent = 'ระดับคุณภาพ: ผ่านเกณฑ์ (Fair)';
+                gradeBadge.className = 'px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 font-display font-bold text-sm shadow-sm';
+                feedbackMsg.textContent = 'ผ่านเกณฑ์ขั้นต่ำ แนะนำให้กดเปิดดูเฉลยละเอียดเพื่อทบทวนสูตรพื้นที่ผิว ปริมาตร และพีทาโกรัส';
+            } else {
+                gradeBadge.textContent = 'ระดับคุณภาพ: ควรปรับปรุง (Needs Improvement)';
+                gradeBadge.className = 'px-4 py-1.5 rounded-full bg-rose-100 text-rose-800 font-display font-bold text-sm shadow-sm';
+                feedbackMsg.textContent = 'ควรทบทวนเนื้อหาพื้นฐานเรื่องรูปเรขาคณิต 2 มิติและ 3 มิติ แล้วลองทำแบบทดสอบใหม่อีกครั้ง';
+            }
+
+            const dashboard = document.getElementById('score-dashboard');
+            dashboard.classList.remove('hidden');
+
+            if (shouldScroll) {
+                dashboard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Reset Quiz
+        function openResetModal() {
+            showModal(
+                'ยืนยันการเริ่มทำแบบทดสอบใหม่',
+                'คำตอบทั้งหมดที่คุณเลือกไว้และผลคะแนนจะถูกล้างออก คุณต้องการเริ่มทำแบบทดสอบใหม่ทั้งหมดใช่หรือไม่?',
+                () => {
+                    userAnswers = {};
+                    isSubmitted = false;
+                    allSolutionsOpen = false;
+                    document.getElementById('toggle-all-text').textContent = 'เปิดเฉลยทั้งหมด';
+                    document.getElementById('score-dashboard').classList.add('hidden');
+                    updateProgress();
+                    setFilter('difficulty', 'all');
+                    setFilter('domain', 'all');
+                    closeModal();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                },
+                'เริ่มทำใหม่',
+                'bg-rose-600 hover:bg-rose-700'
+            );
+        }
+
+        // Custom Modal Controls
+        function showModal(title, message, onConfirm, confirmText = 'ยืนยัน', confirmBtnClass = 'bg-rose-600 hover:bg-rose-700') {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.textContent = confirmText;
+            confirmBtn.className = `px-4 py-2 rounded-xl text-white text-sm font-medium shadow-sm transition cursor-pointer ${confirmBtnClass}`;
+            confirmBtn.onclick = onConfirm;
+
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Safe MathJax Typesetting Trigger
+        function triggerMathJax(element = null) {
+            if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+                const target = element ? [element] : undefined;
+                window.MathJax.typesetPromise(target).catch(err => console.warn('MathJax typeset warning:', err));
+            }
+        }
+    </script>
+</body>
+</html>

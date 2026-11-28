@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แผนที่ 8: การประยุกต์ใช้แนวคิดเรขาคณิตในงานออกแบบเบื้องต้น</title>
+
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- KaTeX for 100% accurate mathematical typesetting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Prompt', sans-serif;
+    }
+
+    /* Architectural Blueprint Grid Background */
+    .blueprint-bg {
+      background-color: #0f172a;
+      background-image:
+        linear-gradient(to right, rgba(20, 184, 166, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 184, 166, 0.12) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .light-blueprint-bg {
+      background-color: #f0fdf4;
+      background-image:
+        linear-gradient(to right, rgba(16, 185, 129, 0.1) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(16, 185, 129, 0.1) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"].eco-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #059669 0%, #0d9488 60%, #d97706 100%);
+      outline: none;
+    }
+    input[type="range"].eco-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid #059669;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.4);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].eco-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].eco-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid #059669;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.4);
+    }
+
+    input[type="range"].stress-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981 0%, #f59e0b 55%, #ef4444 100%);
+      outline: none;
+    }
+    input[type="range"].stress-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid #d97706;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.45);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].stress-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid #d97706;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.45);
+    }
+
+    .katex {
+      font-size: 1.04em;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 1: HEADER & จุดประสงค์การเรียนรู้                              -->
+  <!-- ===================================================================== -->
+  <header class="bg-gradient-to-br from-slate-900 via-teal-900 to-emerald-800 text-white shadow-lg border-b border-emerald-700/40">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <!-- Top Badge -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-display font-medium bg-emerald-500/20 backdrop-blur-sm border border-emerald-300/30 text-emerald-100">
+          <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+          บทเรียนคณิตศาสตร์เชิงโต้ตอบ • Architectural & Eco-Design
+        </span>
+        <span class="text-xs sm:text-sm text-teal-200/90 font-display">
+          แผนการเรียนรู้ที่ 8 (บูรณาการเรขาคณิต)
+        </span>
+      </div>
+
+      <!-- Title -->
+      <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-snug mb-5">
+        แผนที่ 8: การประยุกต์ใช้แนวคิดเรขาคณิตในงานออกแบบเบื้องต้น
+      </h1>
+
+      <!-- Learning Objective Box -->
+      <div class="bg-white/10 backdrop-blur-md border border-emerald-300/25 rounded-2xl p-4 sm:p-6 shadow-inner">
+        <div class="flex items-start gap-3.5">
+          <div class="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-200">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-semibold text-amber-300 mb-1">
+              1. จุดประสงค์การเรียนรู้
+            </h2>
+            <p class="text-sm sm:text-base text-slate-100 leading-relaxed">
+              ผู้เรียนสามารถบูรณาการความรู้เรื่องรูปเรขาคณิตสองมิติ สามมิติ รูปคลี่ ภาพฉาย และการหาพื้นที่ มาประยุกต์ใช้ในการออกแบบบรรจุภัณฑ์หรือโครงสร้างเบื้องต้นได้อย่างสร้างสรรค์และประหยัดทรัพยากร
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 2: สรุปเนื้อหา                                                -->
+  <!-- ===================================================================== -->
+  <section aria-labelledby="section-summary-heading">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <!-- Heading -->
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-display font-bold shadow-sm">
+          2
+        </div>
+        <div>
+          <h2 id="section-summary-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+            สรุปเนื้อหา: กระบวนการออกแบบและหลักการเชิงวิศวกรรม
+          </h2>
+          <p class="text-sm text-slate-500">เชื่อมโยงเรขาคณิต 2 มิติ และ 3 มิติ สู่การออกแบบที่แข็งแรงและคุ้มค่าทรัพยากร</p>
+        </div>
+      </div>
+
+      <!-- Design Process Pipeline Diagram -->
+      <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="px-3 py-1 rounded-lg bg-teal-50 text-teal-800 text-xs font-display font-semibold border border-teal-200">
+            กระบวนการออกแบบผลิตภัณฑ์และสถาปัตยกรรม
+          </span>
+          <span class="text-xs text-slate-500">จากแนวคิดบนกระดาษสู่การผลิตจริงในอุตสาหกรรม</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3 items-center">
+          <!-- Step 1 -->
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-center">
+            <div class="w-10 h-10 mx-auto mb-2 rounded-xl bg-teal-600 text-white flex items-center justify-center font-display font-bold">
+              1
+            </div>
+            <h3 class="font-display font-bold text-slate-900 text-sm sm:text-base mb-1">ภาพร่าง 2 มิติ (Orthographic)</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              เขียนภาพฉายแสดงสัดส่วนจริงทั้ง <strong>ภาพด้านหน้า ด้านข้าง และด้านบน</strong>
+            </p>
+          </div>
+
+          <!-- Arrow 1 -->
+          <div class="flex justify-center text-emerald-600">
+            <svg class="w-7 h-7 rotate-90 md:rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-center">
+            <div class="w-10 h-10 mx-auto mb-2 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-display font-bold">
+              2
+            </div>
+            <h3 class="font-display font-bold text-slate-900 text-sm sm:text-base mb-1">โมเดล 3 มิติ (3D Model)</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              ขึ้นรูปทรงสามมิติเพื่อคำนวณ<strong>ปริมาตรความจุ</strong>และทดสอบความแข็งแรง
+            </p>
+          </div>
+
+          <!-- Arrow 2 -->
+          <div class="flex justify-center text-amber-600">
+            <svg class="w-7 h-7 rotate-90 md:rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="bg-amber-50/60 rounded-2xl p-4 border border-amber-200 text-center">
+            <div class="w-10 h-10 mx-auto mb-2 rounded-xl bg-amber-600 text-white flex items-center justify-center font-display font-bold">
+              3
+            </div>
+            <h3 class="font-display font-bold text-slate-900 text-sm sm:text-base mb-1">แม่พิมพ์รูปคลี่ (Die-cut Net)</h3>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              คลี่ผิวออกเป็นระนาบ 2 มิติ เพื่อ<strong>ตัด พับ และประกอบ</strong>ในการผลิตจริง
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 Engineering & Economic Principles -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+        <!-- Principle 1: Structural Strength (Truss) -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm hover:border-amber-300 transition-colors flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-display font-semibold border border-amber-200">
+                หลักการที่ 1 • วิศวกรรมโครงสร้าง
+              </span>
+              <svg class="w-8 h-8 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polygon points="12 3 22 20 2 20 12 3" />
+                <line x1="7" y1="11.5" x2="17" y2="11.5" />
+                <line x1="12" y1="3" x2="12" y2="20" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">
+              ความแข็งแรงของรูปทรง (Truss Structure)
+            </h3>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+              <strong class="text-slate-900">รูปสามเหลี่ยม</strong> เป็นรูปหลายเหลี่ยมเพียงชนิดเดียวที่มีความคงรูปโดยธรรมชาติ ไม่เปลี่ยนรูปร่างเมื่อถูกแรงกดทับโดยไม่ต้องยึดมุมให้แข็งเกร็ง จึงนิยมใช้ประกอบเป็น<strong>โครงถัก (Truss)</strong> ในสะพาน หลังคา และโครงสร้างรับน้ำหนัก
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-amber-800 font-medium">
+            * รูปสี่เหลี่ยมเมื่อถูกแรงผลักด้านข้างจะบิดเอียงเป็นสี่เหลี่ยมด้านขนานได้ง่าย หากไม่มีเส้นทแยงมุมค้ำยัน
+          </div>
+        </div>
+
+        <!-- Principle 2: Material Optimization -->
+        <div class="bg-gradient-to-br from-emerald-50 via-teal-50 to-slate-50 rounded-2xl border border-emerald-200/80 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-lg bg-emerald-700 text-white text-xs font-display font-semibold">
+                หลักการที่ 2 • เศรษฐศาสตร์และสิ่งแวดล้อม
+              </span>
+              <svg class="w-8 h-8 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                <line x1="12" y1="22.08" x2="12" y2="12" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">
+              การประหยัดวัสดุ (Material Optimization)
+            </h3>
+            <p class="text-sm sm:text-base text-slate-700 leading-relaxed mb-3">
+              การออกแบบบรรจุภัณฑ์ที่บรรจุ<strong>ปริมาตร ($V$) เท่าเดิม</strong> แต่ใช้<strong>พื้นที่ผิว ($A$) น้อยที่สุด</strong> ช่วยลดปริมาณกระดาษและพลาสติก ลดต้นทุนการผลิต และลดขยะบรรจุภัณฑ์ได้อย่างยั่งยืน
+            </p>
+          </div>
+          <div class="bg-white/90 rounded-xl px-4 py-2.5 border border-emerald-200 text-xs sm:text-sm text-emerald-950 font-medium">
+            เป้าหมาย: คงค่า $V$ ให้ตามกำหนด และทำให้ค่า $A_{\text{total}}$ ต่ำที่สุด
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3: โมเดลอินเทอร์แรกทีฟ: Eco-Packaging & Structural Designer     -->
+  <!-- ===================================================================== -->
+  <section aria-labelledby="section-simulator-heading" class="bg-slate-100/90 border-y border-slate-200/90">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <!-- Header & Mode Tabs -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center font-display font-bold shadow-sm">
+            3
+          </div>
+          <div>
+            <h2 id="section-simulator-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+              Eco-Packaging & Structural Designer
+            </h2>
+            <p class="text-sm text-slate-500">ห้องปฏิบัติการจำลองการออกแบบบรรจุภัณฑ์ประหยัดวัสดุและทดสอบแรงกดทับโครงสร้าง</p>
+          </div>
+        </div>
+
+        <!-- Mode Switcher -->
+        <div class="inline-flex p-1.5 rounded-2xl bg-white border border-slate-200 shadow-xs self-start lg:self-auto">
+          <button
+            id="btn-mode-eco"
+            type="button"
+            onclick="switchLabMode('eco')"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-display font-semibold transition-all bg-emerald-700 text-white shadow-sm flex items-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+            โหมด 1: ออกแบบบรรจุภัณฑ์ประหยัดวัสดุ
+          </button>
+          <button
+            id="btn-mode-stress"
+            type="button"
+            onclick="switchLabMode('stress')"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-display font-semibold transition-all text-slate-600 hover:text-amber-700 flex items-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+            โหมด 2: ทดสอบแรงกดทับ (Stress Test)
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- MODE 1 CONTAINER: ECO-PACKAGING OPTIMIZER                         -->
+      <!-- ================================================================= -->
+      <div id="lab-mode-eco" class="bg-white rounded-3xl border border-slate-200/90 shadow-md overflow-hidden">
+        <!-- Mission Top Bar -->
+        <div class="bg-slate-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-display font-semibold">
+              ภารกิจออกแบบ
+            </span>
+            <span class="text-xs sm:text-sm text-slate-200">
+              สร้างบรรจุภัณฑ์ให้ได้ปริมาตรเป้าหมายตรงตามกำหนด โดยใช้พื้นที่กระดาษน้อยที่สุด
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-400 font-display">ปริมาตรเป้าหมาย ($V$):</span>
+            <div class="inline-flex rounded-xl bg-slate-800 p-1 border border-slate-700">
+              <button type="button" onclick="setTargetVolume(500)" id="vol-btn-500" class="vol-btn px-2.5 py-1 rounded-lg text-xs font-display font-semibold text-slate-300 hover:text-white cursor-pointer">500 $\text{cm}^3$</button>
+              <button type="button" onclick="setTargetVolume(1000)" id="vol-btn-1000" class="vol-btn px-2.5 py-1 rounded-lg text-xs font-display font-semibold bg-emerald-600 text-white cursor-pointer">1,000 $\text{cm}^3$</button>
+              <button type="button" onclick="setTargetVolume(2000)" id="vol-btn-2000" class="vol-btn px-2.5 py-1 rounded-lg text-xs font-display font-semibold text-slate-300 hover:text-white cursor-pointer">2,000 $\text{cm}^3$</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <!-- Left Controls (5 cols) -->
+          <div class="lg:col-span-5 p-5 sm:p-6 border-b lg:border-b-0 lg:border-r border-slate-200 space-y-5">
+            <!-- Shape Selector -->
+            <div>
+              <label class="block text-xs font-display font-bold uppercase tracking-wider text-emerald-700 mb-2">
+                1. เลือกรูปทรงบรรจุภัณฑ์
+              </label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" id="pkg-shape-rect" onclick="setPackageShape('rect')" class="pkg-shape-btn p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs font-display font-semibold text-center transition cursor-pointer">
+                  ทรงสี่เหลี่ยม<br/>มุมฉาก
+                </button>
+                <button type="button" id="pkg-shape-hex" onclick="setPackageShape('hex')" class="pkg-shape-btn p-2.5 rounded-xl border border-slate-200 hover:border-emerald-400 text-slate-700 text-xs font-display font-medium text-center transition cursor-pointer">
+                  ปริซึมฐาน<br/>หกเหลี่ยม
+                </button>
+                <button type="button" id="pkg-shape-cyl" onclick="setPackageShape('cyl')" class="pkg-shape-btn p-2.5 rounded-xl border border-slate-200 hover:border-emerald-400 text-slate-700 text-xs font-display font-medium text-center transition cursor-pointer">
+                  ทรงกระบอก<br/>(Cylinder)
+                </button>
+              </div>
+            </div>
+
+            <!-- Dimension Sliders (Dynamic based on shape) -->
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/90 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-display font-bold text-slate-700">2. ปรับสัดส่วนขนาด (ล็อกปริมาตรคงที่)</span>
+                <span id="auto-height-badge" class="text-xs font-display font-semibold px-2.5 py-0.5 rounded-md bg-teal-100 text-teal-800">
+                  สูง $h = 10.0\text{ cm}$
+                </span>
+              </div>
+
+              <!-- Rect Controls -->
+              <div id="controls-rect" class="space-y-3">
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-medium text-slate-700">ความกว้าง ($w$)</span>
+                    <span id="val-w" class="font-display font-bold text-emerald-700">10.0 cm</span>
+                  </div>
+                  <input id="slider-w" type="range" min="4" max="25" step="0.5" value="10" oninput="updateEcoCalculation()" class="eco-slider w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-medium text-slate-700">ความยาว ($l$)</span>
+                    <span id="val-l" class="font-display font-bold text-emerald-700">10.0 cm</span>
+                  </div>
+                  <input id="slider-l" type="range" min="4" max="25" step="0.5" value="10" oninput="updateEcoCalculation()" class="eco-slider w-full" />
+                </div>
+
+                <!-- Quick Presets for Rect -->
+                <div class="pt-1">
+                  <div class="text-[11px] font-display text-slate-500 mb-1.5">เปรียบเทียบสัดส่วนยอดนิยม (ที่ $V = 1,000\text{ cm}^3$):</div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="applyRectPreset(10, 10)" class="py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-display font-medium transition cursor-pointer">
+                      ทรงลูกบาศก์ ($10\times10\times10$)
+                    </button>
+                    <button type="button" onclick="applyRectPreset(25, 10)" class="py-1.5 px-2.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-display font-medium transition cursor-pointer">
+                      ทรงแบนยาว ($25\times10\times4$)
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Hex Controls -->
+              <div id="controls-hex" class="hidden space-y-3">
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-medium text-slate-700">ความยาวด้านฐานหกเหลี่ยม ($s$)</span>
+                    <span id="val-s" class="font-display font-bold text-emerald-700">6.2 cm</span>
+                  </div>
+                  <input id="slider-s" type="range" min="3.5" max="12" step="0.1" value="6.2" oninput="updateEcoCalculation()" class="eco-slider w-full" />
+                </div>
+                <p class="text-[11px] text-slate-500">
+                  พื้นที่ฐานหกเหลี่ยมด้านเท่า $= \frac{3\sqrt{3}}{2}s^2$ และความสูง $h = \frac{V}{\text{พื้นที่ฐาน}}$
+                </p>
+              </div>
+
+              <!-- Cylinder Controls -->
+              <div id="controls-cyl" class="hidden space-y-3">
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-medium text-slate-700">รัศมีของฐานวงกลม ($r$)</span>
+                    <span id="val-r" class="font-display font-bold text-emerald-700">5.4 cm</span>
+                  </div>
+                  <input id="slider-r" type="range" min="3.0" max="11.0" step="0.1" value="5.4" oninput="updateEcoCalculation()" class="eco-slider w-full" />
+                </div>
+                <p class="text-[11px] text-slate-500">
+                  ทรงกระบอกที่ใช้พื้นที่ผิวน้อยที่สุดจะมีสัดส่วนความสูงเท่ากับเส้นผ่านศูนย์กลาง ($h = 2r$)
+                </p>
+              </div>
+            </div>
+
+            <!-- Math Formula & Cost Metrics Card -->
+            <div class="bg-gradient-to-br from-slate-900 to-teal-950 text-white rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">
+              <div class="flex items-center justify-between border-b border-white/15 pb-2.5">
+                <span class="text-xs font-display text-teal-200">ผลการวิเคราะห์ทางคณิตศาสตร์และต้นทุน</span>
+                <span id="eco-badge-status" class="px-2.5 py-0.5 rounded-full text-xs font-display font-bold bg-emerald-500/25 text-emerald-300 border border-emerald-400/30">
+                  ประหยัดวัสดุสูง
+                </span>
+              </div>
+
+              <!-- Formula Display -->
+              <div id="eco-formula-display" class="bg-white/10 rounded-xl px-3 py-2 text-center text-xs sm:text-sm text-amber-200 overflow-x-auto">
+                $$A = 2(wl + wh + lh)$$
+              </div>
+
+              <!-- 3 Key Numbers -->
+              <div class="grid grid-cols-3 gap-2 text-center pt-1">
+                <div class="bg-white/10 rounded-xl p-2.5">
+                  <div class="text-[11px] text-slate-300">พื้นที่ผิว (กระดาษ)</div>
+                  <div id="metric-area" class="text-sm sm:text-base font-display font-bold text-white mt-0.5">600.0</div>
+                  <div class="text-[10px] text-teal-300">$\text{cm}^2$</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-2.5">
+                  <div class="text-[11px] text-slate-300">ต้นทุนกระดาษ</div>
+                  <div id="metric-cost" class="text-sm sm:text-base font-display font-bold text-amber-300 mt-0.5">1.50</div>
+                  <div class="text-[10px] text-slate-300">บาท / กล่อง</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-2.5">
+                  <div class="text-[11px] text-slate-300">เทียบกล่องแบนยาว</div>
+                  <div id="metric-saving" class="text-sm sm:text-base font-display font-bold text-emerald-300 mt-0.5">-23.1%</div>
+                  <div class="text-[10px] text-slate-300">ประหยัดกระดาษ</div>
+                </div>
+              </div>
+
+              <!-- Eco Score Bar -->
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300">คะแนนความคุ้มค่าทรัพยากร (Eco-Efficiency Score)</span>
+                  <span id="metric-score-text" class="font-display font-bold text-emerald-300">92 / 100</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden">
+                  <div id="metric-score-bar" class="h-full bg-gradient-to-r from-amber-400 via-teal-400 to-emerald-400 transition-all duration-300" style="width: 92%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Visualizations: 3D Preview + 2D Die-cut Net Blueprint (7 cols) -->
+          <div class="lg:col-span-7 p-5 sm:p-6 bg-slate-50/70 flex flex-col justify-between space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
+              <!-- Canvas 1: 3D Isometric Preview -->
+              <div class="flex flex-col">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-display font-bold text-slate-800 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                    โมเดล 3 มิติ (3D Prototype)
+                  </span>
+                  <span id="dim-summary-label" class="text-[11px] font-display text-slate-500">10 × 10 × 10 cm</span>
+                </div>
+                <div class="blueprint-bg rounded-2xl p-2 flex-1 min-h-[260px] flex items-center justify-center border border-slate-700 shadow-inner relative">
+                  <canvas id="canvas-pkg-3d" class="w-full h-[250px]"></canvas>
+                  <span class="absolute bottom-2.5 right-3 text-[10px] font-display text-teal-300/80">
+                    ปริมาตรคงที่ = <span id="canvas-vol-tag">1,000</span> $\text{cm}^3$
+                  </span>
+                </div>
+              </div>
+
+              <!-- Canvas 2: 2D Die-cut Net Blueprint -->
+              <div class="flex flex-col">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-display font-bold text-slate-800 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-amber-600"></span>
+                    แบบแผ่นคลี่ตัด (2D Die-cut Net)
+                  </span>
+                  <span class="text-[11px] font-display text-amber-700">เส้นทึบ: ตัด | เส้นประ: พับ</span>
+                </div>
+                <div class="light-blueprint-bg rounded-2xl p-2 flex-1 min-h-[260px] flex items-center justify-center border border-emerald-200 shadow-inner relative">
+                  <canvas id="canvas-pkg-net" class="w-full h-[250px]"></canvas>
+                  <span class="absolute bottom-2.5 right-3 text-[10px] font-display text-emerald-800/80">
+                    อัตราส่วนย่อส่วนตามจริง
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Industrial Note Banner -->
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-start gap-3 text-xs sm:text-sm text-slate-600">
+              <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0 font-bold">
+                💡
+              </div>
+              <p id="eco-insight-text" class="leading-relaxed">
+                <strong>ข้อสังเกตเชิงออกแบบ:</strong> เมื่อกำหนดปริมาตร $1,000\text{ cm}^3$ เท่ากัน กล่องทรงลูกบาศก์ ($10\times10\times10\text{ cm}$) ใช้พื้นที่กระดาษเพียง $600\text{ cm}^2$ ในขณะที่กล่องแบนยาว ($25\times10\times4\text{ cm}$) ต้องใช้กระดาษถึง $780\text{ cm}^2$ (เปลืองกระดาษเพิ่มขึ้น 30%)
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- MODE 2 CONTAINER: TRUSS STRUCTURAL STRESS TEST                    -->
+      <!-- ================================================================= -->
+      <div id="lab-mode-stress" class="hidden bg-white rounded-3xl border border-slate-200/90 shadow-md overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <!-- Left Controls (5 cols) -->
+          <div class="lg:col-span-5 p-5 sm:p-6 border-b lg:border-b-0 lg:border-r border-slate-200 space-y-5">
+            <div>
+              <label class="block text-xs font-display font-bold uppercase tracking-wider text-amber-700 mb-2">
+                1. เลือกรูปแบบโครงสร้างค้ำยัน
+              </label>
+              <div class="space-y-2">
+                <button
+                  type="button"
+                  id="truss-btn-none"
+                  onclick="setTrussType('none')"
+                  class="truss-btn w-full p-3 rounded-xl border-2 border-amber-500 bg-amber-50/70 text-left transition flex items-center justify-between cursor-pointer"
+                >
+                  <div>
+                    <div class="text-xs sm:text-sm font-display font-bold text-slate-900">แบบที่ 1: กรอบสี่เหลี่ยมล้วน (ไม่มีค้ำยัน)</div>
+                    <div class="text-[11px] text-slate-600">ประกอบด้วยรูปสี่เหลี่ยม 2 ช่วง จุดหมุนอิสระ</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-display font-bold bg-rose-100 text-rose-700">ไม่คงรูป</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="truss-btn-diag"
+                  onclick="setTrussType('diag')"
+                  class="truss-btn w-full p-3 rounded-xl border border-slate-200 hover:border-amber-400 text-left transition flex items-center justify-between cursor-pointer"
+                >
+                  <div>
+                    <div class="text-xs sm:text-sm font-display font-bold text-slate-900">แบบที่ 2: เพิ่มเส้นทแยงมุม (แบ่งเป็นสามเหลี่ยม)</div>
+                    <div class="text-[11px] text-slate-600">ใส่คานทแยงแบ่งกรอบสี่เหลี่ยมเป็นรูปสามเหลี่ยม</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-display font-bold bg-amber-100 text-amber-800">แข็งแรงขึ้น</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="truss-btn-full"
+                  onclick="setTrussType('full')"
+                  class="truss-btn w-full p-3 rounded-xl border border-slate-200 hover:border-emerald-400 text-left transition flex items-center justify-between cursor-pointer"
+                >
+                  <div>
+                    <div class="text-xs sm:text-sm font-display font-bold text-slate-900">แบบที่ 3: โครงถักสามเหลี่ยมเต็มรูปแบบ (Full Truss)</div>
+                    <div class="text-[11px] text-slate-600">กระจายแรงกดทับผ่านโครงสร้างสามเหลี่ยมสมมาตร</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-display font-bold bg-emerald-100 text-emerald-800">แข็งแกร่งที่สุด</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Force Slider & Test Trigger -->
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/90 space-y-3">
+              <div class="flex items-center justify-between">
+                <label for="slider-force" class="text-xs font-display font-bold text-slate-700">
+                  2. ปรับแรงกดทับด้านบน (Load Force)
+                </label>
+                <span id="val-force" class="text-sm font-display font-bold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-lg">
+                  250 N
+                </span>
+              </div>
+
+              <input
+                id="slider-force"
+                type="range"
+                min="0"
+                max="1000"
+                step="10"
+                value="250"
+                oninput="onForceSliderChange(this.value)"
+                class="stress-slider w-full"
+              />
+
+              <div class="flex justify-between text-[11px] font-display text-slate-500">
+                <span>0 N (ไม่มีน้ำหนักกด)</span>
+                <span>1,000 N (น้ำหนักสูงสุด)</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button
+                  type="button"
+                  onclick="runStressAnimation()"
+                  class="py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-display font-bold shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                  </svg>
+                  ทดสอบแรงกดทับ
+                </button>
+                <button
+                  type="button"
+                  onclick="resetStressTest()"
+                  class="py-2.5 px-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-display font-semibold transition cursor-pointer"
+                >
+                  รีเซ็ตแรงกด (0 N)
+                </button>
+              </div>
+            </div>
+
+            <!-- Stress Telemetry Card -->
+            <div id="stress-telemetry-box" class="rounded-2xl p-4 border bg-amber-50 border-amber-300 text-amber-950 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-display font-bold">สถานะโครงสร้าง:</span>
+                <span id="stress-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-display font-bold bg-amber-500 text-white">
+                  เริ่มบิดเบี้ยว
+                </span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-white/80 rounded-xl p-2.5 border border-amber-200/80">
+                  <div class="text-slate-500">ระยะยุบตัว / บิดเอียง:</div>
+                  <div id="stress-deflection" class="font-display font-bold text-base text-slate-900">18.5 mm</div>
+                </div>
+                <div class="bg-white/80 rounded-xl p-2.5 border border-amber-200/80">
+                  <div class="text-slate-500">ขีดจำกัดรับแรงสูงสุด:</div>
+                  <div id="stress-max-load" class="font-display font-bold text-base text-slate-900">300 N</div>
+                </div>
+              </div>
+              <p id="stress-explanation" class="text-xs leading-relaxed pt-1">
+                กรอบสี่เหลี่ยมไม่มีคานทแยงมุม เมื่อรับแรงกดร่วมกับแรงด้านข้างเพียงเล็กน้อย มุมทั้ง 4 จะพับเอียงกลายเป็นรูปสี่เหลี่ยมด้านขนานและพังทลายลง!
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Canvas: Structural Physics Simulation (7 cols) -->
+          <div class="lg:col-span-7 p-5 sm:p-6 blueprint-bg flex flex-col justify-between min-h-[420px]">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200 mb-2">
+              <span class="font-display font-semibold text-teal-300">
+                จำลองการกระจายความเค้น (Structural Stress Simulation)
+              </span>
+              <div class="flex items-center gap-3">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> ปลอดภัย</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> รับแรงสูง</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> วิกฤต/พังทลาย</span>
+              </div>
+            </div>
+
+            <div class="flex-1 flex items-center justify-center">
+              <canvas id="canvas-stress" class="w-full h-[340px] rounded-xl"></canvas>
+            </div>
+
+            <div class="text-[11px] text-slate-300/90 flex justify-between pt-2 border-t border-white/10">
+              <span>ฐานรองรับซ้าย: จุดหมุนยึดอยู่กับที่ (Pin Support)</span>
+              <span>ฐานรองรับขวา: ล้อเลื่อนรองรับแนวดิ่ง (Roller Support)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 4: คำถามหลังการทดลอง (5 ข้อ)                                  -->
+  <!-- ===================================================================== -->
+  <section aria-labelledby="section-exp-questions-heading">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center font-display font-bold shadow-sm">
+            4
+          </div>
+          <div>
+            <h2 id="section-exp-questions-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+              คำถามหลังการทดลอง (5 ข้อ)
+            </h2>
+            <p class="text-sm text-slate-500">วิเคราะห์ผลการทดลองจากทั้ง 2 โหมดด้านบน พร้อมบันทึกคำตอบของคุณ</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="toggleAllAnswers('exp', this)"
+          class="self-start sm:self-auto px-4 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs sm:text-sm font-display font-semibold border border-teal-200 transition cursor-pointer"
+        >
+          เปิดดูเฉลยทั้งหมด (ส่วนที่ 4)
+        </button>
+      </div>
+
+      <div id="experiment-questions-list" class="space-y-4">
+        <!-- Rendered via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 5: คำถามสรุป (5 ข้อ)                                          -->
+  <!-- ===================================================================== -->
+  <section aria-labelledby="section-summary-questions-heading" class="bg-slate-100/80 border-t border-slate-200/90">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center font-display font-bold shadow-sm">
+            5
+          </div>
+          <div>
+            <h2 id="section-summary-questions-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+              คำถามสรุป (5 ข้อ)
+            </h2>
+            <p class="text-sm text-slate-500">สรุปองค์ความรู้และการประยุกต์ใช้เรขาคณิตในงานวิศวกรรมและผลิตภัณฑ์รอบตัว</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="toggleAllAnswers('sum', this)"
+          class="self-start sm:self-auto px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs sm:text-sm font-display font-semibold border border-amber-200 transition cursor-pointer"
+        >
+          เปิดดูเฉลยทั้งหมด (ส่วนที่ 5)
+        </button>
+      </div>
+
+      <div id="summary-questions-list" class="space-y-4">
+        <!-- Rendered via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="bg-slate-900 text-slate-400">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="font-display text-slate-200 font-medium">
+        แผนที่ 8: การประยุกต์ใช้แนวคิดเรขาคณิตในงานออกแบบเบื้องต้น
+      </div>
+      <div>
+        สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • Eco-Packaging & Structural Designer
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: Math Engine, 3D/2D Die-Cut Renderer, Stress Physics & QA  -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. QUESTIONS DATA (ส่วนที่ 4 และ ส่วนที่ 5)
+    // =========================================================================
+    const EXPERIMENT_QUESTIONS = [
+      {
+        q: 'เมื่อกำหนดให้กล่องทรงสี่เหลี่ยมมุมฉากมีปริมาตรเท่ากัน กล่องที่มีรูปทรงใกล้เคียงกับ "ลูกบาศก์" กับกล่องที่ "แบนและยาว" แบบใดใช้พื้นที่กระดาษในการผลิตน้อยกว่ากัน?',
+        answer: 'กล่องที่มีรูปทรงใกล้เคียงกับ <strong>"ลูกบาศก์"</strong> ใช้พื้นที่กระดาษในการผลิตน้อยกว่าอย่างชัดเจน ตัวอย่างเช่น ที่ปริมาตร $V = 1,000\\text{ cm}^3$ เท่ากัน กล่องทรงลูกบาศก์ ($10 \\times 10 \\times 10\\text{ cm}$) ใช้พื้นที่ผิวเพียง $600\\text{ cm}^2$ ในขณะที่กล่องทรงแบนยาว ($25 \\times 10 \\times 4\\text{ cm}$) ใช้พื้นที่ผิวถึง $780\\text{ cm}^2$ (ประหยัดกระดาษได้ถึง $180\\text{ cm}^2$ หรือคิดเป็น $23.1\\%$)',
+      },
+      {
+        q: 'ระหว่างกล่องทรงสี่เหลี่ยมมุมฉากกับกล่องทรงกระบอกที่มีปริมาตรเท่ากัน รูปทรงใดประหยัดวัสดุทำผิวบรรจุภัณฑ์มากกว่า?',
+        answer: '<strong>กล่องทรงกระบอก</strong> ประหยัดวัสดุทำผิวบรรจุภัณฑ์มากกว่ากล่องทรงสี่เหลี่ยมมุมฉาก (ที่สัดส่วนเหมาะสมที่สุดเหมือนกัน) เพราะรูปวงกลมเป็นรูปปิดสองมิติที่มีเส้นรอบรูปสั้นที่สุดเมื่อเทียบกับพื้นที่ที่เท่ากัน ตัวอย่างเช่น ที่ปริมาตร $1,000\\text{ cm}^3$ ทรงกระบอกที่เหมาะสมที่สุด ($r \\approx 5.42\\text{ cm}, h \\approx 10.84\\text{ cm}$) ใช้พื้นที่ผิวประมาณ $553.6\\text{ cm}^2$ ซึ่งน้อยกว่าลูกบาศก์ที่ใช้ $600\\text{ cm}^2$',
+      },
+      {
+        q: 'เมื่อเพิ่มโครงสร้างรูปสามเหลี่ยม (เส้นทแยงมุม) เข้าไปในกรอบสี่เหลี่ยม ในโหมดทดสอบแรงกดทับ ผลลัพธ์เปลี่ยนแปลงไปอย่างไร?',
+        answer: 'โครงสร้างจะ<strong>แข็งแรงขึ้นมาก ไม่บิดเอียงหรือพับยุบตัวลงด้านข้าง</strong> เหมือนกรอบสี่เหลี่ยมล้วน และสามารถรับแรงกดทับได้สูงขึ้นหลายเท่าตัว เนื่องจากคานทแยงมุมแบ่งกรอบสี่เหลี่ยมออกเป็น<strong>รูปสามเหลี่ยม 2 รูป</strong> ซึ่งช่วยกระจายแรงกดทับให้กลายเป็นแรงดึง (Tension) และแรงอัด (Compression) ตามแนวแกนของท่อนโครงสร้างได้อย่างสมดุล',
+      },
+      {
+        q: 'ในการวางแผ่นคลี่กล่องลงบนกระดาษแผ่นใหญ่ ควรจัดวางอย่างไรเพื่อให้เหลือเศษกระดาษทิ้งน้อยที่สุด?',
+        answer: 'ควรใช้หลักการจัดวางแบบ<strong>ซ้อนสลับฟันปลาหรือขบกัน (Nesting / Tessellation)</strong> โดยหมุนสลับด้านส่วนยื่นหรือฝาพับของแผ่นคลี่ชิ้นหนึ่งให้สอดรับพอดีกับส่วนเว้าของแผ่นคลี่อีกชิ้นหนึ่ง คล้ายการต่อจิ๊กซอว์บนระนาบ 2 มิติ รวมถึงเลือกออกแบบรูปคลี่ที่มีรูปทรงกะทัดรัดไม่ยื่นยาวเกินไป เพื่อเพิ่มอัตราส่วนการใช้พื้นที่กระดาษ (Material Yield) ให้สูงสุด',
+      },
+      {
+        q: 'หากต้องออกแบบกล่องสำหรับขนส่งทางไกลที่ต้องวางซ้อนกันหลายชั้น ควรเลือกรูปทรงใดระหว่างทรงกระบอกกับปริซึมฐานสี่เหลี่ยม เพราะเหตุใด?',
+        answer: 'ควรเลือก <strong>ปริซึมฐานสี่เหลี่ยม (ทรงสี่เหลี่ยมมุมฉาก)</strong> ด้วยเหตุผลหลัก 2 ประการ:<br>1. <strong>ประหยัดพื้นที่จัดเก็บและขนส่ง (Space Efficiency):</strong> กล่องทรงสี่เหลี่ยมสามารถวางเรียงชิดติดกันได้เต็มพื้นที่ $100\\%$ ในตู้คอนเทนเนอร์หรือพาเลทโดยไม่มีช่องว่างระหว่างกล่อง (ต่างจากทรงกระบอกที่จะเกิดช่องว่างระหว่างวงกลมที่วางเรียงกัน)<br>2. <strong>ความมั่นคงในการวางซ้อน (Stacking Stability):</strong> สันและมุมทั้ง 4 ด้านช่วยถ่ายเทน้ำหนักในแนวดิ่งลงสู่พื้นได้อย่างมั่นคง ไม่กลิ้งหรือล้มเอียงง่ายระหว่างการขนส่ง',
+      },
+    ];
+
+    const SUMMARY_QUESTIONS = [
+      {
+        q: 'เพราะเหตุใดโครงสร้างสะพานหรือหลังคาบ้านจึงนิยมใช้รูปสามเหลี่ยมประกอบกันมากกว่าการใช้รูปสี่เหลี่ยมเพียงอย่างเดียว?',
+        answer: 'เพราะ<strong>รูปสามเหลี่ยมเป็นรูปหลายเหลี่ยมเพียงชนิดเดียวที่มีความคงรูปโดยธรรมชาติ (Geometric Rigidity)</strong> เมื่อกำหนดความยาวด้านทั้ง 3 ด้านแล้ว จะไม่สามารถเปลี่ยนมุมหรือบิดเบี้ยวเป็นรูปอื่นได้โดยไม่ทำให้ความยาวด้านยืดหรือหดตัว ต่างจากรูปสี่เหลี่ยมที่สามารถบิดเอียงเป็นสี่เหลี่ยมด้านขนานได้เมื่อมีแรงกระทำ การใช้โครงถักสามเหลี่ยม (Truss) จึงช่วยให้สะพานและหลังคารับน้ำหนักได้มากโดยใช้วัสดุน้อย',
+      },
+      {
+        q: 'กระบวนการออกแบบบรรจุภัณฑ์ 1 ชิ้น ต้องใช้ความรู้เรื่องเรขาคณิตในบทเรียนนี้หัวข้อใดบ้าง (เรียงตามลำดับขั้นตอน)?',
+        answer: 'เรียงตามลำดับขั้นตอนดังนี้:<br>1. <strong>ภาพฉาย 2 มิติ (Orthographic Projection):</strong> ร่างแบบภาพด้านหน้า ด้านข้าง และด้านบน เพื่อกำหนดสัดส่วนและขนาดที่แท้จริง<br>2. <strong>รูปเรขาคณิตสามมิติและปริมาตร (3D Geometry & Volume):</strong> สร้างโมเดล 3 มิติ และคำนวณปริมาตรความจุให้ตรงตามเป้าหมาย<br>3. <strong>รูปคลี่ 2 มิติ (2D Net / Die-cut):</strong> คลี่ผิวของรูปทรง 3 มิติออกเป็นระนาบแบนราบ เพื่อทำแม่พิมพ์ตัดและพับ<br>4. <strong>การหาพื้นที่และพื้นที่ผิว (Area & Surface Area):</strong> คำนวณพื้นที่ของรูปคลี่ทั้งหมดเพื่อประเมินปริมาณกระดาษและต้นทุนการผลิต',
+      },
+      {
+        q: 'หากต้องการออกแบบขวดน้ำดื่มให้จุน้ำได้มากที่สุดโดยใช้พลาสติกน้อยที่สุด ควรออกแบบให้มีรูปทรงใกล้เคียงกับรูปเรขาคณิตใด?',
+        answer: 'ในทางทฤษฎีคณิตศาสตร์ <strong>ทรงกลม (Sphere)</strong> คือรูปทรงที่มีพื้นที่ผิวน้อยที่สุดเมื่อเทียบกับปริมาตรที่เท่ากัน แต่ในทางปฏิบัติขวดน้ำต้องตั้งวางบนพื้นราบได้และจับถนัดมือ จึงนิยมออกแบบให้มีรูปทรงเป็น <strong>ทรงกระบอก (Cylinder)</strong> ที่มีสัดส่วนความสูงใกล้เคียงกับเส้นผ่านศูนย์กลาง ($h \\approx 2r$) ซึ่งประหยัดพลาสติกมากกว่าขวดทรงเหลี่ยมหรือทรงสูงผอมมาก',
+      },
+      {
+        q: 'การคำนวณ "พื้นที่ผิว" มีความสำคัญอย่างไรต่อการประเมินต้นทุนในโรงงานอุตสาหกรรม?',
+        answer: 'ในโรงงานอุตสาหกรรม <strong>พื้นที่ผิวของบรรจุภัณฑ์หรือชิ้นงานแปรผันตรงกับปริมาณวัตถุดิบที่ใช้จริง</strong> (เช่น กระดาษลูกฟูก แผ่นพลาสติก แผ่นโลหะ สีเคลือบผิว และฟิล์มพลาสติกห่อหุ้ม) แม้การลดพื้นที่ผิวลงได้เพียงกล่องละไม่กี่ตารางเซนติเมตร เมื่อคูณกับยอดการผลิตหลักแสนหรือหลักล้านชิ้น จะช่วยลดต้นทุนค่าวัตถุดิบ ค่าขนส่ง และลดปริมาณขยะอุตสาหกรรมได้อย่างมหาศาล',
+      },
+      {
+        q: 'ยกตัวอย่างผลิตภัณฑ์รอบตัว 1 ชิ้น พร้อมวิเคราะห์ว่าผู้ออกแบบใช้แนวคิดทางเรขาคณิตใดในการสร้างสรรค์ผลิตภัณฑ์นั้น',
+        answer: '<strong>ตัวอย่าง: กล่องนม UHT (ทรงสี่เหลี่ยมมุมฉาก)</strong><br>• <strong>แนวคิดด้านปริมาตรและพื้นที่ผิว:</strong> ออกแบบเป็นปริซึมฐานสี่เหลี่ยมผืนผ้าที่มีสัดส่วนสมดุล ทำให้จุน้ำนมได้ตามปริมาตรมาตรฐาน ($200 - 250\\text{ ml}$) โดยใช้กระดาษเคลือบฟอยล์อย่างคุ้มค่า<br>• <strong>แนวคิดด้านการขนส่ง:</strong> รูปทรงสี่เหลี่ยมมุมฉากสามารถจัดเรียงลงลังกระดาษและวางซ้อนกันได้เต็มพื้นที่ $100\\%$ ไม่มีช่องว่างสูญเปล่า<br>• <strong>แนวคิดด้านรูปคลี่ (Net):</strong> ผลิตจากการพิมพ์และตัดแผ่นกระดาษแบนราบ 1 แผ่น แล้วพับขึ้นรูปและซีลปิดรอยต่อด้วยความร้อนอย่างรวดเร็วในสายการผลิต',
+      },
+    ];
+
+    // =========================================================================
+    // 2. RENDER QUESTIONS & KATEX TYPESETTING
+    // =========================================================================
+    function renderQuestions() {
+      const buildCards = (containerId, list, prefix) => {
+        const container = document.getElementById(containerId);
+        container.innerHTML = list
+          .map(
+            (item, idx) => `
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:shadow-sm transition-shadow">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-display font-bold text-sm flex items-center justify-center mt-0.5">
+                  ${idx + 1}
+                </span>
+                <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                  ${item.q}
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="toggleSingleAnswer('${prefix}-${idx}', this)"
+                class="ans-toggle-btn-${prefix} self-start sm:self-center flex-shrink-0 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-display font-semibold border border-emerald-200 transition flex items-center gap-1.5 cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <span>ดูเฉลยและแนวคิด</span>
+              </button>
+            </div>
+
+            <div class="mt-3 pl-0 sm:pl-10">
+              <input
+                type="text"
+                placeholder="พิมพ์คำตอบหรือบันทึกแนวคิดของคุณที่นี่..."
+                class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-emerald-500 focus:bg-white transition"
+              />
+            </div>
+
+            <div id="ans-${prefix}-${idx}" class="ans-box-${prefix} hidden mt-3 sm:ml-10 p-4 rounded-xl bg-gradient-to-r from-emerald-50 to-teal-50/80 border border-emerald-200 text-slate-700 text-xs sm:text-sm leading-relaxed">
+              <div class="font-display font-bold text-emerald-900 mb-1 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                เฉลยและแนวคิดทางคณิตศาสตร์:
+              </div>
+              <div>${item.answer}</div>
+            </div>
+          </div>
+        `
+          )
+          .join('');
+      };
+
+      buildCards('experiment-questions-list', EXPERIMENT_QUESTIONS, 'exp');
+      buildCards('summary-questions-list', SUMMARY_QUESTIONS, 'sum');
+    }
+
+    function toggleSingleAnswer(id, btn) {
+      const box = document.getElementById(`ans-${id}`);
+      const isHidden = box.classList.contains('hidden');
+      if (isHidden) {
+        box.classList.remove('hidden');
+        btn.querySelector('span').textContent = 'ซ่อนเฉลย';
+        btn.classList.add('bg-emerald-700', 'text-white');
+        btn.classList.remove('bg-emerald-50', 'text-emerald-800');
+      } else {
+        box.classList.add('hidden');
+        btn.querySelector('span').textContent = 'ดูเฉลยและแนวคิด';
+        btn.classList.remove('bg-emerald-700', 'text-white');
+        btn.classList.add('bg-emerald-50', 'text-emerald-800');
+      }
+    }
+
+    function toggleAllAnswers(prefix, masterBtn) {
+      const boxes = document.querySelectorAll(`.ans-box-${prefix}`);
+      const buttons = document.querySelectorAll(`.ans-toggle-btn-${prefix}`);
+      const anyHidden = Array.from(boxes).some((b) => b.classList.contains('hidden'));
+
+      boxes.forEach((box, idx) => {
+        const btn = buttons[idx];
+        if (anyHidden) {
+          box.classList.remove('hidden');
+          btn.querySelector('span').textContent = 'ซ่อนเฉลย';
+          btn.classList.add('bg-emerald-700', 'text-white');
+          btn.classList.remove('bg-emerald-50', 'text-emerald-800');
+        } else {
+          box.classList.add('hidden');
+          btn.querySelector('span').textContent = 'ดูเฉลยและแนวคิด';
+          btn.classList.remove('bg-emerald-700', 'text-white');
+          btn.classList.add('bg-emerald-50', 'text-emerald-800');
+        }
+      });
+
+      masterBtn.textContent = anyHidden
+        ? `ซ่อนเฉลยทั้งหมด (ส่วนที่ ${prefix === 'exp' ? '4' : '5'})`
+        : `เปิดดูเฉลยทั้งหมด (ส่วนที่ ${prefix === 'exp' ? '4' : '5'})`;
+    }
+
+    function renderKaTeX(root = document.body) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(root, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    // =========================================================================
+    // 3. LAB MODE SWITCHER
+    // =========================================================================
+    let currentLabMode = 'eco';
+
+    function switchLabMode(mode) {
+      currentLabMode = mode;
+      const btnEco = document.getElementById('btn-mode-eco');
+      const btnStress = document.getElementById('btn-mode-stress');
+      const panelEco = document.getElementById('lab-mode-eco');
+      const panelStress = document.getElementById('lab-mode-stress');
+
+      if (mode === 'eco') {
+        btnEco.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-display font-semibold transition-all bg-emerald-700 text-white shadow-sm flex items-center gap-2 cursor-pointer';
+        btnStress.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-display font-semibold transition-all text-slate-600 hover:text-amber-700 flex items-center gap-2 cursor-pointer';
+        panelEco.classList.remove('hidden');
+        panelStress.classList.add('hidden');
+        updateEcoCalculation();
+      } else {
+        btnStress.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-display font-semibold transition-all bg-amber-600 text-white shadow-sm flex items-center gap-2 cursor-pointer';
+        btnEco.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-display font-semibold transition-all text-slate-600 hover:text-emerald-700 flex items-center gap-2 cursor-pointer';
+        panelStress.classList.remove('hidden');
+        panelEco.classList.add('hidden');
+        drawStressCanvas();
+      }
+    }
+
+    // =========================================================================
+    // 4. MODE 1: ECO-PACKAGING OPTIMIZER (MATH + 3D & 2D DIE-CUT CANVAS)
+    // =========================================================================
+    let targetVolume = 1000; // cm^3
+    let packageShape = 'rect'; // 'rect', 'hex', 'cyl'
+    const PAPER_COST_PER_CM2 = 0.0025; // 0.0025 Baht per cm^2 (25 Baht per m^2)
+
+    function setTargetVolume(vol) {
+      targetVolume = vol;
+      document.querySelectorAll('.vol-btn').forEach((b) => {
+        b.className = 'vol-btn px-2.5 py-1 rounded-lg text-xs font-display font-semibold text-slate-300 hover:text-white cursor-pointer';
+      });
+      const activeBtn = document.getElementById(`vol-btn-${vol}`);
+      if (activeBtn) {
+        activeBtn.className = 'vol-btn px-2.5 py-1 rounded-lg text-xs font-display font-semibold bg-emerald-600 text-white cursor-pointer';
+      }
+      document.getElementById('canvas-vol-tag').textContent = vol.toLocaleString();
+
+      // Adjust defaults nicely for chosen volume
+      if (packageShape === 'rect') {
+        const cubeSide = Math.round(Math.cbrt(vol) * 2) / 2;
+        document.getElementById('slider-w').value = cubeSide;
+        document.getElementById('slider-l').value = cubeSide;
+      } else if (packageShape === 'hex') {
+        // Optimal hex side: s = (V / (3 * sqrt(3)))^(1/3)
+        const optS = Math.cbrt(vol / (3 * Math.sqrt(3)));
+        document.getElementById('slider-s').value = optS.toFixed(1);
+      } else if (packageShape === 'cyl') {
+        // Optimal cyl radius: r = (V / (2 * PI))^(1/3)
+        const optR = Math.cbrt(vol / (2 * Math.PI));
+        document.getElementById('slider-r').value = optR.toFixed(1);
+      }
+
+      updateEcoCalculation();
+    }
+
+    function setPackageShape(shape) {
+      packageShape = shape;
+      document.querySelectorAll('.pkg-shape-btn').forEach((btn) => {
+        btn.className = 'pkg-shape-btn p-2.5 rounded-xl border border-slate-200 hover:border-emerald-400 text-slate-700 text-xs font-display font-medium text-center transition cursor-pointer';
+      });
+      const activeBtn = document.getElementById(`pkg-shape-${shape}`);
+      if (activeBtn) {
+        activeBtn.className = 'pkg-shape-btn p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs font-display font-semibold text-center transition cursor-pointer';
+      }
+
+      document.getElementById('controls-rect').classList.toggle('hidden', shape !== 'rect');
+      document.getElementById('controls-hex').classList.toggle('hidden', shape !== 'hex');
+      document.getElementById('controls-cyl').classList.toggle('hidden', shape !== 'cyl');
+
+      // Set optimal default dimension for the selected shape
+      if (shape === 'hex') {
+        const optS = Math.cbrt(targetVolume / (3 * Math.sqrt(3)));
+        document.getElementById('slider-s').value = optS.toFixed(1);
+      } else if (shape === 'cyl') {
+        const optR = Math.cbrt(targetVolume / (2 * Math.PI));
+        document.getElementById('slider-r').value = optR.toFixed(1);
+      }
+
+      updateEcoCalculation();
+    }
+
+    function applyRectPreset(w, l) {
+      if (targetVolume !== 1000) {
+        setTargetVolume(1000);
+      }
+      document.getElementById('slider-w').value = w;
+      document.getElementById('slider-l').value = l;
+      updateEcoCalculation();
+    }
+
+    function updateEcoCalculation() {
+      let surfaceArea = 0;
+      let dimSummary = '';
+      let autoHeightText = '';
+      let formulaLatex = '';
+      let insightHtml = '';
+      let params = {};
+
+      // Reference flat box area scaled to current targetVolume (for V=1000, flat box 25x10x4 has A=780 cm^2)
+      const scaleFactor = Math.pow(targetVolume / 1000, 2 / 3);
+      const benchmarkFlatArea = 780 * scaleFactor;
+      const theoreticalMinSphereArea = Math.pow(36 * Math.PI * targetVolume * targetVolume, 1 / 3);
+
+      if (packageShape === 'rect') {
+        const w = parseFloat(document.getElementById('slider-w').value);
+        const l = parseFloat(document.getElementById('slider-l').value);
+        const h = targetVolume / (w * l);
+        surfaceArea = 2 * (w * l + w * h + l * h);
+
+        document.getElementById('val-w').textContent = `${w.toFixed(1)} cm`;
+        document.getElementById('val-l').textContent = `${l.toFixed(1)} cm`;
+        autoHeightText = `สูง $h = ${h.toFixed(2)}\\text{ cm}$`;
+        dimSummary = `${w.toFixed(1)} × ${l.toFixed(1)} × ${h.toFixed(1)} cm`;
+        formulaLatex = `A = 2(wl + wh + lh) = ${surfaceArea.toFixed(1)}\\text{ cm}^2`;
+        params = { type: 'rect', w, l, h };
+
+        const cubeArea = 6 * Math.pow(targetVolume, 2 / 3);
+        const diffFromCube = surfaceArea - cubeArea;
+        if (diffFromCube < 3) {
+          insightHtml = `<strong>ยอดเยี่ยม!</strong> สัดส่วนใกล้เคียง <strong>ลูกบาศก์</strong> มากที่สุด ใช้กระดาษเพียง <strong>${surfaceArea.toFixed(1)} $\\text{cm}^2$</strong> ซึ่งเป็นค่าพื้นที่ผิวต่ำสุดของทรงสี่เหลี่ยมมุมฉากที่ปริมาตร ${targetVolume.toLocaleString()} $\\text{cm}^3$`;
+        } else {
+          insightHtml = `<strong>วิเคราะห์สัดส่วน:</strong> กล่องทรงนี้ใช้กระดาษ <strong>${surfaceArea.toFixed(1)} $\\text{cm}^2$</strong> (มากกว่าทรงลูกบาศก์ที่ปริมาตรเท่ากันอยู่ <strong>+${diffFromCube.toFixed(1)} $\\text{cm}^2$</strong>) ลองปรับให้ $w, l, h$ ใกล้เคียงกันเพื่อลดพื้นที่ผิว`;
+        }
+      } else if (packageShape === 'hex') {
+        const s = parseFloat(document.getElementById('slider-s').value);
+        const baseArea = ((3 * Math.sqrt(3)) / 2) * s * s;
+        const h = targetVolume / baseArea;
+        surfaceArea = 2 * baseArea + 6 * s * h;
+
+        document.getElementById('val-s').textContent = `${s.toFixed(1)} cm`;
+        autoHeightText = `สูง $h = ${h.toFixed(2)}\\text{ cm}$`;
+        dimSummary = `ฐาน s=${s.toFixed(1)} cm, สูง h=${h.toFixed(1)} cm`;
+        formulaLatex = `A = 3\\sqrt{3}s^2 + 6sh = ${surfaceArea.toFixed(1)}\\text{ cm}^2`;
+        params = { type: 'hex', s, h };
+
+        insightHtml = `<strong>ปริซึมฐานหกเหลี่ยม:</strong> ใช้พื้นที่กระดาษ <strong>${surfaceArea.toFixed(1)} $\\text{cm}^2$</strong> ประหยัดกว่ากล่องสี่เหลี่ยมมุมฉาก (ที่สัดส่วนเหมาะสมเท่ากัน) และยังสามารถวางเรียงชิดกันแบบ<strong>รังผึ้ง (Honeycomb)</strong> โดยไม่เหลือช่องว่างได้อีกด้วย!`;
+      } else if (packageShape === 'cyl') {
+        const r = parseFloat(document.getElementById('slider-r').value);
+        const baseArea = Math.PI * r * r;
+        const h = targetVolume / baseArea;
+        surfaceArea = 2 * baseArea + 2 * Math.PI * r * h;
+
+        document.getElementById('val-r').textContent = `${r.toFixed(1)} cm`;
+        autoHeightText = `สูง $h = ${h.toFixed(2)}\\text{ cm}$`;
+        dimSummary = `รัศมี r=${r.toFixed(1)} cm, สูง h=${h.toFixed(1)} cm`;
+        formulaLatex = `A = 2\\pi r^2 + 2\\pi rh = ${surfaceArea.toFixed(1)}\\text{ cm}^2`;
+        params = { type: 'cyl', r, h };
+
+        insightHtml = `<strong>ทรงกระบอก (แชมป์ความประหยัดวัสดุ):</strong> ใช้พื้นที่ผิวเพียง <strong>${surfaceArea.toFixed(1)} $\\text{cm}^2$</strong> น้อยกว่าทรงสี่เหลี่ยมมุมฉากและปริซึมหกเหลี่ยมที่ปริมาตรเท่ากัน เพราะหน้าตัดวงกลมมีเส้นรอบรูปสั้นที่สุด`;
+      }
+
+      // Update UI Labels & Math
+      const heightBadge = document.getElementById('auto-height-badge');
+      heightBadge.innerHTML = autoHeightText;
+      renderKaTeX(heightBadge);
+
+      document.getElementById('dim-summary-label').textContent = dimSummary;
+
+      const formulaEl = document.getElementById('eco-formula-display');
+      formulaEl.innerHTML = `$$${formulaLatex}$$`;
+      renderKaTeX(formulaEl);
+
+      const insightEl = document.getElementById('eco-insight-text');
+      insightEl.innerHTML = insightHtml;
+      renderKaTeX(insightEl);
+
+      // Update Metrics
+      const cost = surfaceArea * PAPER_COST_PER_CM2;
+      const savingPct = ((surfaceArea - benchmarkFlatArea) / benchmarkFlatArea) * 100;
+
+      document.getElementById('metric-area').textContent = surfaceArea.toFixed(1);
+      document.getElementById('metric-cost').textContent = cost.toFixed(2);
+
+      const savingEl = document.getElementById('metric-saving');
+      if (savingPct <= 0) {
+        savingEl.textContent = `${savingPct.toFixed(1)}%`;
+        savingEl.className = 'text-sm sm:text-base font-display font-bold text-emerald-300 mt-0.5';
+      } else {
+        savingEl.textContent = `+${savingPct.toFixed(1)}%`;
+        savingEl.className = 'text-sm sm:text-base font-display font-bold text-rose-400 mt-0.5';
+      }
+
+      // Eco Score (compared to theoretical sphere limit)
+      const ratio = theoreticalMinSphereArea / surfaceArea;
+      const score = Math.max(15, Math.min(100, Math.round(ratio * 112)));
+      document.getElementById('metric-score-text').textContent = `${score} / 100`;
+      document.getElementById('metric-score-bar').style.width = `${score}%`;
+
+      const badgeEl = document.getElementById('eco-badge-status');
+      if (score >= 85) {
+        badgeEl.textContent = 'ประหยัดวัสดุยอดเยี่ยม';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-display font-bold bg-emerald-500/25 text-emerald-300 border border-emerald-400/30';
+      } else if (score >= 65) {
+        badgeEl.textContent = 'ปานกลาง (ปรับลดได้อีก)';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-display font-bold bg-amber-500/25 text-amber-300 border border-amber-400/30';
+      } else {
+        badgeEl.textContent = 'สิ้นเปลืองกระดาษสูง';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-display font-bold bg-rose-500/25 text-rose-300 border border-rose-400/30';
+      }
+
+      // Draw Canvases
+      drawPackage3D(params);
+      drawPackageNet(params);
+    }
+
+    // Helper: Setup crisp high-DPI canvas
+    function prepCanvas(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return null;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width || 300;
+      const h = rect.height || 250;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx, w, h };
+    }
+
+    // Draw 3D Isometric Prototype on Canvas
+    function drawPackage3D(params) {
+      const setup = prepCanvas('canvas-pkg-3d');
+      if (!setup) return;
+      const { ctx, w: cw, h: ch } = setup;
+
+      const cx = cw / 2;
+      const cy = ch / 2 + 12;
+
+      if (params.type === 'rect') {
+        const { w, l, h } = params;
+        const maxDim = Math.max(w, l, h, 14);
+        const scale = Math.min(cw, ch) * 0.36 / maxDim;
+
+        const sw = w * scale;
+        const sl = l * scale;
+        const sh = h * scale;
+
+        const cos30 = Math.cos(Math.PI / 6);
+        const sin30 = Math.sin(Math.PI / 6);
+
+        // Isometric projection helper
+        const iso = (x, y, z) => ({
+          px: cx + (x - z) * cos30,
+          py: cy + (x + z) * sin30 - y,
+        });
+
+        const p000 = iso(-sw / 2, -sh / 2, -sl / 2);
+        const p100 = iso(sw / 2, -sh / 2, -sl / 2);
+        const p101 = iso(sw / 2, -sh / 2, sl / 2);
+        const p001 = iso(-sw / 2, -sh / 2, sl / 2);
+
+        const p010 = iso(-sw / 2, sh / 2, -sl / 2);
+        const p110 = iso(sw / 2, sh / 2, -sl / 2);
+        const p111 = iso(sw / 2, sh / 2, sl / 2);
+        const p011 = iso(-sw / 2, sh / 2, sl / 2);
+
+        const drawPoly = (pts, fill, stroke) => {
+          ctx.beginPath();
+          pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.px, p.py) : ctx.lineTo(p.px, p.py)));
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        };
+
+        // Top Face
+        drawPoly([p010, p110, p111, p011], 'rgba(52, 211, 153, 0.85)', '#ecfdf5');
+        // Left Front Face
+        drawPoly([p001, p101, p111, p011], 'rgba(16, 185, 129, 0.8)', '#ecfdf5');
+        // Right Front Face
+        drawPoly([p101, p100, p110, p111], 'rgba(5, 150, 105, 0.85)', '#ecfdf5');
+
+        // Dimension Labels
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '600 11px Prompt, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`w=${w.toFixed(1)}`, (p001.px + p101.px) / 2 - 12, (p001.py + p101.py) / 2 + 14);
+        ctx.fillText(`l=${l.toFixed(1)}`, (p101.px + p100.px) / 2 + 16, (p101.py + p100.py) / 2 + 14);
+        ctx.fillText(`h=${h.toFixed(1)}`, p100.px + 22, (p100.py + p110.py) / 2);
+      } else if (params.type === 'hex') {
+        const { s, h } = params;
+        const maxDim = Math.max(s * 2, h, 14);
+        const scale = Math.min(cw, ch) * 0.42 / maxDim;
+
+        const rad = s * scale;
+        const sh = h * scale;
+        const tilt = 0.45; // perspective squash for hexagon
+
+        const topPts = [];
+        const botPts = [];
+        for (let i = 0; i < 6; i++) {
+          const ang = (Math.PI / 3) * i;
+          const x = cx + rad * Math.cos(ang);
+          const yOff = rad * Math.sin(ang) * tilt;
+          topPts.push({ x, y: cy - sh / 2 + yOff });
+          botPts.push({ x, y: cy + sh / 2 + yOff });
+        }
+
+        // Visible front lateral faces (indices 0, 1, 2)
+        const shades = ['rgba(5, 150, 105, 0.85)', 'rgba(16, 185, 129, 0.82)', 'rgba(13, 148, 136, 0.85)'];
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath();
+          ctx.moveTo(topPts[i].x, topPts[i].y);
+          ctx.lineTo(topPts[i + 1].x, topPts[i + 1].y);
+          ctx.lineTo(botPts[i + 1].x, botPts[i + 1].y);
+          ctx.lineTo(botPts[i].x, botPts[i].y);
+          ctx.closePath();
+          ctx.fillStyle = shades[i];
+          ctx.fill();
+          ctx.strokeStyle = '#ecfdf5';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        // Top Hexagon
+        ctx.beginPath();
+        topPts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.9)';
+        ctx.fill();
+        ctx.strokeStyle = '#ecfdf5';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '600 11px Prompt, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`h=${h.toFixed(1)} cm`, topPts[0].x + 8, cy);
+        ctx.textAlign = 'center';
+        ctx.fillText(`s=${s.toFixed(1)} cm`, cx, botPts[1].y + 15);
+      } else if (params.type === 'cyl') {
+        const { r, h } = params;
+        const maxDim = Math.max(r * 2, h, 13);
+        const scale = Math.min(cw, ch) * 0.44 / maxDim;
+
+        const rx = r * scale;
+        const ry = rx * 0.36;
+        const sh = h * scale;
+
+        const topY = cy - sh / 2;
+        const botY = cy + sh / 2;
+
+        // Cylinder Body
+        ctx.beginPath();
+        ctx.moveTo(cx - rx, topY);
+        ctx.lineTo(cx - rx, botY);
+        ctx.ellipse(cx, botY, rx, ry, 0, Math.PI, 0, true);
+        ctx.lineTo(cx + rx, topY);
+        ctx.closePath();
+        const grad = ctx.createLinearGradient(cx - rx, 0, cx + rx, 0);
+        grad.addColorStop(0, 'rgba(13, 148, 136, 0.85)');
+        grad.addColorStop(0.45, 'rgba(52, 211, 153, 0.88)');
+        grad.addColorStop(1, 'rgba(5, 150, 105, 0.9)');
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.strokeStyle = '#ecfdf5';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Top Circle Ellipse
+        ctx.beginPath();
+        ctx.ellipse(cx, topY, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(110, 231, 183, 0.92)';
+        ctx.fill();
+        ctx.strokeStyle = '#ecfdf5';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Radius line on top
+        ctx.beginPath();
+        ctx.moveTo(cx, topY);
+        ctx.lineTo(cx + rx, topY);
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '600 11px Prompt, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`r=${r.toFixed(1)}`, cx + rx / 2, topY - 6);
+        ctx.textAlign = 'left';
+        ctx.fillText(`h=${h.toFixed(1)}`, cx + rx + 8, cy);
+      }
+    }
+
+    // Draw 2D Die-Cut Net Blueprint on Canvas
+    function drawPackageNet(params) {
+      const setup = prepCanvas('canvas-pkg-net');
+      if (!setup) return;
+      const { ctx, w: cw, h: ch } = setup;
+
+      const pad = 26;
+      const availW = cw - pad * 2;
+      const availH = ch - pad * 2;
+
+      const drawCutRect = (x, y, rw, rh, fill = 'rgba(16, 185, 129, 0.16)') => {
+        ctx.fillStyle = fill;
+        ctx.fillRect(x, y, rw, rh);
+        ctx.strokeStyle = '#065f46';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([]);
+        ctx.strokeRect(x, y, rw, rh);
+      };
+
+      const drawFoldLine = (x1, y1, x2, y2) => {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      };
+
+      if (params.type === 'rect') {
+        const { w, l, h } = params;
+        // Net total width = 2w + 2l, total height = h + 2l
+        const netW = 2 * w + 2 * l;
+        const netH = h + 2 * l;
+        const scale = Math.min(availW / netW, availH / netH);
+
+        const sw = w * scale;
+        const sl = l * scale;
+        const sh = h * scale;
+
+        const startX = (cw - netW * scale) / 2;
+        const startY = (ch - netH * scale) / 2 + sl;
+
+        // 4 Lateral Panels in a row: [w] [l] [w] [l]
+        const widths = [sw, sl, sw, sl];
+        let curX = startX;
+        widths.forEach((pw, idx) => {
+          drawCutRect(curX, startY, pw, sh, idx % 2 === 0 ? 'rgba(16, 185, 129, 0.18)' : 'rgba(20, 184, 166, 0.14)');
+          if (idx > 0) drawFoldLine(curX, startY, curX, startY + sh);
+          curX += pw;
+        });
+
+        // Top & Bottom Flaps attached to first panel (w)
+        drawCutRect(startX, startY - sl, sw, sl, 'rgba(245, 158, 11, 0.16)');
+        drawFoldLine(startX, startY, startX + sw, startY);
+
+        drawCutRect(startX, startY + sh, sw, sl, 'rgba(245, 158, 11, 0.16)');
+        drawFoldLine(startX, startY + sh, startX + sw, startY + sh);
+
+        ctx.fillStyle = '#065f46';
+        ctx.font = '600 10px Prompt, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`สูง ${h.toFixed(1)} cm`, startX + sw / 2, startY + sh / 2 + 4);
+      } else if (params.type === 'hex') {
+        const { s, h } = params;
+        const hexDia = 2 * s;
+        const netW = 6 * s;
+        const netH = h + 2 * hexDia;
+        const scale = Math.min(availW / netW, availH / netH);
+
+        const ss = s * scale;
+        const sh = h * scale;
+        const sRad = s * scale;
+
+        const startX = (cw - netW * scale) / 2;
+        const startY = (ch - netH * scale) / 2 + 2 * sRad;
+
+        // 6 Rectangular Lateral Faces
+        for (let i = 0; i < 6; i++) {
+          const rx = startX + i * ss;
+          drawCutRect(rx, startY, ss, sh, i % 2 === 0 ? 'rgba(16, 185, 129, 0.18)' : 'rgba(20, 184, 166, 0.14)');
+          if (i > 0) drawFoldLine(rx, startY, rx, startY + sh);
+        }
+
+        // Helper to draw regular hexagon attached to segment 2
+        const drawHexCap = (cxHex, cyHex) => {
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const ang = (Math.PI / 3) * i;
+            const px = cxHex + sRad * Math.cos(ang);
+            const py = cyHex + sRad * Math.sin(ang);
+            i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.18)';
+          ctx.fill();
+          ctx.strokeStyle = '#065f46';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        };
+
+        const apothem = (Math.sqrt(3) / 2) * sRad;
+        const capX = startX + 2.5 * ss;
+        drawHexCap(capX, startY - apothem);
+        drawHexCap(capX, startY + sh + apothem);
+        drawFoldLine(startX + 2 * ss, startY, startX + 3 * ss, startY);
+        drawFoldLine(startX + 2 * ss, startY + sh, startX + 3 * ss, startY + sh);
+      } else if (params.type === 'cyl') {
+        const { r, h } = params;
+        const circum = 2 * Math.PI * r;
+        const netW = circum;
+        const netH = h + 4 * r;
+        const scale = Math.min(availW / netW, availH / netH);
+
+        const sw = circum * scale;
+        const sh = h * scale;
+        const sr = r * scale;
+
+        const startX = (cw - sw) / 2;
+        const startY = (ch - netH * scale) / 2 + 2 * sr;
+
+        // Lateral Rectangle (2*pi*r x h)
+        drawCutRect(startX, startY, sw, sh, 'rgba(16, 185, 129, 0.18)');
+
+        // Top & Bottom Circle Caps
+        const drawCircleCap = (cyCircle) => {
+          ctx.beginPath();
+          ctx.arc(cw / 2, cyCircle, sr, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.18)';
+          ctx.fill();
+          ctx.strokeStyle = '#065f46';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        };
+
+        drawCircleCap(startY - sr);
+        drawCircleCap(startY + sh + sr);
+
+        ctx.fillStyle = '#065f46';
+        ctx.font = '600 10px Prompt, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`ยาว 2πr = ${circum.toFixed(1)} cm`, cw / 2, startY + sh / 2 + 4);
+      }
+    }
+
+    // =========================================================================
+    // 5. MODE 2: TRUSS STRUCTURAL STRESS TEST PHYSICS ENGINE
+    // =========================================================================
+    let trussType = 'none'; // 'none', 'diag', 'full'
+    let loadForce = 250; // Newtons (0 - 1000)
+    let animForce = 250;
+    let stressAnimId = null;
+
+    const TRUSS_SPECS = {
+      none: {
+        maxLoad: 280,
+        stiffness: 0.14, // High deformation per Newton
+        desc: 'กรอบสี่เหลี่ยมไม่มีคานทแยงมุม เมื่อรับแรงกดร่วมกับแรงด้านข้างเพียงเล็กน้อย มุมทั้ง 4 จะพับเอียงกลายเป็นรูปสี่เหลี่ยมด้านขนานและพังทลายลง!',
+      },
+      diag: {
+        maxLoad: 650,
+        stiffness: 0.032,
+        desc: 'การเพิ่มเส้นทแยงมุมแบ่งกรอบสี่เหลี่ยมออกเป็นรูปสามเหลี่ยม ช่วยยึดมุมไม่ให้พับเอียงง่าย และรับน้ำหนักได้เพิ่มขึ้นมากกว่า 2 เท่า',
+      },
+      full: {
+        maxLoad: 1200,
+        stiffness: 0.008,
+        desc: 'โครงถักสามเหลี่ยมเต็มรูปแบบ (Full Truss) กระจายแรงกดทับออกไปยังฐานรองรับทั้งสองฝั่งอย่างสมมาตร คงรูปแข็งแกร่งแม้รับแรงสูงสุด 1,000 N!',
+      },
+    };
+
+    function setTrussType(type) {
+      trussType = type;
+      document.querySelectorAll('.truss-btn').forEach((btn) => {
+        btn.className = 'truss-btn w-full p-3 rounded-xl border border-slate-200 hover:border-amber-400 text-left transition flex items-center justify-between cursor-pointer';
+      });
+      const activeBtn = document.getElementById(`truss-btn-${type}`);
+      if (activeBtn) {
+        const borderCol = type === 'full' ? 'border-emerald-500 bg-emerald-50/70' : 'border-amber-500 bg-amber-50/70';
+        activeBtn.className = `truss-btn w-full p-3 rounded-xl border-2 ${borderCol} text-left transition flex items-center justify-between cursor-pointer`;
+      }
+      updateStressTelemetry(loadForce);
+      drawStressCanvas(loadForce);
+    }
+
+    function onForceSliderChange(val) {
+      loadForce = Number(val);
+      animForce = loadForce;
+      document.getElementById('val-force').textContent = `${loadForce} N`;
+      updateStressTelemetry(loadForce);
+      drawStressCanvas(loadForce);
+    }
+
+    function resetStressTest() {
+      if (stressAnimId) cancelAnimationFrame(stressAnimId);
+      document.getElementById('slider-force').value = 0;
+      onForceSliderChange(0);
+    }
+
+    function runStressAnimation() {
+      if (stressAnimId) cancelAnimationFrame(stressAnimId);
+      const target = loadForce > 50 ? loadForce : 850;
+      document.getElementById('slider-force').value = target;
+      loadForce = target;
+      document.getElementById('val-force').textContent = `${target} N`;
+
+      let cur = 0;
+      const step = () => {
+        cur += (target - cur) * 0.1 + 12;
+        if (cur >= target) {
+          cur = target;
+          animForce = cur;
+          updateStressTelemetry(cur);
+          drawStressCanvas(cur);
+          return;
+        }
+        animForce = cur;
+        updateStressTelemetry(cur);
+        drawStressCanvas(cur);
+        stressAnimId = requestAnimationFrame(step);
+      };
+      stressAnimId = requestAnimationFrame(step);
+    }
+
+    function updateStressTelemetry(force) {
+      const spec = TRUSS_SPECS[trussType];
+      const stressRatio = force / spec.maxLoad;
+      const deflectionMm = (force * spec.stiffness).toFixed(1);
+
+      document.getElementById('stress-deflection').textContent = `${deflectionMm} mm`;
+      document.getElementById('stress-max-load').textContent = `${spec.maxLoad} N`;
+      document.getElementById('stress-explanation').textContent = spec.desc;
+
+      const box = document.getElementById('stress-telemetry-box');
+      const badge = document.getElementById('stress-status-badge');
+
+      if (stressRatio < 0.65) {
+        box.className = 'rounded-2xl p-4 border bg-emerald-50 border-emerald-300 text-emerald-950 space-y-2';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-display font-bold bg-emerald-600 text-white';
+        badge.textContent = 'ปลอดภัย (โครงสร้างมั่นคง)';
+      } else if (stressRatio < 1.0) {
+        box.className = 'rounded-2xl p-4 border bg-amber-50 border-amber-300 text-amber-950 space-y-2';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-display font-bold bg-amber-500 text-white';
+        badge.textContent = 'เริ่มรับแรงสูง / บิดตัว';
+      } else {
+        box.className = 'rounded-2xl p-4 border bg-rose-50 border-rose-300 text-rose-950 space-y-2';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-display font-bold bg-rose-600 text-white';
+        badge.textContent = 'วิกฤต! โครงสร้างเสียรูป/พังทลาย';
+      }
+    }
+
+    function drawStressCanvas(force = loadForce) {
+      const setup = prepCanvas('canvas-stress');
+      if (!setup) return;
+      const { ctx, w: cw, h: ch } = setup;
+
+      const spec = TRUSS_SPECS[trussType];
+      const stressRatio = force / spec.maxLoad;
+
+      // Determine beam color by stress ratio
+      let beamColor = '#34d399'; // Emerald (Safe)
+      if (stressRatio >= 1.0) beamColor = '#f43f5e'; // Rose (Failure)
+      else if (stressRatio >= 0.65) beamColor = '#fbbf24'; // Amber (Warning)
+
+      // Base geometry (2-bay frame)
+      const bayW = Math.min(cw * 0.34, 150);
+      const frameH = Math.min(ch * 0.42, 120);
+      const baseY = ch * 0.76;
+      const startX = cw / 2 - bayW;
+
+      // Calculate physical sway (horizontal shear) & vertical sag
+      const clampedForce = Math.min(force, spec.maxLoad * 1.35);
+      const sway = trussType === 'none' ? clampedForce * 0.22 : trussType === 'diag' ? clampedForce * 0.035 : clampedForce * 0.006;
+      const sag = trussType === 'none' ? clampedForce * 0.14 : trussType === 'diag' ? clampedForce * 0.025 : clampedForce * 0.008;
+
+      // 6 Nodes: Bottom (0, 1, 2), Top (3, 4, 5)
+      const nodes = [
+        { x: startX, y: baseY },                         // 0: Bottom Left (Pin)
+        { x: startX + bayW, y: baseY + sag * 0.35 },     // 1: Bottom Mid
+        { x: startX + 2 * bayW + sway * 0.15, y: baseY },// 2: Bottom Right (Roller)
+        { x: startX + sway, y: baseY - frameH + sag * 0.7 },          // 3: Top Left
+        { x: startX + bayW + sway, y: baseY - frameH + sag },         // 4: Top Mid (Load point)
+        { x: startX + 2 * bayW + sway, y: baseY - frameH + sag * 0.7 },// 5: Top Right
+      ];
+
+      // Define members (edges)
+      const members = [
+        [0, 1], [1, 2], // Bottom chord
+        [3, 4], [4, 5], // Top chord
+        [0, 3], [1, 4], [2, 5], // Vertical posts
+      ];
+
+      if (trussType === 'diag') {
+        members.push([0, 4], [4, 2]);
+      } else if (trussType === 'full') {
+        members.push([0, 4], [1, 3], [1, 5], [4, 2]);
+      }
+
+      // Draw Ghost Outline of Original Undeformed Frame
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 5]);
+      ctx.strokeRect(startX, baseY - frameH, bayW * 2, frameH);
+      ctx.setLineDash([]);
+
+      // Draw Supports
+      // Pin support at Node 0
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.moveTo(nodes[0].x, nodes[0].y);
+      ctx.lineTo(nodes[0].x - 14, nodes[0].y + 20);
+      ctx.lineTo(nodes[0].x + 14, nodes[0].y + 20);
+      ctx.closePath();
+      ctx.fill();
+
+      // Roller support at Node 2
+      ctx.beginPath();
+      ctx.arc(nodes[2].x, nodes[2].y + 10, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw Truss Members
+      members.forEach(([i, j]) => {
+        ctx.beginPath();
+        ctx.moveTo(nodes[i].x, nodes[i].y);
+        ctx.lineTo(nodes[j].x, nodes[j].y);
+        ctx.strokeStyle = beamColor;
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      });
+
+      // Draw Joints (Nodes)
+      nodes.forEach((n) => {
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+
+      // Draw Downward Force Arrow at Top Center (Node 4)
+      if (force > 0) {
+        const arrowLen = 28 + (force / 1000) * 35;
+        const tipX = nodes[4].x;
+        const tipY = nodes[4].y - 10;
+        const tailY = tipY - arrowLen;
+
+        ctx.strokeStyle = '#f59e0b';
+        ctx.fillStyle = '#f59e0b';
+        ctx.lineWidth = 4;
+
+        ctx.beginPath();
+        ctx.moveTo(tipX, tailY);
+        ctx.lineTo(tipX, tipY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(tipX - 8, tipY - 12);
+        ctx.lineTo(tipX + 8, tipY - 12);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.font = '700 13px Prompt, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`แรงกดทับ F = ${Math.round(force)} N`, tipX, tailY - 8);
+      }
+
+      // Collapse Warning Overlay if failed
+      if (stressRatio >= 1.0) {
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.18)';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.fillStyle = '#fecdd3';
+        ctx.font = '700 14px Prompt, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('⚠️ โครงสร้างเสียรูปเกินขีดจำกัด (Structural Failure)', cw / 2, 26);
+      }
+    }
+
+    // =========================================================================
+    // 6. INITIALIZATION & WINDOW RESIZE
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      if (currentLabMode === 'eco') {
+        updateEcoCalculation();
+      } else {
+        drawStressCanvas(loadForce);
+      }
+    });
+
+    window.onload = function () {
+      renderQuestions();
+      renderKaTeX(document.body);
+      updateEcoCalculation();
+      updateStressTelemetry(loadForce);
+    };
+  </script>
+</body>
+</html>

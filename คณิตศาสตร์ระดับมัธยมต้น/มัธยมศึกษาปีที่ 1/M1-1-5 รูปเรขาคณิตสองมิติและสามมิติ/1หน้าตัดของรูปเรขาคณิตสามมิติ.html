@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 1: หน้าตัดของรูปเรขาคณิตสามมิติ | 3D Geometry Lab</title>
+    
+    <!-- Google Fonts: Prompt & Sarabun สำหรับภาษาไทยที่อ่านง่ายและทันสมัย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        lab: {
+                            indigo: '#312e81',
+                            blue: '#1e40af',
+                            purple: '#6d28d9',
+                            cyan: '#0284c7',
+                            surface: '#f8fafc'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- MathJax 3 Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+    <style>
+        /* Custom Range Sliders for 3D Slicer Lab */
+        input[type="range"].lab-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 9999px;
+            outline: none;
+        }
+        input[type="range"].lab-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.45);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].lab-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"].lab-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.45);
+        }
+        .canvas-grid-bg {
+            background-color: #0f172a;
+            background-image: 
+                linear-gradient(to right, rgba(99, 102, 241, 0.12) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(99, 102, 241, 0.12) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .canvas-2d-bg {
+            background-color: #ffffff;
+            background-image: 
+                linear-gradient(to right, rgba(79, 70, 229, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(79, 70, 229, 0.08) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- ===================================================================== -->
+    <!-- HEADER SECTION (Uniform Container: max-w-6xl w-full mx-auto ...)       -->
+    <!-- ===================================================================== -->
+    <header class="bg-gradient-to-br from-indigo-950 via-blue-900 to-purple-900 text-white shadow-lg border-b border-indigo-800/60">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-300/30 text-indigo-100 text-xs sm:text-sm font-display font-medium mb-3">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                        คณิตศาสตร์ มัธยมศึกษาตอนต้น • ห้องปฏิบัติการเรขาคณิต 3 มิติ
+                    </div>
+                    <h1 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+                        แผนที่ 1: หน้าตัดของรูปเรขาคณิตสามมิติ
+                    </h1>
+                    <p class="mt-1.5 text-indigo-200 text-sm sm:text-base font-display">
+                        Cross Sections of 3D Geometric Shapes — สำรวจระนาบตัดและรูปทรงสองมิติที่เกิดขึ้นจริง
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 self-start md:self-center bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-400 to-indigo-500 flex items-center justify-center shadow-inner">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+                        </svg>
+                    </div>
+                    <div class="text-xs sm:text-sm">
+                        <div class="text-indigo-200">เครื่องมือจำลอง</div>
+                        <div class="font-display font-semibold text-white">3D Slicer Lab v1.0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: จุดประสงค์การเรียนรู้ (Learning Objectives)                   -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="sec1-heading" class="border-b border-slate-200/80 bg-white">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-600 text-white font-display font-bold text-sm shadow-sm">1</span>
+                <h2 id="sec1-heading" class="font-display text-xl sm:text-2xl font-bold text-slate-900">
+                    จุดประสงค์การเรียนรู้ (Learning Objectives)
+                </h2>
+            </div>
+
+            <div class="bg-gradient-to-r from-indigo-50 via-blue-50/70 to-purple-50 border border-indigo-100 rounded-2xl p-5 sm:p-6 shadow-sm">
+                <div class="flex items-start gap-4">
+                    <div class="hidden sm:flex shrink-0 w-12 h-12 rounded-2xl bg-indigo-600/10 text-indigo-700 items-center justify-center mt-0.5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div class="space-y-2 text-base sm:text-lg text-slate-700 leading-relaxed">
+                        <p class="font-medium text-slate-900">
+                            เมื่อศึกษาบทเรียนนี้จบแล้ว ผู้เรียนสามารถ:
+                        </p>
+                        <p>
+                            ระบุลักษณะและรูปทรงของ<strong class="text-indigo-700 font-semibold">หน้าตัด</strong>ที่เกิดจากการใช้ระนาบตัดรูปเรขาคณิตสามมิติชนิดต่างๆ (เช่น ปริซึม พีระมิด ทรงกระบอก กรวย ทรงกลม) ใน<span class="underline decoration-indigo-300 decoration-2 underline-offset-4">แนวขนานกับฐาน</span> ($\parallel$) <span class="underline decoration-purple-300 decoration-2 underline-offset-4">แนวตั้งฉากกับฐาน</span> ($\perp$) และ<span class="underline decoration-cyan-300 decoration-2 underline-offset-4">แนวเฉียง</span>ได้ถูกต้อง
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: สรุปเนื้อหา (Core Content)                                  -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="sec2-heading" class="border-b border-slate-200/80 bg-slate-50">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex items-center gap-3 mb-5">
+                <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-600 text-white font-display font-bold text-sm shadow-sm">2</span>
+                <h2 id="sec2-heading" class="font-display text-xl sm:text-2xl font-bold text-slate-900">
+                    สรุปเนื้อหา (Core Content)
+                </h2>
+            </div>
+
+            <!-- ความหมายและปัจจัยหลัก 2 ประการ -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm flex flex-col justify-center">
+                    <div class="inline-flex items-center gap-2 text-xs font-display font-semibold uppercase tracking-wider text-indigo-600 mb-2">
+                        <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                        บทนิยามทางเรขาคณิต
+                    </div>
+                    <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 mb-2">
+                        หน้าตัด (Cross Section) คืออะไร?
+                    </h3>
+                    <p class="text-slate-700 text-base sm:text-lg leading-relaxed">
+                        <strong class="text-indigo-700">หน้าตัด (Cross Section)</strong> คือ <span class="font-semibold text-slate-900">รูปเรขาคณิตสองมิติ (2D)</span> ที่เกิดจากการตัดรูปเรขาคณิตสามมิติ (3D) ด้วย<strong class="text-purple-700">ระนาบ (Plane)</strong> แบนราบที่ผ่านทะลุรูปทรงนั้น
+                    </p>
+                </div>
+
+                <div class="lg:col-span-5 bg-gradient-to-br from-indigo-900 to-purple-900 text-white rounded-2xl p-5 sm:p-6 shadow-sm">
+                    <h3 class="font-display text-base sm:text-lg font-bold text-cyan-300 mb-3 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+                        </svg>
+                        ปัจจัยสำคัญ 2 ประการที่กำหนดรูปร่างหน้าตัด
+                    </h3>
+                    <ul class="space-y-3 text-sm sm:text-base">
+                        <li class="flex items-start gap-3 bg-white/10 rounded-xl p-3 border border-white/10">
+                            <span class="shrink-0 w-6 h-6 rounded-lg bg-cyan-400 text-indigo-950 font-display font-bold text-xs flex items-center justify-center mt-0.5">1</span>
+                            <div>
+                                <div class="font-display font-semibold text-white">ชนิดของรูปเรขาคณิตสามมิติ</div>
+                                <div class="text-indigo-200 text-xs sm:text-sm">ลักษณะของผิวหน้า จำนวนเหลี่ยม และรูปทรงของฐาน</div>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3 bg-white/10 rounded-xl p-3 border border-white/10">
+                            <span class="shrink-0 w-6 h-6 rounded-lg bg-purple-400 text-indigo-950 font-display font-bold text-xs flex items-center justify-center mt-0.5">2</span>
+                            <div>
+                                <div class="font-display font-semibold text-white">ทิศทางหรือมุมของระนาบที่ตัด</div>
+                                <div class="text-indigo-200 text-xs sm:text-sm">ตัดแนวขนาน ($\parallel$) แนวตั้งฉาก ($\perp$) หรือแนวเฉียงทำมุม $\theta$</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- การ์ดตัวอย่างสำคัญ 3 การ์ด -->
+            <h3 class="font-display text-base sm:text-lg font-bold text-slate-800 mb-3">
+                ตัวอย่างสำคัญที่ควรรู้
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Card 1: ทรงกลม -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-display font-semibold text-xs border border-blue-200">
+                                1. ทรงกลม (Sphere)
+                            </span>
+                            <!-- SVG Illustration: Sphere with circular cross-section -->
+                            <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+                                <circle cx="32" cy="32" r="24" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+                                <ellipse cx="32" cy="32" rx="24" ry="8" fill="#BFDBFE" fill-opacity="0.7" stroke="#1D4ED8" stroke-width="2"/>
+                                <line x1="32" y1="32" x2="52" y2="32" stroke="#1E40AF" stroke-width="1.5" stroke-dasharray="2 2"/>
+                            </svg>
+                        </div>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed mb-3">
+                            ตัดในแนวใดก็ตาม (ขนาน ตั้งฉาก หรือเฉียง) จะได้หน้าตัดเป็น <strong class="text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">รูปวงกลม</strong> เสมอ
+                        </p>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 text-xs sm:text-sm text-slate-600">
+                        สมการวงกลมหน้าตัด: $x^2 + y^2 = r'^2$ โดยที่ $0 \le r' \le R$ (ใหญ่ที่สุดเมื่อตัดผ่านจุดศูนย์กลาง)
+                    </div>
+                </div>
+
+                <!-- Card 2: กรวย -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full bg-purple-50 text-purple-700 font-display font-semibold text-xs border border-purple-200">
+                                2. กรวย (Cone)
+                            </span>
+                            <!-- SVG Illustration: Cone with conic sections -->
+                            <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+                                <path d="M32 8L12 52H52L32 8Z" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2" stroke-linejoin="round"/>
+                                <ellipse cx="32" cy="52" rx="20" ry="5" fill="#DDD6FE" stroke="#7C3AED" stroke-width="2"/>
+                                <ellipse cx="32" cy="28" rx="9" ry="3" fill="#C4B5FD" stroke="#5B21B6" stroke-width="1.8"/>
+                            </svg>
+                        </div>
+                        <ul class="space-y-1.5 text-sm text-slate-700">
+                            <li class="flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+                                <span>ตัดขนานฐาน ($\parallel$): ได้ <strong class="text-purple-700">วงกลม</strong></span>
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+                                <span>ตัดเฉียงไม่ผ่านฐาน: ได้ <strong class="text-purple-700">วงรี (Ellipse)</strong></span>
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+                                <span>ตัดเฉียงผ่านฐาน: ได้ <strong class="text-purple-700">พาราโบลา (Parabola)</strong></span>
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+                                <span>ตัดตั้งฉากผ่านยอด ($\perp$): ได้ <strong class="text-purple-700">รูปสามเหลี่ยม ($\triangle$)</strong></span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Card 3: ปริซึม -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-display font-semibold text-xs border border-indigo-200">
+                                3. ปริซึม (Prism)
+                            </span>
+                            <!-- SVG Illustration: Prism with congruent cross-section -->
+                            <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+                                <polygon points="18,16 46,16 54,26 26,26" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>
+                                <polygon points="18,32 46,32 54,42 26,42" fill="#C7D2FE" stroke="#3730A3" stroke-width="2"/>
+                                <path d="M18 16V44L26 54V26M46 16V44L54 54V26M26 54H54" stroke="#4F46E5" stroke-width="1.8" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed mb-3">
+                            ตัดในแนวขนานกับฐาน ($\parallel$) จะได้หน้าตัดที่มีรูปร่างและขนาด<strong class="text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">เท่ากันทุกประการกับฐาน ($\cong$)</strong> เสมอ
+                        </p>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 text-xs sm:text-sm text-slate-600">
+                        เช่น ปริซึมหกเหลี่ยม ตัดขนานฐานจะได้หน้าตัดเป็นรูปหกเหลี่ยมที่เท่ากันทุกประการกับฐาน ($\text{หน้าตัด} \cong \text{ฐาน}$)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: โมเดลอินเทอร์แรกทีฟ "3D Slicer Lab"                       -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="sec3-heading" class="border-b border-slate-200/80 bg-white">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+                <div class="flex items-center gap-3">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-600 text-white font-display font-bold text-sm shadow-sm">3</span>
+                    <div>
+                        <h2 id="sec3-heading" class="font-display text-xl sm:text-2xl font-bold text-slate-900">
+                            โมเดลอินเทอร์แรกทีฟ: 3D Slicer Lab (เครื่องตัดมิติจำลอง)
+                        </h2>
+                    </div>
+                </div>
+                <span class="inline-flex items-center gap-1.5 text-xs font-display font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full self-start sm:self-center">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                    คำนวณจุดตัดระนาบ $ax + by + cz + d = 0$ แบบเรียลไทม์
+                </span>
+            </div>
+
+            <!-- Lab Container -->
+            <div class="bg-slate-900 rounded-3xl p-4 sm:p-6 shadow-xl border border-slate-800 text-white">
+                
+                <!-- Top Bar: เลือกรูปทรง 3 มิติ 6 ชนิด -->
+                <div class="mb-5">
+                    <label class="block text-xs font-display uppercase tracking-wider text-indigo-300 mb-2.5">
+                        ขั้นตอนที่ 1: เลือกรูปเรขาคณิตสามมิติ (Select 3D Solid)
+                    </label>
+                    <div id="shape-selector" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                        <button type="button" data-shape="cube" class="shape-btn active flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl font-display text-xs sm:text-sm font-medium transition-all bg-indigo-600 text-white shadow-md shadow-indigo-600/30 border border-indigo-400">
+                            <span>🧊</span> ลูกบาศก์
+                        </button>
+                        <button type="button" data-shape="hexprism" class="shape-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl font-display text-xs sm:text-sm font-medium transition-all bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                            <span>⬡</span> ปริซึมหกเหลี่ยม
+                        </button>
+                        <button type="button" data-shape="cylinder" class="shape-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl font-display text-xs sm:text-sm font-medium transition-all bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                            <span>🛢️</span> ทรงกระบอก
+                        </button>
+                        <button type="button" data-shape="cone" class="shape-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl font-display text-xs sm:text-sm font-medium transition-all bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                            <span>🍦</span> กรวย
+                        </button>
+                        <button type="button" data-shape="pyramid" class="shape-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl font-display text-xs sm:text-sm font-medium transition-all bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                            <span>📐</span> พีระมิดฐานสี่เหลี่ยม
+                        </button>
+                        <button type="button" data-shape="sphere" class="shape-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl font-display text-xs sm:text-sm font-medium transition-all bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                            <span>🔮</span> ทรงกลม
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Split View: 3D Viewport (Left) & 2D Cross-Section Viewport (Right) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 mb-5">
+                    <!-- Left: 3D Interactive Canvas -->
+                    <div class="lg:col-span-7 flex flex-col">
+                        <div class="flex items-center justify-between bg-slate-800/90 px-4 py-2.5 rounded-t-2xl border-x border-t border-slate-700/80">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                                <span class="font-display text-xs sm:text-sm font-semibold text-slate-100">มุมมอง 3 มิติ (3D Slicer View)</span>
+                            </div>
+                            <span class="text-[11px] sm:text-xs text-slate-400">ลากเมาส์หรือนิ้วเพื่อหมุนดูรอบทิศทาง</span>
+                        </div>
+                        <div class="relative w-full h-72 sm:h-80 lg:h-96 canvas-grid-bg rounded-b-2xl border border-slate-700/80 overflow-hidden">
+                            <canvas id="canvas3d" class="w-full h-full block cursor-grab active:cursor-grabbing touch-none"></canvas>
+                            <!-- Overlay Info Badge -->
+                            <div class="absolute bottom-3 left-3 bg-slate-900/80 backdrop-blur-md border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs text-slate-300 pointer-events-none">
+                                <span class="text-cyan-400 font-semibold">ระนาบสีฟ้า:</span> แนวตัดผ่านรูปทรง • <span class="text-pink-400 font-semibold">เส้นสีชมพู:</span> รอยตัด
+                            </div>
+                            <button type="button" id="reset-camera-btn" title="รีเซ็ตมุมกล้อง" class="absolute top-3 right-3 bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-display transition">
+                                รีเซ็ตมุมมอง
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: 2D Real-Time Cross Section Canvas -->
+                    <div class="lg:col-span-5 flex flex-col">
+                        <div class="flex items-center justify-between bg-indigo-950 px-4 py-2.5 rounded-t-2xl border-x border-t border-indigo-800">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>
+                                <span class="font-display text-xs sm:text-sm font-semibold text-white">ภาพหน้าตัด 2 มิติ (2D Cross Section)</span>
+                            </div>
+                            <span class="text-[11px] sm:text-xs text-indigo-300">ฉายตรงตั้งฉากระนาบ</span>
+                        </div>
+                        <div class="relative w-full h-72 sm:h-80 lg:h-96 canvas-2d-bg rounded-b-2xl border border-indigo-800/60 overflow-hidden flex flex-col justify-between">
+                            <canvas id="canvas2d" class="w-full h-full block"></canvas>
+                            
+                            <!-- Automatic Shape Classification Banner -->
+                            <div class="absolute bottom-3 left-3 right-3 bg-slate-900/95 backdrop-blur-md border border-indigo-500/40 rounded-xl p-3 shadow-lg">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div>
+                                        <div class="text-[11px] text-indigo-300 font-display">รูปเรขาคณิตหน้าตัดที่เกิดขึ้น:</div>
+                                        <div id="detected-shape-name" class="font-display text-base sm:text-lg font-bold text-pink-400">
+                                            รูปสี่เหลี่ยมจัตุรัส
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-[11px] text-slate-400 font-display">พื้นที่โดยประมาณ</div>
+                                        <div id="detected-area" class="font-mono text-xs sm:text-sm font-semibold text-cyan-300">
+                                            4.00 ตร.หน่วย
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Controls: Sliders & Presets -->
+                <div class="bg-slate-800/80 rounded-2xl p-4 sm:p-5 border border-slate-700/80">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <span class="text-xs font-display uppercase tracking-wider text-indigo-300">
+                            ขั้นตอนที่ 2: ปรับตำแหน่งและความเอียงของระนาบตัด (Plane Controls)
+                        </span>
+                        <!-- Quick Presets -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-xs text-slate-400 mr-1">ปุ่มลัด:</span>
+                            <button type="button" data-preset="horizontal" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-indigo-600 text-xs font-display text-white transition">
+                                ขนานฐาน ($0^\circ$)
+                            </button>
+                            <button type="button" data-preset="vertical" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-indigo-600 text-xs font-display text-white transition">
+                                ตั้งฉาก ($90^\circ$)
+                            </button>
+                            <button type="button" data-preset="oblique" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-indigo-600 text-xs font-display text-white transition">
+                                แนวเฉียง ($45^\circ$)
+                            </button>
+                            <button type="button" data-preset="corner" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-purple-600 text-xs font-display text-white transition">
+                                ตัดมุมลูกบาศก์ (3 มุม)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <!-- Slider 1: Height / Offset d -->
+                        <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/60">
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="slider-offset" class="text-xs sm:text-sm font-display font-medium text-slate-200">
+                                    ตำแหน่งความสูงระนาบ ($d$)
+                                </label>
+                                <span id="val-offset" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-cyan-300 border border-indigo-500/30">
+                                    0.00
+                                </span>
+                            </div>
+                            <input type="range" id="slider-offset" class="lab-slider" min="-1.15" max="1.15" step="0.01" value="0">
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-1.5 font-mono">
+                                <span>ด้านล่าง (-1.15)</span>
+                                <span>กึ่งกลาง (0.00)</span>
+                                <span>ด้านบน (+1.15)</span>
+                            </div>
+                        </div>
+
+                        <!-- Slider 2: Pitch Angle -->
+                        <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/60">
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="slider-pitch" class="text-xs sm:text-sm font-display font-medium text-slate-200">
+                                    มุมเอียงก้ม-เงย (Pitch)
+                                </label>
+                                <span id="val-pitch" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                                    0°
+                                </span>
+                            </div>
+                            <input type="range" id="slider-pitch" class="lab-slider" min="-90" max="90" step="1" value="0">
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-1.5 font-mono">
+                                <span>-90°</span>
+                                <span>0° (ขนาน)</span>
+                                <span>+90°</span>
+                            </div>
+                        </div>
+
+                        <!-- Slider 3: Roll Angle -->
+                        <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/60">
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="slider-roll" class="text-xs sm:text-sm font-display font-medium text-slate-200">
+                                    มุมเอียงซ้าย-ขวา (Roll)
+                                </label>
+                                <span id="val-roll" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-pink-500/20 text-pink-300 border border-pink-500/30">
+                                    0°
+                                </span>
+                            </div>
+                            <input type="range" id="slider-roll" class="lab-slider" min="-90" max="90" step="1" value="0">
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-1.5 font-mono">
+                                <span>-90°</span>
+                                <span>0° (ขนาน)</span>
+                                <span>+90°</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: คำถามหลังการทดลอง (5 ข้อ) (Post-Experiment Questions)      -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="sec4-heading" class="border-b border-slate-200/80 bg-slate-50">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+                <div class="flex items-center gap-3">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-600 text-white font-display font-bold text-sm shadow-sm">4</span>
+                    <h2 id="sec4-heading" class="font-display text-xl sm:text-2xl font-bold text-slate-900">
+                        คำถามหลังการทดลอง (5 ข้อ)
+                    </h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="toggleAllAnswers('exp', true)" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-display font-medium transition shadow-sm">
+                        เปิดเฉลยทั้งหมด
+                    </button>
+                    <button type="button" onclick="toggleAllAnswers('exp', false)" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-display font-medium transition">
+                        ซ่อนทั้งหมด
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-3.5" id="exp-questions-list">
+                <!-- Q1 -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="shrink-0 w-7 h-7 rounded-lg bg-indigo-100 text-indigo-800 font-display font-bold text-sm flex items-center justify-center mt-0.5">1</span>
+                            <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                เมื่อเลื่อนระนาบตัดทรงกลมในตำแหน่งและมุมต่างๆ หน้าตัดที่ได้มีรูปร่างเปลี่ยนแปลงไปหรือไม่ อย่างไร?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleSingleAnswer(this)" class="shrink-0 self-end sm:self-start inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-display text-xs sm:text-sm font-semibold transition border border-indigo-200">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                    </div>
+                    <div class="answer-box exp-answer hidden mt-4 pt-3.5 border-t border-slate-100 text-slate-700 bg-indigo-50/50 rounded-xl p-4 text-sm sm:text-base leading-relaxed">
+                        <strong class="text-indigo-800 font-display">แนวคำตอบ:</strong> <span class="font-semibold text-slate-900">รูปร่างไม่เปลี่ยนแปลงไป</span> หน้าตัดที่ได้ยังคงเป็น <strong class="text-indigo-700">รูปวงกลม</strong> เสมอ แต่<span class="underline decoration-indigo-300">ขนาด (รัศมี $r'$)</span> จะเปลี่ยนแปลงไปตามระยะห่างจากจุดศูนย์กลาง โดยจะมีขนาดใหญ่ที่สุดเมื่อระนาบตัดผ่านจุดศูนย์กลางของทรงกลม (เรียกว่า วงกลมใหญ่) และเล็กลงเมื่อเลื่อนเข้าใกล้ผิวขอบด้านบนหรือด้านล่าง
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="shrink-0 w-7 h-7 rounded-lg bg-indigo-100 text-indigo-800 font-display font-bold text-sm flex items-center justify-center mt-0.5">2</span>
+                            <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                หากต้องการตัดกรวยให้ได้หน้าตัดเป็นรูปสามเหลี่ยม ต้องวางระนาบในลักษณะใด?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleSingleAnswer(this)" class="shrink-0 self-end sm:self-start inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-display text-xs sm:text-sm font-semibold transition border border-indigo-200">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                    </div>
+                    <div class="answer-box exp-answer hidden mt-4 pt-3.5 border-t border-slate-100 text-slate-700 bg-indigo-50/50 rounded-xl p-4 text-sm sm:text-base leading-relaxed">
+                        <strong class="text-indigo-800 font-display">แนวคำตอบ:</strong> ต้องวางระนาบใน<strong class="text-indigo-700">แนวตั้งฉากกับฐาน ($\perp$) และให้ระนาบตัดผ่านจุดยอด (Apex) ของกรวย</strong>ลงมาถึงฐาน (ตั้งค่า Pitch $= 90^\circ$ และตำแหน่ง $d = 0$) จะได้หน้าตัดเป็นรูปสามเหลี่ยมหน้าจั่ว ($\triangle$)
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="shrink-0 w-7 h-7 rounded-lg bg-indigo-100 text-indigo-800 font-display font-bold text-sm flex items-center justify-center mt-0.5">3</span>
+                            <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                การตัดปริซึมฐานห้าเหลี่ยมในแนวขนานกับฐาน กับแนวตั้งฉากกับฐาน ให้รูปหน้าตัดแตกต่างกันอย่างไร?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleSingleAnswer(this)" class="shrink-0 self-end sm:self-start inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-display text-xs sm:text-sm font-semibold transition border border-indigo-200">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                    </div>
+                    <div class="answer-box exp-answer hidden mt-4 pt-3.5 border-t border-slate-100 text-slate-700 bg-indigo-50/50 rounded-xl p-4 text-sm sm:text-base leading-relaxed">
+                        <strong class="text-indigo-800 font-display">แนวคำตอบ:</strong>
+                        <ul class="list-disc list-inside mt-1 space-y-1">
+                            <li><strong>ตัดในแนวขนานกับฐาน ($\parallel$):</strong> จะได้หน้าตัดเป็น <strong class="text-indigo-700">รูปห้าเหลี่ยม</strong> ที่เท่ากันทุกประการกับฐาน ($\cong$)</li>
+                            <li><strong>ตัดในแนวตั้งฉากกับฐาน ($\perp$):</strong> จะได้หน้าตัดเป็น <strong class="text-purple-700">รูปสี่เหลี่ยมผืนผ้า</strong> (หรือรูปสี่เหลี่ยมมุมฉาก)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q4 -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="shrink-0 w-7 h-7 rounded-lg bg-indigo-100 text-indigo-800 font-display font-bold text-sm flex items-center justify-center mt-0.5">4</span>
+                            <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                เมื่อตัดทรงกระบอกในแนวเฉียง (ไม่ขนานและไม่ตั้งฉากกับฐาน) โดยไม่ตัดโดนส่วนฐาน รูปหน้าตัดที่ได้คือรูปอะไร?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleSingleAnswer(this)" class="shrink-0 self-end sm:self-start inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-display text-xs sm:text-sm font-semibold transition border border-indigo-200">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                    </div>
+                    <div class="answer-box exp-answer hidden mt-4 pt-3.5 border-t border-slate-100 text-slate-700 bg-indigo-50/50 rounded-xl p-4 text-sm sm:text-base leading-relaxed">
+                        <strong class="text-indigo-800 font-display">แนวคำตอบ:</strong> จะได้หน้าตัดเป็น <strong class="text-indigo-700">รูปวงรี (Ellipse)</strong> เนื่องจากผิวโค้งของทรงกระบอกถูกตัดในแนวเอียงทำมุม $0^\circ < \theta < 90^\circ$ ทำให้เส้นผ่านศูนย์กลางตามแนวเอียงยืดยาวออกกว่ารัศมีเดิม
+                    </div>
+                </div>
+
+                <!-- Q5 -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="shrink-0 w-7 h-7 rounded-lg bg-indigo-100 text-indigo-800 font-display font-bold text-sm flex items-center justify-center mt-0.5">5</span>
+                            <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                รูปทรงใดในโมเดลที่เมื่อตัดด้วยระนาบตั้งฉากผ่านจุดยอดแล้วจะได้หน้าตัดเป็นรูปสามเหลี่ยมเหมือนกัน?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleSingleAnswer(this)" class="shrink-0 self-end sm:self-start inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-display text-xs sm:text-sm font-semibold transition border border-indigo-200">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                    </div>
+                    <div class="answer-box exp-answer hidden mt-4 pt-3.5 border-t border-slate-100 text-slate-700 bg-indigo-50/50 rounded-xl p-4 text-sm sm:text-base leading-relaxed">
+                        <strong class="text-indigo-800 font-display">แนวคำตอบ:</strong> <strong class="text-indigo-700">กรวย (Cone)</strong> และ <strong class="text-indigo-700">พีระมิดฐานสี่เหลี่ยม (Square Pyramid)</strong> เพราะรูปทรงทั้งสองชนิดมีจุดยอดแหลม (Apex) เพียงจุดเดียว เมื่อระนาบตัดตั้งฉากผ่านจุดยอดลงมาถึงฐาน ขอบด้านข้างทั้งสองฝั่งจะบรรจบกันที่จุดยอดเกิดเป็นรูปสามเหลี่ยม ($\triangle$) เหมือนกัน
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: คำถามสรุป (5 ข้อ) (Summary Questions)                      -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="sec5-heading" class="bg-white">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+                <div class="flex items-center gap-3">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-purple-600 text-white font-display font-bold text-sm shadow-sm">5</span>
+                    <h2 id="sec5-heading" class="font-display text-xl sm:text-2xl font-bold text-slate-900">
+                        คำถามสรุป (5 ข้อ)
+                    </h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="toggleAllAnswers('sum', true)" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-display font-medium transition shadow-sm">
+                        เปิดเฉลยทั้งหมด
+                    </button>
+                    <button type="button" onclick="toggleAllAnswers('sum', false)" class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-display font-medium transition">
+                        ซ่อนทั้งหมด
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-3.5" id="sum-questions-list">
+                <!-- S1 -->
+                <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="shrink-0 w-7 h-7 rounded-lg bg-purple-100 text-purple-800 font-display font-bold text-sm flex items-center justify-center mt-0.5">1</span>
+                            <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                ปัจจัยสำคัญ 2 ประการที่กำหนดรูปร่างของหน้าตัดคืออะไร?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleSingleAnswer(this)" class="shrink-0 self-end sm:self-start inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-display text-xs sm:text-sm font-semibold transition border border-purple-200">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                    </div>
+                    <div class="answer-box sum-answer hidden mt-4 pt-3.5 border-t border-slate-200/80 text-slate-700 bg-white rounded-xl p-4 text-sm sm:text-base leading-relaxed">
+                        <strong class="text-purple-800 font-display">แนวคำตอบ:</strong> ปัจจัยสำคัญ 2 ประการ ได้แก่ <strong class="text-purple-700">1) ชนิดของรูปเรขาคณิตสามมิติ</strong> และ <strong class="text-purple-700">2) ทิศทางหรือมุมของระนาบที่ตัด</strong> (เช่น แนวขนานกับฐาน แนวตั้งฉากกับฐาน หรือแนวเฉียง)
+                    </div>
+                </div>
+
+                <!-- S2 -->
+                <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="shrink-0 w-7 h-7 rounded-lg bg-purple-100 text-purple-800 font-display font-bold text-sm flex items-center justify-center mt-0.5">2</span>
+                            <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                เพราะเหตุใดหน้าตัดของทรงกลมจึงเป็นรูปวงกลมเสมอ ไม่ว่าจะตัดในทิศทางใด?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleSingleAnswer(this)" class="shrink-0 self-end sm:self-start inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-display text-xs sm:text-sm font-semibold transition border border-purple-200">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                    </div>
+                    <div class="answer-box sum-answer hidden mt-4 pt-3.5 border-t border-slate-200/80 text-slate-700 bg-white rounded-xl p-4 text-sm sm:text-base leading-relaxed">
+                        <strong class="text-purple-800 font-display">แนวคำตอบ:</strong> เพราะทรงกลมมี<strong class="text-purple-700">ความสมมาตรสมบูรณ์รอบจุดศูนย์กลางในทุกทิศทาง</strong> จุดทุกจุดบนผิวทรงกลมอยู่ห่างจากจุดศูนย์กลางเป็นระยะเท่ากัน ($R$) เสมอ เมื่อระนาบใดๆ ตัดผ่านทรงกลม ระยะจากจุดศูนย์กลางของหน้าตัดไปยังขอบรอยตัดทุกจุดจึงเท่ากัน ($r' = \sqrt{R^2 - d^2}$) ทำให้เกิดเป็นรูปวงกลมเสมอ
+                    </div>
+                </div>
+
+                <!-- S3 -->
+                <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="shrink-0 w-7 h-7 rounded-lg bg-purple-100 text-purple-800 font-display font-bold text-sm flex items-center justify-center mt-0.5">3</span>
+                            <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                หากตัดลูกบาศก์ในแนวเฉียงผ่านมุมทั้งสามมุม หน้าตัดที่เกิดขึ้นจะเป็นรูปเรขาคณิตชนิดใด?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleSingleAnswer(this)" class="shrink-0 self-end sm:self-start inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-display text-xs sm:text-sm font-semibold transition border border-purple-200">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                    </div>
+                    <div class="answer-box sum-answer hidden mt-4 pt-3.5 border-t border-slate-200/80 text-slate-700 bg-white rounded-xl p-4 text-sm sm:text-base leading-relaxed">
+                        <strong class="text-purple-800 font-display">แนวคำตอบ:</strong> จะได้หน้าตัดเป็น <strong class="text-purple-700">รูปสามเหลี่ยมด้านเท่า ($\triangle$)</strong> เพราะด้านทั้งสามของหน้าตัดเกิดจากเส้นทแยงมุมของหน้าลูกบาศก์ 3 หน้าที่อยู่ติดกัน ซึ่งแต่ละหน้าเป็นรูปสี่เหลี่ยมจัตุรัสที่เท่ากันทุกประการ ทำให้เส้นทแยงมุมทั้งสามเส้นยาวเท่ากัน ($a\sqrt{2}$)
+                    </div>
+                </div>
+
+                <!-- S4 -->
+                <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="shrink-0 w-7 h-7 rounded-lg bg-purple-100 text-purple-800 font-display font-bold text-sm flex items-center justify-center mt-0.5">4</span>
+                            <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                พีระมิดฐานสี่เหลี่ยมจัตุรัส เมื่อถูกตัดด้วยระนาบขนานกับฐาน หน้าตัดที่ได้จะมีสมบัติเหมือนหรือต่างจากฐานอย่างไร?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleSingleAnswer(this)" class="shrink-0 self-end sm:self-start inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-display text-xs sm:text-sm font-semibold transition border border-purple-200">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                    </div>
+                    <div class="answer-box sum-answer hidden mt-4 pt-3.5 border-t border-slate-200/80 text-slate-700 bg-white rounded-xl p-4 text-sm sm:text-base leading-relaxed">
+                        <strong class="text-purple-800 font-display">แนวคำตอบ:</strong> หน้าตัดที่ได้จะเป็น <strong class="text-purple-700">รูปสี่เหลี่ยมจัตุรัสที่คล้ายกับฐาน ($\sim$)</strong> กล่าวคือ มี<span class="font-semibold text-slate-900">รูปร่างเหมือนกัน</span> (เป็นรูปสี่เหลี่ยมจัตุรัสและมีมุมทุกมุมเท่ากับ $90^\circ$ เหมือนกัน) แต่<span class="font-semibold text-slate-900">ขนาดต่างกัน</span> โดยหน้าตัดจะมีขนาดเล็กกว่าฐาน และจะยิ่งเล็กลงเมื่อเลื่อนระนาบเข้าใกล้จุดยอด
+                    </div>
+                </div>
+
+                <!-- S5 -->
+                <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="shrink-0 w-7 h-7 rounded-lg bg-purple-100 text-purple-800 font-display font-bold text-sm flex items-center justify-center mt-0.5">5</span>
+                            <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                                ยกตัวอย่างการนำความรู้เรื่องหน้าตัดไปใช้ในชีวิตประจำวันหรือทางการแพทย์มา 1 ตัวอย่าง (เช่น การทำ CT Scan หรือการหั่นวัตถุดิบทำอาหาร)
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleSingleAnswer(this)" class="shrink-0 self-end sm:self-start inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-display text-xs sm:text-sm font-semibold transition border border-purple-200">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                    </div>
+                    <div class="answer-box sum-answer hidden mt-4 pt-3.5 border-t border-slate-200/80 text-slate-700 bg-white rounded-xl p-4 text-sm sm:text-base leading-relaxed">
+                        <strong class="text-purple-800 font-display">แนวคำตอบ (เลือกตอบได้หลากหลาย):</strong>
+                        <ul class="list-disc list-inside mt-1 space-y-1">
+                            <li><strong>ทางการแพทย์ (CT Scan / MRI):</strong> เครื่องเอกซเรย์คอมพิวเตอร์สร้างภาพตัดขวาง (Cross-sectional images) ของอวัยวะภายในร่างกายทีละชั้นในแนวระนาบต่างๆ เพื่อช่วยให้แพทย์วินิจฉัยความผิดปกติได้โดยไม่ต้องผ่าตัด</li>
+                            <li><strong>การประกอบอาหาร:</strong> การหั่นแครอทหรือแตงกวาในแนวตั้งฉากกับแกนจะได้ชิ้นเป็น<strong class="text-purple-700">วงกลม</strong> แต่หากหั่นเฉียงทำมุม $45^\circ$ จะได้ชิ้นเป็น<strong class="text-purple-700">วงรี</strong>ที่มีพื้นที่ผิวสัมผัสมากขึ้น</li>
+                            <li><strong>วิศวกรรมและสถาปัตยกรรม:</strong> การเขียนแบบแปลนพื้นอาคาร (Floor Plan) คือการตัดอาคารด้วยระนาบแนวนอนเพื่อแสดงตำแหน่งห้องและโครงสร้าง</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER SECTION (Uniform Container: max-w-6xl w-full mx-auto ...)       -->
+    <!-- ===================================================================== -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+                <div class="font-display text-slate-300 font-medium">
+                    สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • แผนที่ 1: หน้าตัดของรูปเรขาคณิตสามมิติ
+                </div>
+                <div class="text-slate-500">
+                    3D Geometry Slicer Engine • พัฒนาเพื่อการเรียนรู้คณิตศาสตร์ระดับมัธยมศึกษา
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT: Accordion Logic & 3D Plane-Mesh Intersection Engine       -->
+    <!-- ===================================================================== -->
+    <script>
+        // ---------------------------------------------------------------------
+        // 1. ระบบเปิด-ปิดเฉลยคำถาม (Accordion Toggle)
+        // ---------------------------------------------------------------------
+        function toggleSingleAnswer(btn) {
+            const card = btn.closest('div').parentElement;
+            const answerBox = card.querySelector('.answer-box');
+            const icon = btn.querySelector('svg');
+            const label = btn.querySelector('span');
+
+            const isHidden = answerBox.classList.contains('hidden');
+            if (isHidden) {
+                answerBox.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+                label.textContent = 'ซ่อนแนวคำตอบ';
+            } else {
+                answerBox.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+                label.textContent = 'ดูแนวคำตอบ';
+            }
+        }
+
+        function toggleAllAnswers(group, show) {
+            const containerId = group === 'exp' ? 'exp-questions-list' : 'sum-questions-list';
+            const container = document.getElementById(containerId);
+            const boxes = container.querySelectorAll('.answer-box');
+            const buttons = container.querySelectorAll('button');
+
+            boxes.forEach(box => {
+                if (show) box.classList.remove('hidden');
+                else box.classList.add('hidden');
+            });
+
+            buttons.forEach(btn => {
+                const icon = btn.querySelector('svg');
+                const label = btn.querySelector('span');
+                if (icon) icon.style.transform = show ? 'rotate(180deg)' : 'rotate(0deg)';
+                if (label) label.textContent = show ? 'ซ่อนแนวคำตอบ' : 'ดูแนวคำตอบ';
+            });
+        }
+
+        // ---------------------------------------------------------------------
+        // 2. 3D SLICER LAB ENGINE (Exact Plane-Mesh Intersection & 2D Projection)
+        // ---------------------------------------------------------------------
+        (function() {
+            const canvas3d = document.getElementById('canvas3d');
+            const ctx3d = canvas3d.getContext('2d');
+            const canvas2d = document.getElementById('canvas2d');
+            const ctx2d = canvas2d.getContext('2d');
+
+            const sliderOffset = document.getElementById('slider-offset');
+            const sliderPitch = document.getElementById('slider-pitch');
+            const sliderRoll = document.getElementById('slider-roll');
+
+            const valOffset = document.getElementById('val-offset');
+            const valPitch = document.getElementById('val-pitch');
+            const valRoll = document.getElementById('val-roll');
+
+            const detectedShapeName = document.getElementById('detected-shape-name');
+            const detectedArea = document.getElementById('detected-area');
+
+            // Application State
+            const state = {
+                shape: 'cube',
+                offset: 0.0,
+                pitch: 0,
+                roll: 0,
+                camYaw: -0.62,
+                camPitch: 0.42,
+                isDragging: false,
+                lastX: 0,
+                lastY: 0
+            };
+
+            // Vector Math Utilities
+            const vec3 = {
+                add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+                sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+                scale: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
+                dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+                cross: (a, b) => [
+                    a[1] * b[2] - a[2] * b[1],
+                    a[2] * b[0] - a[0] * b[2],
+                    a[0] * b[1] - a[1] * b[0]
+                ],
+                length: (a) => Math.hypot(a[0], a[1], a[2]),
+                normalize: (a) => {
+                    const len = Math.hypot(a[0], a[1], a[2]) || 1;
+                    return [a[0] / len, a[1] / len, a[2] / len];
+                }
+            };
+
+            // -----------------------------------------------------------------
+            // Mesh Generators (Vertices, Faces, and Visual Wireframe Edges)
+            // Coordinate Convention: Y is UP (+Y top, -Y bottom), X right, Z front
+            // -----------------------------------------------------------------
+            function buildSolidMesh(type) {
+                const vertices = [];
+                const faces = [];     // Array of vertex index arrays (for slicing)
+                const drawEdges = []; // Array of [i, j] pairs (for clean wireframe)
+
+                if (type === 'cube') {
+                    const s = 0.85;
+                    const coords = [
+                        [-s, -s, -s], [s, -s, -s], [s, -s, s], [-s, -s, s], // 0..3 bottom
+                        [-s,  s, -s], [s,  s, -s], [s,  s, s], [-s,  s, s]  // 4..7 top
+                    ];
+                    vertices.push(...coords);
+                    faces.push(
+                        [0, 1, 2, 3], // bottom
+                        [4, 5, 6, 7], // top
+                        [0, 1, 5, 4], // back
+                        [2, 3, 7, 6], // front
+                        [1, 2, 6, 5], // right
+                        [3, 0, 4, 7]  // left
+                    );
+                    drawEdges.push(
+                        [0,1],[1,2],[2,3],[3,0],
+                        [4,5],[5,6],[6,7],[7,4],
+                        [0,4],[1,5],[2,6],[3,7]
+                    );
+                } 
+                else if (type === 'hexprism') {
+                    const n = 6;
+                    const r = 0.92;
+                    const h = 0.85;
+                    for (let i = 0; i < n; i++) {
+                        const ang = (i * 2 * Math.PI) / n;
+                        vertices.push([r * Math.cos(ang), -h, r * Math.sin(ang)]);
+                    }
+                    for (let i = 0; i < n; i++) {
+                        const ang = (i * 2 * Math.PI) / n;
+                        vertices.push([r * Math.cos(ang),  h, r * Math.sin(ang)]);
+                    }
+                    const botFace = [];
+                    const topFace = [];
+                    for (let i = 0; i < n; i++) {
+                        const next = (i + 1) % n;
+                        botFace.push(i);
+                        topFace.push(n + i);
+                        faces.push([i, next, n + next, n + i]);
+                        drawEdges.push([i, next], [n + i, n + next], [i, n + i]);
+                    }
+                    faces.push(botFace, topFace);
+                } 
+                else if (type === 'cylinder') {
+                    const n = 48;
+                    const r = 0.85;
+                    const h = 0.88;
+                    for (let i = 0; i < n; i++) {
+                        const ang = (i * 2 * Math.PI) / n;
+                        vertices.push([r * Math.cos(ang), -h, r * Math.sin(ang)]);
+                    }
+                    for (let i = 0; i < n; i++) {
+                        const ang = (i * 2 * Math.PI) / n;
+                        vertices.push([r * Math.cos(ang),  h, r * Math.sin(ang)]);
+                    }
+                    const botFace = [];
+                    const topFace = [];
+                    for (let i = 0; i < n; i++) {
+                        const next = (i + 1) % n;
+                        botFace.push(i);
+                        topFace.push(n + i);
+                        faces.push([i, next, n + next, n + i]);
+                        drawEdges.push([i, next], [n + i, n + next]);
+                    }
+                    faces.push(botFace, topFace);
+                    // Silhouette verticals
+                    drawEdges.push([0, n], [n/4, n + n/4], [n/2, n + n/2], [3*n/4, n + 3*n/4]);
+                } 
+                else if (type === 'cone') {
+                    const n = 56;
+                    const r = 0.92;
+                    const h = 0.95;
+                    vertices.push([0, h, 0]); // index 0 = apex
+                    const botFace = [];
+                    for (let i = 0; i < n; i++) {
+                        const ang = (i * 2 * Math.PI) / n;
+                        vertices.push([r * Math.cos(ang), -h, r * Math.sin(ang)]);
+                        const curr = i + 1;
+                        const next = ((i + 1) % n) + 1;
+                        botFace.push(curr);
+                        faces.push([0, curr, next]);
+                        drawEdges.push([curr, next]);
+                    }
+                    faces.push(botFace);
+                    // Visual generator lines
+                    for (let k = 0; k < 8; k++) {
+                        const idx = 1 + Math.floor((k * n) / 8);
+                        drawEdges.push([0, idx]);
+                    }
+                } 
+                else if (type === 'pyramid') {
+                    const s = 0.92;
+                    const h = 0.95;
+                    vertices.push(
+                        [0, h, 0],         // 0 = apex
+                        [-s, -h, -s],      // 1
+                        [ s, -h, -s],      // 2
+                        [ s, -h,  s],      // 3
+                        [-s, -h,  s]       // 4
+                    );
+                    faces.push(
+                        [1, 2, 3, 4], // base
+                        [0, 1, 2],
+                        [0, 2, 3],
+                        [0, 3, 4],
+                        [0, 4, 1]
+                    );
+                    drawEdges.push(
+                        [1,2],[2,3],[3,4],[4,1],
+                        [0,1],[0,2],[0,3],[0,4]
+                    );
+                } 
+                else if (type === 'sphere') {
+                    const rings = 20;
+                    const sectors = 36;
+                    const R = 0.96;
+                    for (let r = 0; r <= rings; r++) {
+                        const phi = (r * Math.PI) / rings;
+                        const y = R * Math.cos(phi);
+                        const sinPhi = Math.sin(phi);
+                        for (let s = 0; s < sectors; s++) {
+                            const theta = (s * 2 * Math.PI) / sectors;
+                            vertices.push([
+                                R * sinPhi * Math.cos(theta),
+                                y,
+                                R * sinPhi * Math.sin(theta)
+                            ]);
+                        }
+                    }
+                    for (let r = 0; r < rings; r++) {
+                        for (let s = 0; s < sectors; s++) {
+                            const nextS = (s + 1) % sectors;
+                            const a = r * sectors + s;
+                            const b = r * sectors + nextS;
+                            const c = (r + 1) * sectors + nextS;
+                            const d = (r + 1) * sectors + s;
+                            faces.push([a, b, c, d]);
+                            if (r % 4 === 0) drawEdges.push([a, b]);
+                            if (s % 6 === 0) drawEdges.push([a, d]);
+                        }
+                    }
+                }
+
+                return { vertices, faces, drawEdges };
+            }
+
+            // -----------------------------------------------------------------
+            // Plane Basis & Exact Polygon Slicing Algorithm
+            // Plane equation: dot(N, P) = d
+            // -----------------------------------------------------------------
+            function getPlaneBasis() {
+                const pRad = (state.pitch * Math.PI) / 180;
+                const rRad = (state.roll * Math.PI) / 180;
+
+                // Start with normal pointing straight UP: (0, 1, 0)
+                // Rotate around X by pitch, then around Z by roll
+                let nx = 0;
+                let ny = Math.cos(pRad);
+                let nz = Math.sin(pRad);
+
+                const nx2 = nx * Math.cos(rRad) - ny * Math.sin(rRad);
+                const ny2 = nx * Math.sin(rRad) + ny * Math.cos(rRad);
+                const nz2 = nz;
+
+                const normal = vec3.normalize([nx2, ny2, nz2]);
+
+                // Orthonormal basis (U, V) on the cutting plane
+                const ref = Math.abs(normal[1]) < 0.9 ? [0, 1, 0] : [0, 0, 1];
+                const u = vec3.normalize(vec3.cross(ref, normal));
+                const v = vec3.cross(normal, u);
+
+                const origin = vec3.scale(normal, state.offset);
+                return { normal, u, v, origin, d: state.offset };
+            }
+
+            function computeCrossSection(mesh, plane) {
+                const { normal, u, v, origin, d } = plane;
+                const eps = 1e-5;
+                const rawPoints3D = [];
+
+                // Intersect every face polygon with the plane
+                for (const face of mesh.faces) {
+                    const facePts = [];
+                    const len = face.length;
+                    for (let i = 0; i < len; i++) {
+                        const p1 = mesh.vertices[face[i]];
+                        const p2 = mesh.vertices[face[(i + 1) % len]];
+                        const d1 = vec3.dot(normal, p1) - d;
+                        const d2 = vec3.dot(normal, p2) - d;
+
+                        if (Math.abs(d1) <= eps) {
+                            facePts.push(p1);
+                        }
+                        if ((d1 > eps && d2 < -eps) || (d1 < -eps && d2 > eps)) {
+                            const t = d1 / (d1 - d2);
+                            const inter = [
+                                p1[0] + t * (p2[0] - p1[0]),
+                                p1[1] + t * (p2[1] - p1[1]),
+                                p1[2] + t * (p2[2] - p1[2])
+                            ];
+                            facePts.push(inter);
+                        }
+                    }
+                    for (const pt of facePts) {
+                        // Deduplicate close vertices
+                        let exists = false;
+                        for (const existing of rawPoints3D) {
+                            if (vec3.length(vec3.sub(pt, existing)) < 1e-3) {
+                                exists = true;
+                                break;
+                            }
+                        }
+                        if (!exists) rawPoints3D.push(pt);
+                    }
+                }
+
+                if (rawPoints3D.length < 3) {
+                    return { points3D: [], points2D: [] };
+                }
+
+                // Project points onto plane's 2D coordinate system (u, v)
+                const projected = rawPoints3D.map(p => {
+                    const rel = vec3.sub(p, origin);
+                    return {
+                        p3: p,
+                        x: vec3.dot(rel, u),
+                        y: vec3.dot(rel, v)
+                    };
+                });
+
+                // Compute centroid in 2D and sort counter-clockwise
+                let cx = 0, cy = 0;
+                for (const pt of projected) {
+                    cx += pt.x;
+                    cy += pt.y;
+                }
+                cx /= projected.length;
+                cy /= projected.length;
+
+                projected.sort((a, b) => {
+                    const angA = Math.atan2(a.y - cy, a.x - cx);
+                    const angB = Math.atan2(b.y - cy, b.x - cx);
+                    return angA - angB;
+                });
+
+                // Simplify collinear points for accurate vertex counting on polyhedra
+                const simplified = [];
+                const m = projected.length;
+                for (let i = 0; i < m; i++) {
+                    const prev = projected[(i - 1 + m) % m];
+                    const curr = projected[i];
+                    const next = projected[(i + 1) % m];
+
+                    const v1x = curr.x - prev.x, v1y = curr.y - prev.y;
+                    const v2x = next.x - curr.x, v2y = next.y - curr.y;
+                    const len1 = Math.hypot(v1x, v1y);
+                    const len2 = Math.hypot(v2x, v2y);
+
+                    if (len1 < 1e-4 || len2 < 1e-4) continue;
+                    const cross = Math.abs(v1x * v2y - v1y * v2x) / (len1 * len2);
+                    if (cross > 0.025) {
+                        simplified.push(curr);
+                    }
+                }
+
+                const finalPts = simplified.length >= 3 ? simplified : projected;
+                return {
+                    points3D: finalPts.map(item => item.p3),
+                    points2D: finalPts.map(item => [item.x, item.y])
+                };
+            }
+
+            // -----------------------------------------------------------------
+            // Automatic Geometric Classification & Area Computation
+            // -----------------------------------------------------------------
+            function classifyCrossSection(pts2D) {
+                if (!pts2D || pts2D.length < 3) {
+                    return { name: 'ระนาบไม่ตัดผ่านรูปทรง', area: 0 };
+                }
+
+                // Shoelace Formula for 2D Polygon Area
+                let area = 0;
+                const n = pts2D.length;
+                for (let i = 0; i < n; i++) {
+                    const [x1, y1] = pts2D[i];
+                    const [x2, y2] = pts2D[(i + 1) % n];
+                    area += (x1 * y2 - x2 * y1);
+                }
+                area = Math.abs(area) * 0.5;
+
+                const shape = state.shape;
+                const pitchAbs = Math.abs(state.pitch);
+                const rollAbs = Math.abs(state.roll);
+                const isHorizontal = pitchAbs <= 2 && rollAbs <= 2;
+                const isVertical = (pitchAbs >= 88 && rollAbs <= 2) || (rollAbs >= 88 && pitchAbs <= 2);
+
+                if (shape === 'sphere') {
+                    return { name: 'รูปวงกลม (Circle)', area };
+                }
+
+                if (shape === 'cylinder') {
+                    if (isHorizontal) return { name: 'รูปวงกลม (Circle)', area };
+                    if (isVertical) return { name: 'รูปสี่เหลี่ยมผืนผ้า (Rectangle)', area };
+                    // Check if clipped by top/bottom base
+                    if (n < 28) return { name: 'รูปวงรีตัดฐาน (Truncated Ellipse)', area };
+                    return { name: 'รูปวงรี (Ellipse)', area };
+                }
+
+                if (shape === 'cone') {
+                    if (isHorizontal) return { name: 'รูปวงกลม (Circle)', area };
+                    if (isVertical && Math.abs(state.offset) <= 0.08) {
+                        return { name: 'รูปสามเหลี่ยมหน้าจั่ว (Triangle)', area };
+                    }
+                    if (isVertical) {
+                        return { name: 'รูปไฮเพอร์โบลา (Hyperbola)', area };
+                    }
+                    // Check if plane cuts base
+                    if (n < 32) {
+                        return { name: 'รูปพาราโบลา / โค้งตัดฐาน', area };
+                    }
+                    return { name: 'รูปวงรี (Ellipse)', area };
+                }
+
+                // Polyhedra classification by vertex count & side lengths
+                if (n === 3) {
+                    const d0 = Math.hypot(pts2D[1][0]-pts2D[0][0], pts2D[1][1]-pts2D[0][1]);
+                    const d1 = Math.hypot(pts2D[2][0]-pts2D[1][0], pts2D[2][1]-pts2D[1][1]);
+                    const d2 = Math.hypot(pts2D[0][0]-pts2D[2][0], pts2D[0][1]-pts2D[2][1]);
+                    const maxD = Math.max(d0, d1, d2);
+                    const minD = Math.min(d0, d1, d2);
+                    if ((maxD - minD) / maxD < 0.08) {
+                        return { name: 'รูปสามเหลี่ยมด้านเท่า (Equilateral △)', area };
+                    }
+                    return { name: 'รูปสามเหลี่ยม (Triangle)', area };
+                }
+
+                if (n === 4) {
+                    const sides = [];
+                    for (let i = 0; i < 4; i++) {
+                        const p1 = pts2D[i];
+                        const p2 = pts2D[(i + 1) % 4];
+                        sides.push(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]));
+                    }
+                    const maxS = Math.max(...sides);
+                    const minS = Math.min(...sides);
+                    const diag1 = Math.hypot(pts2D[2][0] - pts2D[0][0], pts2D[2][1] - pts2D[0][1]);
+                    const diag2 = Math.hypot(pts2D[3][0] - pts2D[1][0], pts2D[3][1] - pts2D[1][1]);
+                    const equalDiags = Math.abs(diag1 - diag2) / Math.max(diag1, diag2) < 0.06;
+
+                    if (equalDiags && (maxS - minS) / maxS < 0.06) {
+                        return { name: 'รูปสี่เหลี่ยมจัตุรัส (Square)', area };
+                    }
+                    if (equalDiags) {
+                        return { name: 'รูปสี่เหลี่ยมผืนผ้า (Rectangle)', area };
+                    }
+                    // Check parallel opposite sides (trapezoid)
+                    return { name: 'รูปสี่เหลี่ยม (Quadrilateral / คางหมู)', area };
+                }
+
+                if (n === 5) return { name: 'รูปห้าเหลี่ยม (Pentagon)', area };
+                if (n === 6) return { name: 'รูปหกเหลี่ยม (Hexagon)', area };
+                if (n === 7) return { name: 'รูปเจ็ดเหลี่ยม (Heptagon)', area };
+                if (n === 8) return { name: 'รูปแปดเหลี่ยม (Octagon)', area };
+
+                return { name: `รูปหลายเหลี่ยม (${n} เหลี่ยม)`, area };
+            }
+
+            // -----------------------------------------------------------------
+            // 3D Projection & Rendering
+            // -----------------------------------------------------------------
+            function project3D(p, width, height) {
+                // Rotate around Y (camYaw)
+                const cosY = Math.cos(state.camYaw);
+                const sinY = Math.sin(state.camYaw);
+                const x1 = p[0] * cosY - p[2] * sinY;
+                const z1 = p[0] * sinY + p[2] * cosY;
+
+                // Rotate around X (camPitch)
+                const cosP = Math.cos(state.camPitch);
+                const sinP = Math.sin(state.camPitch);
+                const y2 = p[1] * cosP - z1 * sinP;
+                const z2 = p[1] * sinP + z1 * cosP;
+
+                const fov = 4.2;
+                const scale = Math.min(width, height) * 0.36;
+                const factor = fov / (fov + z2 + 1.5);
+
+                return {
+                    x: width * 0.5 + x1 * scale * factor * 1.35,
+                    y: height * 0.5 - y2 * scale * factor * 1.35,
+                    z: z2
+                };
+            }
+
+            function renderAll() {
+                // Resize canvases sharply for devicePixelRatio
+                const dpr = window.devicePixelRatio || 1;
+                
+                const rect3d = canvas3d.getBoundingClientRect();
+                if (canvas3d.width !== Math.round(rect3d.width * dpr) || canvas3d.height !== Math.round(rect3d.height * dpr)) {
+                    canvas3d.width = Math.round(rect3d.width * dpr);
+                    canvas3d.height = Math.round(rect3d.height * dpr);
+                }
+
+                const rect2d = canvas2d.getBoundingClientRect();
+                if (canvas2d.width !== Math.round(rect2d.width * dpr) || canvas2d.height !== Math.round(rect2d.height * dpr)) {
+                    canvas2d.width = Math.round(rect2d.width * dpr);
+                    canvas2d.height = Math.round(rect2d.height * dpr);
+                }
+
+                const w3 = rect3d.width;
+                const h3 = rect3d.height;
+                ctx3d.save();
+                ctx3d.scale(dpr, dpr);
+                ctx3d.clearRect(0, 0, w3, h3);
+
+                const mesh = buildSolidMesh(state.shape);
+                const plane = getPlaneBasis();
+                const section = computeCrossSection(mesh, plane);
+
+                // 1. Draw subtle coordinate axes in 3D
+                const axes = [
+                    { end: [1.45, 0, 0], color: 'rgba(248, 113, 113, 0.35)' },
+                    { end: [0, 1.45, 0], color: 'rgba(52, 211, 153, 0.45)' },
+                    { end: [0, 0, 1.45], color: 'rgba(96, 165, 250, 0.35)' }
+                ];
+                const origin2d = project3D([0, 0, 0], w3, h3);
+                axes.forEach(ax => {
+                    const pEnd = project3D(ax.end, w3, h3);
+                    ctx3d.beginPath();
+                    ctx3d.moveTo(origin2d.x, origin2d.y);
+                    ctx3d.lineTo(pEnd.x, pEnd.y);
+                    ctx3d.strokeStyle = ax.color;
+                    ctx3d.lineWidth = 1.2;
+                    ctx3d.setLineDash([4, 4]);
+                    ctx3d.stroke();
+                    ctx3d.setLineDash([]);
+                });
+
+                // 2. Draw translucent cutting plane quad
+                const planeSize = 1.38;
+                const planeCorners3D = [
+                    vec3.add(plane.origin, vec3.add(vec3.scale(plane.u, -planeSize), vec3.scale(plane.v, -planeSize))),
+                    vec3.add(plane.origin, vec3.add(vec3.scale(plane.u,  planeSize), vec3.scale(plane.v, -planeSize))),
+                    vec3.add(plane.origin, vec3.add(vec3.scale(plane.u,  planeSize), vec3.scale(plane.v,  planeSize))),
+                    vec3.add(plane.origin, vec3.add(vec3.scale(plane.u, -planeSize), vec3.scale(plane.v,  planeSize)))
+                ];
+                const planeCorners2D = planeCorners3D.map(pt => project3D(pt, w3, h3));
+
+                ctx3d.beginPath();
+                planeCorners2D.forEach((pt, idx) => {
+                    if (idx === 0) ctx3d.moveTo(pt.x, pt.y);
+                    else ctx3d.lineTo(pt.x, pt.y);
+                });
+                ctx3d.closePath();
+                ctx3d.fillStyle = 'rgba(56, 189, 248, 0.16)';
+                ctx3d.fill();
+                ctx3d.lineWidth = 1.5;
+                ctx3d.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+                ctx3d.stroke();
+
+                // 3. Draw 3D Solid Wireframe Edges
+                const projVerts = mesh.vertices.map(v => project3D(v, w3, h3));
+                ctx3d.lineWidth = 1.6;
+                ctx3d.strokeStyle = 'rgba(199, 210, 254, 0.85)';
+                for (const [i, j] of mesh.drawEdges) {
+                    const p1 = projVerts[i];
+                    const p2 = projVerts[j];
+                    ctx3d.beginPath();
+                    ctx3d.moveTo(p1.x, p1.y);
+                    ctx3d.lineTo(p2.x, p2.y);
+                    ctx3d.stroke();
+                }
+
+                // 4. Draw Highlighted Cross-Section Polygon on the 3D Plane
+                if (section.points3D.length >= 3) {
+                    const secProj = section.points3D.map(pt => project3D(pt, w3, h3));
+                    ctx3d.beginPath();
+                    secProj.forEach((pt, idx) => {
+                        if (idx === 0) ctx3d.moveTo(pt.x, pt.y);
+                        else ctx3d.lineTo(pt.x, pt.y);
+                    });
+                    ctx3d.closePath();
+                    ctx3d.fillStyle = 'rgba(244, 114, 182, 0.42)';
+                    ctx3d.fill();
+                    ctx3d.lineWidth = 3;
+                    ctx3d.strokeStyle = '#f472b6';
+                    ctx3d.stroke();
+                }
+
+                ctx3d.restore();
+
+                // -------------------------------------------------------------
+                // Render 2D Orthogonal Cross-Section Canvas (Right Panel)
+                // -------------------------------------------------------------
+                const w2 = rect2d.width;
+                const h2 = rect2d.height;
+                ctx2d.save();
+                ctx2d.scale(dpr, dpr);
+                ctx2d.clearRect(0, 0, w2, h2);
+
+                const center2X = w2 * 0.5;
+                const center2Y = h2 * 0.43; // Leave bottom space for classification card
+
+                // Crosshair axes on 2D canvas
+                ctx2d.beginPath();
+                ctx2d.moveTo(20, center2Y);
+                ctx2d.lineTo(w2 - 20, center2Y);
+                ctx2d.moveTo(center2X, 16);
+                ctx2d.lineTo(center2X, h2 - 84);
+                ctx2d.strokeStyle = 'rgba(99, 102, 241, 0.25)';
+                ctx2d.lineWidth = 1;
+                ctx2d.setLineDash([4, 4]);
+                ctx2d.stroke();
+                ctx2d.setLineDash([]);
+
+                const info = classifyCrossSection(section.points2D);
+                detectedShapeName.textContent = info.name;
+                detectedArea.textContent = `${info.area.toFixed(2)} ตร.หน่วย`;
+
+                if (section.points2D.length >= 3) {
+                    const scale2D = Math.min(w2, h2 - 90) * 0.36;
+                    ctx2d.beginPath();
+                    section.points2D.forEach(([px, py], idx) => {
+                        const sx = center2X + px * scale2D;
+                        const sy = center2Y - py * scale2D;
+                        if (idx === 0) ctx2d.moveTo(sx, sy);
+                        else ctx2d.lineTo(sx, sy);
+                    });
+                    ctx2d.closePath();
+
+                    // Gradient fill
+                    const grad = ctx2d.createLinearGradient(center2X - 80, center2Y - 80, center2X + 80, center2Y + 80);
+                    grad.addColorStop(0, 'rgba(79, 70, 229, 0.22)');
+                    grad.addColorStop(1, 'rgba(236, 72, 153, 0.28)');
+                    ctx2d.fillStyle = grad;
+                    ctx2d.fill();
+
+                    ctx2d.lineWidth = 3;
+                    ctx2d.strokeStyle = '#db2777';
+                    ctx2d.lineJoin = 'round';
+                    ctx2d.stroke();
+
+                    // Draw vertices for polygons with <= 12 corners
+                    if (section.points2D.length <= 12) {
+                        section.points2D.forEach(([px, py]) => {
+                            const sx = center2X + px * scale2D;
+                            const sy = center2Y - py * scale2D;
+                            ctx2d.beginPath();
+                            ctx2d.arc(sx, sy, 4.5, 0, Math.PI * 2);
+                            ctx2d.fillStyle = '#4f46e5';
+                            ctx2d.fill();
+                            ctx2d.lineWidth = 1.5;
+                            ctx2d.strokeStyle = '#ffffff';
+                            ctx2d.stroke();
+                        });
+                    }
+                } else {
+                    ctx2d.fillStyle = '#64748b';
+                    ctx2d.font = '500 14px Prompt, sans-serif';
+                    ctx2d.textAlign = 'center';
+                    ctx2d.fillText('เลื่อนแถบตำแหน่งความสูง (d) เพื่อตัดผ่านรูปทรง', center2X, center2Y - 10);
+                }
+
+                ctx2d.restore();
+            }
+
+            // -----------------------------------------------------------------
+            // UI Event Listeners (Buttons, Sliders, Presets, Orbit Drag)
+            // -----------------------------------------------------------------
+            function syncControlsUI() {
+                sliderOffset.value = state.offset;
+                sliderPitch.value = state.pitch;
+                sliderRoll.value = state.roll;
+
+                valOffset.textContent = Number(state.offset).toFixed(2);
+                valPitch.textContent = `${state.pitch}°`;
+                valRoll.textContent = `${state.roll}°`;
+                renderAll();
+            }
+
+            // Shape Selection Buttons
+            document.querySelectorAll('.shape-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.shape-btn').forEach(b => {
+                        b.classList.remove('bg-indigo-600', 'text-white', 'shadow-md', 'shadow-indigo-600/30', 'border-indigo-400');
+                        b.classList.add('bg-slate-800', 'text-slate-300', 'border-slate-700');
+                    });
+                    btn.classList.remove('bg-slate-800', 'text-slate-300', 'border-slate-700');
+                    btn.classList.add('bg-indigo-600', 'text-white', 'shadow-md', 'shadow-indigo-600/30', 'border-indigo-400');
+
+                    state.shape = btn.dataset.shape;
+                    renderAll();
+                });
+            });
+
+            // Sliders
+            sliderOffset.addEventListener('input', (e) => {
+                state.offset = parseFloat(e.target.value);
+                syncControlsUI();
+            });
+            sliderPitch.addEventListener('input', (e) => {
+                state.pitch = parseInt(e.target.value, 10);
+                syncControlsUI();
+            });
+            sliderRoll.addEventListener('input', (e) => {
+                state.roll = parseInt(e.target.value, 10);
+                syncControlsUI();
+            });
+
+            // Quick Presets
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const preset = btn.dataset.preset;
+                    if (preset === 'horizontal') {
+                        state.offset = 0.0;
+                        state.pitch = 0;
+                        state.roll = 0;
+                    } else if (preset === 'vertical') {
+                        state.offset = 0.0;
+                        state.pitch = 90;
+                        state.roll = 0;
+                    } else if (preset === 'oblique') {
+                        state.offset = 0.0;
+                        state.pitch = 42;
+                        state.roll = 0;
+                    } else if (preset === 'corner') {
+                        // Switch to cube and slice diagonally across 3 corners
+                        state.shape = 'cube';
+                        document.querySelectorAll('.shape-btn').forEach(b => {
+                            if (b.dataset.shape === 'cube') b.click();
+                        });
+                        state.offset = 0.48;
+                        state.pitch = 45;
+                        state.roll = 35;
+                    }
+                    syncControlsUI();
+                });
+            });
+
+            // Reset Camera Button
+            document.getElementById('reset-camera-btn').addEventListener('click', () => {
+                state.camYaw = -0.62;
+                state.camPitch = 0.42;
+                renderAll();
+            });
+
+            // Mouse & Touch Orbit Controls on 3D Canvas
+            function startDrag(clientX, clientY) {
+                state.isDragging = true;
+                state.lastX = clientX;
+                state.lastY = clientY;
+            }
+            function moveDrag(clientX, clientY) {
+                if (!state.isDragging) return;
+                const dx = clientX - state.lastX;
+                const dy = clientY - state.lastY;
+                state.lastX = clientX;
+                state.lastY = clientY;
+
+                state.camYaw += dx * 0.01;
+                state.camPitch = Math.max(-1.4, Math.min(1.4, state.camPitch + dy * 0.01));
+                renderAll();
+            }
+            function endDrag() {
+                state.isDragging = false;
+            }
+
+            canvas3d.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+            window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+            window.addEventListener('mouseup', endDrag);
+
+            canvas3d.addEventListener('touchstart', e => {
+                if (e.touches.length === 1) {
+                    startDrag(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+            canvas3d.addEventListener('touchmove', e => {
+                if (e.touches.length === 1 && state.isDragging) {
+                    e.preventDefault();
+                    moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: false });
+            canvas3d.addEventListener('touchend', endDrag);
+
+            window.addEventListener('resize', renderAll);
+            window.addEventListener('load', () => {
+                syncControlsUI();
+            });
+        })();
+    </script>
+</body>
+</html>

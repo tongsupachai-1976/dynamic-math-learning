@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แผนที่ 7: ความสัมพันธ์ของรูปเรขาคณิตสองมิติและสามมิติ</title>
+
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- KaTeX for accurate mathematical typesetting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Three.js & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Prompt', sans-serif;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].fold-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0d9488 0%, #2563eb 50%, #4f46e5 100%);
+      outline: none;
+    }
+    input[type="range"].fold-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid #4f46e5;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.4);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].fold-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].fold-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid #4f46e5;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.4);
+    }
+
+    /* Smooth accordion transition */
+    .answer-drawer {
+      transition: all 0.25s ease-in-out;
+    }
+
+    /* Canvas wrapper */
+    #canvas-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 0.75rem;
+      touch-action: none;
+    }
+
+    /* KaTeX font adjustment for Thai harmony */
+    .katex {
+      font-size: 1.05em;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER & SECTION 1: จุดประสงค์การเรียนรู้                              -->
+  <!-- ===================================================================== -->
+  <header class="bg-gradient-to-br from-indigo-700 via-blue-700 to-teal-600 text-white shadow-lg">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <!-- Top Badge & Breadcrumb -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-display font-medium bg-white/15 backdrop-blur-sm border border-white/25 text-white">
+          <svg class="w-4 h-4 text-teal-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+          บทเรียนคณิตศาสตร์เชิงโต้ตอบ • เรขาคณิต 2 มิติ และ 3 มิติ
+        </span>
+        <span class="text-xs sm:text-sm text-indigo-100 font-display">
+          Interactive Geometry Lab
+        </span>
+      </div>
+
+      <!-- Main Title -->
+      <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-snug mb-5">
+        แผนที่ 7: ความสัมพันธ์ของรูปเรขาคณิตสองมิติและสามมิติ
+      </h1>
+
+      <!-- Learning Objective Card (ส่วนที่ 1) -->
+      <div class="bg-white/12 backdrop-blur-md border border-white/25 rounded-2xl p-4 sm:p-6 shadow-inner">
+        <div class="flex items-start gap-3.5">
+          <div class="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-teal-400/25 border border-teal-200/40 flex items-center justify-center text-teal-100">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-semibold text-teal-200 mb-1">
+              1. จุดประสงค์การเรียนรู้
+            </h2>
+            <p class="text-sm sm:text-base text-white/95 leading-relaxed">
+              ผู้เรียนสามารถวิเคราะห์ความสัมพันธ์ระหว่างรูปเรขาคณิตสามมิติกับรูปคลี่ (Net) สองมิติ รวมถึงเชื่อมโยงการหาพื้นที่ผิวของรูปทรงสามมิติจากพื้นที่ของรูปสองมิติได้
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 2: สรุปเนื้อหา                                                -->
+  <!-- ===================================================================== -->
+  <section aria-labelledby="section-summary-heading">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <!-- Section Heading -->
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-display font-bold shadow-sm">
+          2
+        </div>
+        <div>
+          <h2 id="section-summary-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+            สรุปเนื้อหา: รูปคลี่ (Net) และพื้นที่ผิว
+          </h2>
+          <p class="text-sm text-slate-500">ทำความเข้าใจโครงสร้างเมื่อกางรูปทรง 3 มิติออกเป็นระนาบ 2 มิติ</p>
+        </div>
+      </div>
+
+      <!-- Core Definition & Surface Area Principle -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-6">
+        <!-- Definition Card -->
+        <div class="bg-white rounded-2xl border border-indigo-100 p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-display font-semibold mb-3">
+            นิยามสำคัญ
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">รูปคลี่ (Net) คืออะไร?</h3>
+          <p class="text-slate-600 leading-relaxed text-sm sm:text-base">
+            <strong class="text-indigo-700">รูปคลี่ (Net)</strong> คือ รูปเรขาคณิตสองมิติที่เกิดจากการคลี่ผิวของรูปเรขาคณิตสามมิติออกในแนวระนาบเดียวกัน โดย<strong class="text-slate-800 underline decoration-teal-400 decoration-2 underline-offset-4">ไม่มีส่วนใดทับซ้อนกัน</strong> และเมื่อพับตามรอยต่อจะประกอบกลับเป็นรูปเรขาคณิตสามมิติเดิมได้พอดี
+          </p>
+        </div>
+
+        <!-- Surface Area Connection Card -->
+        <div class="bg-gradient-to-br from-teal-50 via-blue-50 to-indigo-50 rounded-2xl border border-teal-200/70 p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-600 text-white text-xs font-display font-semibold mb-3">
+            หัวใจของการคำนวณพื้นที่ผิว
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">พื้นที่ผิว (Surface Area)</h3>
+          <p class="text-slate-700 leading-relaxed text-sm sm:text-base mb-3">
+            พื้นที่ผิวของรูปทรงสามมิติ เท่ากับ<strong>ผลรวมของพื้นที่รูปเรขาคณิตสองมิติทั้งหมดในรูปคลี่</strong>
+          </p>
+          <div class="bg-white/90 rounded-xl px-4 py-3 border border-teal-200 text-center text-indigo-900 font-medium shadow-xs">
+            $$\text{พื้นที่ผิว (Surface Area)} = \sum \text{พื้นที่ของรูปสองมิติย่อยทั้งหมดในรูปคลี่}$$
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Geometric Solids Breakdown -->
+      <h3 class="text-base sm:text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+        องค์ประกอบของรูปคลี่ในรูปทรงเรขาคณิตที่สำคัญ
+      </h3>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- 1. Prism -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between hover:border-indigo-300 transition-colors">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 text-xs font-display font-semibold">ปริซึม (Prism)</span>
+              <svg class="w-7 h-7 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polygon points="12 3 21 8 12 13 3 8 12 3" />
+                <polyline points="3 8 3 16 12 21 21 16 21 8" />
+                <line x1="12" y1="13" x2="12" y2="21" />
+              </svg>
+            </div>
+            <ul class="text-sm text-slate-600 space-y-2 leading-relaxed">
+              <li class="flex items-start gap-2">
+                <span class="text-indigo-600 font-bold">•</span>
+                <span><strong>ฐาน:</strong> รูปหลายเหลี่ยมที่เท่ากันทุกประการ <strong class="text-slate-900">2 รูป</strong></span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-indigo-600 font-bold">•</span>
+                <span><strong>ผิวข้าง:</strong> รูปสี่เหลี่ยมด้านขนาน หรือสี่เหลี่ยมผืนผ้า จำนวนเท่ากับจำนวนด้านของฐาน ($n$ รูป)</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+            พื้นที่ผิว $= 2(\text{พื้นที่ฐาน}) + \text{พื้นที่ผิวข้าง}$
+          </div>
+        </div>
+
+        <!-- 2. Pyramid -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between hover:border-blue-300 transition-colors">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs font-display font-semibold">พีระมิด (Pyramid)</span>
+              <svg class="w-7 h-7 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polygon points="12 3 21 17 12 21 3 17 12 3" />
+                <line x1="12" y1="3" x2="12" y2="21" />
+                <line x1="3" y1="17" x2="21" y2="17" stroke-dasharray="2 2" />
+              </svg>
+            </div>
+            <ul class="text-sm text-slate-600 space-y-2 leading-relaxed">
+              <li class="flex items-start gap-2">
+                <span class="text-blue-600 font-bold">•</span>
+                <span><strong>ฐาน:</strong> รูปหลายเหลี่ยม <strong class="text-slate-900">1 รูป</strong></span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-blue-600 font-bold">•</span>
+                <span><strong>ผิวข้าง:</strong> รูปสามเหลี่ยมที่มีจุดยอดร่วมกัน จำนวนเท่ากับด้านของฐาน ($n$ รูป)</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+            พื้นที่ผิว $= \text{พื้นที่ฐาน} + \text{พื้นที่ผิวข้าง}$
+          </div>
+        </div>
+
+        <!-- 3. Cylinder -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between hover:border-teal-300 transition-colors">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-md bg-teal-50 text-teal-700 text-xs font-display font-semibold">ทรงกระบอก (Cylinder)</span>
+              <svg class="w-7 h-7 text-teal-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <ellipse cx="12" cy="6" rx="8" ry="3" />
+                <path d="M4 6v12c0 1.66 3.58 3 8 3s8-1.34 8-3V6" />
+              </svg>
+            </div>
+            <ul class="text-sm text-slate-600 space-y-2 leading-relaxed">
+              <li class="flex items-start gap-2">
+                <span class="text-teal-600 font-bold">•</span>
+                <span><strong>ฐาน:</strong> วงกลมที่เท่ากันทุกประการ <strong class="text-slate-900">2 วง</strong> (พื้นที่วงละ $\pi r^2$)</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-teal-600 font-bold">•</span>
+                <span><strong>ผิวข้าง:</strong> สี่เหลี่ยมผืนผ้า <strong class="text-slate-900">1 รูป</strong> ยาวเท่ากับเส้นรอบวงฐาน ($2\pi r$) และกว้างเท่ากับสูง ($h$)</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+            พื้นที่ผิว $= 2\pi r^2 + 2\pi rh$
+          </div>
+        </div>
+
+        <!-- 4. Cone -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between hover:border-cyan-300 transition-colors">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-md bg-cyan-50 text-cyan-700 text-xs font-display font-semibold">กรวย (Cone)</span>
+              <svg class="w-7 h-7 text-cyan-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <ellipse cx="12" cy="18" rx="8" ry="3" />
+                <path d="M4 18L12 3l8 15" />
+              </svg>
+            </div>
+            <ul class="text-sm text-slate-600 space-y-2 leading-relaxed">
+              <li class="flex items-start gap-2">
+                <span class="text-cyan-600 font-bold">•</span>
+                <span><strong>ฐาน:</strong> รูปวงกลม <strong class="text-slate-900">1 วง</strong> (พื้นที่ $\pi r^2$)</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-cyan-600 font-bold">•</span>
+                <span><strong>ผิวข้าง:</strong> รูปสามเหลี่ยมฐานโค้ง (Sector ของวงกลม) <strong class="text-slate-900">1 รูป</strong> รัศมีเท่ากับสูงเอียง ($\ell$)</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+            พื้นที่ผิว $= \pi r^2 + \pi r\ell$
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3: โมเดลอินเทอร์แรกทีฟ (3D Origami Fold & Unfold Simulator)    -->
+  <!-- ===================================================================== -->
+  <section aria-labelledby="section-simulator-heading" class="bg-slate-100/80 border-y border-slate-200/80">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <!-- Section Heading & Mode Tabs -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-teal-500 text-white flex items-center justify-center font-display font-bold shadow-sm">
+            3
+          </div>
+          <div>
+            <h2 id="section-simulator-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+              3D Origami Fold & Unfold Simulator
+            </h2>
+            <p class="text-sm text-slate-500">ลากเมาส์หรือนิ้วบนพื้นที่ 3D เพื่อหมุนดูรอบทิศทาง และเลื่อนซูมเข้า-ออกได้</p>
+          </div>
+        </div>
+
+        <!-- Mode Switcher Tabs -->
+        <div class="inline-flex p-1.5 rounded-2xl bg-white border border-slate-200 shadow-xs self-start md:self-auto">
+          <button
+            id="tab-mode-fold"
+            type="button"
+            onclick="switchSimulatorMode('fold')"
+            class="px-4 py-2.5 rounded-xl text-sm font-display font-semibold transition-all bg-indigo-600 text-white shadow-sm flex items-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+            โหมด 1: พับและคลี่รูปทรง
+          </button>
+          <button
+            id="tab-mode-tester"
+            type="button"
+            onclick="switchSimulatorMode('tester')"
+            class="px-4 py-2.5 rounded-xl text-sm font-display font-semibold transition-all text-slate-600 hover:text-indigo-600 flex items-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            โหมด 2: Net Tester (ทดสอบลูกบาศก์)
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Interactive Simulator Box -->
+      <div class="bg-white rounded-3xl border border-slate-200/90 shadow-md overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+
+          <!-- Left / Top: 3D Viewport -->
+          <div class="lg:col-span-7 relative bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 p-3 sm:p-4 flex flex-col justify-between min-h-[380px] sm:min-h-[460px]">
+            <!-- Top Overlay Controls in Canvas -->
+            <div class="flex flex-wrap items-center justify-between gap-2 z-10 pointer-events-none">
+              <span id="viewport-badge" class="px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-white text-xs font-display border border-white/20">
+                มุมมอง 3 มิติ • ลูกบาศก์ (Cube)
+              </span>
+              <button
+                type="button"
+                onclick="resetCameraView()"
+                class="pointer-events-auto px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white text-xs font-display border border-white/20 transition flex items-center gap-1.5 cursor-pointer"
+                title="รีเซ็ตมุมกล้อง"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                รีเซ็ตมุมมอง
+              </button>
+            </div>
+
+            <!-- Three.js Canvas Container -->
+            <div id="canvas-container" class="w-full h-[320px] sm:h-[400px] my-1 relative cursor-grab active:cursor-grabbing"></div>
+
+            <!-- Bottom Hint -->
+            <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-300/90 z-10 px-1">
+              <span>🖱️ คลิกซ้ายลาก: หมุนมุมมอง | เลื่อนลูกกลิ้ง: ซูม</span>
+              <span id="fold-status-indicator" class="font-display font-medium text-teal-300">สถานะ: พับสมบูรณ์ (100%)</span>
+            </div>
+          </div>
+
+          <!-- Right / Bottom: Control Panel -->
+          <div class="lg:col-span-5 p-5 sm:p-6 bg-white flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-slate-200">
+
+            <!-- ========================================================= -->
+            <!-- PANEL FOR MODE 1: FOLD & UNFOLD                           -->
+            <!-- ========================================================= -->
+            <div id="panel-mode-fold" class="space-y-5">
+              <div>
+                <label class="block text-xs font-display font-semibold uppercase tracking-wider text-indigo-600 mb-2">
+                  1. เลือกรูปทรงเรขาคณิตสามมิติ
+                </label>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2" id="shape-buttons">
+                  <button type="button" data-shape="cube" onclick="selectShape('cube')" class="shape-btn active px-3 py-2.5 rounded-xl text-xs sm:text-sm font-display font-semibold border transition text-left flex items-center gap-2 bg-indigo-50 border-indigo-500 text-indigo-800 cursor-pointer">
+                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                    ลูกบาศก์ (Cube)
+                  </button>
+                  <button type="button" data-shape="prism" onclick="selectShape('prism')" class="shape-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-display font-medium border border-slate-200 hover:border-indigo-300 text-slate-700 transition text-left flex items-center gap-2 cursor-pointer">
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                    ปริซึมสามเหลี่ยม
+                  </button>
+                  <button type="button" data-shape="pyramid" onclick="selectShape('pyramid')" class="shape-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-display font-medium border border-slate-200 hover:border-indigo-300 text-slate-700 transition text-left flex items-center gap-2 cursor-pointer">
+                    <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+                    พีระมิดฐานสี่เหลี่ยม
+                  </button>
+                  <button type="button" data-shape="cylinder" onclick="selectShape('cylinder')" class="shape-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-display font-medium border border-slate-200 hover:border-indigo-300 text-slate-700 transition text-left flex items-center gap-2 cursor-pointer">
+                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span>
+                    ทรงกระบอก
+                  </button>
+                  <button type="button" data-shape="cone" onclick="selectShape('cone')" class="shape-btn col-span-2 sm:col-span-1 lg:col-span-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-display font-medium border border-slate-200 hover:border-indigo-300 text-slate-700 transition text-left flex items-center gap-2 cursor-pointer">
+                    <span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span>
+                    กรวย (Cone)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Fold/Unfold Slider Control -->
+              <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+                <div class="flex items-center justify-between mb-2">
+                  <label for="fold-slider" class="text-xs font-display font-semibold text-slate-700">
+                    2. ควบคุมการพับ / คลี่ (Fold & Unfold)
+                  </label>
+                  <span id="fold-percent-label" class="text-sm font-display font-bold text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-lg">
+                    100%
+                  </span>
+                </div>
+
+                <input
+                  id="fold-slider"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="100"
+                  oninput="onFoldSliderChange(this.value)"
+                  class="fold-slider w-full my-2"
+                />
+
+                <div class="flex justify-between text-[11px] font-display text-slate-500 mb-3">
+                  <span>0% (คลี่แบนราบ 2D)</span>
+                  <span>100% (ประกอบ 3D)</span>
+                </div>
+
+                <!-- Quick Animation Buttons -->
+                <div class="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onclick="animateFoldTo(0)"
+                    class="py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-display font-semibold shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                    </svg>
+                    คลี่เป็นแผ่น 2D
+                  </button>
+                  <button
+                    type="button"
+                    onclick="animateFoldTo(100)"
+                    class="py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-display font-semibold shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    พับขึ้นรูป 3D
+                  </button>
+                </div>
+              </div>
+
+              <!-- Real-time Shape Geometry Info Card -->
+              <div class="bg-gradient-to-br from-indigo-50/90 to-blue-50/90 rounded-2xl p-4 border border-indigo-100 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <h3 id="info-shape-title" class="font-display font-bold text-indigo-950 text-base">
+                    ลูกบาศก์ (Cube)
+                  </h3>
+                  <span id="info-face-count" class="text-xs font-display font-semibold px-2.5 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-200">
+                    6 หน้า
+                  </span>
+                </div>
+                <p id="info-net-components" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <strong>ส่วนประกอบรูปคลี่:</strong> รูปสี่เหลี่ยมจัตุรัสที่เท่ากันทุกประการจำนวน 6 รูป
+                </p>
+                <div class="bg-white rounded-xl p-3 border border-indigo-100/80">
+                  <div class="text-[11px] font-display text-slate-500 mb-0.5">สูตรพื้นที่ผิว (Surface Area):</div>
+                  <div id="info-surface-formula" class="text-sm sm:text-base font-semibold text-indigo-900">
+                    <!-- Rendered dynamically via KaTeX -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- PANEL FOR MODE 2: NET TESTER (CUBE NET BUILDER)           -->
+            <!-- ========================================================= -->
+            <div id="panel-mode-tester" class="hidden space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="font-display font-bold text-slate-900 text-base">
+                    ต่อแผ่นสี่เหลี่ยม 6 ชิ้นบนตาราง
+                  </h3>
+                  <p class="text-xs text-slate-500">คลิกช่องตารางเพื่อวางหรือนำแผ่นออก (ต้องต่อติดกันครบ 6 ชิ้น)</p>
+                </div>
+                <span id="tester-tile-counter" class="px-3 py-1 rounded-full text-xs font-display font-bold bg-indigo-100 text-indigo-800">
+                  6 / 6 ชิ้น
+                </span>
+              </div>
+
+              <!-- 6x6 Interactive Grid -->
+              <div class="flex justify-center bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                <div id="net-grid" class="grid grid-cols-6 gap-1.5 w-full max-w-[260px] aspect-square">
+                  <!-- 36 cells generated by JS -->
+                </div>
+              </div>
+
+              <!-- Presets -->
+              <div>
+                <div class="text-[11px] font-display font-semibold text-slate-500 mb-1.5">ตัวอย่างรูปแบบทดสอบ (Presets):</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="applyTesterPreset('cross')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 text-xs font-display font-medium border border-slate-200 transition cursor-pointer">
+                    แบบกางเขน (พับได้)
+                  </button>
+                  <button type="button" onclick="applyTesterPreset('stairs')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 text-xs font-display font-medium border border-slate-200 transition cursor-pointer">
+                    แบบขั้นบันได (พับได้)
+                  </button>
+                  <button type="button" onclick="applyTesterPreset('line5')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 text-xs font-display font-medium border border-slate-200 transition cursor-pointer">
+                    เรียงตรง 5 ชิ้น (พับไม่ได้)
+                  </button>
+                  <button type="button" onclick="applyTesterPreset('square2x3')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 text-xs font-display font-medium border border-slate-200 transition cursor-pointer">
+                    แผง 2×3 (ซ้อนทับ)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Tester Action Buttons -->
+              <div class="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onclick="clearTesterGrid()"
+                  class="col-span-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-display font-semibold transition cursor-pointer"
+                >
+                  ล้างกระดาน
+                </button>
+                <button
+                  type="button"
+                  onclick="runNetFoldTest()"
+                  class="col-span-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-teal-600 hover:from-indigo-700 hover:to-teal-700 text-white text-xs sm:text-sm font-display font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  พับขึ้นรูป (Test Fold)
+                </button>
+              </div>
+
+              <!-- Tester Result Banner -->
+              <div id="tester-result-box" class="rounded-2xl p-3.5 border text-xs sm:text-sm bg-indigo-50/70 border-indigo-200 text-indigo-900">
+                กดปุ่ม <strong>"พับขึ้นรูป (Test Fold)"</strong> เพื่อจำลองการพับ 90° และตรวจสอบว่าแผ่นทั้ง 6 ประกอบเป็นลูกบาศก์ได้หรือไม่
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 4: คำถามหลังการทดลอง (5 ข้อ)                                  -->
+  <!-- ===================================================================== -->
+  <section aria-labelledby="section-exp-questions-heading">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-display font-bold shadow-sm">
+          4
+        </div>
+        <div>
+          <h2 id="section-exp-questions-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+            คำถามหลังการทดลอง (5 ข้อ)
+          </h2>
+          <p class="text-sm text-slate-500">ทดลองปรับโมเดลด้านบนเพื่อค้นหาคำตอบ แล้วตรวจสอบแนวคิดที่ถูกต้อง</p>
+        </div>
+      </div>
+
+      <div id="experiment-questions-list" class="space-y-4">
+        <!-- Rendered by JS for clean, interactive cards -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 5: คำถามสรุป (5 ข้อ)                                          -->
+  <!-- ===================================================================== -->
+  <section aria-labelledby="section-summary-questions-heading" class="bg-slate-100/70 border-t border-slate-200/80">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-display font-bold shadow-sm">
+          5
+        </div>
+        <div>
+          <h2 id="section-summary-questions-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+            คำถามสรุป (5 ข้อ)
+          </h2>
+          <p class="text-sm text-slate-500">สรุปองค์ความรู้และการประยุกต์ใช้เรื่องรูปคลี่และพื้นที่ผิว</p>
+        </div>
+      </div>
+
+      <div id="summary-questions-list" class="space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER (Uses exact same container width class)                        -->
+  <!-- ===================================================================== -->
+  <footer class="bg-slate-900 text-slate-400">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="font-display text-slate-200 font-medium">
+        แผนที่ 7: ความสัมพันธ์ของรูปเรขาคณิตสองมิติและสามมิติ
+      </div>
+      <div>
+        สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • 3D Origami Fold & Unfold Simulator
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: KaTeX, Three.js Simulator, Net Tester & Questions         -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. DATA: Shape Metadata & Questions (100% accurate Thai & Math)
+    // =========================================================================
+    const SHAPE_METADATA = {
+      cube: {
+        name: 'ลูกบาศก์ (Cube)',
+        faces: '6 หน้า',
+        components: '<strong>ส่วนประกอบรูปคลี่:</strong> รูปสี่เหลี่ยมจัตุรัสที่เท่ากันทุกประการจำนวน 6 รูป',
+        formulaLatex: '\\text{พื้นที่ผิว} = 6a^2 \\quad (a = \\text{ความยาวด้าน})',
+      },
+      prism: {
+        name: 'ปริซึมสามเหลี่ยม (Triangular Prism)',
+        faces: '5 หน้า',
+        components: '<strong>ส่วนประกอบรูปคลี่:</strong> รูปสามเหลี่ยม (ฐาน) 2 รูป และรูปสี่เหลี่ยมผืนผ้า (ผิวข้าง) 3 รูป',
+        formulaLatex: '\\text{พื้นที่ผิว} = 2(\\text{พื้นที่ฐานสามเหลี่ยม}) + (a + b + c)h',
+      },
+      pyramid: {
+        name: 'พีระมิดฐานสี่เหลี่ยม (Square Pyramid)',
+        faces: '5 หน้า',
+        components: '<strong>ส่วนประกอบรูปคลี่:</strong> รูปสี่เหลี่ยมจัตุรัส (ฐาน) 1 รูป และรูปสามเหลี่ยมหน้าจั่ว (ผิวข้าง) 4 รูป',
+        formulaLatex: '\\text{พื้นที่ผิว} = a^2 + 4\\left(\\frac{1}{2} \\times a \\times \\ell\\right) = a^2 + 2a\\ell',
+      },
+      cylinder: {
+        name: 'ทรงกระบอก (Cylinder)',
+        faces: '3 ส่วนผิว',
+        components: '<strong>ส่วนประกอบรูปคลี่:</strong> รูปวงกลม (ฐาน) 2 วง และรูปสี่เหลี่ยมผืนผ้า (ผิวข้าง) ยาว $2\\pi r$ กว้าง $h$',
+        formulaLatex: '\\text{พื้นที่ผิว} = 2\\pi r^2 + 2\\pi rh',
+      },
+      cone: {
+        name: 'กรวย (Cone)',
+        faces: '2 ส่วนผิว',
+        components: '<strong>ส่วนประกอบรูปคลี่:</strong> รูปวงกลม (ฐาน) 1 วง และรูปสามเหลี่ยมฐานโค้ง (Sector) รัศมี $\\ell$',
+        formulaLatex: '\\text{พื้นที่ผิว} = \\pi r^2 + \\pi r\\ell \\quad (\\ell = \\text{สูงเอียง})',
+      },
+    };
+
+    const EXPERIMENT_QUESTIONS = [
+      {
+        q: 'ในโหมดทดสอบรูปคลี่ลูกบาศก์ รูปคลี่ที่มีสี่เหลี่ยมเรียงต่อกันเป็นแถวตรง 5 ชิ้นขึ้นไป สามารถพับเป็นลูกบาศก์ได้หรือไม่ เพราะเหตุใด?',
+        answer: '<strong>พับเป็นลูกบาศก์ไม่ได้</strong> เพราะลูกบาศก์มีเส้นรอบวงตามแนวตั้งฉากเพียง 4 ด้าน (หน้า-บน-หลัง-ล่าง) ดังนั้นเมื่อพับสี่เหลี่ยมที่เรียงต่อกันเป็นแถวตรงครบ 4 ชิ้นก็จะครบรอบวงพอดี ชิ้นที่ 5 เป็นต้นไปจะพับลงมา<strong>ซ้อนทับกับชิ้นที่ 1</strong> ทำให้ไม่เกิดฝาปิดด้านข้างทั้งสองฝั่ง',
+      },
+      {
+        q: 'เมื่อคลี่ทรงกระบอกออกเป็นแผ่นราบ ความยาวของด้านยาวของรูปสี่เหลี่ยมผืนผ้า มีค่าเท่ากับส่วนใดของรูปวงกลมที่เป็นฐาน?',
+        answer: 'มีค่าเท่ากับ <strong>ความยาวเส้นรอบวงของรูปวงกลมที่เป็นฐาน</strong> ซึ่งคำนวณได้จากสูตร $2\\pi r$ (หรือ $\\pi d$) เพราะขอบด้านยาวของแผ่นสี่เหลี่ยมผืนผ้าต้องม้วนโอบรอบขอบวงกลมฐานได้สนิทพอดี',
+      },
+      {
+        q: 'รูปคลี่ของปริซึมฐานหกเหลี่ยม จะต้องประกอบด้วยรูปสี่เหลี่ยมผืนผ้าจำนวนกี่รูป?',
+        answer: 'ประกอบด้วยรูปสี่เหลี่ยมผืนผ้า (ผิวข้าง) จำนวน <strong>6 รูป</strong> (เท่ากับจำนวนด้านของฐานหกเหลี่ยม) และมีรูปหกเหลี่ยมที่เท่ากันทุกประการเป็นฐานอีก 2 รูป รวมทั้งหมด 8 หน้า',
+      },
+      {
+        q: 'เมื่อพับรูปคลี่พีระมิดฐานสี่เหลี่ยมกลับเป็นรูป 3 มิติ ส่วนสูงของรูปสามเหลี่ยมแต่ละด้านในรูปคลี่ จะกลายเป็นส่วนใดของพีระมิด (สูงตรง หรือ สูงเอียง)?',
+        answer: 'จะกลายเป็น <strong>สูงเอียง (Slant Height, $\\ell$)</strong> ของพีระมิด เนื่องจากหน้าสามเหลี่ยมแต่ละด้านพับเอียงเข้าหากันเพื่อบรรจบที่จุดยอด ส่วน <em>สูงตรง ($h$)</em> คือระยะตั้งฉากจากจุดยอดลงมายังจุดกึ่งกลางของฐานภายในตัวพีระมิด',
+      },
+      {
+        q: 'รูปทรงสามมิติ 1 ชนิด สามารถมีรูปคลี่ 2 มิติที่หน้าตาแตกต่างกันได้มากกว่า 1 แบบหรือไม่?',
+        answer: '<strong>ได้แน่นอน</strong> รูปทรงสามมิติ 1 ชนิดสามารถคลี่ออกตามแนวสันที่แตกต่างกัน ทำให้เกิดรูปคลี่ที่มีรูปร่างภายนอกหลากหลายแบบได้ เช่น ลูกบาศก์มีรูปคลี่ที่แตกต่างกันถึง 11 แบบ แต่ทุกแบบมีพื้นที่รวมเท่ากันและพับกลับเป็นรูปทรงเดิมได้',
+      },
+    ];
+
+    const SUMMARY_QUESTIONS = [
+      {
+        q: 'รูปคลี่ (Net) มีความสำคัญอย่างไรในการคำนวณหาพื้นที่ผิวของรูปเรขาคณิตสามมิติ?',
+        answer: 'รูปคลี่ช่วยแปลงรูปทรงสามมิติที่ซับซ้อนให้กลายเป็น<strong>รูปเรขาคณิตสองมิติพื้นฐาน</strong> (เช่น สี่เหลี่ยม สามเหลี่ยม วงกลม) ที่วางแผ่อยู่บนระนาบเดียวกัน ทำให้มองเห็นจำนวนหน้าทั้งหมดได้อย่างชัดเจนไม่ตกหล่น และสามารถหาพื้นที่แต่ละส่วนแล้วนำมาบวกรวมกันเป็นพื้นที่ผิวทั้งหมดได้ง่ายและแม่นยำ',
+      },
+      {
+        q: 'รูปคลี่ของกรวยประกอบด้วยรูปเรขาคณิตสองมิติชนิดใดบ้าง?',
+        answer: 'ประกอบด้วยรูปเรขาคณิตสองมิติ <strong>2 ชนิด</strong> ได้แก่:<br>1. <strong>รูปวงกลม</strong> 1 วง (ส่วนฐาน มีพื้นที่ $\\pi r^2$)<br>2. <strong>รูปสามเหลี่ยมฐานโค้ง (Sector ของวงกลม)</strong> 1 รูป (ส่วนผิวข้าง มีรัศมีเท่ากับสูงเอียง $\\ell$ และความยาวส่วนโค้งเท่ากับเส้นรอบวงฐาน $2\\pi r$ มีพื้นที่ $\\pi r\\ell$)',
+      },
+      {
+        q: 'ลูกบาศก์ 1 ลูก มีรูปคลี่ที่แตกต่างกันทั้งหมดกี่แบบ (คำตอบคือ 11 แบบ) และทุกแบบมีพื้นที่รวมเท่ากันหรือไม่?',
+        answer: 'มีรูปคลี่ที่แตกต่างกันทั้งหมด <strong>11 แบบ</strong> (แบ่งเป็นกลุ่มแถวกลาง 4 ชิ้น 6 แบบ, กลุ่มแถวกลาง 3 ชิ้น 3 แบบ, กลุ่มแถวกลาง 2 ชิ้น 1 แบบ และกลุ่มแบบ 3-3 อีก 1 แบบ) และ<strong>ทุกแบบมีพื้นที่รวมเท่ากันทุกประการ</strong> คือ $6a^2$ ตารางหน่วย เพราะประกอบด้วยรูปสี่เหลี่ยมจัตุรัสขนาดเท่ากัน 6 รูปเหมือนกัน',
+      },
+      {
+        q: 'เหตุใดทรงกลมจึงไม่สามารถคลี่ออกเป็นรูปเรขาคณิตสองมิติที่สมบูรณ์โดยไม่ยืดหรือฉีกขาดได้?',
+        answer: 'เนื่องจากผิวของทรงกลมมี<strong>ความโค้งสองทิศทาง (Double Curvature / Gaussian Curvature ไม่เป็นศูนย์)</strong> แตกต่างจากทรงกระบอกหรือกรวยที่โค้งเพียงทิศทางเดียว จึงไม่สามารถแผ่ผิวทรงกลมลงบนระนาบแบนราบ 2 มิติได้โดยไม่เกิดการยืดหดหรือฉีกขาด (เช่นเดียวกับการปอกเปลือกส้มแล้วกดให้แบนราบ หรือการทำแผนที่โลก)',
+      },
+      {
+        q: 'อุตสาหกรรมใดบ้างที่ใช้หลักการของรูปคลี่ในการออกแบบและผลิตสินค้า?',
+        answer: 'มีการนำไปใช้ในหลากหลายอุตสาหกรรม เช่น:<br>• <strong>อุตสาหกรรมบรรจุภัณฑ์ (Packaging):</strong> การออกแบบกล่องกระดาษ กล่องพัสดุ ซองผลิตภัณฑ์ (Die-cut)<br>• <strong>อุตสาหกรรมเสื้อผ้าและเครื่องหนัง:</strong> การสร้างแพทเทิร์น (Pattern) ตัดเย็บเสื้อผ้า กระเป๋า และรองเท้า<br>• <strong>อุตสาหกรรมโลหะแผ่นและยานยนต์:</strong> การตัดและพับแผ่นเหล็กขึ้นรูปตัวถังรถ ท่อแอร์ และชิ้นส่วนเครื่องจักร<br>• <strong>สถาปัตยกรรมและงานออกแบบ:</strong> การสร้างแบบจำลองอาคาร (Model) และโครงสร้างหลังคา',
+      },
+    ];
+
+    // =========================================================================
+    // 2. RENDER QUESTIONS & KATEX
+    // =========================================================================
+    function renderQuestions() {
+      const renderList = (containerId, questions, prefix) => {
+        const container = document.getElementById(containerId);
+        container.innerHTML = questions
+          .map(
+            (item, idx) => `
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:shadow-sm transition-shadow">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-display font-bold text-sm flex items-center justify-center mt-0.5">
+                  ${idx + 1}
+                </span>
+                <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                  ${item.q}
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="toggleAnswer('${prefix}-${idx}', this)"
+                class="self-start sm:self-center flex-shrink-0 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-display font-semibold border border-indigo-200/80 transition flex items-center gap-1.5 cursor-pointer"
+              >
+                <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <span>ดูเฉลยและแนวคิด</span>
+              </button>
+            </div>
+
+            <!-- Optional student note input -->
+            <div class="mt-3 pl-0 sm:pl-10">
+              <input
+                type="text"
+                placeholder="พิมพ์คำตอบหรือบันทึกแนวคิดของคุณที่นี่..."
+                class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-indigo-400 focus:bg-white transition"
+              />
+            </div>
+
+            <!-- Collapsible Answer Box -->
+            <div id="ans-${prefix}-${idx}" class="hidden mt-3 sm:ml-10 p-4 rounded-xl bg-gradient-to-r from-teal-50 to-emerald-50/70 border border-teal-200 text-slate-700 text-xs sm:text-sm leading-relaxed">
+              <div class="font-display font-bold text-teal-800 mb-1 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                เฉลยและแนวคิดทางคณิตศาสตร์:
+              </div>
+              <div class="math-content">${item.answer}</div>
+            </div>
+          </div>
+        `
+          )
+          .join('');
+      };
+
+      renderList('experiment-questions-list', EXPERIMENT_QUESTIONS, 'exp');
+      renderList('summary-questions-list', SUMMARY_QUESTIONS, 'sum');
+    }
+
+    function toggleAnswer(id, btn) {
+      const box = document.getElementById(`ans-${id}`);
+      const isHidden = box.classList.contains('hidden');
+      if (isHidden) {
+        box.classList.remove('hidden');
+        btn.querySelector('span').textContent = 'ซ่อนเฉลย';
+        btn.classList.add('bg-indigo-600', 'text-white');
+        btn.classList.remove('bg-indigo-50', 'text-indigo-700');
+      } else {
+        box.classList.add('hidden');
+        btn.querySelector('span').textContent = 'ดูเฉลยและแนวคิด';
+        btn.classList.remove('bg-indigo-600', 'text-white');
+        btn.classList.add('bg-indigo-50', 'text-indigo-700');
+      }
+    }
+
+    function applyMathTypesetting(rootEl = document.body) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(rootEl, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    // =========================================================================
+    // 3. THREE.JS 3D ORIGAMI FOLD & UNFOLD SIMULATOR
+    // =========================================================================
+    let scene, camera, renderer, controls;
+    let activeGroup = null;
+    let currentMode = 'fold'; // 'fold' or 'tester'
+    let currentShape = 'cube';
+    let foldProgress = 1.0; // 0 = flat net, 1 = folded 3D
+    let targetFoldProgress = null;
+    let foldAnimationCallback = null;
+
+    // Shape-specific hinge controllers
+    let shapeUpdater = null;
+
+    // Tester state (6x6 grid)
+    const GRID_SIZE = 6;
+    let gridState = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(false));
+    let testerHinges = []; // Stores pivot objects for 3D folding animation in Net Tester
+
+    function initThreeJS() {
+      const container = document.getElementById('canvas-container');
+      const width = container.clientWidth || 600;
+      const height = container.clientHeight || 400;
+
+      scene = new THREE.Scene();
+
+      camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+      camera.position.set(4.5, 4.8, 5.8);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.minDistance = 2.5;
+      controls.maxDistance = 16;
+      controls.target.set(0, 0.4, 0);
+
+      // Lighting
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+      scene.add(ambientLight);
+
+      const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.75);
+      dirLight1.position.set(6, 10, 7);
+      scene.add(dirLight1);
+
+      const dirLight2 = new THREE.DirectionalLight(0x99f6e4, 0.35);
+      dirLight2.position.set(-6, 5, -6);
+      scene.add(dirLight2);
+
+      // Subtle Reference Grid Floor
+      const gridHelper = new THREE.GridHelper(12, 12, 0x475569, 0x1e293b);
+      gridHelper.position.y = -0.02;
+      scene.add(gridHelper);
+
+      // Build initial shape
+      buildFoldShape('cube');
+      updateShapeInfoUI('cube');
+
+      // Handle Resize
+      window.addEventListener('resize', onWindowResize);
+
+      // Start Render Loop
+      animate();
+    }
+
+    function onWindowResize() {
+      const container = document.getElementById('canvas-container');
+      if (!container || !renderer || !camera) return;
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    }
+
+    function resetCameraView() {
+      if (!camera || !controls) return;
+      camera.position.set(4.5, 4.8, 5.8);
+      controls.target.set(0, 0.4, 0);
+      controls.update();
+    }
+
+    // Helper: Create styled double-sided polygon mesh with crisp border
+    function createFaceMesh(geometry, colorHex, opacity = 0.92) {
+      const group = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        roughness: 0.35,
+        metalness: 0.08,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: opacity,
+      });
+      const mesh = new THREE.Mesh(geometry, mat);
+      group.add(mesh);
+
+      const edges = new THREE.EdgesGeometry(geometry);
+      const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff, linewidth: 2 });
+      const wireframe = new THREE.LineSegments(edges, lineMat);
+      group.add(wireframe);
+
+      return group;
+    }
+
+    function clearActiveGroup() {
+      if (activeGroup) {
+        scene.remove(activeGroup);
+        activeGroup = null;
+      }
+      shapeUpdater = null;
+    }
+
+    // =========================================================================
+    // 4. BUILD 5 FOLDABLE 3D SHAPES WITH REAL HINGE KINEMATICS
+    // =========================================================================
+    function buildFoldShape(type) {
+      clearActiveGroup();
+      activeGroup = new THREE.Group();
+      scene.add(activeGroup);
+
+      const colors = {
+        base: 0x4f46e5,   // Indigo 600
+        side1: 0x2563eb,  // Blue 600
+        side2: 0x0d9488,  // Teal 600
+        top: 0x06b6d4,    // Cyan 500
+      };
+
+      if (type === 'cube') {
+        const s = 1.4;
+        const makeSquare = (col) => {
+          const geom = new THREE.PlaneGeometry(s, s);
+          geom.rotateX(-Math.PI / 2); // Lay flat on XZ plane
+          return createFaceMesh(geom, col);
+        };
+
+        // Base (Center)
+        const base = makeSquare(colors.base);
+        activeGroup.add(base);
+
+        // Front hinge (+Z edge)
+        const hingeFront = new THREE.Group();
+        hingeFront.position.set(0, 0, s / 2);
+        const frontFace = makeSquare(colors.side1);
+        frontFace.position.set(0, 0, s / 2);
+        hingeFront.add(frontFace);
+        base.add(hingeFront);
+
+        // Back hinge (-Z edge)
+        const hingeBack = new THREE.Group();
+        hingeBack.position.set(0, 0, -s / 2);
+        const backFace = makeSquare(colors.side1);
+        backFace.position.set(0, 0, -s / 2);
+        hingeBack.add(backFace);
+        base.add(hingeBack);
+
+        // Left hinge (-X edge)
+        const hingeLeft = new THREE.Group();
+        hingeLeft.position.set(-s / 2, 0, 0);
+        const leftFace = makeSquare(colors.side2);
+        leftFace.position.set(-s / 2, 0, 0);
+        hingeLeft.add(leftFace);
+        base.add(hingeLeft);
+
+        // Right hinge (+X edge)
+        const hingeRight = new THREE.Group();
+        hingeRight.position.set(s / 2, 0, 0);
+        const rightFace = makeSquare(colors.side2);
+        rightFace.position.set(s / 2, 0, 0);
+        hingeRight.add(rightFace);
+        base.add(hingeRight);
+
+        // Top hinge attached to Back Face (-Z edge of Back Face)
+        const hingeTop = new THREE.Group();
+        hingeTop.position.set(0, 0, -s);
+        const topFace = makeSquare(colors.top);
+        topFace.position.set(0, 0, -s / 2);
+        hingeTop.add(topFace);
+        hingeBack.add(hingeTop);
+
+        shapeUpdater = (t) => {
+          const angle = t * (Math.PI / 2);
+          hingeFront.rotation.x = -angle;
+          hingeBack.rotation.x = angle;
+          hingeLeft.rotation.z = -angle;
+          hingeRight.rotation.z = angle;
+          hingeTop.rotation.x = angle;
+        };
+      } else if (type === 'prism') {
+        // Triangular Prism (Equilateral triangle bases + 3 rectangular lateral faces)
+        const a = 1.5; // triangle side
+        const h = 2.0; // prism length
+        const triH = (Math.sqrt(3) / 2) * a;
+
+        // Center rectangular face on XZ plane (width = a along X, length = h along Z)
+        const rectGeom = new THREE.PlaneGeometry(a, h);
+        rectGeom.rotateX(-Math.PI / 2);
+        const centerRect = createFaceMesh(rectGeom, colors.base);
+        activeGroup.add(centerRect);
+
+        // Left rectangular face hinged at x = -a/2
+        const hingeLeft = new THREE.Group();
+        hingeLeft.position.set(-a / 2, 0, 0);
+        const leftRect = createFaceMesh(rectGeom, colors.side1);
+        leftRect.position.set(-a / 2, 0, 0);
+        hingeLeft.add(leftRect);
+        centerRect.add(hingeLeft);
+
+        // Right rectangular face hinged at x = +a/2
+        const hingeRight = new THREE.Group();
+        hingeRight.position.set(a / 2, 0, 0);
+        const rightRect = createFaceMesh(rectGeom, colors.side1);
+        rightRect.position.set(a / 2, 0, 0);
+        hingeRight.add(rightRect);
+        centerRect.add(hingeRight);
+
+        // Equilateral triangle shape in XZ plane pointing along +Z
+        const createTriMesh = (dirZ) => {
+          const shape = new THREE.Shape();
+          shape.moveTo(-a / 2, 0);
+          shape.lineTo(a / 2, 0);
+          shape.lineTo(0, triH);
+          shape.closePath();
+          const g = new THREE.ShapeGeometry(shape);
+          // Rotate so shape's +Y goes to +Z or -Z on XZ plane
+          if (dirZ > 0) {
+            g.rotateX(Math.PI / 2);
+          } else {
+            g.rotateX(-Math.PI / 2);
+          }
+          return createFaceMesh(g, colors.top);
+        };
+
+        // Front Triangle hinged at z = +h/2
+        const hingeFrontTri = new THREE.Group();
+        hingeFrontTri.position.set(0, 0, h / 2);
+        const frontTri = createTriMesh(1);
+        hingeFrontTri.add(frontTri);
+        centerRect.add(hingeFrontTri);
+
+        // Back Triangle hinged at z = -h/2
+        const hingeBackTri = new THREE.Group();
+        hingeBackTri.position.set(0, 0, -h / 2);
+        const backTri = createTriMesh(-1);
+        hingeBackTri.add(backTri);
+        centerRect.add(hingeBackTri);
+
+        shapeUpdater = (t) => {
+          // Fold angle for equilateral triangle is 120 degrees (2*PI/3)
+          const sideAngle = t * ((2 * Math.PI) / 3);
+          hingeLeft.rotation.z = -sideAngle;
+          hingeRight.rotation.z = sideAngle;
+
+          const baseAngle = t * (Math.PI / 2);
+          hingeFrontTri.rotation.x = -baseAngle;
+          hingeBackTri.rotation.x = baseAngle;
+        };
+      } else if (type === 'pyramid') {
+        // Square Pyramid
+        const a = 1.6;
+        const slantH = 1.65;
+
+        const baseGeom = new THREE.PlaneGeometry(a, a);
+        baseGeom.rotateX(-Math.PI / 2);
+        const base = createFaceMesh(baseGeom, colors.base);
+        activeGroup.add(base);
+
+        // Triangle face pointing along +Z from origin
+        const triShape = new THREE.Shape();
+        triShape.moveTo(-a / 2, 0);
+        triShape.lineTo(a / 2, 0);
+        triShape.lineTo(0, slantH);
+        triShape.closePath();
+        const triGeom = new THREE.ShapeGeometry(triShape);
+        triGeom.rotateX(Math.PI / 2); // lies flat pointing +Z
+
+        // 4 Hinges around square base
+        const configs = [
+          { pos: [0, 0, a / 2], rotY: 0, col: colors.side1 },
+          { pos: [a / 2, 0, 0], rotY: Math.PI / 2, col: colors.side2 },
+          { pos: [0, 0, -a / 2], rotY: Math.PI, col: colors.side1 },
+          { pos: [-a / 2, 0, 0], rotY: -Math.PI / 2, col: colors.side2 },
+        ];
+
+        const hinges = configs.map((cfg) => {
+          const outer = new THREE.Group();
+          outer.position.set(...cfg.pos);
+          outer.rotation.y = cfg.rotY;
+
+          const inner = new THREE.Group();
+          const mesh = createFaceMesh(triGeom, cfg.col);
+          inner.add(mesh);
+          outer.add(inner);
+          base.add(outer);
+          return inner;
+        });
+
+        // Target fold angle: cos(alpha) = (a/2) / slantH
+        const alpha = Math.acos((a / 2) / slantH);
+        const targetAngle = Math.PI - alpha;
+
+        shapeUpdater = (t) => {
+          const angle = t * targetAngle;
+          hinges.forEach((h) => {
+            h.rotation.x = -angle;
+          });
+        };
+      } else if (type === 'cylinder') {
+        // Cylinder: Unrolls curved rectangle smoothly + folds 2 circular caps
+        const r = 0.72;
+        const h = 1.8;
+        const segs = 36;
+        const circumference = 2 * Math.PI * r;
+
+        // Top & Bottom circle hinges attached to middle of the lateral sheet (z = ±h/2)
+        const circleGeom = new THREE.CircleGeometry(r, segs);
+        circleGeom.rotateX(-Math.PI / 2);
+
+        const hingeTopCap = new THREE.Group();
+        hingeTopCap.position.set(0, 0, -h / 2);
+        const topCap = createFaceMesh(circleGeom, colors.top);
+        topCap.position.set(0, 0, -r);
+        hingeTopCap.add(topCap);
+        activeGroup.add(hingeTopCap);
+
+        const hingeBotCap = new THREE.Group();
+        hingeBotCap.position.set(0, 0, h / 2);
+        const botCap = createFaceMesh(circleGeom, colors.top);
+        botCap.position.set(0, 0, r);
+        hingeBotCap.add(botCap);
+        activeGroup.add(hingeBotCap);
+
+        // Dynamic curved lateral mesh
+        const lateralGeom = new THREE.PlaneGeometry(circumference, h, segs, 1);
+        const lateralGroup = createFaceMesh(lateralGeom, colors.side1, 0.88);
+        const lateralMesh = lateralGroup.children[0];
+        const lateralLines = lateralGroup.children[1];
+        activeGroup.add(lateralGroup);
+
+        shapeUpdater = (t) => {
+          // Fold caps 90 degrees
+          const capAngle = t * (Math.PI / 2);
+          hingeTopCap.rotation.x = capAngle;
+          hingeBotCap.rotation.x = -capAngle;
+
+          // Update vertices of lateral surface from flat rectangle (t=0) to cylinder (t=1)
+          const pos = lateralMesh.geometry.attributes.position;
+          const totalVerts = pos.count;
+          const cols = segs + 1;
+
+          for (let i = 0; i < totalVerts; i++) {
+            const col = i % cols;
+            const row = Math.floor(i / cols);
+            const u = col / segs - 0.5; // -0.5 to 0.5
+            const zVal = row === 0 ? -h / 2 : h / 2;
+
+            if (t < 0.001) {
+              // Flat on XZ plane
+              pos.setXYZ(i, u * circumference, 0, zVal);
+            } else {
+              // Arc curvature radius R = circumference / (2 * PI * t)
+              const theta = u * 2 * Math.PI * t;
+              const curR = r / t;
+              const x = curR * Math.sin(theta);
+              const y = curR * (1 - Math.cos(theta));
+              pos.setXYZ(i, x, y, zVal);
+            }
+          }
+          pos.needsUpdate = true;
+          lateralMesh.geometry.computeVertexNormals();
+
+          // Update wireframe edges
+          lateralLines.geometry.dispose();
+          lateralLines.geometry = new THREE.EdgesGeometry(lateralMesh.geometry);
+        };
+      } else if (type === 'cone') {
+        // Cone: Sector lateral surface rolls into a cone + circular base folds 90 deg
+        const r = 0.85;
+        const slant = 2.0; // slant height l
+        const segs = 40;
+        const sectorAngle = (2 * Math.PI * r) / slant; // central angle of flat sector
+
+        // Base circle attached at z = +slant (bottom tip of flat sector)
+        const circleGeom = new THREE.CircleGeometry(r, segs);
+        circleGeom.rotateX(-Math.PI / 2);
+
+        const hingeBase = new THREE.Group();
+        hingeBase.position.set(0, 0, slant);
+        const baseCap = createFaceMesh(circleGeom, colors.top);
+        baseCap.position.set(0, 0, r);
+        hingeBase.add(baseCap);
+        activeGroup.add(hingeBase);
+
+        // Sector mesh with 2 radial rows (apex at radius=0.001, rim at radius=slant)
+        const sectorGeom = new THREE.PlaneGeometry(1, 1, segs, 1);
+        const sectorGroup = createFaceMesh(sectorGeom, colors.side2, 0.9);
+        const sectorMesh = sectorGroup.children[0];
+        const sectorLines = sectorGroup.children[1];
+        activeGroup.add(sectorGroup);
+
+        // Cone semi-vertical angle sin(beta) = r / slant
+        const sinBeta = r / slant;
+        const cosBeta = Math.sqrt(1 - sinBeta * sinBeta);
+        const coneHeight = slant * cosBeta;
+
+        shapeUpdater = (t) => {
+          // Base folds 90 degrees so circle stands vertically at z = slant when t = 1
+          hingeBase.rotation.x = -t * (Math.PI / 2);
+
+          const pos = sectorMesh.geometry.attributes.position;
+          const cols = segs + 1;
+
+          // Interpolate between flat sector on XZ plane (t=0) and 3D cone aligned with axis along +Z (t=1)
+          for (let i = 0; i < pos.count; i++) {
+            const col = i % cols;
+            const row = Math.floor(i / cols);
+            const u = col / segs - 0.5; // -0.5 to 0.5
+            const rad = row === 0 ? 0.001 : slant;
+
+            // Flat position (t=0): apex at (0, 0, 0), center rim at (0, 0, slant)
+            const phiFlat = u * sectorAngle;
+            const xFlat = rad * Math.sin(phiFlat);
+            const yFlat = 0;
+            const zFlat = rad * Math.cos(phiFlat);
+
+            // 3D Cone position (t=1): rim center at (0, r, slant), apex at (0, r, slant - coneHeight)
+            const phi3D = u * 2 * Math.PI;
+            const frac = rad / slant;
+            const curRadius = frac * r;
+            const x3D = curRadius * Math.sin(phi3D);
+            const y3D = r - curRadius * Math.cos(phi3D);
+            const z3D = slant - coneHeight * (1 - frac);
+
+            pos.setXYZ(
+              i,
+              xFlat + (x3D - xFlat) * t,
+              yFlat + (y3D - yFlat) * t,
+              zFlat + (z3D - zFlat) * t
+            );
+          }
+          pos.needsUpdate = true;
+          sectorMesh.geometry.computeVertexNormals();
+
+          sectorLines.geometry.dispose();
+          sectorLines.geometry = new THREE.EdgesGeometry(sectorMesh.geometry);
+        };
+      }
+
+      // Apply current foldProgress immediately
+      if (shapeUpdater) shapeUpdater(foldProgress);
+    }
+
+    // =========================================================================
+    // 5. UI CONTROLS FOR MODE 1 (FOLD & UNFOLD)
+    // =========================================================================
+    function selectShape(shapeKey) {
+      currentShape = shapeKey;
+      targetFoldProgress = null;
+
+      // Update active button styles
+      document.querySelectorAll('.shape-btn').forEach((btn) => {
+        const isSelected = btn.dataset.shape === shapeKey;
+        if (isSelected) {
+          btn.className = 'shape-btn active px-3 py-2.5 rounded-xl text-xs sm:text-sm font-display font-semibold border transition text-left flex items-center gap-2 bg-indigo-50 border-indigo-500 text-indigo-800 cursor-pointer';
+        } else {
+          btn.className = 'shape-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-display font-medium border border-slate-200 hover:border-indigo-300 text-slate-700 transition text-left flex items-center gap-2 cursor-pointer';
+        }
+      });
+
+      buildFoldShape(shapeKey);
+      updateShapeInfoUI(shapeKey);
+      updateFoldStatusText();
+    }
+
+    function updateShapeInfoUI(shapeKey) {
+      const meta = SHAPE_METADATA[shapeKey];
+      document.getElementById('viewport-badge').textContent = `มุมมอง 3 มิติ • ${meta.name}`;
+      document.getElementById('info-shape-title').textContent = meta.name;
+      document.getElementById('info-face-count').textContent = meta.faces;
+
+      const compEl = document.getElementById('info-net-components');
+      compEl.innerHTML = meta.components;
+
+      const formulaEl = document.getElementById('info-surface-formula');
+      formulaEl.innerHTML = `$$${meta.formulaLatex}$$`;
+
+      applyMathTypesetting(compEl);
+      applyMathTypesetting(formulaEl);
+    }
+
+    function onFoldSliderChange(val) {
+      targetFoldProgress = null;
+      foldProgress = Number(val) / 100;
+      document.getElementById('fold-percent-label').textContent = `${val}%`;
+      if (shapeUpdater) shapeUpdater(foldProgress);
+      updateFoldStatusText();
+    }
+
+    function animateFoldTo(targetPercent, onComplete = null) {
+      targetFoldProgress = targetPercent / 100;
+      foldAnimationCallback = onComplete;
+    }
+
+    function updateFoldStatusText() {
+      const pct = Math.round(foldProgress * 100);
+      const indicator = document.getElementById('fold-status-indicator');
+      if (pct === 0) {
+        indicator.textContent = 'สถานะ: คลี่แบนราบ 2 มิติ (0%)';
+        indicator.className = 'font-display font-medium text-teal-300';
+      } else if (pct === 100) {
+        indicator.textContent = 'สถานะ: พับสมบูรณ์ 3 มิติ (100%)';
+        indicator.className = 'font-display font-medium text-indigo-300';
+      } else {
+        indicator.textContent = `สถานะ: กำลังพับ/คลี่ (${pct}%)`;
+        indicator.className = 'font-display font-medium text-amber-300';
+      }
+    }
+
+    // =========================================================================
+    // 6. MODE SWITCHER (FOLD MODE <-> NET TESTER MODE)
+    // =========================================================================
+    function switchSimulatorMode(mode) {
+      currentMode = mode;
+      targetFoldProgress = null;
+
+      const tabFold = document.getElementById('tab-mode-fold');
+      const tabTester = document.getElementById('tab-mode-tester');
+      const panelFold = document.getElementById('panel-mode-fold');
+      const panelTester = document.getElementById('panel-mode-tester');
+
+      if (mode === 'fold') {
+        tabFold.className = 'px-4 py-2.5 rounded-xl text-sm font-display font-semibold transition-all bg-indigo-600 text-white shadow-sm flex items-center gap-2 cursor-pointer';
+        tabTester.className = 'px-4 py-2.5 rounded-xl text-sm font-display font-semibold transition-all text-slate-600 hover:text-indigo-600 flex items-center gap-2 cursor-pointer';
+        panelFold.classList.remove('hidden');
+        panelTester.classList.add('hidden');
+
+        foldProgress = Number(document.getElementById('fold-slider').value) / 100;
+        selectShape(currentShape);
+      } else {
+        tabTester.className = 'px-4 py-2.5 rounded-xl text-sm font-display font-semibold transition-all bg-indigo-600 text-white shadow-sm flex items-center gap-2 cursor-pointer';
+        tabFold.className = 'px-4 py-2.5 rounded-xl text-sm font-display font-semibold transition-all text-slate-600 hover:text-indigo-600 flex items-center gap-2 cursor-pointer';
+        panelTester.classList.remove('hidden');
+        panelFold.classList.add('hidden');
+
+        document.getElementById('viewport-badge').textContent = 'โหมด Net Tester • ทดสอบพับลูกบาศก์';
+        initNetTesterGrid();
+        applyTesterPreset('cross');
+      }
+    }
+
+    // =========================================================================
+    // 7. NET TESTER: INTERACTIVE 6x6 GRID & 3D CUBE FOLD VALIDATION ENGINE
+    // =========================================================================
+    function initNetTesterGrid() {
+      const gridEl = document.getElementById('net-grid');
+      if (gridEl.children.length > 0) return;
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.id = `cell-${r}-${c}`;
+          btn.onclick = () => toggleGridCell(r, c);
+          btn.className = 'rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition-all flex items-center justify-center text-xs font-display font-bold cursor-pointer shadow-2xs';
+          gridEl.appendChild(btn);
+        }
+      }
+    }
+
+    function toggleGridCell(r, c) {
+      gridState[r][c] = !gridState[r][c];
+      renderTesterGridUI();
+      buildTesterFlat3DPreview();
+    }
+
+    function clearTesterGrid() {
+      gridState = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(false));
+      renderTesterGridUI();
+      buildTesterFlat3DPreview();
+      setTesterResult('neutral', 'เลือกวางแผ่นสี่เหลี่ยมให้ครบ <strong>6 ชิ้น</strong> ที่เชื่อมต่อกัน แล้วกดปุ่ม <strong>"พับขึ้นรูป"</strong>');
+    }
+
+    function applyTesterPreset(presetName) {
+      gridState = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(false));
+      const presets = {
+        cross: [
+          [1, 2],
+          [2, 1], [2, 2], [2, 3],
+          [3, 2],
+          [4, 2],
+        ],
+        stairs: [
+          [1, 1], [1, 2],
+          [2, 2], [2, 3],
+          [3, 3], [3, 4],
+        ],
+        line5: [
+          [2, 0], [2, 1], [2, 2], [2, 3], [2, 4],
+          [3, 2],
+        ],
+        square2x3: [
+          [2, 1], [2, 2], [2, 3],
+          [3, 1], [3, 2], [3, 3],
+        ],
+      };
+
+      (presets[presetName] || []).forEach(([r, c]) => {
+        gridState[r][c] = true;
+      });
+
+      renderTesterGridUI();
+      buildTesterFlat3DPreview();
+      setTesterResult('neutral', 'พร้อมทดสอบ! กดปุ่ม <strong>"พับขึ้นรูป (Test Fold)"</strong> เพื่อดูผลลัพธ์การพับ 3 มิติ');
+    }
+
+    function getSelectedTiles() {
+      const tiles = [];
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (gridState[r][c]) tiles.push({ r, c });
+        }
+      }
+      return tiles;
+    }
+
+    function renderTesterGridUI() {
+      const tiles = getSelectedTiles();
+      const counterEl = document.getElementById('tester-tile-counter');
+      counterEl.textContent = `${tiles.length} / 6 ชิ้น`;
+
+      if (tiles.length === 6) {
+        counterEl.className = 'px-3 py-1 rounded-full text-xs font-display font-bold bg-teal-100 text-teal-800';
+      } else if (tiles.length > 6) {
+        counterEl.className = 'px-3 py-1 rounded-full text-xs font-display font-bold bg-rose-100 text-rose-800';
+      } else {
+        counterEl.className = 'px-3 py-1 rounded-full text-xs font-display font-bold bg-indigo-100 text-indigo-800';
+      }
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const btn = document.getElementById(`cell-${r}-${c}`);
+          if (gridState[r][c]) {
+            btn.className = 'rounded-lg border-2 border-indigo-600 bg-indigo-500 text-white shadow-xs transition-all flex items-center justify-center text-xs font-display font-bold cursor-pointer scale-95';
+            btn.innerHTML = '■';
+          } else {
+            btn.className = 'rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-slate-300 transition-all flex items-center justify-center text-xs font-display cursor-pointer';
+            btn.innerHTML = '';
+          }
+        }
+      }
+    }
+
+    function setTesterResult(type, htmlMsg) {
+      const box = document.getElementById('tester-result-box');
+      if (type === 'valid') {
+        box.className = 'rounded-2xl p-3.5 border text-xs sm:text-sm bg-emerald-50 border-emerald-300 text-emerald-950';
+      } else if (type === 'invalid') {
+        box.className = 'rounded-2xl p-3.5 border text-xs sm:text-sm bg-rose-50 border-rose-300 text-rose-950';
+      } else {
+        box.className = 'rounded-2xl p-3.5 border text-xs sm:text-sm bg-indigo-50/70 border-indigo-200 text-indigo-900';
+      }
+      box.innerHTML = htmlMsg;
+    }
+
+    // Build flat 3D tiles before folding
+    function buildTesterFlat3DPreview() {
+      clearActiveGroup();
+      activeGroup = new THREE.Group();
+      scene.add(activeGroup);
+
+      const tiles = getSelectedTiles();
+      if (tiles.length === 0) return;
+
+      const s = 1.05;
+      const avgR = tiles.reduce((acc, t) => acc + t.r, 0) / tiles.length;
+      const avgC = tiles.reduce((acc, t) => acc + t.c, 0) / tiles.length;
+
+      const geom = new THREE.PlaneGeometry(s, s);
+      geom.rotateX(-Math.PI / 2);
+
+      tiles.forEach((tile) => {
+        const mesh = createFaceMesh(geom, 0x4f46e5, 0.9);
+        mesh.position.set((tile.c - avgC) * s, 0, (tile.r - avgR) * s);
+        activeGroup.add(mesh);
+      });
+
+      foldProgress = 0;
+      updateFoldStatusText();
+    }
+
+    // Build Spanning Tree of connected tiles & run true 3D hinged folding + normal vector check
+    function runNetFoldTest() {
+      const tiles = getSelectedTiles();
+      if (tiles.length !== 6) {
+        setTesterResult(
+          'invalid',
+          `<strong>จำนวนแผ่นไม่ถูกต้อง!</strong> ตอนนี้คุณวางไว้ ${tiles.length} ชิ้น กรุณาวางให้ครบ <strong>6 ชิ้น</strong> พอดีจึงจะทดสอบพับลูกบาศก์ได้`
+        );
+        return;
+      }
+
+      // BFS to verify connectivity and build spanning tree
+      const key = (r, c) => `${r},${c}`;
+      const tileMap = new Map();
+      tiles.forEach((t, idx) => tileMap.set(key(t.r, t.c), { ...t, id: idx }));
+
+      const root = tiles[0];
+      const visited = new Set([key(root.r, root.c)]);
+      const queue = [{ r: root.r, c: root.c, normal: '0,-1,0', u: '1,0,0', v: '0,0,1' }];
+      const childrenMap = new Map(); // parentKey -> [{ r, c, dir }]
+      const faceNormals = new Map(); // normalKey -> [tile]
+
+      // Helper for 3D integer vector math to detect exact cube face orientation
+      const parseVec = (str) => str.split(',').map(Number);
+      const strVec = (vec) => vec.join(',');
+      const negVec = (v) => [-v[0], -v[1], -v[2]];
+
+      faceNormals.set('0,-1,0', [root]);
+
+      const dirs = [
+        { dr: -1, dc: 0, name: 'N' }, // -Z
+        { dr: 1, dc: 0, name: 'S' },  // +Z
+        { dr: 0, dc: -1, name: 'W' }, // -X
+        { dr: 0, dc: 1, name: 'E' },  // +X
+      ];
+
+      while (queue.length > 0) {
+        const curr = queue.shift();
+        const currKey = key(curr.r, curr.c);
+        if (!childrenMap.has(currKey)) childrenMap.set(currKey, []);
+
+        const nVec = parseVec(curr.normal);
+        const uVec = parseVec(curr.u);
+        const vVec = parseVec(curr.v);
+
+        for (const d of dirs) {
+          const nr = curr.r + d.dr;
+          const nc = curr.c + d.dc;
+          const nKey = key(nr, nc);
+
+          if (tileMap.has(nKey) && !visited.has(nKey)) {
+            visited.add(nKey);
+            childrenMap.get(currKey).push({ r: nr, c: nc, dir: d.name });
+
+            // Compute new 3D orientation when folding 90 degrees UPWARD (+Y) across edge
+            let nextN, nextU, nextV;
+            if (d.name === 'E') {
+              // Moving +u: normal becomes +u, u becomes -n, v stays v
+              nextN = uVec;
+              nextU = negVec(nVec);
+              nextV = vVec;
+            } else if (d.name === 'W') {
+              // Moving -u: normal becomes -u, u becomes +n, v stays v
+              nextN = negVec(uVec);
+              nextU = nVec;
+              nextV = vVec;
+            } else if (d.name === 'S') {
+              // Moving +v: normal becomes +v, v becomes -n, u stays u
+              nextN = vVec;
+              nextU = uVec;
+              nextV = negVec(nVec);
+            } else if (d.name === 'N') {
+              // Moving -v: normal becomes -v, v becomes +n, u stays u
+              nextN = negVec(vVec);
+              nextU = uVec;
+              nextV = nVec;
+            }
+
+            const nStr = strVec(nextN);
+            if (!faceNormals.has(nStr)) faceNormals.set(nStr, []);
+            faceNormals.get(nStr).push({ r: nr, c: nc });
+
+            queue.push({
+              r: nr,
+              c: nc,
+              normal: nStr,
+              u: strVec(nextU),
+              v: strVec(nextV),
+            });
+          }
+        }
+      }
+
+      if (visited.size !== 6) {
+        setTesterResult(
+          'invalid',
+          '<strong>แผ่นสี่เหลี่ยมไม่เชื่อมต่อกัน!</strong> แผ่นทั้ง 6 ชิ้นต้องมีด้านที่ติดกันต่อเนื่องเป็นผืนเดียว (ห้ามต่อมุมทแยงหรือแยกชิ้น)'
+        );
+        return;
+      }
+
+      // Check for overlapping faces (any normal direction having > 1 tile)
+      const overlappingCoords = new Set();
+      faceNormals.forEach((group) => {
+        if (group.length > 1) {
+          group.forEach((t) => overlappingCoords.add(key(t.r, t.c)));
+        }
+      });
+
+      const isValidNet = overlappingCoords.size === 0;
+
+      // Build Hierarchical 3D Hinged Tree in Three.js
+      clearActiveGroup();
+      activeGroup = new THREE.Group();
+      scene.add(activeGroup);
+      testerHinges = [];
+
+      const s = 1.1;
+      const geom = new THREE.PlaneGeometry(s, s);
+      geom.rotateX(-Math.PI / 2);
+
+      function buildBranch(r, c, parentThreeObj, incomingDir) {
+        const k = key(r, c);
+        const isOverlap = overlappingCoords.has(k);
+        const color = isOverlap ? 0xf43f5e : isValidNet ? 0x0d9488 : 0x3b82f6;
+
+        const pivot = new THREE.Group();
+        const tileHolder = new THREE.Group();
+
+        if (incomingDir === 'E') {
+          pivot.position.set(s / 2, 0, 0);
+          tileHolder.position.set(s / 2, 0, 0);
+          testerHinges.push({ pivot, axis: 'z', sign: 1 });
+        } else if (incomingDir === 'W') {
+          pivot.position.set(-s / 2, 0, 0);
+          tileHolder.position.set(-s / 2, 0, 0);
+          testerHinges.push({ pivot, axis: 'z', sign: -1 });
+        } else if (incomingDir === 'S') {
+          pivot.position.set(0, 0, s / 2);
+          tileHolder.position.set(0, 0, s / 2);
+          testerHinges.push({ pivot, axis: 'x', sign: -1 });
+        } else if (incomingDir === 'N') {
+          pivot.position.set(0, 0, -s / 2);
+          tileHolder.position.set(0, 0, -s / 2);
+          testerHinges.push({ pivot, axis: 'x', sign: 1 });
+        }
+
+        const mesh = createFaceMesh(geom, color, isOverlap ? 0.78 : 0.92);
+        tileHolder.add(mesh);
+        pivot.add(tileHolder);
+        parentThreeObj.add(pivot);
+
+        const kids = childrenMap.get(k) || [];
+        kids.forEach((child) => {
+          buildBranch(child.r, child.c, tileHolder, child.dir);
+        });
+      }
+
+      buildBranch(root.r, root.c, activeGroup, null);
+
+      // Update shapeUpdater for tester animation
+      shapeUpdater = (t) => {
+        const angle = t * (Math.PI / 2);
+        testerHinges.forEach((h) => {
+          h.pivot.rotation[h.axis] = h.sign * angle;
+        });
+      };
+
+      foldProgress = 0;
+      animateFoldTo(100, () => {
+        if (isValidNet) {
+          setTesterResult(
+            'valid',
+            '<strong>🎉 พับเป็นลูกบาศก์ได้สำเร็จ! (Valid Net)</strong><br>แผ่นสี่เหลี่ยมทั้ง 6 ชิ้นพับทำมุม 90° ประกบกันครบทั้ง 6 ด้านของลูกบาศก์ได้พอดีโดยไม่มีส่วนใดทับซ้อนกัน'
+          );
+        } else {
+          setTesterResult(
+            'invalid',
+            '<strong>❌ พับไม่สำเร็จ! พบหน้าที่ทับซ้อนกัน (Overlapping Faces)</strong><br>สังเกตแผ่นสีแดงในโมเดล 3D ที่พับลงมาทับตำแหน่งเดียวกัน ทำให้ขาดฝาปิดในด้านตรงข้าม'
+          );
+        }
+      });
+    }
+
+    // =========================================================================
+    // 8. MAIN ANIMATION LOOP
+    // =========================================================================
+    function animate() {
+      requestAnimationFrame(animate);
+
+      if (targetFoldProgress !== null) {
+        const diff = targetFoldProgress - foldProgress;
+        if (Math.abs(diff) < 0.008) {
+          foldProgress = targetFoldProgress;
+          targetFoldProgress = null;
+          if (shapeUpdater) shapeUpdater(foldProgress);
+          if (currentMode === 'fold') {
+            const pct = Math.round(foldProgress * 100);
+            document.getElementById('fold-slider').value = pct;
+            document.getElementById('fold-percent-label').textContent = `${pct}%`;
+          }
+          updateFoldStatusText();
+          if (foldAnimationCallback) {
+            const cb = foldAnimationCallback;
+            foldAnimationCallback = null;
+            cb();
+          }
+        } else {
+          foldProgress += diff * 0.08;
+          if (shapeUpdater) shapeUpdater(foldProgress);
+          if (currentMode === 'fold') {
+            const pct = Math.round(foldProgress * 100);
+            document.getElementById('fold-slider').value = pct;
+            document.getElementById('fold-percent-label').textContent = `${pct}%`;
+          }
+          updateFoldStatusText();
+        }
+      }
+
+      if (controls) controls.update();
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    // =========================================================================
+    // 9. INITIALIZE ON WINDOW LOAD
+    // =========================================================================
+    window.onload = function () {
+      renderQuestions();
+      applyMathTypesetting(document.body);
+      initThreeJS();
+    };
+  </script>
+</body>
+</html>

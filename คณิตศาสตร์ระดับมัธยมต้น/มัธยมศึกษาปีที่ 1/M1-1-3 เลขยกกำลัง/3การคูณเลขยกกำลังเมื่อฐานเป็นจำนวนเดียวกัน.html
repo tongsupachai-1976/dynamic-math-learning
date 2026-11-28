@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แผนที่ 3: การคูณเลขยกกำลังเมื่อฐานเป็นจำนวนเดียวกัน</title>
+
+  <!-- Google Fonts: Prompt และ Sarabun สำหรับภาษาไทยที่อ่านง่ายและทันสมัย -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- MathJax 3 Configuration: ตั้งค่า inlineMath และ displayMath อย่างแม่นยำ -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$']],
+        displayMath: [['$$', '$$']],
+        processEscapes: true,
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      },
+      svg: {
+        fontCache: 'global',
+      },
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <style>
+    /* สไตล์เสริมสำหรับแอนิเมชันขบวนรถไฟและการเปลี่ยนสถานะ */
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Prompt', sans-serif;
+    }
+
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .animate-shake {
+      animation: shakeError 0.45s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .token-pop {
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes smokePuff {
+      0% { transform: translate(0, 0) scale(0.6); opacity: 0.85; }
+      100% { transform: translate(-24px, -22px) scale(1.4); opacity: 0; }
+    }
+
+    .smoke-1 { animation: smokePuff 2.2s infinite ease-out; }
+    .smoke-2 { animation: smokePuff 2.2s infinite ease-out 0.7s; }
+    .smoke-3 { animation: smokePuff 2.2s infinite ease-out 1.4s; }
+
+    /* รางรถไฟ */
+    .railway-track {
+      background-image: repeating-linear-gradient(
+        90deg,
+        #64748b 0px,
+        #64748b 10px,
+        transparent 10px,
+        transparent 24px
+      );
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- คอนเทนเนอร์หลักแบบความกว้างคงที่ทุกส่วนเท่ากัน: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+  <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- ===================================================================== -->
+    <!-- 1. ส่วนหัวบทเรียน (Header)                                            -->
+    <!-- ===================================================================== -->
+    <header class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900 via-indigo-800 to-slate-900 text-white shadow-xl border border-indigo-700/40">
+      <!-- ลวดลายตกแต่งพื้นหลัง -->
+      <div class="absolute inset-0 opacity-10 pointer-events-none">
+        <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="grid-pattern" width="32" height="32" patternUnits="userSpaceOnUse">
+              <path d="M 32 0 L 0 0 0 32" fill="none" stroke="white" stroke-width="1" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid-pattern)" />
+        </svg>
+      </div>
+
+      <div class="relative p-6 sm:p-8 lg:p-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="space-y-3 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/30 text-amber-200 text-xs sm:text-sm font-display font-medium">
+            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+            </svg>
+            <span>บทเรียนคณิตศาสตร์เชิงโต้ตอบ • เรื่อง เลขยกกำลัง</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-snug text-white">
+            แผนที่ 3: การคูณเลขยกกำลังเมื่อฐานเป็นจำนวนเดียวกัน
+          </h1>
+          <p class="text-indigo-100 text-base sm:text-lg leading-relaxed">
+            สำรวจความสัมพันธ์ของเลขยกกำลังผ่านโมเดล <span class="text-amber-300 font-semibold">“รถไฟขบวนเลขยกกำลัง”</span> ค้นพบสมบัติด้วยตนเอง ฝึกสังเกต และทดสอบความเข้าใจอย่างเป็นขั้นตอน
+          </p>
+        </div>
+
+        <!-- ปุ่มดาวน์โหลดไฟล์ HTML -->
+        <div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3 shrink-0">
+          <button
+            id="btn-download-html"
+            type="button"
+            onclick="downloadCurrentHTML()"
+            class="inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-display font-semibold text-sm sm:text-base shadow-lg shadow-emerald-950/30 transition-all cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>ดาวน์โหลดบทเรียน (.html)</span>
+          </button>
+          <span class="text-xs text-indigo-200/80 text-center lg:text-right">
+            บันทึกเก็บไว้ทบทวนแบบออฟไลน์ได้ทันที
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 2. จุดประสงค์การเรียนรู้ (Learning Objectives)                         -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="objectives-heading" class="rounded-3xl bg-white p-6 sm:p-8 shadow-sm border border-slate-200/80">
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-xs font-display font-semibold uppercase tracking-wider text-indigo-600">เป้าหมายการเรียนรู้</span>
+          <h2 id="objectives-heading" class="text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/70">
+          <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-display font-bold flex items-center justify-center shrink-0 text-sm">
+            1
+          </span>
+          <p class="text-slate-700 text-base sm:text-lg leading-relaxed">
+            นักเรียนสามารถค้นพบและอธิบายสมบัติการคูณเลขยกกำลังที่มีฐานเดียวกันได้
+          </p>
+        </div>
+
+        <div class="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/70">
+          <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-display font-bold flex items-center justify-center shrink-0 text-sm">
+            2
+          </span>
+          <p class="text-slate-700 text-base sm:text-lg leading-relaxed">
+            นักเรียนสามารถหาผลคูณของเลขยกกำลังเมื่อฐานเป็นจำนวนเดียวกันได้
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. สรุปเนื้อหา (Core Content)                                          -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="content-heading" class="rounded-3xl bg-white p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-xs font-display font-semibold uppercase tracking-wider text-amber-600">หลักการสำคัญ</span>
+          <h2 id="content-heading" class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหา: สมบัติการคูณเลขยกกำลัง</h2>
+        </div>
+      </div>
+
+      <!-- กล่องสูตรหลัก -->
+      <div class="rounded-2xl bg-gradient-to-r from-indigo-50 via-blue-50 to-indigo-50 border-2 border-indigo-200 p-6 sm:p-7">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-3">
+            <span class="inline-block px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-display font-semibold">
+              บทนิยามและสมบัติ
+            </span>
+            <p class="text-slate-800 text-base sm:text-lg leading-relaxed">
+              เมื่อ $a$ เป็นจำนวนใดๆ และ $m, n$ เป็นจำนวนเต็มบวก จะได้ว่า
+            </p>
+            <div class="py-3 px-5 rounded-xl bg-white border border-indigo-200/80 shadow-sm text-center text-xl sm:text-2xl text-indigo-950 font-semibold overflow-x-auto">
+              $$a^m \times a^n = a^{m+n}$$
+            </div>
+            <p class="text-slate-700 text-base leading-relaxed">
+              นั่นคือ <strong>การคูณเลขยกกำลังที่มีฐานเดียวกัน ให้นำฐานคงเดิม แล้วนำเลขชี้กำลังมาบวกกัน</strong>
+            </p>
+          </div>
+
+          <!-- ข้อควรระวัง / เคล็ดลับ -->
+          <div class="lg:col-span-5 rounded-2xl bg-amber-50/90 border border-amber-300/80 p-5 space-y-2.5">
+            <div class="flex items-center gap-2 text-amber-800 font-display font-semibold text-base">
+              <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>ข้อควรจำเมื่อฐานต่างกัน</span>
+            </div>
+            <p class="text-sm sm:text-base text-amber-950 leading-relaxed">
+              หากโจทย์มีฐานต่างกันแต่สามารถแปลงให้เท่ากันได้ <strong>ต้องแปลงฐานให้เท่ากันก่อน</strong> จึงจะนำเลขชี้กำลังมาบวกกันได้
+            </p>
+            <div class="p-3 rounded-xl bg-white/90 border border-amber-200 text-sm text-slate-800">
+              <strong>ตัวอย่าง:</strong> $2^4 \times 8 = 2^4 \times 2^3 = 2^{4+3} = 2^7$
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ตัวอย่างประกอบ 3 รูปแบบ -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+          <span class="text-xs font-display font-semibold text-indigo-600">ตัวอย่างที่ 1 • ฐานเป็นจำนวนเต็มบวก</span>
+          <div class="text-slate-900 text-base sm:text-lg font-medium overflow-x-auto">
+            $$3^2 \times 3^4 = 3^{2+4} = 3^6$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">ฐาน $3$ คงเดิม นำเลขชี้กำลัง $2 + 4 = 6$</p>
+        </div>
+
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+          <span class="text-xs font-display font-semibold text-emerald-600">ตัวอย่างที่ 2 • ฐานเป็นจำนวนเต็มลบ</span>
+          <div class="text-slate-900 text-base sm:text-lg font-medium overflow-x-auto">
+            $$(-2)^3 \times (-2)^5 = (-2)^{3+5} = (-2)^8$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">ฐาน $(-2)$ เหมือนกัน นำ $3 + 5 = 8$</p>
+        </div>
+
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+          <span class="text-xs font-display font-semibold text-amber-600">ตัวอย่างที่ 3 • ตัวแปรไม่ระบุเลขชี้กำลัง</span>
+          <div class="text-slate-900 text-base sm:text-lg font-medium overflow-x-auto">
+            $$x^4 \times x = x^4 \times x^1 = x^{4+1} = x^5$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">ตัวแปรหรือจำนวนที่ไม่มีเลขชี้กำลัง มีเลขชี้กำลังเป็น $1$</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. โมเดลอินเทอร์แรกทีฟ: รถไฟขบวนเลขยกกำลัง (Exponent Train Builder)   -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="model-heading" class="rounded-3xl bg-white p-6 sm:p-8 shadow-md border-2 border-indigo-200/80 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-100 pb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-200">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div>
+            <span class="text-xs font-display font-semibold uppercase tracking-wider text-indigo-600">โมเดลอินเทอร์แรกทีฟ (Interactive Model)</span>
+            <h2 id="model-heading" class="text-xl sm:text-2xl font-bold text-slate-900">รถไฟขบวนเลขยกกำลัง (Exponent Train Builder)</h2>
+          </div>
+        </div>
+
+        <!-- ปุ่มโจทย์ลัด (Presets) ตามคำถามหลังการทดลอง -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-display font-semibold text-slate-500 mr-1">โจทย์ทดลองลัด:</span>
+          <button type="button" onclick="applyPreset(3, 2, 3, 4, false)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 text-xs sm:text-sm font-medium transition cursor-pointer">
+            $3^2 \times 3^4$
+          </button>
+          <button type="button" onclick="applyPreset(2, 3, 2, 4, false)" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+            ข้อ 1: $2^3 \times 2^4$
+          </button>
+          <button type="button" onclick="applyPreset(5, 1, 5, 6, false)" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+            ข้อ 3: $5^1 \times 5^6$
+          </button>
+          <button type="button" onclick="applyPreset(2, 3, 3, 2, false)" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+            ข้อ 4: $2^3 \times 3^2$
+          </button>
+          <button type="button" onclick="applyPreset(4, 2, 4, 3, true, 4, 4)" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+            ข้อ 5: $4^2 \times 4^3 \times 4^4$
+          </button>
+        </div>
+      </div>
+
+      <!-- แผงควบคุมการตั้งค่าตู้รถไฟ -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200/80">
+        <!-- ตั้งค่าตู้ที่ 1 -->
+        <div id="ctrl-car-1" class="md:col-span-4 bg-white p-4 rounded-2xl border border-indigo-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-display font-bold text-indigo-700 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              ขบวนตู้ที่ 1
+            </span>
+            <span id="badge-car-1" class="px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-800 font-semibold text-sm">$3^2$</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="base1" class="block text-xs font-medium text-slate-600 mb-1">ป้ายฐาน ($a$)</label>
+              <select id="base1" onchange="onTrainConfigChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none">
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="-3">-3</option>
+              </select>
+            </div>
+            <div>
+              <label for="exp1" class="block text-xs font-medium text-slate-600 mb-1">เลขชี้กำลัง ($m$)</label>
+              <select id="exp1" onchange="onTrainConfigChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none">
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- ตั้งค่าตู้ที่ 2 -->
+        <div id="ctrl-car-2" class="md:col-span-4 bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-display font-bold text-emerald-700 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              ขบวนตู้ที่ 2
+            </span>
+            <span id="badge-car-2" class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 font-semibold text-sm">$3^4$</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="base2" class="block text-xs font-medium text-slate-600 mb-1">ป้ายฐาน ($a$)</label>
+              <select id="base2" onchange="onTrainConfigChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none">
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="-3">-3</option>
+              </select>
+            </div>
+            <div>
+              <label for="exp2" class="block text-xs font-medium text-slate-600 mb-1">เลขชี้กำลัง ($n$)</label>
+              <select id="exp2" onchange="onTrainConfigChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4" selected>4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- ตั้งค่าตู้ที่ 3 (เปิด-ปิดได้) -->
+        <div id="ctrl-car-3" class="md:col-span-4 bg-white p-4 rounded-2xl border border-amber-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="toggle-car-3" type="checkbox" onchange="onTrainConfigChange()" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500" />
+              <span class="text-sm font-display font-bold text-amber-800">เพิ่มขบวนตู้ที่ 3</span>
+            </label>
+            <span id="badge-car-3" class="px-2.5 py-0.5 rounded-lg bg-amber-50 text-amber-800 font-semibold text-sm hidden">$4^4$</span>
+          </div>
+          <div id="car-3-inputs" class="grid grid-cols-2 gap-3 opacity-45 pointer-events-none transition-opacity">
+            <div>
+              <label for="base3" class="block text-xs font-medium text-slate-600 mb-1">ป้ายฐาน ($a$)</label>
+              <select id="base3" onchange="onTrainConfigChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:border-amber-500 focus:outline-none">
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4" selected>4</option>
+                <option value="5">5</option>
+                <option value="-3">-3</option>
+              </select>
+            </div>
+            <div>
+              <label for="exp3" class="block text-xs font-medium text-slate-600 mb-1">เลขชี้กำลัง ($k$)</label>
+              <select id="exp3" onchange="onTrainConfigChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:border-amber-500 focus:outline-none">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4" selected>4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- พื้นที่จำลองรางรถไฟ (SVG Train Stage) -->
+      <div id="train-stage-wrapper" class="relative rounded-3xl bg-gradient-to-b from-sky-100 via-sky-50 to-emerald-50 border-2 border-slate-200 overflow-hidden p-4 sm:p-6">
+        <!-- ก้อนเมฆและภูมิทัศน์ SVG ตกแต่ง -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 shadow-xs">
+            <span>สถานะสถานี:</span>
+            <span id="station-status-text" class="font-display font-semibold text-indigo-700">พร้อมเชื่อมขบวนรถไฟ</span>
+          </div>
+          <div id="current-expression-pill" class="px-4 py-1.5 rounded-full bg-slate-900 text-white text-sm sm:text-base font-semibold shadow-sm">
+            โจทย์ปัจจุบัน: $3^2 \times 3^4$
+          </div>
+        </div>
+
+        <!-- พื้นที่แสดงตู้รถไฟแต่ละขบวน -->
+        <div id="trains-visual-area" class="min-h-[210px] flex flex-col justify-end py-3">
+          <!-- Render ด้วย JavaScript -->
+        </div>
+
+        <!-- รางรถไฟ -->
+        <div class="mt-1">
+          <div class="h-1.5 w-full bg-slate-700 rounded-full"></div>
+          <div class="h-2.5 w-full railway-track"></div>
+        </div>
+      </div>
+
+      <!-- ปุ่มปฏิบัติการ เชื่อมขบวน / รีเซ็ต -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+        <button
+          id="btn-couple"
+          type="button"
+          onclick="coupleTrains()"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-display font-bold text-base sm:text-lg shadow-lg shadow-indigo-200 transition-all cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+          </svg>
+          <span>เชื่อมขบวน (Couple Trains)</span>
+        </button>
+
+        <button
+          id="btn-reset"
+          type="button"
+          onclick="resetTrainStage()"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-semibold text-sm sm:text-base transition-all cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>แยกขบวน / เริ่มใหม่</span>
+        </button>
+      </div>
+
+      <!-- กล่องแสดงผลการเชื่อมขบวน / การนับตัวเลขฐาน / การแจ้งเตือน -->
+      <div id="coupling-feedback-box" class="hidden rounded-2xl p-5 sm:p-6 border-2 transition-all">
+        <!-- แสดงเนื้อหาแบบไดนามิก -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. คำถามหลังการทดลอง 5 ข้อ (เน้นสังเกตจากการเล่นโมเดล)                  -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="observation-heading" class="rounded-3xl bg-white p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+          </div>
+          <div>
+            <span class="text-xs font-display font-semibold uppercase tracking-wider text-emerald-600">ชวนคิดจากการทดลอง</span>
+            <h2 id="observation-heading" class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง 5 ข้อ (เน้นสังเกตจากการเล่นโมเดล)</h2>
+          </div>
+        </div>
+        <span class="text-xs sm:text-sm text-slate-500">เลือกคำตอบเพื่อตรวจสอบทันที หรือเปิดดูคำอธิบาย</span>
+      </div>
+
+      <div id="observation-questions-list" class="space-y-4">
+        <!-- Render 5 ข้อจาก JavaScript -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 6. คำถามสรุป 5 ข้อ (วัดความเข้าใจรวบยอด)                              -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="quiz-heading" class="rounded-3xl bg-white p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+          </div>
+          <div>
+            <span class="text-xs font-display font-semibold uppercase tracking-wider text-indigo-600">แบบทดสอบวัดความเข้าใจ</span>
+            <h2 id="quiz-heading" class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุป 5 ข้อ (วัดความเข้าใจรวบยอด)</h2>
+          </div>
+        </div>
+
+        <!-- ป้ายคะแนนรวม -->
+        <div class="flex items-center gap-3 bg-slate-900 text-white px-4 py-2.5 rounded-2xl self-start sm:self-auto">
+          <span class="text-xs sm:text-sm text-slate-300 font-display">คะแนนของคุณ:</span>
+          <span id="quiz-score-display" class="text-lg sm:text-xl font-display font-bold text-amber-400">0 / 5</span>
+        </div>
+      </div>
+
+      <div id="summary-quiz-list" class="space-y-6">
+        <!-- Render 5 ข้อจาก JavaScript -->
+      </div>
+
+      <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100">
+        <p class="text-sm text-slate-600">
+          ทำครบทั้ง 5 ข้อแล้วสามารถกดปุ่มตรวจคะแนนรวมหรือรีเซ็ตเพื่อฝึกทำใหม่ได้
+        </p>
+        <div class="flex items-center gap-3 w-full sm:w-auto">
+          <button
+            type="button"
+            onclick="gradeAllSummaryQuiz()"
+            class="flex-1 sm:flex-initial px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-semibold text-sm sm:text-base shadow-md shadow-indigo-100 transition cursor-pointer"
+          >
+            สรุปผลคะแนนทั้งหมด
+          </button>
+          <button
+            type="button"
+            onclick="resetSummaryQuiz()"
+            class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-semibold text-sm sm:text-base transition cursor-pointer"
+          >
+            ล้างคำตอบ
+          </button>
+        </div>
+      </div>
+
+      <!-- กล่องสรุปคะแนนรวม -->
+      <div id="quiz-summary-banner" class="hidden rounded-2xl p-5 bg-gradient-to-r from-indigo-600 to-emerald-600 text-white shadow-lg">
+        <!-- Render สรุปผล -->
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs sm:text-sm text-slate-500 pb-4">
+      สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • แผนที่ 3: การคูณเลขยกกำลังเมื่อฐานเป็นจำนวนเดียวกัน
+    </footer>
+  </div>
+
+  <!-- กล่องแจ้งเตือนแบบ Toast แทน alert() -->
+  <div id="toast-notification" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-slate-900 text-white px-5 py-3.5 shadow-2xl border border-slate-700 text-sm font-medium">
+  </div>
+
+  <script>
+    // =========================================================================
+    // ฟังก์ชันช่วยแสดงผล MathJax 3 ให้เรนเดอร์สูตรใหม่ทุกครั้งที่มีการอัปเดต DOM
+    // =========================================================================
+    function typesetMath(elements) {
+      if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        window.MathJax.typesetPromise(elements || undefined).catch(function (err) {
+          console.warn('MathJax typeset warning:', err);
+        });
+      }
+    }
+
+    // ฟังก์ชันจัดรูปแบบฐาน (หากเป็นจำนวนลบให้ใส่วงเล็บ เช่น (-3)^2)
+    function formatBaseTex(baseStr) {
+      const num = Number(baseStr);
+      return num < 0 ? `(${baseStr})` : `${baseStr}`;
+    }
+
+    function formatPowerTex(baseStr, expNum) {
+      return `${formatBaseTex(baseStr)}^{${expNum}}`;
+    }
+
+    // แสดงข้อความแจ้งเตือนมุมขวาล่างแทน alert()
+    function showToast(message) {
+      const toast = document.getElementById('toast-notification');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    // =========================================================================
+    // ส่วนที่ 4: ระบบโมเดลอินเทอร์แรกทีฟ "รถไฟขบวนเลขยกกำลัง"
+    // =========================================================================
+    let isCoupled = false;
+    let countingInterval = null;
+
+    function getTrainState() {
+      const base1 = document.getElementById('base1').value;
+      const exp1 = parseInt(document.getElementById('exp1').value, 10);
+      const base2 = document.getElementById('base2').value;
+      const exp2 = parseInt(document.getElementById('exp2').value, 10);
+      const hasCar3 = document.getElementById('toggle-car-3').checked;
+      const base3 = document.getElementById('base3').value;
+      const exp3 = parseInt(document.getElementById('exp3').value, 10);
+
+      const cars = [
+        { id: 1, base: base1, exp: exp1, color: 'indigo' },
+        { id: 2, base: base2, exp: exp2, color: 'emerald' },
+      ];
+      if (hasCar3) {
+        cars.push({ id: 3, base: base3, exp: exp3, color: 'amber' });
+      }
+      return cars;
+    }
+
+    function onTrainConfigChange() {
+      clearInterval(countingInterval);
+      isCoupled = false;
+
+      const hasCar3 = document.getElementById('toggle-car-3').checked;
+      const car3Inputs = document.getElementById('car-3-inputs');
+      const badge3 = document.getElementById('badge-car-3');
+
+      if (hasCar3) {
+        car3Inputs.classList.remove('opacity-45', 'pointer-events-none');
+        badge3.classList.remove('hidden');
+      } else {
+        car3Inputs.classList.add('opacity-45', 'pointer-events-none');
+        badge3.classList.add('hidden');
+      }
+
+      const cars = getTrainState();
+
+      // อัปเดตป้ายเลขยกกำลังบนการ์ดควบคุม
+      document.getElementById('badge-car-1').innerHTML = `$${formatPowerTex(cars[0].base, cars[0].exp)}$`;
+      document.getElementById('badge-car-2').innerHTML = `$${formatPowerTex(cars[1].base, cars[1].exp)}$`;
+      if (hasCar3) {
+        document.getElementById('badge-car-3').innerHTML = `$${formatPowerTex(cars[2].base, cars[2].exp)}$`;
+      }
+
+      const exprStr = cars.map((c) => formatPowerTex(c.base, c.exp)).join(' \\times ');
+      document.getElementById('current-expression-pill').innerHTML = `โจทย์ปัจจุบัน: $${exprStr}$`;
+      document.getElementById('station-status-text').textContent = 'พร้อมเชื่อมขบวนรถไฟ';
+      document.getElementById('station-status-text').className = 'font-display font-semibold text-indigo-700';
+
+      const feedbackBox = document.getElementById('coupling-feedback-box');
+      feedbackBox.classList.add('hidden');
+
+      renderSeparatedTrains(cars);
+      typesetMath([
+        document.getElementById('badge-car-1'),
+        document.getElementById('badge-car-2'),
+        document.getElementById('badge-car-3'),
+        document.getElementById('current-expression-pill'),
+        document.getElementById('trains-visual-area'),
+      ]);
+    }
+
+    function applyPreset(b1, e1, b2, e2, enableCar3 = false, b3 = 4, e3 = 4) {
+      document.getElementById('base1').value = String(b1);
+      document.getElementById('exp1').value = String(e1);
+      document.getElementById('base2').value = String(b2);
+      document.getElementById('exp2').value = String(e2);
+      document.getElementById('toggle-car-3').checked = Boolean(enableCar3);
+      document.getElementById('base3').value = String(b3);
+      document.getElementById('exp3').value = String(e3);
+
+      onTrainConfigChange();
+      // เลื่อนหน้าจอมาที่โมเดลอย่างนุ่มนวล
+      document.getElementById('model-heading').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // สร้าง SVG หัวรถจักร
+    function buildLocomotiveSVG(baseLabel) {
+      return `
+        <div class="flex flex-col items-center shrink-0 select-none">
+          <svg width="118" height="108" viewBox="0 0 118 108" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-md">
+            <!-- ควันรถไฟ -->
+            <circle cx="30" cy="18" r="6" fill="#CBD5E1" class="smoke-1"/>
+            <circle cx="24" cy="14" r="8" fill="#E2E8F0" class="smoke-2"/>
+            <circle cx="18" cy="10" r="5" fill="#94A3B8" class="smoke-3"/>
+            <!-- ปล่องไฟ -->
+            <path d="M24 38L20 22H38L34 38H24Z" fill="#334155"/>
+            <rect x="18" y="19" width="22" height="5" rx="2.5" fill="#F59E0B"/>
+            <!-- ตัวถังหน้า -->
+            <rect x="14" y="38" width="54" height="44" rx="8" fill="#1E293B"/>
+            <rect x="14" y="54" width="54" height="7" fill="#F59E0B"/>
+            <!-- ห้องคนขับ -->
+            <rect x="62" y="22" width="44" height="60" rx="8" fill="#312E81"/>
+            <rect x="58" y="18" width="52" height="7" rx="3.5" fill="#F59E0B"/>
+            <!-- หน้าต่างห้องคนขับ -->
+            <rect x="70" y="30" width="28" height="20" rx="4" fill="#BAE6FD" stroke="#E0F2FE" stroke-width="2"/>
+            <!-- ป้ายฐานบนหัวรถจักร -->
+            <rect x="20" y="64" width="42" height="14" rx="4" fill="#FEF3C7"/>
+            <text x="41" y="74" text-anchor="middle" fill="#92400E" font-size="10" font-weight="bold" font-family="Prompt, sans-serif">ฐาน ${baseLabel}</text>
+            <!-- กันชนหน้า -->
+            <path d="M14 70L4 82H14V70Z" fill="#EF4444"/>
+            <!-- ล้อรถไฟ -->
+            <circle cx="30" cy="88" r="11" fill="#0F172A" stroke="#94A3B8" stroke-width="3"/>
+            <circle cx="30" cy="88" r="4" fill="#F59E0B"/>
+            <circle cx="58" cy="88" r="11" fill="#0F172A" stroke="#94A3B8" stroke-width="3"/>
+            <circle cx="58" cy="88" r="4" fill="#F59E0B"/>
+            <circle cx="88" cy="88" r="13" fill="#0F172A" stroke="#94A3B8" stroke-width="3.5"/>
+            <circle cx="88" cy="88" r="5" fill="#F59E0B"/>
+            <!-- ข้อต่อด้านขวา -->
+            <rect x="106" y="72" width="12" height="6" rx="2" fill="#475569"/>
+          </svg>
+        </div>
+      `;
+    }
+
+    // สร้าง HTML/SVG ตู้รถไฟแต่ละตู้พร้อมแสดงตัวเลขฐานด้านใน
+    function buildTrainCarHTML(car, index) {
+      const colorMap = {
+        indigo: {
+          border: 'border-indigo-500',
+          headerBg: 'bg-indigo-600',
+          bodyBg: 'bg-indigo-50/95',
+          tokenBg: 'bg-indigo-600 text-white border-indigo-700',
+          wheelFill: '#4338CA',
+        },
+        emerald: {
+          border: 'border-emerald-500',
+          headerBg: 'bg-emerald-600',
+          bodyBg: 'bg-emerald-50/95',
+          tokenBg: 'bg-emerald-600 text-white border-emerald-700',
+          wheelFill: '#047857',
+        },
+        amber: {
+          border: 'border-amber-500',
+          headerBg: 'bg-amber-500',
+          bodyBg: 'bg-amber-50/95',
+          tokenBg: 'bg-amber-500 text-slate-950 border-amber-600',
+          wheelFill: '#B45309',
+        },
+      };
+
+      const style = colorMap[car.color] || colorMap.indigo;
+      const baseDisplay = formatBaseTex(car.base);
+      const tokens = [];
+      for (let i = 0; i < car.exp; i++) {
+        tokens.push(`
+          <span class="inline-flex items-center justify-center min-w-[34px] h-9 px-2 rounded-xl ${style.tokenBg} border font-display font-bold text-sm sm:text-base shadow-xs">
+            ${baseDisplay}
+          </span>
+        `);
+        if (i < car.exp - 1) {
+          tokens.push(`<span class="text-slate-500 font-bold text-sm">×</span>`);
+        }
+      }
+
+      return `
+        <div class="flex items-center">
+          ${index > 0 ? `
+            <!-- เครื่องหมายคูณและข้อต่อระหว่างขบวน -->
+            <div class="flex flex-col items-center justify-center px-2 sm:px-3">
+              <span class="w-8 h-8 rounded-full bg-white border-2 border-slate-300 text-slate-700 font-display font-bold flex items-center justify-center shadow-xs text-base">×</span>
+              <span class="text-[10px] text-slate-500 font-medium mt-1">ยังไม่เชื่อม</span>
+            </div>
+          ` : ''}
+
+          <div class="flex flex-col items-center">
+            <!-- ตัวตู้โดยสาร -->
+            <div class="rounded-2xl border-2 ${style.border} ${style.bodyBg} shadow-md overflow-hidden min-w-[148px] sm:min-w-[175px]">
+              <!-- หลังคา / ป้ายแสดงเลขยกกำลัง -->
+              <div class="${style.headerBg} text-white px-3.5 py-1.5 flex items-center justify-between gap-2">
+                <span class="text-xs font-display font-medium opacity-90">ตู้ที่ ${car.id} • ฐาน ${car.base}</span>
+                <span class="px-2 py-0.5 rounded-md bg-white/20 text-xs sm:text-sm font-bold">
+                  $${formatPowerTex(car.base, car.exp)}$
+                </span>
+              </div>
+              <!-- หน้าต่างตู้แสดงตัวเลขฐานที่คูณกันด้านใน -->
+              <div class="p-3 sm:p-3.5">
+                <div class="rounded-xl bg-white/90 border border-slate-200/90 p-2.5 flex flex-wrap items-center justify-center gap-1.5 min-h-[58px]">
+                  ${tokens.join('')}
+                </div>
+                <div class="mt-1.5 text-center text-[11px] text-slate-600 font-medium">
+                  มีเลข ${baseDisplay} คูณกัน <strong>${car.exp}</strong> ตัว
+                </div>
+              </div>
+            </div>
+
+            <!-- ล้อตู้รถไฟ SVG -->
+            <svg width="130" height="24" viewBox="0 0 130 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="-mt-1">
+              <rect x="10" y="0" width="110" height="5" rx="2" fill="#334155"/>
+              <circle cx="32" cy="12" r="10" fill="#0F172A" stroke="#94A3B8" stroke-width="2.5"/>
+              <circle cx="32" cy="12" r="3.5" fill="${style.wheelFill}"/>
+              <circle cx="98" cy="12" r="10" fill="#0F172A" stroke="#94A3B8" stroke-width="2.5"/>
+              <circle cx="98" cy="12" r="3.5" fill="${style.wheelFill}"/>
+            </svg>
+          </div>
+        </div>
+      `;
+    }
+
+    // แสดงผลขบวนรถไฟตอนยังไม่เชื่อมขบวน
+    function renderSeparatedTrains(cars) {
+      const stage = document.getElementById('trains-visual-area');
+      const allSameBase = cars.every((c) => c.base === cars[0].base);
+      const locoLabel = allSameBase ? cars[0].base : '?';
+
+      stage.innerHTML = `
+        <div class="flex flex-wrap lg:flex-nowrap items-end justify-center gap-y-4 gap-x-1 overflow-x-auto pb-1">
+          ${buildLocomotiveSVG(locoLabel)}
+          ${cars.map((car, idx) => buildTrainCarHTML(car, idx)).join('')}
+        </div>
+      `;
+    }
+
+    // กดปุ่ม "เชื่อมขบวน"
+    function coupleTrains() {
+      clearInterval(countingInterval);
+      const cars = getTrainState();
+      const stageWrapper = document.getElementById('train-stage-wrapper');
+      const feedbackBox = document.getElementById('coupling-feedback-box');
+      const statusText = document.getElementById('station-status-text');
+
+      // ตรวจสอบว่าฐานทุกขบวนเหมือนกันหรือไม่
+      const firstBase = cars[0].base;
+      const isSameBase = cars.every((c) => c.base === firstBase);
+
+      if (!isSameBase) {
+        // กรณีฐานไม่เท่ากัน -> แสดงแอนิเมชันสั่นและแจ้งเตือนอย่างชัดเจน
+        stageWrapper.classList.remove('animate-shake');
+        void stageWrapper.offsetWidth; // trigger reflow
+        stageWrapper.classList.add('animate-shake');
+
+        statusText.textContent = 'เกิดข้อผิดพลาด: ฐานไม่เท่ากัน!';
+        statusText.className = 'font-display font-bold text-rose-600';
+
+        const distinctBases = [...new Set(cars.map((c) => formatBaseTex(c.base)))];
+        const baseComparison = distinctBases.join(' \\neq ');
+
+        feedbackBox.className = 'rounded-2xl p-5 sm:p-6 border-2 border-rose-300 bg-rose-50 text-rose-950 space-y-2.5';
+        feedbackBox.classList.remove('hidden');
+        feedbackBox.innerHTML = `
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="font-display font-bold text-base sm:text-lg text-rose-800">
+                ไม่สามารถเชื่อมขบวนได้! เนื่องจากฐานไม่เท่ากัน ($${baseComparison}$)
+              </h3>
+              <p class="text-sm sm:text-base text-rose-900 leading-relaxed">
+                ตามสมบัติการคูณเลขยกกำลัง ต้องมี <strong>ฐานเหมือนกัน</strong> จึงจะสามารถรวมขบวนและนำเลขชี้กำลังมาบวกกันได้ กรุณาปรับป้ายฐานของทุกขบวนให้เป็นตัวเลขเดียวกันแล้วลองกด <strong>“เชื่อมขบวน”</strong> อีกครั้ง
+              </p>
+            </div>
+          </div>
+        `;
+        typesetMath([feedbackBox]);
+        return;
+      }
+
+      // กรณีฐานเหมือนกัน -> รวมร่างตู้รถไฟเป็นขบวนเดียวกันและนับจำนวนตัวเลขฐานทีละตัว
+      isCoupled = true;
+      statusText.textContent = 'เชื่อมขบวนสำเร็จ! กำลังนับจำนวนตัวเลขฐาน...';
+      statusText.className = 'font-display font-bold text-emerald-700';
+
+      const totalExp = cars.reduce((sum, c) => sum + c.exp, 0);
+      const baseDisplay = formatBaseTex(firstBase);
+      const expSumText = cars.map((c) => c.exp).join(' + ');
+      const originalExpr = cars.map((c) => formatPowerTex(c.base, c.exp)).join(' \\times ');
+
+      // สร้างรายการตัวเลขทั้งหมดจากทุกตู้รวมกัน
+      const allTokens = [];
+      cars.forEach((car) => {
+        for (let i = 0; i < car.exp; i++) {
+          allTokens.push({ base: baseDisplay, color: car.color });
+        }
+      });
+
+      const stage = document.getElementById('trains-visual-area');
+      stage.innerHTML = `
+        <div class="flex flex-col lg:flex-row items-center lg:items-end justify-center gap-3">
+          ${buildLocomotiveSVG(firstBase)}
+
+          <!-- ข้อต่อเชื่อมสำเร็จ -->
+          <div class="hidden lg:flex flex-col items-center pb-5">
+            <div class="w-8 h-3 bg-emerald-600 rounded-full"></div>
+          </div>
+
+          <!-- ตู้โดยสารรวมร่างขนาดใหญ่ -->
+          <div class="flex flex-col items-center w-full max-w-3xl">
+            <div class="w-full rounded-2xl border-2 border-emerald-600 bg-white shadow-xl overflow-hidden">
+              <div class="bg-gradient-to-r from-indigo-700 via-emerald-700 to-emerald-600 text-white px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md bg-white/20 text-xs font-display font-bold">ขบวนรวมร่างสำเร็จ</span>
+                  <span class="text-xs sm:text-sm">ป้ายฐานคงเดิม: <strong>${firstBase}</strong></span>
+                </div>
+                <div class="text-sm sm:text-base font-display font-bold bg-amber-400 text-slate-950 px-3 py-0.5 rounded-lg">
+                  นับได้: <span id="live-token-counter">0</span> / ${totalExp} ตัว
+                </div>
+              </div>
+
+              <div class="p-4 bg-emerald-50/40">
+                <div id="merged-tokens-container" class="flex flex-wrap items-center justify-center gap-1.5 min-h-[64px]">
+                  <!-- ตัวเลขฐานจะปรากฏทีละตัวพร้อมแอนิเมชัน -->
+                </div>
+              </div>
+            </div>
+
+            <!-- ชุดล้อใต้ตู้รวมร่าง -->
+            <svg width="260" height="24" viewBox="0 0 260 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="-mt-1 max-w-full">
+              <rect x="10" y="0" width="240" height="5" rx="2" fill="#334155"/>
+              <circle cx="40" cy="12" r="10" fill="#0F172A" stroke="#94A3B8" stroke-width="2.5"/>
+              <circle cx="40" cy="12" r="3.5" fill="#10B981"/>
+              <circle cx="95" cy="12" r="10" fill="#0F172A" stroke="#94A3B8" stroke-width="2.5"/>
+              <circle cx="95" cy="12" r="3.5" fill="#10B981"/>
+              <circle cx="165" cy="12" r="10" fill="#0F172A" stroke="#94A3B8" stroke-width="2.5"/>
+              <circle cx="165" cy="12" r="3.5" fill="#10B981"/>
+              <circle cx="220" cy="12" r="10" fill="#0F172A" stroke="#94A3B8" stroke-width="2.5"/>
+              <circle cx="220" cy="12" r="3.5" fill="#10B981"/>
+            </svg>
+          </div>
+        </div>
+      `;
+
+      // แอนิเมชันนับจำนวนตัวเลขฐานทีละตัว
+      const container = document.getElementById('merged-tokens-container');
+      const counterEl = document.getElementById('live-token-counter');
+      let currentIndex = 0;
+
+      const badgeColors = {
+        indigo: 'bg-indigo-600 text-white border-indigo-700',
+        emerald: 'bg-emerald-600 text-white border-emerald-700',
+        amber: 'bg-amber-500 text-slate-950 border-amber-600',
+      };
+
+      function addNextToken() {
+        if (currentIndex >= allTokens.length) {
+          clearInterval(countingInterval);
+          statusText.textContent = `เชื่อมขบวนและนับครบ ${totalExp} ตัวเรียบร้อย!`;
+
+          // แสดงกล่องสรุปผลลัพธ์ทางคณิตศาสตร์
+          feedbackBox.className = 'rounded-2xl p-5 sm:p-6 border-2 border-emerald-300 bg-emerald-50/90 text-slate-900 space-y-3';
+          feedbackBox.classList.remove('hidden');
+          feedbackBox.innerHTML = `
+            <div class="flex items-center gap-2.5 text-emerald-800 font-display font-bold text-base sm:text-lg">
+              <svg class="w-6 h-6 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>สรุปผลการเชื่อมขบวนเลขยกกำลัง</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm sm:text-base">
+              <div class="p-3.5 rounded-xl bg-white border border-emerald-200">
+                <span class="text-xs text-slate-500 block">1. ป้ายฐานของขบวน</span>
+                <strong class="text-indigo-700 text-base sm:text-lg">ฐาน $${baseDisplay}$ คงเดิม (ไม่เปลี่ยนแปลง)</strong>
+              </div>
+              <div class="p-3.5 rounded-xl bg-white border border-emerald-200">
+                <span class="text-xs text-slate-500 block">2. นับจำนวนตัวเลขฐานทั้งหมด</span>
+                <strong class="text-emerald-700 text-base sm:text-lg">$${expSumText} = ${totalExp}$ ตัว</strong>
+              </div>
+              <div class="p-3.5 rounded-xl bg-indigo-900 text-white">
+                <span class="text-xs text-indigo-200 block">3. เขียนในรูปเลขยกกำลังใหม่</span>
+                <div class="text-lg sm:text-xl font-bold text-amber-300 mt-0.5">
+                  $${originalExpr} = ${formatPowerTex(firstBase, totalExp)}$
+                </div>
+              </div>
+            </div>
+          `;
+          typesetMath([feedbackBox]);
+          return;
+        }
+
+        const item = allTokens[currentIndex];
+        if (currentIndex > 0) {
+          const mult = document.createElement('span');
+          mult.className = 'text-slate-400 font-bold text-sm';
+          mult.textContent = '×';
+          container.appendChild(mult);
+        }
+
+        const tokenWrap = document.createElement('div');
+        tokenWrap.className = 'relative inline-flex flex-col items-center token-pop';
+        tokenWrap.innerHTML = `
+          <span class="inline-flex items-center justify-center min-w-[36px] h-9 px-2 rounded-xl ${badgeColors[item.color]} border font-display font-bold text-sm sm:text-base shadow-xs">
+            ${item.base}
+          </span>
+          <span class="text-[10px] font-display font-bold text-slate-500 mt-0.5">#${currentIndex + 1}</span>
+        `;
+        container.appendChild(tokenWrap);
+
+        currentIndex++;
+        counterEl.textContent = String(currentIndex);
+      }
+
+      // เริ่มนับตัวแรกทันที และนับตัวถัดไปทุกๆ 180 มิลลิวินาที
+      addNextToken();
+      countingInterval = setInterval(addNextToken, 180);
+    }
+
+    function resetTrainStage() {
+      onTrainConfigChange();
+      showToast('แยกขบวนรถไฟเรียบร้อยแล้ว');
+    }
+
+    // =========================================================================
+    // ส่วนที่ 5: คำถามหลังการทดลอง 5 ข้อ (เน้นสังเกตจากการเล่นโมเดล)
+    // =========================================================================
+    const observationQuestions = [
+      {
+        id: 'obs-1',
+        question: 'เมื่อเชื่อมขบวน $2^3$ เข้ากับ $2^4$ นับจำนวนเลข $2$ ในขบวนรวมได้ทั้งหมดกี่ตัว?',
+        presetLabel: 'ทดลองกดเชื่อม $2^3 \\times 2^4$',
+        presetFn: 'applyPreset(2, 3, 2, 4, false)',
+        options: ['3 ตัว', '4 ตัว', '7 ตัว', '12 ตัว'],
+        correctIndex: 2,
+        explanation: 'ขบวน $2^3$ มีเลข $2$ คูณกัน $3$ ตัว และขบวน $2^4$ มีเลข $2$ คูณกัน $4$ ตัว เมื่อเชื่อมขบวนเข้าด้วยกันจะนับเลข $2$ ได้ทั้งหมด $3 + 4 = 7$ ตัว ซึ่งเขียนในรูปเลขยกกำลังได้เป็น $2^7$',
+      },
+      {
+        id: 'obs-2',
+        question: 'ตัวเลขบนป้าย “ฐาน” ของขบวนรถไฟมีการเปลี่ยนแปลงหรือไม่หลังเชื่อมขบวน?',
+        presetLabel: null,
+        presetFn: null,
+        options: [
+          'เปลี่ยนแปลง โดยนำฐานมาคูณกัน',
+          'เปลี่ยนแปลง โดยนำฐานมาบวกกัน',
+          'ไม่เปลี่ยนแปลง ป้ายฐานยังคงเป็นจำนวนเดิม',
+          'เปลี่ยนแปลงตามจำนวนตู้รถไฟ',
+        ],
+        correctIndex: 2,
+        explanation: '<strong>ไม่เปลี่ยนแปลง</strong> ป้ายฐานของขบวนรถไฟยังคงเป็นจำนวนเดิม ($a$) สิ่งที่เพิ่มขึ้นคือจำนวนตัวเลขฐานที่นำมาคูณกัน (หรือเลขชี้กำลังนั่นเอง)',
+      },
+      {
+        id: 'obs-3',
+        question: 'หากเชื่อมขบวน $5^1$ กับ $5^6$ ผลลัพธ์ที่ได้มีเลขชี้กำลังเป็นเท่าใด?',
+        presetLabel: 'ทดลองกดเชื่อม $5^1 \\times 5^6$',
+        presetFn: 'applyPreset(5, 1, 5, 6, false)',
+        options: ['เลขชี้กำลังเป็น $5$', 'เลขชี้กำลังเป็น $6$', 'เลขชี้กำลังเป็น $7$', 'เลขชี้กำลังเป็น $16$'],
+        correctIndex: 2,
+        explanation: 'เมื่อเชื่อมขบวน $5^1$ (มีเลข $5$ อยู่ $1$ ตัว) กับ $5^6$ (มีเลข $5$ อยู่ $6$ ตัว) จะได้เลข $5$ คูณกันทั้งหมด $1 + 6 = 7$ ตัว ผลลัพธ์คือ $5^7$ ดังนั้นเลขชี้กำลังเป็น $7$',
+      },
+      {
+        id: 'obs-4',
+        question: 'เกิดอะไรขึ้นเมื่อผู้เรียนพยายามเชื่อมขบวน $2^3$ เข้ากับ $3^2$ (ระบบจะแจ้งเตือนว่าอย่างไร)?',
+        presetLabel: 'ทดลองกดเชื่อม $2^3 \\times 3^2$',
+        presetFn: 'applyPreset(2, 3, 3, 2, false)',
+        options: [
+          'เชื่อมได้สำเร็จ และได้ผลลัพธ์เป็น $6^5$',
+          'เชื่อมได้สำเร็จ และได้ผลลัพธ์เป็น $5^5$',
+          'ไม่สามารถเชื่อมขบวนได้ ระบบแจ้งเตือนว่าฐานไม่เท่ากัน ($2 \\neq 3$)',
+          'ระบบเปลี่ยนฐานให้เท่ากันโดยอัตโนมัติ',
+        ],
+        correctIndex: 2,
+        explanation: '<strong>ไม่สามารถเชื่อมขบวนได้!</strong> ระบบจะสั่นเตือนและแจ้งว่า “ไม่สามารถเชื่อมขบวนได้! เนื่องจากฐานไม่เท่ากัน ($2 \\neq 3$) ตามสมบัติการคูณเลขยกกำลัง ต้องมีฐานเหมือนกันจึงจะนำเลขชี้กำลังมาบวกกันได้”',
+      },
+      {
+        id: 'obs-5',
+        question: 'หากมีรถไฟ 3 ขบวนคือ $4^2 \\times 4^3 \\times 4^4$ ผลรวมของเลขชี้กำลังจะเป็นเท่าใด?',
+        presetLabel: 'ทดลองกดเชื่อม 3 ขบวน $4^2 \\times 4^3 \\times 4^4$',
+        presetFn: 'applyPreset(4, 2, 4, 3, true, 4, 4)',
+        options: ['ผลรวมเลขชี้กำลังเป็น $8$', 'ผลรวมเลขชี้กำลังเป็น $9$', 'ผลรวมเลขชี้กำลังเป็น $12$', 'ผลรวมเลขชี้กำลังเป็น $24$'],
+        correctIndex: 1,
+        explanation: 'สมบัติการคูณเลขยกกำลังที่มีฐานเดียวกันสามารถขยายใช้กับการคูณกี่จำนวนก็ได้ โดยนำเลขชี้กำลังทั้งหมดมาบวกกัน: $2 + 3 + 4 = 9$ ดังนั้น $4^2 \\times 4^3 \\times 4^4 = 4^9$',
+      },
+    ];
+
+    function renderObservationQuestions() {
+      const container = document.getElementById('observation-questions-list');
+      container.innerHTML = observationQuestions
+        .map((q, idx) => {
+          return `
+            <div class="rounded-2xl bg-slate-50/90 border border-slate-200/90 p-5 space-y-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                <div class="flex items-start gap-3">
+                  <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-display font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                    ${idx + 1}
+                  </span>
+                  <p class="text-slate-900 font-semibold text-base sm:text-lg leading-relaxed">
+                    ${q.question}
+                  </p>
+                </div>
+                ${
+                  q.presetFn
+                    ? `<button type="button" onclick="${q.presetFn}" class="self-start shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-display font-semibold transition cursor-pointer">
+                        <span>🚂 ${q.presetLabel}</span>
+                      </button>`
+                    : ''
+                }
+              </div>
+
+              <!-- ตัวเลือกให้คลิกตรวจสอบทันที -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-0 sm:pl-10">
+                ${q.options
+                  .map(
+                    (opt, optIdx) => `
+                  <button
+                    type="button"
+                    id="${q.id}-opt-${optIdx}"
+                    onclick="checkObservationOption('${q.id}', ${idx}, ${optIdx})"
+                    class="obs-opt-${q.id} text-left px-4 py-2.5 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-slate-800 text-sm sm:text-base transition flex items-center justify-between gap-2 cursor-pointer"
+                  >
+                    <span>${opt}</span>
+                    <span class="status-icon text-xs font-bold"></span>
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
+
+              <!-- ปุ่มเปิด-ปิดเฉลยละเอียด -->
+              <div class="pl-0 sm:pl-10 flex items-center justify-between">
+                <button
+                  type="button"
+                  onclick="toggleObsExplanation('${q.id}')"
+                  class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-display font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span id="${q.id}-toggle-label">ดูแนวคำตอบและคำอธิบาย</span>
+                </button>
+              </div>
+
+              <div id="${q.id}-exp" class="hidden ml-0 sm:ml-10 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm sm:text-base text-slate-800 leading-relaxed">
+                ${q.explanation}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function checkObservationOption(qId, qIdx, chosenIdx) {
+      const q = observationQuestions[qIdx];
+      const buttons = document.querySelectorAll(`.obs-opt-${qId}`);
+      buttons.forEach((btn, idx) => {
+        btn.classList.remove('bg-emerald-100', 'border-emerald-500', 'text-emerald-950', 'bg-rose-100', 'border-rose-400', 'text-rose-950');
+        btn.querySelector('.status-icon').textContent = '';
+
+        if (idx === chosenIdx) {
+          if (idx === q.correctIndex) {
+            btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-950');
+            btn.querySelector('.status-icon').textContent = '✓ ถูกต้อง';
+          } else {
+            btn.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-950');
+            btn.querySelector('.status-icon').textContent = '✗ ลองสังเกตใหม่';
+          }
+        }
+      });
+
+      // เปิดเฉลยอัตโนมัติเมื่อตอบถูก
+      if (chosenIdx === q.correctIndex) {
+        const expBox = document.getElementById(`${qId}-exp`);
+        expBox.classList.remove('hidden');
+        document.getElementById(`${qId}-toggle-label`).textContent = 'ซ่อนคำอธิบาย';
+      }
+    }
+
+    function toggleObsExplanation(qId) {
+      const expBox = document.getElementById(`${qId}-exp`);
+      const label = document.getElementById(`${qId}-toggle-label`);
+      const isHidden = expBox.classList.contains('hidden');
+      if (isHidden) {
+        expBox.classList.remove('hidden');
+        label.textContent = 'ซ่อนคำอธิบาย';
+      } else {
+        expBox.classList.add('hidden');
+        label.textContent = 'ดูแนวคำตอบและคำอธิบาย';
+      }
+    }
+
+    // =========================================================================
+    // ส่วนที่ 6: คำถามสรุป 5 ข้อ (วัดความเข้าใจรวบยอด)
+    // =========================================================================
+    const summaryQuizQuestions = [
+      {
+        id: 'quiz-1',
+        question: 'จงหาผลลัพธ์ของ $7^4 \\times 7^5$ ในรูปเลขยกกำลัง',
+        choices: [
+          { label: 'ก.', text: '$7^9$' },
+          { label: 'ข.', text: '$7^{20}$' },
+          { label: 'ค.', text: '$49^9$' },
+          { label: 'ง.', text: '$14^9$' },
+        ],
+        correctIndex: 0,
+        solution: `
+          <strong>วิธีทำ:</strong> เนื่องจากเป็นการคูณเลขยกกำลังที่มีฐานเดียวกันคือ $7$ ให้นำฐานคงเดิม แล้วนำเลขชี้กำลังมาบวกกัน<br/>
+          $$7^4 \\times 7^5 = 7^{4+5} = 7^9$$
+          <strong>ตอบ:</strong> ข้อ ก. $7^9$
+        `,
+      },
+      {
+        id: 'quiz-2',
+        question: 'จงหาผลลัพธ์ของ $(-3)^2 \\times (-3)^6 \\times (-3)$ ในรูปเลขยกกำลัง',
+        choices: [
+          { label: 'ก.', text: '$(-3)^8$' },
+          { label: 'ข.', text: '$(-3)^9$' },
+          { label: 'ค.', text: '$(-3)^{12}$' },
+          { label: 'ง.', text: '$3^9$' },
+        ],
+        correctIndex: 1,
+        solution: `
+          <strong>วิธีทำ:</strong> สังเกตว่า $(-3)$ ตัวสุดท้ายมีเลขชี้กำลังเป็น $1$ นั่นคือ $(-3)^1$<br/>
+          $$(-3)^2 \\times (-3)^6 \\times (-3)^1 = (-3)^{2+6+1} = (-3)^9$$
+          <strong>ตอบ:</strong> ข้อ ข. $(-3)^9$
+        `,
+      },
+      {
+        id: 'quiz-3',
+        question: 'จงทำให้อยู่ในรูปอย่างง่าย: $2^4 \\times 8$ <span class="text-sm text-indigo-600 font-normal">(ใบ้: แปลง $8$ ให้เป็นฐาน $2$ ก่อน)</span>',
+        choices: [
+          { label: 'ก.', text: '$2^5$' },
+          { label: 'ข.', text: '$2^7$' },
+          { label: 'ค.', text: '$2^{12}$' },
+          { label: 'ง.', text: '$16^4$' },
+        ],
+        correctIndex: 1,
+        solution: `
+          <strong>วิธีทำ:</strong> แปลง $8$ ให้อยู่ในรูปเลขยกกำลังฐาน $2$ จะได้ $8 = 2 \\times 2 \\times 2 = 2^3$<br/>
+          จากนั้นนำมาคูณกันโดยใช้สมบัติการคูณเลขยกกำลังฐานเดียวกัน:<br/>
+          $$2^4 \\times 8 = 2^4 \\times 2^3 = 2^{4+3} = 2^7$$
+          <strong>ตอบ:</strong> ข้อ ข. $2^7$
+        `,
+      },
+      {
+        id: 'quiz-4',
+        question: 'ถ้า $5^x \\times 5^3 = 5^{10}$ แล้ว $x$ มีค่าเท่าใด?',
+        choices: [
+          { label: 'ก.', text: '$x = 3$' },
+          { label: 'ข.', text: '$x = 7$' },
+          { label: 'ค.', text: '$x = 13$' },
+          { label: 'ง.', text: '$x = 30$' },
+        ],
+        correctIndex: 1,
+        solution: `
+          <strong>วิธีทำ:</strong> จากสมบัติการคูณเลขยกกำลังฐานเดียวกัน จะได้ $5^x \\times 5^3 = 5^{x+3}$<br/>
+          เทียบเลขชี้กำลังทั้งสองข้างของสมการ $5^{x+3} = 5^{10}$:<br/>
+          $$x + 3 = 10 \\implies x = 10 - 3 = 7$$
+          <strong>ตอบ:</strong> ข้อ ข. $x = 7$
+        `,
+      },
+      {
+        id: 'quiz-5',
+        question: 'จงหาค่าของ $a^3 \\times b^2 \\times a^5 \\times b^4$',
+        choices: [
+          { label: 'ก.', text: '$(ab)^{14}$' },
+          { label: 'ข.', text: '$a^{15}b^8$' },
+          { label: 'ค.', text: '$a^8b^6$' },
+          { label: 'ง.', text: '$a^6b^8$' },
+        ],
+        correctIndex: 2,
+        solution: `
+          <strong>วิธีทำ:</strong> จัดกลุ่มคูณเฉพาะเลขยกกำลังที่มี <strong>ฐานเดียวกัน</strong> เข้าด้วยกัน:<br/>
+          $$a^3 \\times b^2 \\times a^5 \\times b^4 = (a^3 \\times a^5) \\times (b^2 \\times b^4) = a^{3+5} \\times b^{2+4} = a^8b^6$$
+          <strong>ตอบ:</strong> ข้อ ค. $a^8b^6$
+        `,
+      },
+    ];
+
+    const userQuizAnswers = {};
+
+    function renderSummaryQuiz() {
+      const container = document.getElementById('summary-quiz-list');
+      container.innerHTML = summaryQuizQuestions
+        .map((q, qIdx) => {
+          return `
+            <div id="${q.id}-card" class="rounded-2xl bg-slate-50/80 border border-slate-200 p-5 sm:p-6 space-y-4">
+              <div class="flex items-start gap-3">
+                <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0">
+                  ${qIdx + 1}
+                </span>
+                <div class="text-slate-900 font-semibold text-base sm:text-lg leading-relaxed">
+                  ${q.question}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pl-0 sm:pl-11">
+                ${q.choices
+                  .map(
+                    (ch, cIdx) => `
+                  <button
+                    type="button"
+                    id="${q.id}-choice-${cIdx}"
+                    onclick="selectQuizChoice(${qIdx}, ${cIdx})"
+                    class="quiz-choice-${q.id} text-left px-4 py-3 rounded-xl bg-white hover:bg-indigo-50 border-2 border-slate-200 text-slate-800 text-base transition flex items-center justify-between gap-2 cursor-pointer"
+                  >
+                    <div class="flex items-center gap-2.5">
+                      <span class="font-display font-bold text-indigo-700">${ch.label}</span>
+                      <span>${ch.text}</span>
+                    </div>
+                    <span class="choice-badge text-xs font-display font-bold"></span>
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
+
+              <div class="pl-0 sm:pl-11 flex items-center justify-between">
+                <button
+                  type="button"
+                  onclick="toggleQuizSolution('${q.id}')"
+                  class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-display font-semibold text-indigo-700 hover:text-indigo-900 cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <span id="${q.id}-sol-btn-text">แสดงวิธีทำและเฉลยละเอียด</span>
+                </button>
+              </div>
+
+              <div id="${q.id}-solution" class="hidden ml-0 sm:ml-11 p-4 rounded-xl bg-indigo-50/90 border border-indigo-200 text-sm sm:text-base text-slate-800 leading-relaxed overflow-x-auto">
+                ${q.solution}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function selectQuizChoice(qIdx, choiceIdx) {
+      const q = summaryQuizQuestions[qIdx];
+      userQuizAnswers[q.id] = choiceIdx;
+
+      const buttons = document.querySelectorAll(`.quiz-choice-${q.id}`);
+      buttons.forEach((btn, idx) => {
+        btn.classList.remove(
+          'border-emerald-500',
+          'bg-emerald-50',
+          'text-emerald-950',
+          'border-rose-500',
+          'bg-rose-50',
+          'text-rose-950'
+        );
+        btn.querySelector('.choice-badge').textContent = '';
+
+        if (idx === choiceIdx) {
+          if (idx === q.correctIndex) {
+            btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+            btn.querySelector('.choice-badge').textContent = '✓ ถูกต้อง';
+            btn.querySelector('.choice-badge').className = 'choice-badge text-xs font-display font-bold text-emerald-700';
+          } else {
+            btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-950');
+            btn.querySelector('.choice-badge').textContent = '✗ ไม่ถูกต้อง';
+            btn.querySelector('.choice-badge').className = 'choice-badge text-xs font-display font-bold text-rose-700';
+          }
+        }
+      });
+
+      // เปิดเฉลยอัตโนมัติเมื่อเลือกคำตอบ
+      const solBox = document.getElementById(`${q.id}-solution`);
+      solBox.classList.remove('hidden');
+      document.getElementById(`${q.id}-sol-btn-text`).textContent = 'ซ่อนวิธีทำและเฉลยละเอียด';
+
+      updateQuizScore();
+    }
+
+    function updateQuizScore() {
+      let score = 0;
+      summaryQuizQuestions.forEach((q) => {
+        if (userQuizAnswers[q.id] === q.correctIndex) {
+          score++;
+        }
+      });
+      document.getElementById('quiz-score-display').textContent = `${score} / ${summaryQuizQuestions.length}`;
+      return score;
+    }
+
+    function toggleQuizSolution(qId) {
+      const solBox = document.getElementById(`${qId}-solution`);
+      const label = document.getElementById(`${qId}-sol-btn-text`);
+      if (solBox.classList.contains('hidden')) {
+        solBox.classList.remove('hidden');
+        label.textContent = 'ซ่อนวิธีทำและเฉลยละเอียด';
+      } else {
+        solBox.classList.add('hidden');
+        label.textContent = 'แสดงวิธีทำและเฉลยละเอียด';
+      }
+    }
+
+    function gradeAllSummaryQuiz() {
+      const answeredCount = Object.keys(userQuizAnswers).length;
+      if (answeredCount < summaryQuizQuestions.length) {
+        showToast(`คุณทำไปแล้ว ${answeredCount} จาก ${summaryQuizQuestions.length} ข้อ ลองตอบให้ครบทุกข้อนะ!`);
+      }
+
+      const score = updateQuizScore();
+      const banner = document.getElementById('quiz-summary-banner');
+      banner.classList.remove('hidden');
+
+      let feedbackMsg = '';
+      if (score === 5) {
+        feedbackMsg = 'ยอดเยี่ยมมาก! คุณเข้าใจสมบัติการคูณเลขยกกำลังเมื่อฐานเป็นจำนวนเดียวกันอย่างสมบูรณ์แบบ';
+      } else if (score >= 3) {
+        feedbackMsg = 'ทำได้ดีมาก! ลองทบทวนข้อที่ผิดจากเฉลยละเอียดด้านบนอีกนิดจะแม่นยำขึ้นแน่นอน';
+      } else {
+        feedbackMsg = 'ไม่เป็นไรนะ! ลองกลับไปเล่นโมเดลรถไฟขบวนเลขยกกำลังด้านบน แล้วกลับมาฝึกทำใหม่อีกครั้ง';
+      }
+
+      banner.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div class="text-xs uppercase tracking-wider text-indigo-100 font-display font-semibold">ผลการประเมินความเข้าใจรวบยอด</div>
+            <div class="text-xl sm:text-2xl font-display font-bold mt-0.5">ได้คะแนน ${score} เต็ม 5 คะแนน</div>
+            <p class="text-sm sm:text-base text-white/95 mt-1">${feedbackMsg}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function resetSummaryQuiz() {
+      for (const key in userQuizAnswers) {
+        delete userQuizAnswers[key];
+      }
+      renderSummaryQuiz();
+      updateQuizScore();
+      document.getElementById('quiz-summary-banner').classList.add('hidden');
+      typesetMath([document.getElementById('summary-quiz-list')]);
+      showToast('ล้างคำตอบแบบทดสอบเรียบร้อยแล้ว');
+    }
+
+    // =========================================================================
+    // ปุ่มดาวน์โหลดไฟล์ HTML ลงเครื่องผู้ใช้งาน
+    // =========================================================================
+    function downloadCurrentHTML() {
+      try {
+        const doctype = '<!DOCTYPE html>\n';
+        const htmlContent = doctype + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'แผนที่3_การคูณเลขยกกำลังเมื่อฐานเป็นจำนวนเดียวกัน.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast('กำลังดาวน์โหลดไฟล์บทเรียน (.html) ลงเครื่องของคุณ...');
+      } catch (err) {
+        console.error(err);
+        showToast('ไม่สามารถดาวน์โหลดอัตโนมัติได้ กรุณากด Ctrl+S เพื่อบันทึกหน้าเว็บ');
+      }
+    }
+
+    // =========================================================================
+    // เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      onTrainConfigChange();
+      renderObservationQuestions();
+      renderSummaryQuiz();
+      typesetMath();
+    });
+  </script>
+</body>
+</html>

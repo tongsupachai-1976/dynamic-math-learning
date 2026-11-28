@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แผนที่ 5: การสร้างเส้นตั้งฉากจากจุดภายนอกมายังเส้นตรงที่กำหนดให้</title>
+
+  <!-- Google Fonts: Prompt, Sarabun, and JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- KaTeX for accurate mathematical symbols and expressions -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Prompt', sans-serif;
+    }
+
+    .katex {
+      font-size: 1.06em;
+    }
+
+    /* Architectural blueprint header styling matching Maps 1–4 */
+    .blueprint-header {
+      background-color: #0f172a;
+      background-image:
+        radial-gradient(circle at 85% 20%, rgba(37, 99, 235, 0.28), transparent 48%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+    }
+
+    #perpendicular-canvas {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, rgba(226, 232, 240, 0.55) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 232, 240, 0.55) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-100 selection:text-blue-950">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER SECTION (Strict Container: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8) -->
+  <!-- ===================================================================== -->
+  <header class="blueprint-header text-white border-b border-slate-800 shadow-md">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-200 text-xs sm:text-sm font-display font-medium mb-3">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16M4 20h16M12 16h4v4" />
+            </svg>
+            <span>แผนที่การเรียนรู้ที่ 5 • เรขาคณิตแบบยุคลิด (Euclidean Construction)</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+            แผนที่ 5: การสร้างเส้นตั้งฉากจากจุดภายนอกมายังเส้นตรงที่กำหนดให้
+          </h1>
+          <p class="mt-2 text-slate-300 text-base sm:text-lg max-w-3xl">
+            เรียนรู้หลักการสร้างเส้นตรงจากจุดภายนอก $P$ มาตั้งฉากกับเส้นตรง $AB$ ($PQ \perp AB$) ด้วยสันตรงและวงเวียน พร้อมสำรวจรูปสี่เหลี่ยมรูปว่าว $PCQD$
+          </p>
+        </div>
+
+        <!-- Quick Navigation Pills -->
+        <nav aria-label="เมนูลัด" class="flex flex-wrap gap-2 shrink-0">
+          <a href="#objectives" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-display text-slate-100 transition">1. จุดประสงค์</a>
+          <a href="#summary" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-display text-slate-100 transition">2. สรุปเนื้อหา</a>
+          <a href="#interactive-model" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm font-display transition shadow-sm">3. ดิ่งสู่เส้นฐาน</a>
+          <a href="#post-questions" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-display text-slate-100 transition">4. คำถามหลังทดลอง</a>
+          <a href="#summary-questions" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-display text-slate-100 transition">5. คำถามสรุป</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="divide-y divide-slate-200/80">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: จุดประสงค์การเรียนรู้ -->
+    <!-- ===================================================================== -->
+    <section id="objectives" class="bg-white">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-blue-700 text-white font-display font-bold text-base shadow-sm">1</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-sm">
+            <div class="p-2.5 rounded-xl bg-blue-100 text-blue-700 shrink-0 mt-0.5">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16M4 20h16M12 16h4v4" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-display font-semibold text-slate-900 text-base sm:text-lg mb-1">สร้างเส้นตั้งฉากจากจุดภายนอกได้แม่นยำ</h3>
+              <p class="text-slate-700 text-base leading-relaxed">
+                ผู้เรียนสามารถสร้างเส้นตรงจากจุดภายนอกให้มาตั้งฉากกับเส้นตรงที่กำหนดให้ได้อย่างถูกต้อง
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-sm">
+            <div class="p-2.5 rounded-xl bg-emerald-100 text-emerald-700 shrink-0 mt-0.5">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-display font-semibold text-slate-900 text-base sm:text-lg mb-1">เชื่อมโยงกับหลักการแบ่งครึ่งส่วนของเส้นตรง</h3>
+              <p class="text-slate-700 text-base leading-relaxed">
+                ผู้เรียนสามารถอธิบายความเชื่อมโยงระหว่างการสร้างเส้นตั้งฉากจากจุดภายนอกกับการแบ่งครึ่งส่วนของเส้นตรงได้
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: สรุปเนื้อหา -->
+    <!-- ===================================================================== -->
+    <section id="summary" class="bg-slate-50">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-blue-700 text-white font-display font-bold text-base shadow-sm">2</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหา</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Main Summary Text Card (7 columns) -->
+          <div class="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 border-t-4 border-t-blue-600 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 font-display text-xs font-bold">หลักการสร้างเส้นตั้งฉากจากจุดภายนอก</span>
+              <span class="font-mono text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded font-semibold">ผลลัพธ์: $\overleftrightarrow{PQ} \perp \overleftrightarrow{AB}$</span>
+            </div>
+
+            <p class="text-slate-800 text-base sm:text-lg leading-relaxed">
+              กำหนดจุด $P$ อยู่นอกเส้นตรง $AB$ การสร้างเส้นตั้งฉากจากจุด $P$ มายังเส้นตรง $AB$ ทำได้โดยใช้จุด $P$ เป็นจุดศูนย์กลาง กางวงเวียนรัศมีให้ยาวพอที่จะเขียนส่วนโค้งตัดเส้นตรง $AB$ ได้ <strong>$2$ จุด</strong> (สมมติเป็นจุด $C$ และ $D$) จากนั้นใช้จุด $C$ และ $D$ เป็นจุดศูนย์กลาง กางวงเวียนรัศมีเท่ากันเขียนส่วนโค้งตัดกันอีกด้านหนึ่งของเส้นตรง $AB$ ที่จุด $Q$ แล้วลากเส้นตรง $PQ$
+            </p>
+
+            <!-- 3 Concise Steps Pills -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="font-display font-bold text-xs text-blue-700 mb-0.5">ขั้นที่ 1 • ตัดฐาน $2$ จุด</div>
+                <div class="text-xs text-slate-600 leading-snug">ปักจุด $P$ กางรัศมี $r_1$ เขียนส่วนโค้งตัด $\overleftrightarrow{AB}$ ที่ $C$ และ $D$</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="font-display font-bold text-xs text-emerald-700 mb-0.5">ขั้นที่ 2 • สะท้อนจุดตัด $Q$</div>
+                <div class="text-xs text-slate-600 leading-snug">ปักจุด $C$ และ $D$ รัศมี $r_2$ เท่ากัน ตัดกันอีกฝั่งที่จุด $Q$</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="font-display font-bold text-xs text-indigo-700 mb-0.5">ขั้นที่ 3 • ลากเส้นดิ่ง $PQ$</div>
+                <div class="text-xs text-slate-600 leading-snug">ใช้สันตรงลาก $\overleftrightarrow{PQ}$ จะแบ่งครึ่งและตั้งฉากกับ $\overline{CD}$</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Architectural SVG Diagram (5 columns) -->
+          <div class="lg:col-span-5 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col items-center">
+            <div class="text-xs font-display font-semibold text-slate-500 mb-2">แผนภาพแสดงโครงสร้างสมมาตรรูปสี่เหลี่ยมรูปว่าว $PCQD$</div>
+            <svg viewBox="0 0 320 220" class="w-full h-48">
+              <!-- Dashed Kite PCQD -->
+              <polygon points="160,32 82,112 160,192 238,112" fill="rgba(16, 185, 129, 0.08)" stroke="#059669" stroke-width="1.5" stroke-dasharray="4,3" />
+              <!-- Base Line AB -->
+              <line x1="22" y1="112" x2="298" y2="112" stroke="#1e3a8a" stroke-width="2.4" />
+              <polygon points="298,112 290,108 290,116" fill="#1e3a8a" />
+              <polygon points="22,112 30,108 30,116" fill="#1e3a8a" />
+              <!-- Arc from P cutting AB at C and D -->
+              <path d="M 68 95 A 112 112 0 0 0 252 95" fill="none" stroke="#2563eb" stroke-width="1.8" />
+              <!-- Arcs from C and D intersecting at Q -->
+              <path d="M 132 186 A 112 112 0 0 0 185 186" fill="none" stroke="#059669" stroke-width="1.7" stroke-dasharray="3,2" />
+              <path d="M 135 186 A 112 112 0 0 1 188 186" fill="none" stroke="#059669" stroke-width="1.7" stroke-dasharray="3,2" />
+              <!-- Perpendicular Line PQ -->
+              <line x1="160" y1="14" x2="160" y2="208" stroke="#dc2626" stroke-width="2.3" />
+              <!-- Right Angle Symbol at M -->
+              <polyline points="160,100 172,100 172,112" fill="none" stroke="#dc2626" stroke-width="1.8" />
+              <!-- Points -->
+              <circle cx="160" cy="32" r="4" fill="#1e3a8a" />
+              <circle cx="82" cy="112" r="4" fill="#2563eb" />
+              <circle cx="238" cy="112" r="4" fill="#2563eb" />
+              <circle cx="160" cy="192" r="4" fill="#059669" />
+              <circle cx="160" cy="112" r="3.5" fill="#dc2626" />
+              <!-- Labels -->
+              <text x="167" y="30" font-family="serif" font-style="italic" font-weight="bold" font-size="14" fill="#0f172a">P</text>
+              <text x="26" y="103" font-family="serif" font-style="italic" font-weight="bold" font-size="13" fill="#1e3a8a">A</text>
+              <text x="285" y="103" font-family="serif" font-style="italic" font-weight="bold" font-size="13" fill="#1e3a8a">B</text>
+              <text x="68" y="128" font-family="serif" font-style="italic" font-weight="bold" font-size="14" fill="#2563eb">C</text>
+              <text x="242" y="128" font-family="serif" font-style="italic" font-weight="bold" font-size="14" fill="#2563eb">D</text>
+              <text x="167" y="198" font-family="serif" font-style="italic" font-weight="bold" font-size="14" fill="#059669">Q</text>
+              <text x="144" y="105" font-family="serif" font-style="italic" font-weight="bold" font-size="12" fill="#dc2626">M</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: โมเดลอินเทอร์แอกทีฟ (Interactive Model) — ดิ่งสู่เส้นฐาน -->
+    <!-- ===================================================================== -->
+    <section id="interactive-model" class="bg-white">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5">
+          <div class="flex items-center gap-3">
+            <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-600 text-white font-display font-bold text-base shadow-sm">3</span>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">โมเดลอินเทอร์แอกทีฟ: "ดิ่งสู่เส้นฐาน (Perpendicular Drop)"</h2>
+              <p class="text-sm text-slate-600">ลากจุด $P$ ไปวางตำแหน่งใดก็ได้เหนือเส้นตรง $AB$ (รวมถึงใกล้ปลายเส้นตรง) แล้วทดลองสร้างเส้นตั้งฉากทีละขั้น</p>
+            </div>
+          </div>
+
+          <!-- Quick Position Presets for Point P -->
+          <div class="flex flex-wrap items-center gap-1.5 self-start md:self-auto">
+            <span class="text-xs font-display text-slate-500 mr-1">ย้ายจุด $P$ ด่วน:</span>
+            <button type="button" onclick="setPointPPreset('center')"
+              class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-slate-700 hover:text-blue-800 font-display text-xs font-medium transition">
+              กึ่งกลางปกติ
+            </button>
+            <button type="button" onclick="setPointPPreset('edgeRight')"
+              class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-display text-xs font-medium transition">
+              เยื้องขวาใกล้ปลาย $B$
+            </button>
+            <button type="button" onclick="setPointPPreset('high')"
+              class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-slate-700 hover:text-blue-800 font-display text-xs font-medium transition">
+              สูงห่างเส้นฐาน
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Workspace Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+          <!-- Left Controls Panel (4 columns) -->
+          <div class="lg:col-span-4 space-y-4">
+
+            <!-- Step 1 Card: Compass from Point P (Radius r1) & Line Extension -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <label for="slider-r1" class="font-display font-bold text-slate-900 text-sm sm:text-base">
+                  ขั้นที่ 1: รัศมีวงเวียนจากจุด $P$ ($r_1$)
+                </label>
+                <span id="readout-r1" class="font-mono text-xs px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800 font-bold">
+                  165 หน่วย
+                </span>
+              </div>
+
+              <input id="slider-r1" type="range" min="60" max="280" value="165" oninput="updateRadius1(this.value)"
+                class="w-full accent-blue-700 cursor-pointer" />
+
+              <!-- Real-time Status Box for Step 1 -->
+              <div id="step1-status-box" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs sm:text-sm leading-snug transition-colors">
+                <strong>✓ กางวงเวียนกว้างเพียงพอ:</strong> ส่วนโค้งตัดเส้นตรง $AB$ ได้ครบ $2$ จุด ($C$ และ $D$)
+              </div>
+
+              <!-- Extend Line AB Button (Highlights when P is near endpoint and 2nd intersection falls outside segment AB) -->
+              <button id="btn-extend-line" type="button" onclick="toggleLineExtension()"
+                class="w-full py-2 px-3 rounded-xl bg-white hover:bg-blue-50 border border-slate-300 text-slate-800 font-display text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition shadow-sm">
+                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 12h16M4 12l3-3m-3 3l3 3m13-3l-3-3m3 3l-3 3" />
+                </svg>
+                <span id="extend-line-label">ต่อแนวเส้นตรง $AB$ ออกไปทั้งสองข้าง</span>
+              </button>
+            </div>
+
+            <!-- Step 2 & Step 3 Controls Card -->
+            <div class="p-4 rounded-2xl bg-slate-900 text-white shadow-md space-y-3">
+              <div class="text-xs font-display uppercase tracking-wider text-slate-400">ขั้นที่ 2–3: สร้างจุดตัดสะท้อนและลากเส้นดิ่ง</div>
+
+              <!-- Radius r2 Slider (from C and D) -->
+              <div class="p-3 rounded-xl bg-slate-800/90 border border-slate-700 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <label for="slider-r2" class="font-display font-semibold text-slate-200">รัศมีจากจุด $C$ และ $D$ ($r_2$):</label>
+                  <span id="readout-r2" class="font-mono text-emerald-300 font-bold">155 หน่วย</span>
+                </div>
+                <input id="slider-r2" type="range" min="70" max="260" value="155" oninput="updateRadius2(this.value)"
+                  class="w-full accent-emerald-500 cursor-pointer" />
+                <div id="r2-warning-text" class="hidden text-[11px] text-rose-300 font-medium">
+                  ⚠️ รัศมี $r_2$ ต้องมากกว่าครึ่งหนึ่งของระยะ $CD$ ส่วนโค้งด้านล่างจึงจะตัดกัน
+                </div>
+              </div>
+
+              <!-- Step 2 Button -->
+              <button id="btn-step2" type="button" onclick="triggerStep2()"
+                class="w-full py-2.5 px-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-display text-xs sm:text-sm font-semibold flex items-center justify-between transition shadow-sm">
+                <span>2. เขียนส่วนโค้งจาก $C$ และ $D$ ตัดกันที่ $Q$</span>
+                <span id="badge-step2" class="text-[11px] px-2 py-0.5 rounded bg-blue-950/60">คลิกเพื่อทำ</span>
+              </button>
+
+              <!-- Step 3 Button -->
+              <button id="btn-step3" type="button" onclick="triggerStep3()"
+                class="w-full py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-display text-xs sm:text-sm font-semibold flex items-center justify-between transition">
+                <span>3. ลากเส้นตรง $PQ$ ตั้งฉากกับฐาน</span>
+                <span id="badge-step3" class="text-[11px] px-2 py-0.5 rounded bg-slate-950/60">ขั้นที่ 3</span>
+              </button>
+
+              <!-- Kite PCQD Overlay Toggle & Reset -->
+              <div class="pt-2 border-t border-slate-800 grid grid-cols-2 gap-2">
+                <button id="btn-toggle-kite" type="button" onclick="toggleKiteOverlay()"
+                  class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-display text-xs font-medium transition">
+                  แสดงรูปว่าว $PCQD$
+                </button>
+                <button type="button" onclick="resetPerpendicularModel()"
+                  class="py-2 px-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-800/70 text-rose-200 font-display text-xs font-medium transition">
+                  รีเซ็ตกระดาน
+                </button>
+              </div>
+            </div>
+
+            <!-- Real-time Geometric Verification Readout -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+              <div class="font-display font-bold text-slate-800 text-sm">ค่าตรวจสอบทางเรขาคณิต:</div>
+              <div class="grid grid-cols-2 gap-2 font-mono">
+                <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+                  <div class="text-slate-500">ระยะ $PC$ และ $PD$</div>
+                  <div id="metric-pc-pd" class="font-bold text-blue-700 mt-0.5">—</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+                  <div class="text-slate-500">มุม $\angle PMA$ (ที่ฐาน)</div>
+                  <div id="metric-angle-m" class="font-bold text-slate-900 mt-0.5">รอการลากเส้น $PQ$</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Interactive Canvas (8 columns) -->
+          <div class="lg:col-span-8 flex flex-col">
+            <!-- Top Guide Status Bar -->
+            <div id="perp-banner" class="flex items-center justify-between gap-3 px-4 py-3 rounded-t-2xl bg-slate-900 text-white border border-b-0 border-slate-800 transition-colors">
+              <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+                <span id="perp-banner-dot" class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                <span id="perp-guide-text" class="font-medium">
+                  ลากจุด $P$ ไปวางตำแหน่งที่ต้องการ แล้วปรับรัศมี $r_1$ ให้ส่วนโค้งตัดเส้นตรง $AB$ ครบ $2$ จุด ($C$ และ $D$)
+                </span>
+              </div>
+              <span id="perp-success-badge" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-display font-bold text-xs shrink-0">
+                ✓ $\overleftrightarrow{PQ} \perp \overleftrightarrow{AB}$ ($90^\circ$)
+              </span>
+            </div>
+
+            <!-- HTML5 Canvas -->
+            <div class="relative w-full h-[400px] sm:h-[480px] rounded-b-2xl border border-slate-300 shadow-inner overflow-hidden bg-white">
+              <canvas id="perpendicular-canvas" class="w-full h-full block"></canvas>
+
+              <!-- Drag Hint Pill -->
+              <div class="absolute top-3 right-3 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm border border-slate-200 shadow-sm text-[11px] font-display text-slate-600 pointer-events-none">
+                💡 คลิกลากจุด $P$ เพื่อย้ายตำแหน่งได้อิสระ
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: คำถามหลังการทดลอง (5 ข้อ) -->
+    <!-- ===================================================================== -->
+    <section id="post-questions" class="bg-slate-50">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+          <div class="flex items-center gap-3">
+            <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-blue-700 text-white font-display font-bold text-base shadow-sm">4</span>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+              <p class="text-sm text-slate-600">บันทึกข้อสังเกตจากการทดลองเลื่อนจุด $P$ และสร้างเส้นดิ่งสู่เส้นฐาน แล้วตรวจสอบแนวคำตอบ</p>
+            </div>
+          </div>
+          <button type="button" onclick="toggleAllAnswers('post')" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-display text-xs sm:text-sm font-medium shadow-sm self-start sm:self-auto transition">
+            แสดง/ซ่อน เฉลยทั้งหมด
+          </button>
+        </div>
+
+        <div id="post-questions-list" class="space-y-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: คำถามสรุป (5 ข้อ) -->
+    <!-- ===================================================================== -->
+    <section id="summary-questions" class="bg-white">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+          <div class="flex items-center gap-3">
+            <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-blue-700 text-white font-display font-bold text-base shadow-sm">5</span>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุป (5 ข้อ)</h2>
+              <p class="text-sm text-slate-600">สรุปองค์ความรู้และสมบัติทางเรขาคณิตของการสร้างเส้นตั้งฉากจากจุดภายนอก</p>
+            </div>
+          </div>
+          <button type="button" onclick="toggleAllAnswers('summary')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-display text-xs sm:text-sm font-medium shadow-sm self-start sm:self-auto transition">
+            แสดง/ซ่อน เฉลยทั้งหมด
+          </button>
+        </div>
+
+        <div id="summary-questions-list" class="space-y-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER (Strict Container Width) -->
+  <!-- ===================================================================== -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+      <p class="font-display text-slate-300">สื่อการเรียนรู้เรขาคณิตแบบยุคลิด • แผนที่ 5: การสร้างเส้นตั้งฉากจากจุดภายนอกมายังเส้นตรงที่กำหนดให้</p>
+      <p class="text-xs text-slate-500">ความกว้างมาตรฐาน 1,152px (max-w-6xl) • สัญลักษณ์คณิตศาสตร์โดย KaTeX</p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC: Perpendicular Drop Engine & Interactive Questions -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. QUESTIONS DATA (Exact Thai prompt wording + KaTeX expressions)
+    // =========================================================================
+    const postExperimentQuestions = [
+      {
+        id: 'post-1',
+        num: 1,
+        question: 'ในขั้นตอนแรกที่ปักวงเวียนที่จุด $P$ จะทราบได้อย่างไรว่ากางวงเวียนกว้างเพียงพอแล้ว?',
+        answer: 'ทราบได้จากการสังเกตว่า<strong>รัศมีของวงเวียนต้องยาวมากกว่าระยะตั้งฉากจากจุด $P$ ไปยังเส้นตรง $AB$</strong> ทำให้เมื่อเขียนส่วนโค้งแล้ว ส่วนโค้งนั้นสามารถ<strong>ตัดผ่านเส้นตรง $AB$ ได้ครบ $2$ จุดที่แตกต่างกัน</strong> (จุด $C$ และจุด $D$)'
+      },
+      {
+        id: 'post-2',
+        num: 2,
+        question: 'หากจุด $P$ อยู่เยื้องไปทางปลายด้านขวาของส่วนของเส้นตรง $\\overline{AB}$ มาก จนส่วนโค้งตัดเส้นตรงได้เพียงจุดเดียว ผู้เรียนต้องทำอย่างไรก่อน?',
+        answer: 'ผู้เรียนต้อง<strong>ใช้สันตรงต่อแนวส่วนของเส้นตรง $\\overline{AB}$ ออกไปทางด้านขวาให้ยาวมากขึ้นก่อน</strong> เพื่อให้ส่วนโค้งที่เขียนจากจุด $P$ สามารถตัดแนวเส้นตรงนั้นได้ครบทั้ง $2$ จุด ($C$ และ $D$)'
+      },
+      {
+        id: 'post-3',
+        num: 3,
+        question: 'จุดตัด $C$ และจุดตัด $D$ บนเส้นตรง $AB$ มีระยะห่างจากจุด $P$ เท่ากันหรือไม่ เพราะเหตุใด?',
+        answer: '<strong>เท่ากันทุกประการ ($PC = PD$)</strong> เพราะจุด $C$ และจุด $D$ ต่างอยู่บนส่วนโค้งของวงกลมเดียวกันที่มีจุด $P$ เป็นจุดศูนย์กลาง ระยะห่างจากจุดศูนย์กลางไปยังจุดใดๆ บนส่วนโค้งจึงเท่ากับรัศมี $r_1$ เดียวกันเสมอ'
+      },
+      {
+        id: 'post-4',
+        num: 4,
+        question: 'ขั้นตอนการใช้จุด $C$ และจุด $D$ เป็นจุดศูนย์กลางเพื่อหาจุดตัด $Q$ เหมือนกับวิธีการสร้างทางเรขาคณิตในแผนการเรียนรู้ใด?',
+        answer: 'เหมือนกับวิธีการสร้าง<strong>เส้นแบ่งครึ่งและตั้งฉากกับส่วนของเส้นตรง</strong> (ใน<strong>แผนที่ 4: การแบ่งครึ่งส่วนของเส้นตรงและแบ่งครึ่งมุม</strong>) โดยมองส่วนของเส้นตรง $\\overline{CD}$ บนฐานเป็นส่วนของเส้นตรงที่ต้องการแบ่งครึ่งและสร้างเส้นตั้งฉาก'
+      },
+      {
+        id: 'post-5',
+        num: 5,
+        question: 'ระยะทางจากจุด $P$ ไปยังจุดตัดบนเส้นตรง $AB$ (ที่เส้น $PQ$ ตัดผ่าน) มีความสำคัญอย่างไรในทางคณิตศาสตร์?',
+        answer: 'ระยะทางในแนวตั้งฉากนี้ ($PM$) คือ<strong>ระยะทางที่สั้นที่สุด (Shortest Distance)</strong> ระหว่างจุดภายนอก $P$ กับเส้นตรง $AB$ และใช้เป็น<strong>ส่วนสูง (Altitude)</strong> ในการคำนวณพื้นที่ของรูปสามเหลี่ยมหรือรูปหลายเหลี่ยมที่มีจุดยอดอยู่ที่ $P$ และมีฐานอยู่บนเส้นตรง $AB$'
+      }
+    ];
+
+    const summaryQuestions = [
+      {
+        id: 'sum-1',
+        num: 1,
+        question: 'การสร้างเส้นตั้งฉากจากจุดภายนอกต้องอาศัยจุดตัดบนเส้นตรงที่กำหนดให้ทั้งหมดกี่จุด?',
+        answer: 'ต้องอาศัยจุดตัดบนเส้นตรงที่กำหนดให้ทั้งหมด <strong>$2$ จุด</strong> (จุด $C$ และจุด $D$) ซึ่งเกิดจากการเขียนส่วนโค้งที่มีจุดภายนอก $P$ เป็นจุดศูนย์กลาง'
+      },
+      {
+        id: 'sum-2',
+        num: 2,
+        question: 'รูปสี่เหลี่ยม $PCQD$ ที่เกิดจากการลากเส้นเชื่อมจุดตัดทั้งหมดเป็นรูปสี่เหลี่ยมชนิดใด?',
+        answer: 'เป็น<strong>รูปสี่เหลี่ยมรูปว่าว (Kite)</strong> (หรือจะเป็นรูปสี่เหลี่ยมขนมเปียกปูนในกรณีพิเศษที่กางรัศมี $r_2 = r_1$) เนื่องจากมีด้านประชิดยาวเท่ากันสองคู่ คือ $PC = PD$ และ $QC = QD$'
+      },
+      {
+        id: 'sum-3',
+        num: 3,
+        question: 'เหตุใดเส้นทแยงมุม $PQ$ จึงตั้งฉากกับฐาน $CD$?',
+        answer: 'ตามสมบัติของ<strong>รูปสี่เหลี่ยมรูปว่าว $PCQD$</strong> เส้นทแยงมุมที่ลากเชื่อมจุดยอดมุมคู่ที่เกิดจากด้านประชิดยาวเท่ากัน ($PC = PD$ และ $QC = QD$) ย่อม<strong>แบ่งครึ่งและตั้งฉากกับเส้นทแยงมุมอีกเส้นหนึ่ง ($\overline{CD}$) เสมอ</strong> จึงสรุปได้ว่า $PQ \\perp CD$ (หรือ $PQ \\perp AB$)'
+      },
+      {
+        id: 'sum-4',
+        num: 4,
+        question: 'หากจุด $P$ อยู่ห่างจากเส้นตรง $AB$ มากขึ้น รัศมีเริ่มต้นของวงเวียนจะต้องเปลี่ยนแปลงอย่างไร?',
+        answer: 'รัศมีเริ่มต้นของวงเวียน ($r_1$) <strong>จะต้องกางให้ยาวมากขึ้นตามไปด้วย</strong> โดยต้องยาวมากกว่าระยะห่างในแนวตั้งฉากระหว่างจุด $P$ กับเส้นตรง $AB$ ($r_1 > PM$) เพื่อให้ส่วนโค้งสามารถตัดเส้นตรง $AB$ ได้ครบ $2$ จุด'
+      },
+      {
+        id: 'sum-5',
+        num: 5,
+        question: 'ระยะทางที่สั้นที่สุดจากจุดภายนอกไปยังเส้นตรงคือระยะในแนวใด?',
+        answer: 'คือ<strong>ระยะในแนวตั้งฉาก ($90^\\circ$)</strong> ที่วัดจากจุดภายนอกไปยังจุดตั้งฉากบนเส้นตรงนั้น (ส่วนของเส้นตรง $PM$ เมื่อ $PM \\perp AB$)'
+      }
+    ];
+
+    function renderMathIn(element) {
+      if (window.renderMathInElement) {
+        renderMathInElement(element, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function renderQuestionCards(containerId, questionsList, groupPrefix) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = questionsList.map((item) => `
+        <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-sm transition hover:border-blue-200">
+          <div class="flex items-start gap-3.5">
+            <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-display font-bold text-sm shrink-0 mt-0.5">
+              ${item.num}
+            </span>
+            <div class="flex-1 min-w-0">
+              <p class="text-slate-900 font-medium text-base sm:text-lg leading-relaxed">
+                ${item.question}
+              </p>
+
+              <div class="mt-3">
+                <label for="input-${item.id}" class="sr-only">พิมพ์คำตอบข้อที่ ${item.num}</label>
+                <textarea id="input-${item.id}" rows="2"
+                  placeholder="พิมพ์แนวคิดหรือคำตอบของคุณที่นี่ก่อนดูเฉลย..."
+                  class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm sm:text-base text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition"></textarea>
+              </div>
+
+              <div class="mt-3 flex items-center justify-between gap-2">
+                <button type="button" onclick="toggleSingleAnswer('${item.id}')"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 font-display text-xs sm:text-sm font-semibold transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  <span id="btn-label-${item.id}">ดูแนวคำตอบ</span>
+                </button>
+              </div>
+
+              <div id="ans-${item.id}" data-group="${groupPrefix}" class="hidden mt-3 p-4 rounded-xl bg-emerald-50/90 border border-emerald-200 text-slate-800 text-sm sm:text-base leading-relaxed">
+                <div class="font-display font-semibold text-emerald-800 text-xs uppercase tracking-wider mb-1">แนวคำตอบที่ถูกต้อง:</div>
+                <div>${item.answer}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleSingleAnswer(id) {
+      const box = document.getElementById(`ans-${id}`);
+      const label = document.getElementById(`btn-label-${id}`);
+      const isHidden = box.classList.contains('hidden');
+      if (isHidden) {
+        box.classList.remove('hidden');
+        label.textContent = 'ซ่อนแนวคำตอบ';
+      } else {
+        box.classList.add('hidden');
+        label.textContent = 'ดูแนวคำตอบ';
+      }
+    }
+
+    const allToggleState = { post: false, summary: false };
+    function toggleAllAnswers(group) {
+      allToggleState[group] = !allToggleState[group];
+      const boxes = document.querySelectorAll(`[data-group="${group}"]`);
+      boxes.forEach((box) => {
+        const id = box.id.replace('ans-', '');
+        const label = document.getElementById(`btn-label-${id}`);
+        if (allToggleState[group]) {
+          box.classList.remove('hidden');
+          if (label) label.textContent = 'ซ่อนแนวคำตอบ';
+        } else {
+          box.classList.add('hidden');
+          if (label) label.textContent = 'ดูแนวคำตอบ';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 2. PERPENDICULAR DROP INTERACTIVE CANVAS ENGINE
+    // =========================================================================
+    const canvas = document.getElementById('perpendicular-canvas');
+    const ctx = canvas.getContext('2d');
+
+    const LOGICAL_W = 800;
+    const LOGICAL_H = 480;
+
+    // Base Segment AB coordinates on horizontal line y = 250
+    const lineY = 250;
+    const segA = { x: 180, y: lineY };
+    const segB = { x: 600, y: lineY };
+
+    // External Point P (Draggable anywhere above line AB)
+    let ptP = { x: 380, y: 120 };
+    let isDraggingP = false;
+
+    // Construction State
+    let r1 = 165;                 // Compass radius from P
+    let r2 = 155;                 // Compass radius from C and D
+    let isLineExtended = false;   // Whether learner extended segment AB into infinite line
+    let step2Done = false;        // Arcs from C and D drawn
+    let step3Done = false;        // Perpendicular line PQ drawn
+    let showKite = false;         // Kite quadrilateral PCQD overlay
+
+    // Smooth Animation for Step 2 and Step 3
+    let anim = {
+      active: false,
+      stage: 0, // 2 or 3
+      progress: 0
+    };
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawPerpendicularModel();
+    }
+
+    function clientToLogical(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((clientX - rect.left) / rect.width) * LOGICAL_W,
+        y: ((clientY - rect.top) / rect.height) * LOGICAL_H
+      };
+    }
+
+    function logicalToScreen(lx, ly) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (lx / LOGICAL_W) * rect.width,
+        y: (ly / LOGICAL_H) * rect.height
+      };
+    }
+
+    // Compute intersections C and D between Circle(P, r1) and horizontal line y = lineY
+    function computeGeometry() {
+      const dy = lineY - ptP.y; // vertical distance PM
+      const activeMinX = isLineExtended ? 25 : segA.x;
+      const activeMaxX = isLineExtended ? LOGICAL_W - 25 : segB.x;
+
+      if (r1 <= dy + 4) {
+        return {
+          dy,
+          reachesLine: false,
+          halfChord: 0,
+          rawC: null,
+          rawD: null,
+          visibleCount: 0,
+          needsExtension: false,
+          ptC: null,
+          ptD: null,
+          ptQ: null,
+          r2Valid: false
+        };
+      }
+
+      const halfChord = Math.sqrt(r1 * r1 - dy * dy);
+      const rawCx = ptP.x - halfChord;
+      const rawDx = ptP.x + halfChord;
+
+      const cInBounds = rawCx >= activeMinX && rawCx <= activeMaxX;
+      const dInBounds = rawDx >= activeMinX && rawDx <= activeMaxX;
+      const visibleCount = (cInBounds ? 1 : 0) + (dInBounds ? 1 : 0);
+
+      // Check if extending segment AB to full line would capture both points
+      const fullInBounds = rawCx >= 25 && rawDx <= LOGICAL_W - 25;
+      const needsExtension = !isLineExtended && visibleCount < 2 && fullInBounds;
+
+      const ptC = cInBounds ? { x: rawCx, y: lineY } : null;
+      const ptD = dInBounds ? { x: rawDx, y: lineY } : null;
+
+      // If both C and D are found, compute Q below lineY using r2
+      let ptQ = null;
+      let r2Valid = false;
+      if (ptC && ptD) {
+        if (r2 > halfChord + 6) {
+          r2Valid = true;
+          const qOffsetY = Math.sqrt(r2 * r2 - halfChord * halfChord);
+          ptQ = { x: ptP.x, y: lineY + qOffsetY };
+        }
+      }
+
+      return {
+        dy,
+        reachesLine: true,
+        halfChord,
+        rawC: { x: rawCx, y: lineY },
+        rawD: { x: rawDx, y: lineY },
+        visibleCount,
+        needsExtension,
+        ptC,
+        ptD,
+        ptQ,
+        r2Valid
+      };
+    }
+
+    // =========================================================================
+    // UI & CONTROL HANDLERS
+    // =========================================================================
+    function setPointPPreset(preset) {
+      step2Done = false;
+      step3Done = false;
+      if (preset === 'center') {
+        ptP = { x: 380, y: 120 };
+        r1 = 165;
+      } else if (preset === 'edgeRight') {
+        ptP = { x: 565, y: 135 };
+        r1 = 155;
+        isLineExtended = false; // Let student experience extending AB!
+      } else if (preset === 'high') {
+        ptP = { x: 390, y: 65 };
+        r1 = 215;
+      }
+      document.getElementById('slider-r1').value = r1;
+      updateAllUI();
+      drawPerpendicularModel();
+    }
+
+    function updateRadius1(val) {
+      r1 = parseInt(val, 10);
+      // Reset downstream steps when r1 changes significantly
+      step2Done = false;
+      step3Done = false;
+      updateAllUI();
+      drawPerpendicularModel();
+    }
+
+    function updateRadius2(val) {
+      r2 = parseInt(val, 10);
+      const geo = computeGeometry();
+      if (!geo.r2Valid) {
+        step2Done = false;
+        step3Done = false;
+      }
+      updateAllUI();
+      drawPerpendicularModel();
+    }
+
+    function toggleLineExtension() {
+      isLineExtended = !isLineExtended;
+      if (!isLineExtended) {
+        const geo = computeGeometry();
+        if (geo.visibleCount < 2) {
+          step2Done = false;
+          step3Done = false;
+        }
+      }
+      updateAllUI();
+      drawPerpendicularModel();
+    }
+
+    function triggerStep2() {
+      const geo = computeGeometry();
+      if (geo.visibleCount < 2 || !geo.r2Valid || anim.active) return;
+
+      anim = { active: true, stage: 2, progress: 0 };
+      const tick = () => {
+        if (!anim.active) return;
+        anim.progress += 0.045;
+        if (anim.progress >= 1) {
+          anim.progress = 1;
+          anim.active = false;
+          step2Done = true;
+          updateAllUI();
+          drawPerpendicularModel();
+          return;
+        }
+        drawPerpendicularModel();
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    function triggerStep3() {
+      const geo = computeGeometry();
+      if (geo.visibleCount < 2 || !geo.r2Valid || anim.active) return;
+      if (!step2Done) step2Done = true;
+
+      anim = { active: true, stage: 3, progress: 0 };
+      const tick = () => {
+        if (!anim.active) return;
+        anim.progress += 0.045;
+        if (anim.progress >= 1) {
+          anim.progress = 1;
+          anim.active = false;
+          step3Done = true;
+          updateAllUI();
+          drawPerpendicularModel();
+          return;
+        }
+        drawPerpendicularModel();
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    function toggleKiteOverlay() {
+      showKite = !showKite;
+      const btn = document.getElementById('btn-toggle-kite');
+      if (showKite) {
+        btn.className = 'py-2 px-2.5 rounded-xl bg-emerald-600 text-white font-display text-xs font-bold transition shadow-sm';
+        btn.innerHTML = 'ซ่อนรูปว่าว $PCQD$';
+      } else {
+        btn.className = 'py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-display text-xs font-medium transition';
+        btn.innerHTML = 'แสดงรูปว่าว $PCQD$';
+      }
+      renderMathIn(btn);
+      drawPerpendicularModel();
+    }
+
+    function resetPerpendicularModel() {
+      anim.active = false;
+      ptP = { x: 380, y: 120 };
+      r1 = 165;
+      r2 = 155;
+      isLineExtended = false;
+      step2Done = false;
+      step3Done = false;
+      showKite = false;
+      document.getElementById('slider-r1').value = r1;
+      document.getElementById('slider-r2').value = r2;
+      const btnKite = document.getElementById('btn-toggle-kite');
+      btnKite.className = 'py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-display text-xs font-medium transition';
+      btnKite.innerHTML = 'แสดงรูปว่าว $PCQD$';
+      renderMathIn(btnKite);
+      updateAllUI();
+      drawPerpendicularModel();
+    }
+
+    function updateAllUI() {
+      const geo = computeGeometry();
+
+      document.getElementById('readout-r1').textContent = `${r1} หน่วย`;
+      document.getElementById('readout-r2').textContent = `${r2} หน่วย`;
+
+      const statusBox = document.getElementById('step1-status-box');
+      const btnExtend = document.getElementById('btn-extend-line');
+      const extendLabel = document.getElementById('extend-line-label');
+      const guideText = document.getElementById('perp-guide-text');
+      const banner = document.getElementById('perp-banner');
+      const successBadge = document.getElementById('perp-success-badge');
+      const r2Warning = document.getElementById('r2-warning-text');
+
+      extendLabel.innerHTML = isLineExtended
+        ? '✓ ต่อแนวเส้นตรง $AB$ เรียบร้อย (คลิกเพื่อย่อกลับ)'
+        : 'ต่อแนวเส้นตรง $AB$ ออกไปทั้งสองข้าง';
+
+      // Step 1 Status Feedback
+      if (!geo.reachesLine) {
+        statusBox.className = 'p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-950 text-xs sm:text-sm leading-snug transition-colors';
+        statusBox.innerHTML = '<strong>✕ รัศมี $r_1$ สั้นเกินไป:</strong> ส่วนโค้งไม่ถึงเส้นตรง $AB$ กรุณาเลื่อนขยายรัศมี $r_1$ ให้มากขึ้น';
+        btnExtend.className = 'w-full py-2 px-3 rounded-xl bg-white hover:bg-blue-50 border border-slate-300 text-slate-800 font-display text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition shadow-sm';
+      } else if (geo.visibleCount === 1) {
+        statusBox.className = 'p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm leading-snug transition-colors';
+        statusBox.innerHTML = '<strong>⚠ ส่วนโค้งตัดได้เพียง $1$ จุด:</strong> จุด $P$ อยู่ใกล้ปลายส่วนของเส้นตรง $\\overline{AB}$ กรุณากด <strong>"ต่อแนวเส้นตรง $AB$"</strong> ด้านล่าง';
+        btnExtend.className = 'w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition shadow-md animate-pulse';
+      } else {
+        statusBox.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs sm:text-sm leading-snug transition-colors';
+        statusBox.innerHTML = '<strong>✓ กางวงเวียนกว้างเพียงพอ:</strong> ส่วนโค้งตัดเส้นตรง $AB$ ครบ $2$ จุด ($C$ และ $D$) แล้ว';
+        btnExtend.className = isLineExtended
+          ? 'w-full py-2 px-3 rounded-xl bg-blue-50 border border-blue-300 text-blue-800 font-display text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition'
+          : 'w-full py-2 px-3 rounded-xl bg-white hover:bg-blue-50 border border-slate-300 text-slate-800 font-display text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition shadow-sm';
+      }
+
+      // Step 2 & 3 Button States
+      const btn2 = document.getElementById('btn-step2');
+      const btn3 = document.getElementById('btn-step3');
+      const canDoStep2 = geo.visibleCount === 2 && geo.r2Valid;
+
+      if (geo.visibleCount === 2 && !geo.r2Valid) {
+        r2Warning.classList.remove('hidden');
+      } else {
+        r2Warning.classList.add('hidden');
+      }
+
+      if (!canDoStep2) {
+        btn2.disabled = true;
+        btn2.className = 'w-full py-2.5 px-3.5 rounded-xl bg-slate-800/60 border border-slate-700/60 text-slate-500 font-display text-xs sm:text-sm font-semibold flex items-center justify-between cursor-not-allowed';
+        document.getElementById('badge-step2').textContent = geo.visibleCount < 2 ? 'รอจุดตัด C, D' : 'เพิ่มรัศมี r2';
+
+        btn3.disabled = true;
+        btn3.className = 'w-full py-2.5 px-3.5 rounded-xl bg-slate-800/60 border border-slate-700/60 text-slate-500 font-display text-xs sm:text-sm font-semibold flex items-center justify-between cursor-not-allowed';
+        document.getElementById('badge-step3').textContent = 'ขั้นที่ 3';
+      } else {
+        btn2.disabled = false;
+        btn2.className = step2Done
+          ? 'w-full py-2.5 px-3.5 rounded-xl bg-emerald-700/80 hover:bg-emerald-600 text-white font-display text-xs sm:text-sm font-semibold flex items-center justify-between transition'
+          : 'w-full py-2.5 px-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-display text-xs sm:text-sm font-semibold flex items-center justify-between transition shadow-sm';
+        document.getElementById('badge-step2').textContent = step2Done ? '✓ สำเร็จ' : 'คลิกเพื่อทำ';
+
+        btn3.disabled = false;
+        btn3.className = step3Done
+          ? 'w-full py-2.5 px-3.5 rounded-xl bg-emerald-600 text-white font-display text-xs sm:text-sm font-semibold flex items-center justify-between transition shadow-sm'
+          : step2Done
+            ? 'w-full py-2.5 px-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display text-xs sm:text-sm font-bold flex items-center justify-between transition shadow-sm'
+            : 'w-full py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-display text-xs sm:text-sm font-semibold flex items-center justify-between transition';
+        document.getElementById('badge-step3').textContent = step3Done ? '✓ เสร็จสมบูรณ์' : 'ขั้นที่ 3';
+      }
+
+      // Live Top Banner Guide
+      if (step3Done && canDoStep2) {
+        banner.className = 'flex items-center justify-between gap-3 px-4 py-3 rounded-t-2xl bg-emerald-900 text-white border border-b-0 border-emerald-700 transition-colors';
+        guideText.innerHTML = 'สร้างสำเร็จ! เส้นตรง $PQ$ ตั้งฉากกับเส้นตรง $AB$ ที่จุด $M$ ($\\angle PMA = 90^\\circ$)';
+        successBadge.classList.remove('hidden');
+      } else {
+        banner.className = 'flex items-center justify-between gap-3 px-4 py-3 rounded-t-2xl bg-slate-900 text-white border border-b-0 border-slate-800 transition-colors';
+        successBadge.classList.add('hidden');
+
+        if (!geo.reachesLine) {
+          guideText.innerHTML = 'ขั้นที่ 1: รัศมี $r_1$ ยังไม่ถึงเส้นตรง $AB$ กรุณาเลื่อนแถบรัศมี $r_1$ ให้กว้างขึ้น';
+        } else if (geo.visibleCount === 1) {
+          guideText.innerHTML = 'จุด $P$ อยู่ใกล้ปลาย $\\overline{AB}$! กรุณากดปุ่ม "ต่อแนวเส้นตรง $AB$" เพื่อให้ได้จุดตัดครบ $2$ จุด';
+        } else if (!step2Done) {
+          guideText.innerHTML = 'ขั้นที่ 2: ได้จุดตัด $C$ และ $D$ แล้ว กดปุ่ม "เขียนส่วนโค้งจาก $C$ และ $D$ ตัดกันที่ $Q$"';
+        } else {
+          guideText.innerHTML = 'ขั้นที่ 3: เกิดจุดตัดสะท้อน $Q$ ด้านล่างแล้ว กดปุ่ม "ลากเส้นตรง $PQ$ ตั้งฉากกับฐาน"';
+        }
+      }
+
+      // Live Metrics Box
+      const metricPcPd = document.getElementById('metric-pc-pd');
+      const metricAngleM = document.getElementById('metric-angle-m');
+      if (geo.visibleCount === 2) {
+        metricPcPd.innerHTML = `<span class="text-blue-700">${r1} = ${r1} หน่วย</span>`;
+      } else {
+        metricPcPd.textContent = 'รอจุดตัด C และ D';
+      }
+
+      if (step3Done && canDoStep2) {
+        metricAngleM.innerHTML = `<span class="text-emerald-700">$90^\\circ$ (ระยะดิ่ง ${Math.round(geo.dy)})</span>`;
+      } else {
+        metricAngleM.textContent = 'รอการลากเส้น PQ';
+      }
+
+      renderMathIn(statusBox);
+      renderMathIn(extendLabel);
+      renderMathIn(guideText);
+      renderMathIn(successBadge);
+      renderMathIn(r2Warning);
+      renderMathIn(metricAngleM);
+    }
+
+    // =========================================================================
+    // POINTER DRAG HANDLERS FOR EXTERNAL POINT P
+    // =========================================================================
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const pos = clientToLogical(e.clientX, e.clientY);
+      if (Math.hypot(pos.x - ptP.x, pos.y - ptP.y) < 28) {
+        isDraggingP = true;
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isDraggingP) return;
+      const pos = clientToLogical(e.clientX, e.clientY);
+      // Constrain P above lineY (y between 45 and lineY - 35) and within canvas x
+      ptP.x = Math.max(85, Math.min(LOGICAL_W - 85, Math.round(pos.x)));
+      ptP.y = Math.max(45, Math.min(lineY - 35, Math.round(pos.y)));
+
+      // Reset step 2 & 3 while repositioning P so learner sees updated construction
+      step2Done = false;
+      step3Done = false;
+      updateAllUI();
+      drawPerpendicularModel();
+    });
+
+    window.addEventListener('pointerup', () => {
+      isDraggingP = false;
+    });
+
+    // =========================================================================
+    // CANVAS RENDERING ENGINE
+    // =========================================================================
+    function drawPerpendicularModel() {
+      const rect = canvas.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      const scaleX = rect.width / LOGICAL_W;
+      const scaleY = rect.height / LOGICAL_H;
+      const scaleR = (r) => r * ((scaleX + scaleY) / 2);
+
+      const geo = computeGeometry();
+      const sP = logicalToScreen(ptP.x, ptP.y);
+      const sA = logicalToScreen(segA.x, segA.y);
+      const sB = logicalToScreen(segB.x, segB.y);
+
+      // 1. Optional Kite PCQD Overlay
+      if (showKite && geo.ptC && geo.ptD && geo.ptQ) {
+        const sC = logicalToScreen(geo.ptC.x, geo.ptC.y);
+        const sD = logicalToScreen(geo.ptD.x, geo.ptD.y);
+        const sQ = logicalToScreen(geo.ptQ.x, geo.ptQ.y);
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.11)';
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(sP.x, sP.y);
+        ctx.lineTo(sC.x, sC.y);
+        ctx.lineTo(sQ.x, sQ.y);
+        ctx.lineTo(sD.x, sD.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 2. Extended Infinite Line AB (if toggled ON)
+      if (isLineExtended) {
+        const leftEnd = logicalToScreen(24, lineY);
+        const rightEnd = logicalToScreen(LOGICAL_W - 24, lineY);
+
+        ctx.save();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(leftEnd.x, leftEnd.y);
+        ctx.lineTo(rightEnd.x, rightEnd.y);
+        ctx.stroke();
+        ctx.restore();
+
+        // Arrows at ends of infinite line
+        drawArrowTip(leftEnd.x, leftEnd.y, Math.PI, '#64748b');
+        drawArrowTip(rightEnd.x, rightEnd.y, 0, '#64748b');
+      }
+
+      // 3. Base Segment AB
+      ctx.save();
+      ctx.strokeStyle = '#1e3a8a';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sA.x, sA.y);
+      ctx.lineTo(sB.x, sB.y);
+      ctx.stroke();
+      ctx.restore();
+
+      drawPoint(segA.x, segA.y, 'A', '#1e3a8a', -6, -12);
+      drawPoint(segB.x, segB.y, 'B', '#1e3a8a', -4, -12);
+
+      // 4. Step 1: Compass Arc from P with radius r1
+      ctx.save();
+      ctx.beginPath();
+      ctx.strokeStyle = geo.visibleCount === 2 ? '#2563eb' : (geo.visibleCount === 1 ? '#d97706' : '#e11d48');
+      ctx.lineWidth = 2.2;
+      // Draw lower-half sweeping arc from P
+      ctx.arc(sP.x, sP.y, scaleR(r1), 0.12 * Math.PI, 0.88 * Math.PI);
+      ctx.stroke();
+      ctx.restore();
+
+      // Ghost indicator if second intersection falls outside segment AB when unextended
+      if (geo.needsExtension && geo.rawD && geo.rawD.x > segB.x) {
+        const sGhost = logicalToScreen(geo.rawD.x, geo.rawD.y);
+        ctx.save();
+        ctx.beginPath();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([3, 3]);
+        ctx.arc(sGhost.x, sGhost.y, 8, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.font = '600 11px "Prompt", sans-serif';
+        ctx.fillStyle = '#b45309';
+        ctx.fillText('ต้องต่อเส้น AB', sGhost.x - 32, sGhost.y + 22);
+        ctx.restore();
+      }
+
+      // Draw Intersection Points C and D
+      if (geo.ptC) {
+        drawPoint(geo.ptC.x, geo.ptC.y, 'C', '#2563eb', -16, 20);
+      }
+      if (geo.ptD) {
+        drawPoint(geo.ptD.x, geo.ptD.y, 'D', '#2563eb', 8, 20);
+      }
+
+      // 5. Step 2: Intersecting Arcs from C and D below line AB -> Point Q
+      const showStep2 = step2Done || (anim.active && anim.stage === 2);
+      if (showStep2 && geo.ptC && geo.ptD && geo.ptQ) {
+        const p2 = (anim.active && anim.stage === 2) ? anim.progress : 1;
+        const sC = logicalToScreen(geo.ptC.x, geo.ptC.y);
+        const sD = logicalToScreen(geo.ptD.x, geo.ptD.y);
+        const angleCQ = Math.atan2(geo.ptQ.y - geo.ptC.y, geo.ptQ.x - geo.ptC.x);
+        const angleDQ = Math.atan2(geo.ptQ.y - geo.ptD.y, geo.ptQ.x - geo.ptD.x);
+
+        ctx.save();
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.arc(sC.x, sC.y, scaleR(r2), angleCQ - 0.32 * p2, angleCQ + 0.32 * p2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(sD.x, sD.y, scaleR(r2), angleDQ - 0.32 * p2, angleDQ + 0.32 * p2);
+        ctx.stroke();
+        ctx.restore();
+
+        if (p2 > 0.85) {
+          drawPoint(geo.ptQ.x, geo.ptQ.y, 'Q', '#059669', 10, 6);
+        }
+      }
+
+      // 6. Step 3: Perpendicular Drop Line PQ & 90° Right-Angle Symbol at M
+      const showStep3 = step3Done || (anim.active && anim.stage === 3);
+      if (showStep3 && geo.ptQ) {
+        const p3 = (anim.active && anim.stage === 3) ? anim.progress : 1;
+        const topY = Math.max(20, ptP.y - 28);
+        const botY = Math.min(LOGICAL_H - 18, geo.ptQ.y + 28);
+        const currBotY = topY + (botY - topY) * p3;
+
+        const sTop = logicalToScreen(ptP.x, topY);
+        const sBot = logicalToScreen(ptP.x, currBotY);
+
+        ctx.save();
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(sTop.x, sTop.y);
+        ctx.lineTo(sBot.x, sBot.y);
+        ctx.stroke();
+        ctx.restore();
+
+        if (p3 > 0.85) {
+          const sM = logicalToScreen(ptP.x, lineY);
+          // Crisp 90° Right-Angle Square at M
+          ctx.save();
+          ctx.strokeStyle = '#dc2626';
+          ctx.fillStyle = 'rgba(220, 38, 38, 0.12)';
+          ctx.lineWidth = 2;
+          ctx.fillRect(sM.x, sM.y - 15, 15, 15);
+          ctx.strokeRect(sM.x, sM.y - 15, 15, 15);
+
+          ctx.font = '700 12px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#b91c1c';
+          ctx.fillText('90°', sM.x + 19, sM.y - 6);
+          ctx.restore();
+
+          drawPoint(ptP.x, lineY, 'M', '#dc2626', -18, -8);
+        }
+      }
+
+      // 7. External Draggable Point P (Drawn on top for crisp visibility)
+      drawPoint(ptP.x, ptP.y, 'P', '#1e3a8a', 11, -6, true);
+    }
+
+    function drawArrowTip(x, y, angle, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(angle) * 6, y + Math.sin(angle) * 6);
+      ctx.lineTo(x - Math.cos(angle - 0.45) * 9, y - Math.sin(angle - 0.45) * 9);
+      ctx.lineTo(x - Math.cos(angle + 0.45) * 9, y - Math.sin(angle + 0.45) * 9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPoint(lx, ly, label, color, offsetX, offsetY, isDraggable = false) {
+      const sp = logicalToScreen(lx, ly);
+
+      if (isDraggable) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.16)';
+        ctx.arc(sp.x, sp.y, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.fillStyle = color;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.arc(sp.x, sp.y, isDraggable ? 6 : 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = 'italic 700 16px "Times New Roman", Georgia, serif';
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText(label, sp.x + offsetX, sp.y + offsetY);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 3. INITIALIZATION ON WINDOW LOAD
+    // =========================================================================
+    window.addEventListener('resize', resizeCanvas);
+
+    window.onload = function () {
+      renderQuestionCards('post-questions-list', postExperimentQuestions, 'post');
+      renderQuestionCards('summary-questions-list', summaryQuestions, 'summary');
+
+      renderMathIn(document.body);
+
+      resizeCanvas();
+      updateAllUI();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 3: การคูณและการหารทศนิยม</title>
+
+    <!-- Google Fonts: Prompt, Sarabun & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        indigo: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                            950: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- KaTeX for Mathematical Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        /* ป้องกันไม่ให้ Tailwind reset พังการจัดวางของ KaTeX */
+        .katex {
+            font-size: 1.05em;
+            line-height: 1.45;
+        }
+        .katex-display {
+            margin: 0.75em 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #cbd5e1;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #4f46e5;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.45);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        /* ตารางพื้นที่คูณทศนิยม 10x10 */
+        .area-grid-10x10 {
+            display: grid;
+            grid-template-columns: repeat(10, minmax(0, 1fr));
+            grid-template-rows: repeat(10, minmax(0, 1fr));
+            gap: 2px;
+        }
+        .area-cell {
+            aspect-ratio: 1 / 1;
+            border-radius: 3px;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Sticky Navigation Bar -->
+    <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold shadow-sm">
+                    03
+                </span>
+                <div>
+                    <p class="text-xs font-medium text-indigo-600 uppercase tracking-wider">คณิตศาสตร์พื้นฐาน ม.1</p>
+                    <h2 class="text-sm sm:text-base font-semibold text-slate-800 truncate">แผนที่ 3: การคูณและการหารทศนิยม</h2>
+                </div>
+            </div>
+            <div class="hidden md:flex items-center gap-1 text-xs font-medium text-slate-600">
+                <a href="#objectives" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">1. จุดประสงค์</a>
+                <a href="#summary" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">2. สรุปเนื้อหา</a>
+                <a href="#interactive-model" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">3. โมเดลคูณ-หาร</a>
+                <a href="#post-lab" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">4. คำถามหลังทดลอง</a>
+                <a href="#summary-quiz" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">5. คำถามสรุป</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 text-white border-b border-slate-800">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6 sm:p-8 shadow-xl">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div class="space-y-3">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-300/30 text-indigo-100 text-xs sm:text-sm font-medium">
+                            <i data-lucide="layers" class="w-4 h-4"></i>
+                            <span>คณิตศาสตร์พื้นฐาน ม.1 • หน่วยการเรียนรู้เรื่อง ทศนิยมและเศษส่วน</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-snug">
+                            แผนที่ 3: การคูณและการหารทศนิยม
+                        </h1>
+                        <p class="text-slate-200 text-sm sm:text-base max-w-2xl leading-relaxed">
+                            เข้าใจหลักการคูณและหารทศนิยมทั้งบวกและลบ ผ่านตารางพื้นที่ $1 \times 1$ หน่วย และการเลื่อนจุดทศนิยมของตัวหารและตัวตั้งแบบแอนิเมชันทีละก้าว
+                        </p>
+                    </div>
+                    <div class="flex-shrink-0 bg-slate-950/50 border border-white/15 rounded-xl p-4 text-center min-w-[235px]">
+                        <p class="text-xs text-slate-300 mb-1.5">กฎเครื่องหมายคูณและหาร</p>
+                        <div class="space-y-1 text-xs sm:text-sm font-semibold">
+                            <div class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/25">
+                                เหมือนกัน $\rightarrow$ บวก ($+$)
+                            </div>
+                            <div class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 border border-rose-400/25">
+                                ต่างกัน $\rightarrow$ ลบ ($-$)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ส่วนที่ 1: จุดประสงค์การเรียนรู้ -->
+        <section id="objectives" class="border-b border-slate-200/80">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">
+                            1
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">จุดประสงค์การเรียนรู้</h2>
+                            <p class="text-sm text-slate-500">เป้าหมายสำคัญเมื่อศึกษาจบบทเรียนแผนที่ 3</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="flex items-start gap-3.5 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
+                            <div class="mt-0.5 w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center flex-shrink-0 text-sm font-semibold">
+                                1
+                            </div>
+                            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                                หาผลคูณและผลหารของทศนิยม <span class="font-medium text-emerald-900">(ทั้งบวกและลบ)</span> ได้อย่างถูกต้อง
+                            </p>
+                        </div>
+
+                        <div class="flex items-start gap-3.5 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
+                            <div class="mt-0.5 w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center flex-shrink-0 text-sm font-semibold">
+                                2
+                            </div>
+                            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                                กำหนด<span class="font-medium text-emerald-900">ตำแหน่งจุดทศนิยม</span>ของผลคูณและผลหารได้
+                            </p>
+                        </div>
+
+                        <div class="flex items-start gap-3.5 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
+                            <div class="mt-0.5 w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center flex-shrink-0 text-sm font-semibold">
+                                3
+                            </div>
+                            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                                วิเคราะห์<span class="font-medium text-emerald-900">เครื่องหมายของผลลัพธ์</span>จากการคูณและการหารทศนิยมได้
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ส่วนที่ 2: สรุปเนื้อหา -->
+        <section id="summary" class="border-b border-slate-200/80">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg">
+                            2
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">สรุปเนื้อหา</h2>
+                            <p class="text-sm text-slate-500">หลักการคูณ การหาร และการพิจารณาเครื่องหมายของทศนิยม</p>
+                        </div>
+                    </div>
+
+                    <!-- การ์ดหลักการคูณและการหาร -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- การคูณ -->
+                        <div class="p-5 rounded-xl border border-indigo-200 bg-indigo-50/50 space-y-3">
+                            <div class="flex items-center gap-2 text-indigo-800 font-bold text-base sm:text-lg">
+                                <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm">$\times$</span>
+                                <span>การคูณทศนิยม</span>
+                            </div>
+                            <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                                คูณเหมือนจำนวนเต็มโดยไม่ต้องสนใจจุดทศนิยม แล้ว<span class="font-semibold text-indigo-900">นับจำนวนตำแหน่งทศนิยมของตัวตั้งและตัวคูณรวมกัน</span> เป็นจำนวนตำแหน่งของคำตอบ
+                            </p>
+                            <div class="p-3 rounded-lg bg-white border border-indigo-200/80 text-xs sm:text-sm text-slate-700 space-y-1">
+                                <p class="font-semibold text-indigo-700">ตัวอย่าง: $(-0.4) \times 0.6$</p>
+                                <p>• คูณจำนวนเต็ม: $4 \times 6 = 24$</p>
+                                <p>• นับตำแหน่งรวม: $1 + 1 = 2$ ตำแหน่ง และเครื่องหมายต่างกันได้ลบ ($-$) $\rightarrow -0.24$</p>
+                            </div>
+                        </div>
+
+                        <!-- การหาร -->
+                        <div class="p-5 rounded-xl border border-amber-200 bg-amber-50/50 space-y-3">
+                            <div class="flex items-center gap-2 text-amber-900 font-bold text-base sm:text-lg">
+                                <span class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center text-sm">$\div$</span>
+                                <span>การหารทศนิยม</span>
+                            </div>
+                            <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                                เลื่อนจุดทศนิยมของ <span class="font-semibold text-amber-900 underline decoration-amber-500 decoration-2 underline-offset-4">ตัวหาร</span> ให้เป็นจำนวนเต็มก่อน แล้วเลื่อนจุดของ <span class="font-semibold text-amber-900 underline decoration-amber-500 decoration-2 underline-offset-4">ตัวตั้ง</span> ไปทางขวาด้วยจำนวนตำแหน่งที่เท่ากัน จากนั้นตั้งหารยาวตามปกติโดยวางจุดทศนิยมของผลหารให้ตรงกับตัวตั้ง
+                            </p>
+                            <div class="p-3 rounded-lg bg-white border border-amber-200/80 text-xs sm:text-sm text-slate-700 space-y-1">
+                                <p class="font-semibold text-amber-800">ตัวอย่าง: $2.45 \div 0.05$</p>
+                                <p>• เลื่อนจุดตัวหาร $0.05 \rightarrow 5$ ($2$ ตำแหน่ง) และตัวตั้ง $2.45 \rightarrow 245$</p>
+                                <p>• ตั้งหารยาว: $245 \div 5 = 49$</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ตารางสรุปกฎเครื่องหมาย -->
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2 text-slate-800 font-bold text-base">
+                            <i data-lucide="shield-check" class="w-5 h-5 text-indigo-600"></i>
+                            <span>กฎเครื่องหมายสำหรับการคูณและการหารทศนิยม</span>
+                        </div>
+                        <p class="text-sm text-slate-600">
+                            <span class="font-semibold text-emerald-700">เครื่องหมายเหมือนกัน</span> คูณ/หารกันได้ <span class="font-bold text-emerald-700">บวก ($+$)</span> &nbsp;|&nbsp;
+                            <span class="font-semibold text-rose-700">เครื่องหมายต่างกัน</span> คูณ/หารกันได้ <span class="font-bold text-rose-700">ลบ ($-$)</span>
+                        </p>
+                        <div class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-center border-collapse min-w-[540px] text-sm">
+                                <thead>
+                                    <tr class="bg-slate-800 text-white">
+                                        <th class="py-3 px-4 border-r border-slate-700 font-medium">ตัวตั้ง</th>
+                                        <th class="py-3 px-4 border-r border-slate-700 font-medium">ตัวคูณ / ตัวหาร</th>
+                                        <th class="py-3 px-4 border-r border-slate-700 font-medium">ลักษณะเครื่องหมาย</th>
+                                        <th class="py-3 px-4 font-medium">เครื่องหมายของผลลัพธ์</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200">
+                                    <tr class="bg-emerald-50/40">
+                                        <td class="py-2.5 px-4 border-r border-slate-200 font-semibold text-emerald-700">บวก ($+$)</td>
+                                        <td class="py-2.5 px-4 border-r border-slate-200 font-semibold text-emerald-700">บวก ($+$)</td>
+                                        <td class="py-2.5 px-4 border-r border-slate-200 text-slate-600">เครื่องหมายเหมือนกัน</td>
+                                        <td class="py-2.5 px-4 font-bold text-emerald-700">บวก ($+$)</td>
+                                    </tr>
+                                    <tr class="bg-emerald-50/40">
+                                        <td class="py-2.5 px-4 border-r border-slate-200 font-semibold text-rose-700">ลบ ($-$)</td>
+                                        <td class="py-2.5 px-4 border-r border-slate-200 font-semibold text-rose-700">ลบ ($-$)</td>
+                                        <td class="py-2.5 px-4 border-r border-slate-200 text-slate-600">เครื่องหมายเหมือนกัน</td>
+                                        <td class="py-2.5 px-4 font-bold text-emerald-700">บวก ($+$)</td>
+                                    </tr>
+                                    <tr class="bg-rose-50/40">
+                                        <td class="py-2.5 px-4 border-r border-slate-200 font-semibold text-emerald-700">บวก ($+$)</td>
+                                        <td class="py-2.5 px-4 border-r border-slate-200 font-semibold text-rose-700">ลบ ($-$)</td>
+                                        <td class="py-2.5 px-4 border-r border-slate-200 text-slate-600">เครื่องหมายต่างกัน</td>
+                                        <td class="py-2.5 px-4 font-bold text-rose-700">ลบ ($-$)</td>
+                                    </tr>
+                                    <tr class="bg-rose-50/40">
+                                        <td class="py-2.5 px-4 border-r border-slate-200 font-semibold text-rose-700">ลบ ($-$)</td>
+                                        <td class="py-2.5 px-4 border-r border-slate-200 font-semibold text-emerald-700">บวก ($+$)</td>
+                                        <td class="py-2.5 px-4 border-r border-slate-200 text-slate-600">เครื่องหมายต่างกัน</td>
+                                        <td class="py-2.5 px-4 font-bold text-rose-700">ลบ ($-$)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ส่วนที่ 3: โมเดลอินเทอร์แรกทีฟ (Interactive Model) -->
+        <section id="interactive-model" class="border-b border-slate-200/80 bg-gradient-to-b from-indigo-50/50 to-slate-50">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="bg-white rounded-2xl border border-indigo-200 shadow-md overflow-hidden">
+                    <!-- Model Header -->
+                    <div class="bg-indigo-600 text-white px-6 py-5 sm:px-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center font-bold text-lg">
+                                3
+                            </div>
+                            <div>
+                                <span class="text-xs uppercase tracking-wider text-indigo-100 font-medium">โมเดลอินเทอร์แรกทีฟ (Interactive Model)</span>
+                                <h2 class="text-lg sm:text-xl font-bold">Decimal Area Grid &amp; Point Shifter</h2>
+                                <p class="text-xs sm:text-sm text-indigo-100">ตารางพื้นที่คูณทศนิยมและเครื่องเลื่อนจุดตัวหาร</p>
+                            </div>
+                        </div>
+
+                        <!-- แท็บสลับโหมด 2 ส่วนย่อย -->
+                        <div class="flex p-1 rounded-xl bg-indigo-800/70 border border-indigo-400/30 self-start md:self-auto">
+                            <button type="button" id="tabBtnGrid" onclick="switchModelTab('grid')"
+                                class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-800 shadow-sm transition flex items-center gap-1.5">
+                                <i data-lucide="grid" class="w-4 h-4"></i>
+                                <span>ส่วนที่ 1: ตารางพื้นที่คูณ</span>
+                            </button>
+                            <button type="button" id="tabBtnShift" onclick="switchModelTab('shift')"
+                                class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-indigo-100 hover:text-white transition flex items-center gap-1.5">
+                                <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
+                                <span>ส่วนที่ 2: เลื่อนจุดตัวหาร</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ========================================================= -->
+                    <!-- โหมดส่วนที่ 1: Decimal Area Grid (ตารางพื้นที่คูณทศนิยม) -->
+                    <!-- ========================================================= -->
+                    <div id="panelAreaGrid" class="p-6 sm:p-8 space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-base sm:text-lg font-bold text-slate-800">
+                                    ตารางพื้นที่ $1 \times 1$ หน่วย (แบ่งเป็น $10 \times 10 = 100$ ช่องเล็ก ช่องละ $0.01$)
+                                </h3>
+                                <p class="text-xs sm:text-sm text-slate-500">
+                                    ปรับค่าทศนิยมและเครื่องหมายของตัวตั้ง ($a$) และตัวคูณ ($b$) เพื่อดูพื้นที่แรเงาทับซ้อนสีเขียว
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" onclick="setMultPreset(1, 0.4, 1, 0.6)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 transition">
+                                    $0.4 \times 0.6$
+                                </button>
+                                <button type="button" onclick="setMultPreset(1, 0.3, 1, 0.7)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 transition">
+                                    $0.3 \times 0.7$
+                                </button>
+                                <button type="button" onclick="setMultPreset(-1, 0.5, 1, 0.8)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 transition">
+                                    $(-0.5) \times 0.8$
+                                </button>
+                                <button type="button" onclick="setMultPreset(-1, 0.4, -1, 0.5)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 transition">
+                                    $(-0.4) \times (-0.5)$
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                            <!-- แผงควบคุมซ้าย (5 ส่วน) -->
+                            <div class="lg:col-span-5 space-y-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                                <!-- ตัวตั้ง a -->
+                                <div class="space-y-2 p-3.5 rounded-xl bg-white border border-sky-200 shadow-sm">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-bold text-sky-700 flex items-center gap-1.5">
+                                            <span class="w-3 h-3 rounded-sm bg-sky-400 inline-block"></span>
+                                            ตัวตั้ง ($a$) แนวนอน (แถว)
+                                        </span>
+                                        <div class="flex items-center gap-1.5">
+                                            <button type="button" id="signABtn" onclick="toggleMultSign('A')"
+                                                class="px-2.5 py-0.5 rounded-md font-mono text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 transition">
+                                                เครื่องหมาย: +
+                                            </button>
+                                            <span id="valADisplay" class="font-mono text-base font-bold text-sky-800 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
+                                                0.4
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <input type="range" id="sliderMultA" min="0.1" max="1.0" step="0.1" value="0.4" class="w-full">
+                                    <div class="flex justify-between text-[11px] font-mono text-slate-400">
+                                        <span>0.1</span><span>0.3</span><span>0.5</span><span>0.7</span><span>1.0</span>
+                                    </div>
+                                </div>
+
+                                <!-- ตัวคูณ b -->
+                                <div class="space-y-2 p-3.5 rounded-xl bg-white border border-amber-200 shadow-sm">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-bold text-amber-700 flex items-center gap-1.5">
+                                            <span class="w-3 h-3 rounded-sm bg-amber-400 inline-block"></span>
+                                            ตัวคูณ ($b$) แนวตั้ง (คอลัมน์)
+                                        </span>
+                                        <div class="flex items-center gap-1.5">
+                                            <button type="button" id="signBBtn" onclick="toggleMultSign('B')"
+                                                class="px-2.5 py-0.5 rounded-md font-mono text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 transition">
+                                                เครื่องหมาย: +
+                                            </button>
+                                            <span id="valBDisplay" class="font-mono text-base font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                                                0.6
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <input type="range" id="sliderMultB" min="0.1" max="1.0" step="0.1" value="0.6" class="w-full">
+                                    <div class="flex justify-between text-[11px] font-mono text-slate-400">
+                                        <span>0.1</span><span>0.3</span><span>0.5</span><span>0.7</span><span>1.0</span>
+                                    </div>
+                                </div>
+
+                                <!-- กล่องสรุปขั้นตอนการคำนวณ -->
+                                <div class="p-4 rounded-xl bg-indigo-50/90 border border-indigo-200 space-y-2.5">
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-indigo-700">สรุปการคำนวณจากพื้นที่และตำแหน่ง</p>
+                                    <div id="multEquationBox" class="text-lg sm:text-xl font-bold text-slate-900">
+                                        <!-- KaTeX -->
+                                    </div>
+                                    <ul id="multStepsList" class="text-xs sm:text-sm text-slate-700 space-y-1.5 leading-relaxed">
+                                        <!-- รายละเอียดทีละขั้น -->
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- ตารางพื้นที่ 1x1 หน่วย ขวา (7 ส่วน) -->
+                            <div class="lg:col-span-7 bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col items-center">
+                                <div class="w-full max-w-[390px] space-y-2">
+                                    <!-- ป้ายกำกับด้านบน (คอลัมน์ b) -->
+                                    <div class="flex items-center justify-between text-xs font-mono text-slate-500 pl-7">
+                                        <span>0</span>
+                                        <span class="text-amber-700 font-bold" id="gridTopAxisLabel">ตัวคูณ |b| = 0.6 (6 คอลัมน์)</span>
+                                        <span>1.0</span>
+                                    </div>
+
+                                    <div class="flex items-stretch gap-2">
+                                        <!-- ป้ายกำกับด้านซ้าย (แถว a) -->
+                                        <div class="w-5 flex flex-col justify-between items-center text-[11px] font-mono text-slate-500 py-1">
+                                            <span>0</span>
+                                            <span class="[writing-mode:vertical-rl] rotate-180 text-sky-700 font-bold whitespace-nowrap" id="gridLeftAxisLabel">
+                                                |a| = 0.4
+                                            </span>
+                                            <span>1.0</span>
+                                        </div>
+
+                                        <!-- กริด 10x10 -->
+                                        <div class="flex-1 p-2 bg-white rounded-xl border-2 border-slate-300 shadow-sm">
+                                            <div id="areaGridContainer" class="area-grid-10x10">
+                                                <!-- สร้าง 100 ช่องผ่าน JS -->
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- คำอธิบายสี Legend -->
+                                    <div class="grid grid-cols-3 gap-2 pt-2 text-xs">
+                                        <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                                            <span class="w-3.5 h-3.5 rounded bg-sky-300 border border-sky-400 flex-shrink-0"></span>
+                                            <span class="text-slate-600 truncate">แถว $|a|$</span>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                                            <span class="w-3.5 h-3.5 rounded bg-amber-300 border border-amber-400 flex-shrink-0"></span>
+                                            <span class="text-slate-600 truncate">คอลัมน์ $|b|$</span>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 bg-emerald-50 px-2.5 py-1.5 rounded-lg border border-emerald-300 font-semibold text-emerald-800">
+                                            <span class="w-3.5 h-3.5 rounded bg-emerald-500 flex-shrink-0"></span>
+                                            <span class="truncate">ทับซ้อน (ผลคูณ)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ========================================================= -->
+                    <!-- โหมดส่วนที่ 2: Decimal Point Shifter & Long Division       -->
+                    <!-- ========================================================= -->
+                    <div id="panelPointShifter" class="hidden p-6 sm:p-8 space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-base sm:text-lg font-bold text-slate-800">
+                                    เครื่องเลื่อนจุดตัวหารและตั้งหารยาว (Decimal Point Shifter &amp; Long Division)
+                                </h3>
+                                <p class="text-xs sm:text-sm text-slate-500">
+                                    ป้อนตัวตั้งและตัวหาร จากนั้นกดเลื่อนจุดทศนิยมทีละก้าวเพื่อเปลี่ยนตัวหารให้เป็นจำนวนเต็ม
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" onclick="setDivPreset('2.45', '0.05')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 transition">
+                                    $2.45 \div 0.05$
+                                </button>
+                                <button type="button" onclick="setDivPreset('14.4', '-0.12')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 transition">
+                                    $14.4 \div (-0.12)$
+                                </button>
+                                <button type="button" onclick="setDivPreset('-0.84', '-1.4')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 transition">
+                                    $(-0.84) \div (-1.4)$
+                                </button>
+                                <button type="button" onclick="setDivPreset('3.6', '0.15')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 transition">
+                                    $3.6 \div 0.15$
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ช่องป้อนตัวตั้งและตัวหาร -->
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200 items-end">
+                            <div class="md:col-span-4 space-y-1.5">
+                                <label for="divDividend" class="block text-xs sm:text-sm font-semibold text-indigo-700">
+                                    ตัวตั้ง (Dividend)
+                                </label>
+                                <input type="text" id="divDividend" value="2.45" inputmode="decimal"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none font-mono text-base sm:text-lg font-bold text-slate-800 bg-white text-center">
+                            </div>
+
+                            <div class="md:col-span-1 flex items-center justify-center py-2">
+                                <span class="w-10 h-10 rounded-full bg-slate-200 text-slate-700 font-bold text-xl flex items-center justify-center">
+                                    $\div$
+                                </span>
+                            </div>
+
+                            <div class="md:col-span-4 space-y-1.5">
+                                <label for="divDivisor" class="block text-xs sm:text-sm font-semibold text-amber-700">
+                                    ตัวหาร (Divisor)
+                                </label>
+                                <input type="text" id="divDivisor" value="0.05" inputmode="decimal"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border-2 border-amber-200 focus:border-amber-500 focus:outline-none font-mono text-base sm:text-lg font-bold text-slate-800 bg-white text-center">
+                            </div>
+
+                            <div class="md:col-span-3 flex gap-2">
+                                <button type="button" id="btnStepShift" onclick="stepShiftPoint()"
+                                    class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="redo" class="w-4 h-4"></i>
+                                    <span>เลื่อนจุด +1 ก้าว</span>
+                                </button>
+                                <button type="button" onclick="resetShiftPoint()" title="รีเซ็ตตำแหน่งจุด"
+                                    class="py-2.5 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-medium transition">
+                                    รีเซ็ต
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="divErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-center gap-2">
+                            <i data-lucide="alert-circle" class="w-4 h-4 flex-shrink-0"></i>
+                            <span>กรุณากรอกทศนิยมที่ถูกต้อง และตัวหารต้องไม่เท่ากับ $0$</span>
+                        </div>
+
+                        <!-- แถบเลื่อนแอนิเมชันการเลื่อนจุดทศนิยม -->
+                        <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-4 shadow-sm">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold">
+                                        ขั้นตอนที่ 1: เลื่อนจุดทศนิยมให้ตัวหารเป็นจำนวนเต็ม
+                                    </span>
+                                    <span id="shiftCountBadge" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">
+                                        เลื่อนแล้ว 0 / 2 ตำแหน่ง
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="autoAnimateShift()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">
+                                        เล่นแอนิเมชันอัตโนมัติ
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- SVG แสดงลูกศรโค้งเลื่อนจุดทศนิยมของตัวตั้งและตัวหาร -->
+                            <div class="w-full overflow-x-auto bg-slate-50 rounded-xl border border-slate-200/80 p-3">
+                                <svg id="pointShifterSvg" viewBox="0 0 740 175" class="w-full min-w-[540px] h-auto select-none">
+                                    <!-- วาดตัวเลขและลูกศรโค้งกระโดดจุดทศนิยมผ่าน JS -->
+                                </svg>
+                            </div>
+
+                            <div id="shiftExplanationText" class="p-3 rounded-lg bg-indigo-50/70 border border-indigo-200 text-xs sm:text-sm text-slate-700">
+                                <!-- คำอธิบายสถานะการเลื่อนจุด -->
+                            </div>
+                        </div>
+
+                        <!-- หน้าต่างแสดงขั้นตอนการตั้งหารยาว (Long Division) และผลลัพธ์ -->
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                            <!-- ตั้งหารยาว (7 ส่วน) -->
+                            <div class="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                                        <i data-lucide="calculator" class="w-4 h-4 text-indigo-600"></i>
+                                        <span>ขั้นตอนที่ 2: ตั้งหารยาว (Long Division)</span>
+                                    </h4>
+                                    <span class="text-xs text-slate-500">วางจุดทศนิยมผลหารตรงกับตัวตั้งใหม่</span>
+                                </div>
+
+                                <div id="longDivisionContainer" class="p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-sm sm:text-base overflow-x-auto leading-relaxed">
+                                    <!-- แสดงรูปการตั้งหารยาวทีละขั้นด้วย JS -->
+                                </div>
+                            </div>
+
+                            <!-- สรุปเครื่องหมายและคำตอบสุทธิ (5 ส่วน) -->
+                            <div class="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between space-y-4">
+                                <div class="space-y-3">
+                                    <h4 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+                                        <span>ขั้นตอนที่ 3: วิเคราะห์เครื่องหมายและสรุปผล</span>
+                                    </h4>
+                                    <div id="divSignAnalysis" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 space-y-1.5 leading-relaxed">
+                                        <!-- วิเคราะห์เครื่องหมายบวก/ลบ -->
+                                    </div>
+                                </div>
+
+                                <div class="p-4 rounded-xl bg-emerald-50 border-2 border-emerald-300 text-center space-y-1">
+                                    <span class="text-xs font-semibold text-emerald-700 uppercase tracking-wider">ผลหารสุทธิ</span>
+                                    <div id="divFinalResult" class="font-mono text-2xl sm:text-3xl font-bold text-emerald-800">
+                                        49
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ส่วนที่ 4: คำถามหลังการทดลอง (5 ข้อ) -->
+        <section id="post-lab" class="border-b border-slate-200/80">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-lg">
+                                4
+                            </div>
+                            <div>
+                                <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                                <p class="text-sm text-slate-500">เลือกคำตอบหรือพิมพ์คำตอบเพื่อทดสอบความเข้าใจหลังทดลองโมเดล</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="revealAllPostLab()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+                            แสดงเฉลยละเอียดทุกข้อ
+                        </button>
+                    </div>
+
+                    <div id="postLabContainer" class="space-y-4">
+                        <!-- สร้างการ์ดคำถามทั้ง 5 ข้อแบบอินเทอร์แอกทีฟผ่าน JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ส่วนที่ 5: คำถามสรุป (5 ข้อ) -->
+        <section id="summary-quiz">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg">
+                                5
+                            </div>
+                            <div>
+                                <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามสรุป (5 ข้อ)</h2>
+                                <p class="text-sm text-slate-500">แบบฝึกหัดวัดความเข้าใจ กรอกคำตอบเพื่อตรวจอัตโนมัติและดูวิธีทำทีละขั้นตอน</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="revealAllSummary()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
+                            แสดงวิธีทำทุกข้อ
+                        </button>
+                    </div>
+
+                    <div id="summaryQuizContainer" class="space-y-5">
+                        <!-- สร้างแบบฝึกหัดทั้ง 5 ข้อด้วย JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-4">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+            <p class="font-medium text-slate-300">แผนที่ 3: การคูณและการหารทศนิยม • คณิตศาสตร์พื้นฐาน ม.1</p>
+            <p>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • ออกแบบเพื่อความเข้าใจเชิงลึก</p>
+        </div>
+    </footer>
+
+    <!-- Application Script -->
+    <script>
+        // =====================================================================
+        // State สำหรับโมเดลส่วนที่ 1 (Decimal Area Grid) และส่วนที่ 2 (Point Shifter)
+        // =====================================================================
+        let multSignA = 1; // 1 หรือ -1
+        let multSignB = 1; // 1 หรือ -1
+        let currentShiftStep = 0;
+        let maxRequiredShifts = 2;
+        let shiftAnimTimer = null;
+
+        // ข้อมูลคำถามหลังการทดลอง (ส่วนที่ 4)
+        const postLabQuestions = [
+            {
+                id: 'pl1',
+                type: 'choice',
+                question: '1. ในตารางพื้นที่ $1 \\times 1$ ช่องสี่เหลี่ยมย่อย 1 ช่องเล็กที่สุด แทนค่าทศนิยมเท่าใด?',
+                options: [
+                    { label: '$0.1$', value: '0.1' },
+                    { label: '$0.01$', value: '0.01' },
+                    { label: '$0.001$', value: '0.001' },
+                    { label: '$1.0$', value: '1.0' }
+                ],
+                correct: '0.01',
+                explanation: 'ตารางพื้นที่ $1 \\times 1$ หน่วย แบ่งออกเป็น $10$ แถว $\\times 10$ คอลัมน์ $= 100$ ช่องเล็กเท่าๆ กัน ดังนั้น $1$ ช่องเล็กที่สุดจึงแทนค่า $\\dfrac{1}{100} = 0.01$'
+            },
+            {
+                id: 'pl2',
+                type: 'choice',
+                question: '2. เมื่อคูณ $0.3 \\times 0.7$ พื้นที่ทับซ้อนมีกี่ช่องเล็ก และคิดเป็นทศนิยมกี่ตำแหน่ง?',
+                options: [
+                    { label: '$10$ ช่องเล็ก, ทศนิยม $1$ ตำแหน่ง ($1.0$)', value: '10_1' },
+                    { label: '$21$ ช่องเล็ก, ทศนิยม $1$ ตำแหน่ง ($2.1$)', value: '21_1' },
+                    { label: '$21$ ช่องเล็ก, ทศนิยม $2$ ตำแหน่ง ($0.21$)', value: '21_2' },
+                    { label: '$37$ ช่องเล็ก, ทศนิยม $2$ ตำแหน่ง ($0.37$)', value: '37_2' }
+                ],
+                correct: '21_2',
+                explanation: 'แถว $0.3$ ($3$ แถว) ทับซ้อนกับคอลัมน์ $0.7$ ($7$ คอลัมน์) ได้ $3 \\times 7 = 21$ ช่องเล็ก คิดเป็น $21 \\times 0.01 = 0.21$ ซึ่งเป็นทศนิยม $2$ ตำแหน่ง (เกิดจาก $1 + 1 = 2$ ตำแหน่ง)'
+            },
+            {
+                id: 'pl3',
+                type: 'choice',
+                question: '3. ในโหมดการหาร โจทย์ $2.45 \\div 0.05$ ต้องเลื่อนจุดทศนิยมไปทางขวากี่ตำแหน่งทั้งตัวตั้งและตัวหาร?',
+                options: [
+                    { label: '$1$ ตำแหน่ง', value: '1' },
+                    { label: '$2$ ตำแหน่ง', value: '2' },
+                    { label: '$3$ ตำแหน่ง', value: '3' },
+                    { label: 'ไม่ต้องเลื่อนจุด', value: '0' }
+                ],
+                correct: '2',
+                explanation: 'ตัวหารคือ $0.05$ เป็นทศนิยม $2$ ตำแหน่ง จึงต้องเลื่อนจุดทศนิยมไปทางขวา $2$ ตำแหน่งทั้งตัวหาร ($0.05 \\rightarrow 5$) และตัวตั้ง ($2.45 \\rightarrow 245$) ได้ผลหารคือ $245 \\div 5 = 49$'
+            },
+            {
+                id: 'pl4',
+                type: 'choice',
+                question: '4. หากตัวตั้งเป็นทศนิยม 1 ตำแหน่ง และตัวหารเป็นทศนิยม 2 ตำแหน่ง หลังเลื่อนจุดแล้ว ตัวตั้งจะมีค่าเปลี่ยนไปอย่างไร?',
+                options: [
+                    { label: 'มีค่าเพิ่มขึ้น $10$ เท่า', value: '10x' },
+                    { label: 'มีค่าเพิ่มขึ้น $100$ เท่า (เติมเลข $0$ ต่อท้าย $1$ ตัว)', value: '100x' },
+                    { label: 'มีค่าลดลง $100$ เท่า', value: 'div100' },
+                    { label: 'มีค่าเท่าเดิมไม่เปลี่ยนแปลง', value: 'same' }
+                ],
+                correct: '100x',
+                explanation: 'เพราะตัวหารเป็นทศนิยม $2$ ตำแหน่ง จึงต้องเลื่อนจุดไปทางขวา $2$ ตำแหน่งทั้งคู่ ทำให้ตัวตั้งซึ่งมีทศนิยม $1$ ตำแหน่งต้องเติมเลข $0$ ต่อท้าย $1$ ตัว (เสมือนคูณด้วย $100$) จึงมีค่าเพิ่มขึ้น $100$ เท่า'
+            },
+            {
+                id: 'pl5',
+                type: 'choice',
+                question: '5. เมื่อป้อนค่าลบในตัวตั้งและตัวหาร โมเดลกำหนดเครื่องหมายของคำตอบอย่างไร?',
+                options: [
+                    { label: 'เป็นลบ ($-$) เสมอ เพราะมีเครื่องหมายลบทั้งคู่', value: 'minus' },
+                    { label: 'เป็นบวก ($+$) เพราะเครื่องหมายเหมือนกันหารกันได้บวก', value: 'plus' },
+                    { label: 'ขึ้นอยู่กับว่าตัวตั้งหรือตัวหารมีค่ามากกว่า', value: 'depends' },
+                    { label: 'เป็นศูนย์ ($0$) เสมอ', value: 'zero' }
+                ],
+                correct: 'plus',
+                explanation: 'กำหนดเครื่องหมายเป็น <strong>บวก ($+$)</strong> เพราะจำนวนที่มีเครื่องหมายเหมือนกัน (ลบกับลบ) คูณหรือหารกัน ผลลัพธ์จะเป็นจำนวนบวกเสมอ'
+            }
+        ];
+
+        // ข้อมูลคำถามสรุป (ส่วนที่ 5)
+        const summaryQuestions = [
+            {
+                id: 'sq1',
+                prompt: 'จงหาผลคูณของ $(-2.4) \\times 0.15$',
+                placeholder: 'พิมพ์คำตอบ เช่น -0.36',
+                accepted: [-0.36],
+                solution: `
+                    <p><strong>วิธีทำ:</strong></p>
+                    <p>1. คูณค่าสัมบูรณ์เหมือนจำนวนเต็ม: $24 \\times 15 = 360$</p>
+                    <p>2. นับจำนวนตำแหน่งทศนิยมรวมกัน: $1$ ตำแหน่ง $+ 2$ ตำแหน่ง $= 3$ ตำแหน่ง $\\rightarrow 0.360 = 0.36$</p>
+                    <p>3. พิจารณาเครื่องหมาย: เครื่องหมายต่างกัน (ลบ $\\times$ บวก) ได้ผลลัพธ์เป็น <strong>ลบ ($-$)</strong></p>
+                    <p class="font-semibold text-indigo-900">ดังนั้น $(-2.4) \\times 0.15 = -0.36$</p>
+                `
+            },
+            {
+                id: 'sq2',
+                prompt: 'จงหาผลคูณของ $(-0.12) \\times (-0.05)$',
+                placeholder: 'พิมพ์คำตอบ เช่น 0.006',
+                accepted: [0.006],
+                solution: `
+                    <p><strong>วิธีทำ:</strong></p>
+                    <p>1. คูณค่าสัมบูรณ์เหมือนจำนวนเต็ม: $12 \\times 5 = 60$</p>
+                    <p>2. นับจำนวนตำแหน่งทศนิยมรวมกัน: $2$ ตำแหน่ง $+ 2$ ตำแหน่ง $= 4$ ตำแหน่ง $\\rightarrow 0.0060 = 0.006$</p>
+                    <p>3. พิจารณาเครื่องหมาย: เครื่องหมายเหมือนกัน (ลบ $\\times$ ลบ) ได้ผลลัพธ์เป็น <strong>บวก ($+$)</strong></p>
+                    <p class="font-semibold text-indigo-900">ดังนั้น $(-0.12) \\times (-0.05) = 0.006$</p>
+                `
+            },
+            {
+                id: 'sq3',
+                prompt: 'จงหาผลหารของ $14.4 \\div (-0.12)$',
+                placeholder: 'พิมพ์คำตอบ เช่น -120',
+                accepted: [-120],
+                solution: `
+                    <p><strong>วิธีทำ:</strong></p>
+                    <p>1. เลื่อนจุดทศนิยมของตัวหาร $0.12$ ไปทางขวา $2$ ตำแหน่งเป็น $12$ และเลื่อนจุดตัวตั้ง $14.4$ ไปทางขวา $2$ ตำแหน่งเป็น $1440$</p>
+                    <p>2. หารค่าสัมบูรณ์: $1440 \\div 12 = 120$</p>
+                    <p>3. พิจารณาเครื่องหมาย: เครื่องหมายต่างกัน (บวก $\\div$ ลบ) ได้ผลลัพธ์เป็น <strong>ลบ ($-$)</strong></p>
+                    <p class="font-semibold text-indigo-900">ดังนั้น $14.4 \\div (-0.12) = -120$</p>
+                `
+            },
+            {
+                id: 'sq4',
+                prompt: 'จงหาผลหารของ $(-0.84) \\div (-1.4)$',
+                placeholder: 'พิมพ์คำตอบ เช่น 0.6',
+                accepted: [0.6],
+                solution: `
+                    <p><strong>วิธีทำ:</strong></p>
+                    <p>1. เลื่อนจุดทศนิยมของตัวหาร $1.4$ ไปทางขวา $1$ ตำแหน่งเป็น $14$ และเลื่อนจุดตัวตั้ง $0.84$ ไปทางขวา $1$ ตำแหน่งเป็น $8.4$</p>
+                    <p>2. ตั้งหารยาว: $8.4 \\div 14 = 0.6$</p>
+                    <p>3. พิจารณาเครื่องหมาย: เครื่องหมายเหมือนกัน (ลบ $\\div$ ลบ) ได้ผลลัพธ์เป็น <strong>บวก ($+$)</strong></p>
+                    <p class="font-semibold text-indigo-900">ดังนั้น $(-0.84) \\div (-1.4) = 0.6$</p>
+                `
+            },
+            {
+                id: 'sq5',
+                prompt: 'น้ำมันราคาลิตรละ $36.75$ บาท เติมน้ำมัน $12.4$ ลิตร ต้องจ่ายเงินทั้งหมดกี่บาท?',
+                placeholder: 'พิมพ์ตัวเลขคำตอบ เช่น 455.7 หรือ 455.70',
+                accepted: [455.7],
+                solution: `
+                    <p><strong>วิธีทำ:</strong> เขียนประโยคสัญลักษณ์ได้เป็น $36.75 \\times 12.4$</p>
+                    <p>1. คูณเหมือนจำนวนเต็ม: $3675 \\times 124 = 455700$</p>
+                    <p>2. นับจำนวนตำแหน่งทศนิยมรวมกัน: $2$ ตำแหน่ง $+ 1$ ตำแหน่ง $= 3$ ตำแหน่ง $\\rightarrow 455.700 = 455.70$</p>
+                    <p class="font-semibold text-indigo-900">ดังนั้น ต้องจ่ายเงินทั้งหมด $455.70$ บาท (หรือ $455.7$ บาท)</p>
+                `
+            }
+        ];
+
+        // เรนเดอร์ KaTeX อย่างปลอดภัย
+        function renderMath(target = document.body) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(target, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false },
+                        { left: '\\(', right: '\\)', display: false },
+                        { left: '\\[', right: '\\]', display: true }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // สลับแท็บโมเดลส่วนที่ 3
+        function switchModelTab(tab) {
+            const btnGrid = document.getElementById('tabBtnGrid');
+            const btnShift = document.getElementById('tabBtnShift');
+            const panelGrid = document.getElementById('panelAreaGrid');
+            const panelShift = document.getElementById('panelPointShifter');
+
+            if (tab === 'grid') {
+                btnGrid.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-800 shadow-sm transition flex items-center gap-1.5';
+                btnShift.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-indigo-100 hover:text-white transition flex items-center gap-1.5';
+                panelGrid.classList.remove('hidden');
+                panelShift.classList.add('hidden');
+                renderMath(panelGrid);
+            } else {
+                btnShift.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-800 shadow-sm transition flex items-center gap-1.5';
+                btnGrid.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-indigo-100 hover:text-white transition flex items-center gap-1.5';
+                panelShift.classList.remove('hidden');
+                panelGrid.classList.add('hidden');
+                updatePointShifter();
+                renderMath(panelShift);
+            }
+        }
+
+        // =====================================================================
+        // ส่วนที่ 3.1: Decimal Area Grid (ตารางพื้นที่คูณทศนิยม 1x1)
+        // =====================================================================
+        function initAreaGrid() {
+            const container = document.getElementById('areaGridContainer');
+            container.innerHTML = '';
+            for (let i = 0; i < 100; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'area-cell bg-slate-100 border border-slate-200/80';
+                container.appendChild(cell);
+            }
+        }
+
+        function toggleMultSign(which) {
+            if (which === 'A') {
+                multSignA *= -1;
+            } else {
+                multSignB *= -1;
+            }
+            updateAreaGrid();
+        }
+
+        function setMultPreset(sA, vA, sB, vB) {
+            multSignA = sA;
+            multSignB = sB;
+            document.getElementById('sliderMultA').value = vA;
+            document.getElementById('sliderMultB').value = vB;
+            updateAreaGrid();
+        }
+
+        function updateAreaGrid() {
+            const absA = parseFloat(document.getElementById('sliderMultA').value);
+            const absB = parseFloat(document.getElementById('sliderMultB').value);
+
+            const rows = Math.round(absA * 10);
+            const cols = Math.round(absB * 10);
+
+            const signedA = Number((multSignA * absA).toFixed(1));
+            const signedB = Number((multSignB * absB).toFixed(1));
+
+            // อัปเดตปุ่มเครื่องหมายและตัวเลข
+            const btnA = document.getElementById('signABtn');
+            const btnB = document.getElementById('signBBtn');
+
+            btnA.textContent = `เครื่องหมาย: ${multSignA > 0 ? '+' : '−'}`;
+            btnA.className = multSignA > 0
+                ? 'px-2.5 py-0.5 rounded-md font-mono text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 transition'
+                : 'px-2.5 py-0.5 rounded-md font-mono text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300 transition';
+
+            btnB.textContent = `เครื่องหมาย: ${multSignB > 0 ? '+' : '−'}`;
+            btnB.className = multSignB > 0
+                ? 'px-2.5 py-0.5 rounded-md font-mono text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 transition'
+                : 'px-2.5 py-0.5 rounded-md font-mono text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300 transition';
+
+            document.getElementById('valADisplay').textContent = signedA.toFixed(1);
+            document.getElementById('valBDisplay').textContent = signedB.toFixed(1);
+
+            document.getElementById('gridTopAxisLabel').textContent = `ตัวคูณ |b| = ${absB.toFixed(1)} (${cols} คอลัมน์)`;
+            document.getElementById('gridLeftAxisLabel').textContent = `|a| = ${absA.toFixed(1)} (${rows} แถว)`;
+
+            // แรเงาตาราง 10x10
+            const cells = document.getElementById('areaGridContainer').children;
+            for (let r = 0; r < 10; r++) {
+                for (let c = 0; c < 10; c++) {
+                    const idx = r * 10 + c;
+                    const inRow = r < rows;
+                    const inCol = c < cols;
+
+                    if (inRow && inCol) {
+                        // พื้นที่ทับซ้อน (สีเขียว)
+                        cells[idx].className = 'area-cell bg-emerald-500 border border-emerald-600 shadow-inner';
+                    } else if (inRow) {
+                        // แถว a (สีฟ้า)
+                        cells[idx].className = 'area-cell bg-sky-300/85 border border-sky-400';
+                    } else if (inCol) {
+                        // คอลัมน์ b (สีเหลือง/ส้ม)
+                        cells[idx].className = 'area-cell bg-amber-300/85 border border-amber-400';
+                    } else {
+                        cells[idx].className = 'area-cell bg-slate-100 border border-slate-200/80';
+                    }
+                }
+            }
+
+            // คำนวณผลลัพธ์และอธิบายทีละขั้นตอน
+            const overlapSquares = rows * cols;
+            const absProd = Number((overlapSquares * 0.01).toFixed(2));
+            const resSign = multSignA * multSignB;
+            const finalProd = Number((resSign * absProd).toFixed(2));
+
+            const strA = signedA < 0 ? `(${signedA.toFixed(1)})` : signedA.toFixed(1);
+            const strB = signedB < 0 ? `(${signedB.toFixed(1)})` : signedB.toFixed(1);
+            const strRes = Object.is(finalProd, -0) ? '0.00' : finalProd.toFixed(2);
+
+            const eqBox = document.getElementById('multEquationBox');
+            eqBox.innerHTML = `$${strA} \\times ${strB} = ${strRes}$`;
+
+            const signReason = resSign > 0
+                ? 'เครื่องหมายเหมือนกัน ได้ผลคูณเป็น <strong>บวก ($+$)</strong>'
+                : 'เครื่องหมายต่างกัน ได้ผลคูณเป็น <strong>ลบ ($-$)</strong>';
+
+            const stepsList = document.getElementById('multStepsList');
+            stepsList.innerHTML = `
+                <li>• <strong>พื้นที่ทับซ้อนสีเขียว:</strong> $${rows} \\times ${cols} = ${overlapSquares}$ ช่องเล็ก (ช่องละ $0.01$)</li>
+                <li>• <strong>นับตำแหน่งทศนิยม:</strong> $1$ ตำแหน่ง $+ 1$ ตำแหน่ง $= 2$ ตำแหน่ง ($${overlapSquares} \\times 0.01 = ${absProd.toFixed(2)}$)</li>
+                <li>• <strong>กฎเครื่องหมาย:</strong> ${signReason}</li>
+            `;
+
+            renderMath(document.getElementById('panelAreaGrid'));
+        }
+
+        // =====================================================================
+        // ส่วนที่ 3.2: Decimal Point Shifter & Long Division
+        // =====================================================================
+        function setDivPreset(dividendStr, divisorStr) {
+            document.getElementById('divDividend').value = dividendStr;
+            document.getElementById('divDivisor').value = divisorStr;
+            currentShiftStep = 0;
+            updatePointShifter();
+        }
+
+        function resetShiftPoint() {
+            if (shiftAnimTimer) clearInterval(shiftAnimTimer);
+            currentShiftStep = 0;
+            updatePointShifter();
+        }
+
+        function stepShiftPoint() {
+            if (currentShiftStep < maxRequiredShifts) {
+                currentShiftStep++;
+                updatePointShifter();
+            }
+        }
+
+        function autoAnimateShift() {
+            if (shiftAnimTimer) clearInterval(shiftAnimTimer);
+            currentShiftStep = 0;
+            updatePointShifter();
+
+            if (maxRequiredShifts === 0) return;
+
+            shiftAnimTimer = setInterval(() => {
+                if (currentShiftStep < maxRequiredShifts) {
+                    currentShiftStep++;
+                    updatePointShifter();
+                } else {
+                    clearInterval(shiftAnimTimer);
+                }
+            }, 650);
+        }
+
+        // ฟังก์ชันเลื่อนจุดทศนิยมของสตริงตัวเลขไปทางขวา k ตำแหน่ง (เช่น "14.4" เลื่อน 2 -> "1440")
+        function shiftDecimalString(rawStr, shiftK) {
+            const isNeg = rawStr.startsWith('-');
+            const unsigned = rawStr.replace(/^[+-]/, '');
+            const parts = unsigned.split('.');
+            let intPart = parts[0] || '0';
+            let decPart = parts[1] || '';
+
+            if (shiftK === 0) {
+                const display = decPart.length > 0 ? `${intPart}.${decPart}` : intPart;
+                return { sign: isNeg ? '-' : '', text: display, numeric: parseFloat(rawStr), paddedZeros: 0 };
+            }
+
+            let paddedZeros = 0;
+            while (decPart.length < shiftK) {
+                decPart += '0';
+                paddedZeros++;
+            }
+
+            const movedDigits = decPart.slice(0, shiftK);
+            const remainingDec = decPart.slice(shiftK);
+            const newIntRaw = (intPart + movedDigits).replace(/^0+(?=\d)/, '');
+            const newDisplay = remainingDec.length > 0 ? `${newIntRaw}.${remainingDec}` : newIntRaw;
+            const numericVal = parseFloat((isNeg ? '-' : '') + newDisplay);
+
+            return { sign: isNeg ? '-' : '', text: newDisplay, numeric: numericVal, paddedZeros };
+        }
+
+        function updatePointShifter() {
+            const rawDivd = document.getElementById('divDividend').value.trim();
+            const rawDivs = document.getElementById('divDivisor').value.trim();
+            const errBox = document.getElementById('divErrorBox');
+
+            const numDivd = parseFloat(rawDivd);
+            const numDivs = parseFloat(rawDivs);
+
+            if (rawDivd === '' || rawDivs === '' || isNaN(numDivd) || isNaN(numDivs) || Math.abs(numDivs) < 1e-9 || Math.abs(numDivd) > 9999 || Math.abs(numDivs) > 9999) {
+                errBox.classList.remove('hidden');
+                return;
+            }
+            errBox.classList.add('hidden');
+
+            // หาจำนวนตำแหน่งทศนิยมของตัวหาร (ตัด 0 ท้ายที่ไม่จำเป็นออก)
+            const cleanDivsStr = Math.abs(numDivs).toString();
+            const divisorDecPlaces = cleanDivsStr.includes('.') ? cleanDivsStr.split('.')[1].length : 0;
+            maxRequiredShifts = divisorDecPlaces;
+
+            if (currentShiftStep > maxRequiredShifts) {
+                currentShiftStep = maxRequiredShifts;
+            }
+
+            // อัปเดตปุ่มและ Badge
+            const badge = document.getElementById('shiftCountBadge');
+            const btnStep = document.getElementById('btnStepShift');
+
+            if (maxRequiredShifts === 0) {
+                badge.textContent = 'ตัวหารเป็นจำนวนเต็มอยู่แล้ว (เลื่อน 0 ตำแหน่ง)';
+                btnStep.disabled = true;
+                btnStep.className = 'flex-1 py-2.5 px-3 rounded-xl bg-slate-200 text-slate-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-not-allowed';
+            } else if (currentShiftStep >= maxRequiredShifts) {
+                badge.textContent = `เลื่อนครบแล้ว ${currentShiftStep} / ${maxRequiredShifts} ตำแหน่ง (ตัวหารเป็นจำนวนเต็ม!)`;
+                btnStep.disabled = true;
+                btnStep.className = 'flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-default';
+            } else {
+                badge.textContent = `เลื่อนแล้ว ${currentShiftStep} / ${maxRequiredShifts} ตำแหน่ง`;
+                btnStep.disabled = false;
+                btnStep.className = 'flex-1 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition';
+            }
+
+            // คำนวณค่าหลังเลื่อนจุด
+            const shiftedDivd = shiftDecimalString(rawDivd, currentShiftStep);
+            const shiftedDivs = shiftDecimalString(rawDivs, currentShiftStep);
+
+            // วาด SVG การเลื่อนจุดทศนิยม
+            drawPointShifterSvg(rawDivd, rawDivs, currentShiftStep, maxRequiredShifts, shiftedDivd, shiftedDivs);
+
+            // คำอธิบายสถานะการเลื่อนจุด
+            const expBox = document.getElementById('shiftExplanationText');
+            if (maxRequiredShifts === 0) {
+                expBox.innerHTML = `ตัวหารคือ <strong>$${rawDivs}$</strong> เป็นจำนวนเต็มอยู่แล้ว จึงไม่ต้องเลื่อนจุดทศนิยม สามารถตั้งหารยาวได้ทันที`;
+            } else if (currentShiftStep === 0) {
+                expBox.innerHTML = `ตัวหารคือ <strong>$${rawDivs}$</strong> เป็นทศนิยม <strong>$${maxRequiredShifts}$ ตำแหน่ง</strong> กดปุ่ม <strong>"เลื่อนจุด +1 ก้าว"</strong> เพื่อเลื่อนจุดไปทางขวาพร้อมกันทั้งตัวตั้งและตัวหาร`;
+            } else {
+                const padNote = shiftedDivd.paddedZeros > 0
+                    ? ` (เติมเลข $0$ ต่อท้ายตัวตั้ง $${shiftedDivd.paddedZeros}$ ตัว)`
+                    : '';
+                expBox.innerHTML = `เลื่อนจุดทศนิยมไปทางขวา <strong>$${currentShiftStep}$ ตำแหน่ง</strong>: ตัวตั้งเปลี่ยนจาก $${rawDivd}$ เป็น <strong>$${shiftedDivd.sign}${shiftedDivd.text}$</strong>${padNote} และตัวหารเปลี่ยนจาก $${rawDivs}$ เป็น <strong>$${shiftedDivs.sign}${shiftedDivs.text}$</strong>`;
+            }
+
+            // คำนวณผลหารและการตั้งหารยาว (ใช้ค่าที่เลื่อนครบแล้วเพื่อแสดงการตั้งหารยาวที่ถูกต้องเสมอ)
+            const fullShiftedDivd = shiftDecimalString(rawDivd, maxRequiredShifts);
+            const fullShiftedDivs = shiftDecimalString(rawDivs, maxRequiredShifts);
+
+            const absDividend = Math.abs(fullShiftedDivd.numeric);
+            const absDivisor = Math.round(Math.abs(fullShiftedDivs.numeric));
+            const exactQuotient = Number((numDivd / numDivs).toFixed(6));
+
+            buildLongDivisionView(absDividend, absDivisor, Math.abs(exactQuotient));
+
+            // วิเคราะห์เครื่องหมายและผลหารสุทธิ
+            const sameSign = (numDivd >= 0 && numDivs >= 0) || (numDivd < 0 && numDivs < 0);
+            const signAnalysis = document.getElementById('divSignAnalysis');
+            const s1 = numDivd < 0 ? 'ลบ ($-$)' : 'บวก ($+$)';
+            const s2 = numDivs < 0 ? 'ลบ ($-$)' : 'บวก ($+$)';
+
+            signAnalysis.innerHTML = `
+                <p>• เครื่องหมายตัวตั้ง: <strong>${s1}</strong> | เครื่องหมายตัวหาร: <strong>${s2}</strong></p>
+                <p>• ${sameSign ? 'เครื่องหมาย<strong>เหมือนกัน</strong> หารกันได้ผลลัพธ์เป็น <strong class="text-emerald-700">บวก ($+$)</strong>' : 'เครื่องหมาย<strong>ต่างกัน</strong> หารกันได้ผลลัพธ์เป็น <strong class="text-rose-700">ลบ ($-$)</strong>'}</p>
+                <p>• โจทย์สมมูลหลังเลื่อนจุด: $${fullShiftedDivd.sign}${fullShiftedDivd.text} \\div ${fullShiftedDivs.sign}${fullShiftedDivs.text} = ${exactQuotient}$</p>
+            `;
+
+            document.getElementById('divFinalResult').textContent = Object.is(exactQuotient, -0) ? '0' : String(exactQuotient);
+            renderMath(document.getElementById('panelPointShifter'));
+        }
+
+        function drawPointShifterSvg(rawDivd, rawDivs, step, maxSteps, shiftedDivd, shiftedDivs) {
+            const svg = document.getElementById('pointShifterSvg');
+
+            // เตรียมสตริงตัวเลขที่เติม 0 รอไว้ตามจำนวนก้าวสูงสุด เพื่อให้เห็นตำแหน่งจุดกระโดดชัดเจน
+            const prepareChars = (rawStr, targetSteps) => {
+                const isNeg = rawStr.startsWith('-');
+                const unsigned = rawStr.replace(/^[+-]/, '');
+                const parts = unsigned.split('.');
+                const intPart = parts[0] || '0';
+                let decPart = parts[1] || '';
+                while (decPart.length < targetSteps) {
+                    decPart += '0';
+                }
+                const allDigits = (intPart + decPart).split('');
+                const startDotIdx = intPart.length; // ตำแหน่งจุดเริ่มต้น (อยู่หลัง index startDotIdx - 1)
+                const curDotIdx = startDotIdx + step;
+                return { isNeg, allDigits, startDotIdx, curDotIdx, origDecLen: (parts[1] || '').length };
+            };
+
+            const d1 = prepareChars(rawDivd, maxSteps);
+            const d2 = prepareChars(rawDivs, maxSteps);
+
+            const renderNumberTrack = (info, startX, baseY, accentColor, labelTitle, resultPreview) => {
+                const charW = 28;
+                let out = `
+                    <text x="${startX}" y="${baseY - 46}" font-family="Prompt, sans-serif" font-size="13" font-weight="700" fill="${accentColor}">
+                        ${labelTitle}
+                    </text>
+                `;
+
+                let cursorX = startX;
+                if (info.isNeg) {
+                    out += `<text x="${cursorX}" y="${baseY}" font-family="JetBrains Mono, monospace" font-size="24" font-weight="700" fill="#e11d48">-</text>`;
+                    cursorX += 20;
+                }
+
+                // บันทึกพิกัด X ของแต่ละช่องว่างระหว่างตัวเลข (สำหรับวางจุดทศนิยมและวาดเส้นโค้งกระโดด)
+                const dotSlotX = [];
+                info.allDigits.forEach((digit, idx) => {
+                    dotSlotX.push(cursorX - 2);
+                    const isPaddedZero = idx >= (info.startDotIdx + info.origDecLen);
+                    out += `
+                        <text x="${cursorX + 10}" y="${baseY}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="24" font-weight="700"
+                            fill="${isPaddedZero ? '#d97706' : '#1e293b'}">
+                            ${digit}
+                        </text>
+                    `;
+                    cursorX += charW;
+                });
+                dotSlotX.push(cursorX - 2);
+
+                // วาดจุดทศนิยมเดิม (จางๆ) หากมีการเลื่อนจุดแล้ว
+                if (step > 0 && info.startDotIdx < dotSlotX.length) {
+                    const oldX = dotSlotX[info.startDotIdx];
+                    out += `<circle cx="${oldX}" cy="${baseY + 2}" r="3.5" fill="#94a3b8" />`;
+                }
+
+                // วาดลูกศรโค้งกระโดดจุดทศนิยมทีละก้าว
+                for (let s = 0; s < step; s++) {
+                    const fromIdx = info.startDotIdx + s;
+                    const toIdx = fromIdx + 1;
+                    if (toIdx < dotSlotX.length) {
+                        const x1 = dotSlotX[fromIdx];
+                        const x2 = dotSlotX[toIdx];
+                        const midX = (x1 + x2) / 2;
+                        out += `
+                            <path d="M ${x1} ${baseY + 6} Q ${midX} ${baseY + 24} ${x2} ${baseY + 6}"
+                                fill="none" stroke="${accentColor}" stroke-width="2.2" stroke-linecap="round" />
+                            <polygon points="${x2},${baseY + 5} ${x2 - 5},${baseY + 11} ${x2 + 1},${baseY + 12}" fill="${accentColor}" />
+                        `;
+                    }
+                }
+
+                // วาดจุดทศนิยมปัจจุบัน (ถ้ายังไม่หลุดไปขวาสุดจนกลายเป็นจำนวนเต็ม)
+                if (info.curDotIdx < info.allDigits.length) {
+                    const curX = dotSlotX[info.curDotIdx];
+                    out += `<circle cx="${curX}" cy="${baseY + 2}" r="4.5" fill="${accentColor}" />`;
+                }
+
+                // แสดงผลลัพธ์ค่าปัจจุบันด้านล่าง
+                out += `
+                    <rect x="${startX}" y="${baseY + 28}" width="175" height="24" rx="6" fill="#ffffff" stroke="#cbd5e1" />
+                    <text x="${startX + 87}" y="${baseY + 44}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="${accentColor}">
+                        ค่าปัจจุบัน: ${resultPreview}
+                    </text>
+                `;
+                return out;
+            };
+
+            let svgHtml = '';
+            svgHtml += renderNumberTrack(d1, 35, 85, '#4f46e5', '1) ตัวตั้ง (เลื่อนตามตัวหาร)', `${shiftedDivd.sign}${shiftedDivd.text}`);
+
+            // เครื่องหมายหารตรงกลาง
+            svgHtml += `
+                <circle cx="355" cy="80" r="18" fill="#e2e8f0" />
+                <text x="355" y="87" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="22" font-weight="700" fill="#334155">÷</text>
+            `;
+
+            svgHtml += renderNumberTrack(d2, 415, 85, '#d97706', '2) ตัวหาร (เลื่อนให้เป็นจำนวนเต็ม)', `${shiftedDivs.sign}${shiftedDivs.text}`);
+
+            svg.innerHTML = svgHtml;
+        }
+
+        // สร้างรูปการตั้งหารยาว (Long Division) ให้เห็นตำแหน่งจุดทศนิยมตรงกัน
+        function buildLongDivisionView(absDividend, absDivisor, absQuotient) {
+            const container = document.getElementById('longDivisionContainer');
+            const divdStr = String(absDividend);
+            const quotStr = String(absQuotient);
+
+            // จัดแนวให้จุดทศนิยมของผลหารตรงกับจุดทศนิยมของตัวตั้ง
+            const divdIntLen = divdStr.includes('.') ? divdStr.split('.')[0].length : divdStr.length;
+            const quotIntLen = quotStr.includes('.') ? quotStr.split('.')[0].length : quotStr.length;
+            const padSpaces = Math.max(0, divdIntLen - quotIntLen);
+
+            const divisorPrefix = `${absDivisor} ) `;
+            const topSpaces = ' '.repeat(divisorPrefix.length + padSpaces);
+            const barSpaces = ' '.repeat(divisorPrefix.length - 1);
+            const barLine = '_'.repeat(Math.max(divdStr.length, quotStr.length + padSpaces) + 2);
+
+            // คำนวณขั้นตอนการหารยาวอย่างกระชับและถูกต้อง
+            const productCheck = Number((absDivisor * absQuotient).toFixed(6));
+
+            container.innerHTML = `
+                <div class="space-y-2">
+                    <pre class="text-emerald-300 font-bold leading-snug m-0">${topSpaces}${quotStr}</pre>
+                    <pre class="text-slate-400 leading-none m-0 -mt-2">${barSpaces}${barLine}</pre>
+                    <pre class="text-white font-bold leading-snug m-0"><span class="text-amber-300">${absDivisor}</span> ) ${divdStr}</pre>
+                    <div class="pt-2 border-t border-slate-700/80 text-xs sm:text-sm text-slate-300 font-sans space-y-1">
+                        <p>• วางจุดทศนิยมของผลหาร (<span class="font-mono text-emerald-300 font-bold">${quotStr}</span>) ให้ตรงตำแหน่งกับตัวตั้ง (<span class="font-mono text-white font-bold">${divdStr}</span>)</p>
+                        <p>• ตรวจสอบคำตอบ: <span class="font-mono text-amber-300">${absDivisor}</span> $\\times$ <span class="font-mono text-emerald-300">${quotStr}</span> $=$ <span class="font-mono text-white">${productCheck}</span></p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // ส่วนที่ 4: คำถามหลังการทดลอง (5 ข้อ แบบเลือกตอบอินเทอร์แอกทีฟ)
+        // =====================================================================
+        function renderPostLabQuestions() {
+            const container = document.getElementById('postLabContainer');
+            container.innerHTML = postLabQuestions.map((item, idx) => `
+                <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
+                    <p class="font-semibold text-slate-800 text-sm sm:text-base leading-relaxed">${item.question}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        ${item.options.map((opt) => `
+                            <button type="button" onclick="selectPostLabOption(${idx}, '${opt.value}', this)"
+                                class="pl-opt-${idx} text-left px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-indigo-50/70 hover:border-indigo-300 text-sm text-slate-700 transition flex items-center gap-2.5">
+                                <span class="w-4 h-4 rounded-full border border-slate-400 flex-shrink-0 inline-block"></span>
+                                <span>${opt.label}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                        <span id="plStatus_${idx}" class="text-xs sm:text-sm font-semibold"></span>
+                        <button type="button" onclick="togglePostLabExp(${idx})"
+                            class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-100 hover:bg-amber-200 text-amber-900 transition">
+                            ดูเฉลยละเอียด
+                        </button>
+                    </div>
+                    <div id="plExp_${idx}" class="pl-exp-box hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm text-slate-700 leading-relaxed">
+                        <strong>เฉลยละเอียด:</strong> ${item.explanation}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectPostLabOption(qIdx, chosenVal, btnEl) {
+            const item = postLabQuestions[qIdx];
+            const isCorrect = chosenVal === item.correct;
+            const statusEl = document.getElementById(`plStatus_${qIdx}`);
+            const expEl = document.getElementById(`plExp_${qIdx}`);
+
+            // รีเซ็ตสไตล์ปุ่มทั้งหมดในข้อนั้น
+            document.querySelectorAll(`.pl-opt-${qIdx}`).forEach(b => {
+                b.className = `pl-opt-${qIdx} text-left px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-600 transition flex items-center gap-2.5`;
+            });
+
+            if (isCorrect) {
+                btnEl.className = `pl-opt-${qIdx} text-left px-4 py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-sm font-semibold text-emerald-900 transition flex items-center gap-2.5`;
+                statusEl.textContent = '✅ ถูกต้องยอดเยี่ยม!';
+                statusEl.className = 'text-xs sm:text-sm font-semibold text-emerald-700';
+            } else {
+                btnEl.className = `pl-opt-${qIdx} text-left px-4 py-2.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-sm font-semibold text-rose-900 transition flex items-center gap-2.5`;
+                statusEl.textContent = '❌ ยังไม่ถูกต้อง ลองอ่านคำอธิบายด้านล่างนะ';
+                statusEl.className = 'text-xs sm:text-sm font-semibold text-rose-700';
+            }
+
+            expEl.classList.remove('hidden');
+            renderMath(expEl);
+        }
+
+        function togglePostLabExp(qIdx) {
+            const expEl = document.getElementById(`plExp_${qIdx}`);
+            expEl.classList.toggle('hidden');
+            renderMath(expEl);
+        }
+
+        function revealAllPostLab() {
+            document.querySelectorAll('.pl-exp-box').forEach(el => el.classList.remove('hidden'));
+            renderMath(document.getElementById('postLabContainer'));
+        }
+
+        // =====================================================================
+        // ส่วนที่ 5: คำถามสรุป (5 ข้อ แบบตรวจคำตอบอัตโนมัติ + วิธีทำทีละขั้น)
+        // =====================================================================
+        function renderSummaryQuiz() {
+            const container = document.getElementById('summaryQuizContainer');
+            container.innerHTML = summaryQuestions.map((item, idx) => `
+                <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+                    <div class="flex items-start gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-sm font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+                            ${idx + 1}
+                        </span>
+                        <div class="flex-1 space-y-2.5">
+                            <p class="font-medium text-slate-800 text-sm sm:text-base leading-relaxed">${item.prompt}</p>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="text" id="${item.id}_input" placeholder="${item.placeholder}"
+                                    class="flex-1 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-mono focus:border-indigo-500 focus:outline-none">
+                                <button type="button" onclick="checkSummaryItem(${idx})"
+                                    class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition flex-shrink-0">
+                                    ตรวจคำตอบ / ดูวิธีทำ
+                                </button>
+                            </div>
+                            <div id="${item.id}_fb" class="hidden text-sm font-semibold"></div>
+                            <div id="${item.id}_sol" class="sq-sol-box hidden p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200 text-sm text-slate-700 space-y-1.5 leading-relaxed">
+                                ${item.solution}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function checkSummaryItem(idx) {
+            const item = summaryQuestions[idx];
+            const raw = document.getElementById(`${item.id}_input`).value.trim();
+            const fb = document.getElementById(`${item.id}_fb`);
+            const sol = document.getElementById(`${item.id}_sol`);
+
+            sol.classList.remove('hidden');
+
+            if (raw !== '') {
+                const parsed = parseFloat(raw.replace(/[^\d.-]/g, ''));
+                const isOk = !isNaN(parsed) && item.accepted.some(ans => Math.abs(parsed - ans) < 1e-6);
+                fb.classList.remove('hidden');
+                if (isOk) {
+                    fb.textContent = '✅ ถูกต้องยอดเยี่ยม! ตรวจสอบวิธีทำสรุปด้านล่างได้เลย';
+                    fb.className = 'text-sm font-semibold text-emerald-700';
+                } else {
+                    fb.textContent = '💡 คำตอบยังไม่ตรง ลองดูขั้นตอนวิธีทำอย่างละเอียดด้านล่างนะ';
+                    fb.className = 'text-sm font-semibold text-amber-700';
+                }
+            } else {
+                fb.classList.add('hidden');
+            }
+            renderMath(sol);
+        }
+
+        function revealAllSummary() {
+            document.querySelectorAll('.sq-sol-box').forEach(el => el.classList.remove('hidden'));
+            renderMath(document.getElementById('summaryQuizContainer'));
+        }
+
+        // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initAreaGrid();
+            renderPostLabQuestions();
+            renderSummaryQuiz();
+
+            document.getElementById('sliderMultA').addEventListener('input', updateAreaGrid);
+            document.getElementById('sliderMultB').addEventListener('input', updateAreaGrid);
+
+            document.getElementById('divDividend').addEventListener('input', () => {
+                currentShiftStep = 0;
+                updatePointShifter();
+            });
+            document.getElementById('divDivisor').addEventListener('input', () => {
+                currentShiftStep = 0;
+                updatePointShifter();
+            });
+
+            updateAreaGrid();
+            updatePointShifter();
+            setTimeout(() => renderMath(document.body), 120);
+        });
+    </script>
+</body>
+</html>

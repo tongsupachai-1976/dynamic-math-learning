@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 6: สมบัติของการบวกและการคูณจำนวนเต็ม</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt, Sarabun & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- KaTeX for accurate mathematical notation -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 45%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+        }
+        /* Smooth Area Block Transitions */
+        .factory-block {
+            transition: all 0.55s cubic-bezier(0.34, 1.45, 0.64, 1);
+        }
+        /* Blueprint Grid Pattern inside Factory Canvas */
+        .blueprint-bg {
+            background-color: #f8fafc;
+            background-image:
+                linear-gradient(to right, rgba(99, 102, 241, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(99, 102, 241, 0.08) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        /* Remove number input spinners */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Main Container with Fixed Max Width 1,152px (max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8) -->
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- Header / Hero Banner -->
+        <header class="glass-card rounded-3xl p-6 sm:p-10 shadow-xl mb-8 relative overflow-hidden border-t-4 border-brand-600">
+            <div class="absolute -right-8 -bottom-8 opacity-10 text-brand-900 pointer-events-none select-none">
+                <i class="fa-solid fa-cubes-stacked text-9xl"></i>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-brand-700 font-semibold mb-3 text-sm sm:text-base">
+                <span class="bg-brand-100 px-3.5 py-1 rounded-full text-brand-800 border border-brand-200 shadow-2xs">
+                    แผนที่การเรียนรู้ที่ 6
+                </span>
+                <span class="text-slate-400">•</span>
+                <span class="flex items-center gap-1.5 text-brand-700">
+                    <i class="fa-solid fa-layer-group"></i> ระบบจำนวนเต็ม
+                </span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 mb-3 tracking-tight">
+                แผนที่ 6: สมบัติของการบวกและการคูณจำนวนเต็ม
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-lg max-w-3xl leading-relaxed">
+                สำรวจสมบัติการสลับที่ สมบัติการเปลี่ยนหมู่ และสมบัติการแจกแจง ผ่าน <strong>โรงงานประกอบพื้นที่ (Area Model Distributor)</strong> พร้อมฝึกประยุกต์ใช้สมบัติทางคณิตศาสตร์เพื่อคิดคำนวณให้รวดเร็วขึ้น
+            </p>
+        </header>
+
+        <!-- 1. จุดประสงค์การเรียนรู้ -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-5 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-md shrink-0">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                1. จุดประสงค์การเรียนรู้
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-brand-50/70 p-5 rounded-2xl border border-brand-100 flex items-start gap-4 transition hover:shadow-sm">
+                    <div class="w-9 h-9 rounded-full bg-brand-600 text-white flex items-center font-bold justify-center shrink-0 mt-0.5 shadow-2xs">
+                        1
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base mb-1">จำแนกและยกตัวอย่างสมบัติ</h3>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            จำแนกและยกตัวอย่างสมบัติการสลับที่ สมบัติการเปลี่ยนหมู่ และสมบัติการแจกแจงได้
+                        </p>
+                    </div>
+                </div>
+                <div class="bg-brand-50/70 p-5 rounded-2xl border border-brand-100 flex items-start gap-4 transition hover:shadow-sm">
+                    <div class="w-9 h-9 rounded-full bg-brand-600 text-white flex items-center font-bold justify-center shrink-0 mt-0.5 shadow-2xs">
+                        2
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base mb-1">ประยุกต์ใช้ในการคิดคำนวณ</h3>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            ประยุกต์ใช้สมบัติของจำนวนเต็มในการคิดคำนวณให้รวดเร็วขึ้นได้
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. สรุปเนื้อหา -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                2. สรุปเนื้อหาสำคัญ
+            </h2>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Card 1: Commutative Property -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold mb-3">
+                            <i class="fa-solid fa-arrows-left-right"></i> Commutative Property
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg mb-2">สมบัติการสลับที่</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            เมื่อนำจำนวนเต็มสองจำนวนมาบวกหรือคูณกัน สามารถสลับตำแหน่งที่กันได้โดยผลลัพธ์ยังคงเท่าเดิม
+                        </p>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="bg-sky-50/80 p-3.5 rounded-xl border border-sky-200 text-center font-bold text-sky-950 text-sm">
+                            \(a + b = b + a\) &nbsp;และ&nbsp; \(a \times b = b \times a\)
+                        </div>
+                        <div class="bg-rose-50 px-3 py-2 rounded-lg border border-rose-200 text-xs font-semibold text-rose-700 text-center">
+                            <i class="fa-solid fa-circle-exclamation mr-1"></i> ใช้ไม่ได้กับการลบและการหาร
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Associative Property -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold mb-3">
+                            <i class="fa-solid fa-object-group"></i> Associative Property
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg mb-2">สมบัติการเปลี่ยนหมู่</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            เมื่อบวกหรือคูณจำนวนเต็มสามจำนวน สามารถจัดกลุ่ม (ใส่วงเล็บ) คู่ใดก่อนก็ได้โดยผลลัพธ์ไม่เปลี่ยนแปลง
+                        </p>
+                    </div>
+                    <div class="bg-purple-50/80 p-3.5 rounded-xl border border-purple-200 text-center font-bold text-purple-950 text-xs sm:text-sm space-y-1.5">
+                        <div>\((a + b) + c = a + (b + c)\)</div>
+                        <div>\((a \times b) \times c = a \times (b \times c)\)</div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Distributive Property -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold mb-3">
+                            <i class="fa-solid fa-expand"></i> Distributive Property
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg mb-2">สมบัติการแจกแจง</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            การคูณกระจายเข้าไปในวงเล็บของผลบวก หรือการดึงตัวร่วมออกมาหน้าวงเล็บ ให้ผลลัพธ์เท่ากันเสมอ
+                        </p>
+                    </div>
+                    <div class="bg-amber-50/80 p-3.5 rounded-xl border border-amber-200 text-center font-bold text-amber-950 text-xs sm:text-sm space-y-1.5">
+                        <div>\(a \times (b + c) = (a \times b) + (a \times c)\)</div>
+                        <div class="text-xs font-semibold text-amber-800">หรือในทางกลับกัน:</div>
+                        <div>\((a \times b) + (a \times c) = a \times (b + c)\)</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. โมเดลอินเทอร์แรกทีฟ: "โรงงานประกอบพื้นที่ (Area Model Distributor)" -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-xl mb-8 border-2 border-brand-500/30">
+            <!-- Header & Mode Tabs -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between mb-6 pb-4 border-b border-slate-200 gap-4">
+                <div>
+                    <span class="bg-brand-100 text-brand-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-1.5 inline-block">
+                        Interactive Area Model Distributor
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2.5">
+                        <i class="fa-solid fa-industry text-brand-600"></i>
+                        โรงงานประกอบพื้นที่ (Area Model Distributor)
+                    </h2>
+                    <p class="text-slate-600 text-xs sm:text-sm mt-1">
+                        ทดลองกดปุ่ม <strong>"รวมร่าง"</strong> หรือ <strong>"แยกส่วน"</strong> เพื่อดูความสัมพันธ์ระหว่างรูปสี่เหลี่ยมผืนผ้ากับสมการสมบัติการแจกแจง
+                    </p>
+                </div>
+
+                <!-- Lab Switcher + Sound Toggle -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex bg-slate-200 p-1 rounded-xl">
+                        <button id="tabAreaBtn" onclick="switchLabTab('area')" class="px-3.5 py-2 rounded-lg font-bold text-xs sm:text-sm transition shadow-2xs bg-white text-brand-700">
+                            <i class="fa-solid fa-vector-square mr-1"></i> โรงงานประกอบพื้นที่ (แจกแจง)
+                        </button>
+                        <button id="tabPropBtn" onclick="switchLabTab('prop')" class="px-3.5 py-2 rounded-lg font-bold text-xs sm:text-sm transition text-slate-600 hover:text-slate-900">
+                            <i class="fa-solid fa-shuffle mr-1"></i> ทดสอบสลับที่ & เปลี่ยนหมู่
+                        </button>
+                    </div>
+                    <button onclick="toggleSound()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 flex items-center justify-center transition" title="เปิด/ปิดเสียง">
+                        <i id="soundIcon" class="fa-solid fa-volume-high text-brand-600"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 1: AREA MODEL DISTRIBUTOR (Primary Interactive Model) -->
+            <div id="areaLabContainer" class="space-y-6">
+                
+                <!-- Preset Scenarios & Parameter Controls -->
+                <div class="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">
+                            <i class="fa-solid fa-bookmark text-brand-600 mr-1"></i> โจทย์จำลองสำเร็จรูป (Presets):
+                        </span>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="loadAreaPreset(4, 10, -3)" class="text-xs bg-white hover:bg-brand-50 text-brand-800 border border-brand-300 px-3 py-1.5 rounded-xl font-semibold transition shadow-2xs">
+                                \(a=4, b=10, c=-3\)
+                            </button>
+                            <button onclick="loadAreaPreset(15, 98, 2)" class="text-xs bg-white hover:bg-brand-50 text-brand-800 border border-brand-300 px-3 py-1.5 rounded-xl font-semibold transition shadow-2xs">
+                                \(a=15, b=98, c=2\)
+                            </button>
+                            <button onclick="loadAreaPreset(-8, 5, -2)" class="text-xs bg-white hover:bg-brand-50 text-brand-800 border border-brand-300 px-3 py-1.5 rounded-xl font-semibold transition shadow-2xs">
+                                \(a=-8, b=5, c=-2\)
+                            </button>
+                            <button onclick="loadAreaPreset(9, 100, -1)" class="text-xs bg-white hover:bg-brand-50 text-brand-800 border border-brand-300 px-3 py-1.5 rounded-xl font-semibold transition shadow-2xs">
+                                \(a=9, b=100, c=-1\)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Inputs for a, b, c -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-200/80">
+                        <!-- Parameter a (Height) -->
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-bold text-indigo-700 block">ความสูงร่วม (\(a\))</span>
+                                <span class="text-[11px] text-slate-400">ตัวคูณหน้าวงเล็บ</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="stepParam('a', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">-</button>
+                                <input type="number" id="paramA" value="4" min="-50" max="100" onchange="updateAreaModel()" class="w-16 py-1.5 text-center font-mono font-bold text-base bg-indigo-50 border border-indigo-200 rounded-lg text-indigo-900 focus:ring-2 focus:ring-indigo-500 outline-none">
+                                <button onclick="stepParam('a', 1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">+</button>
+                            </div>
+                        </div>
+
+                        <!-- Parameter b (Width 1) -->
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-bold text-sky-700 block">ความกว้างส่วนที่ 1 (\(b\))</span>
+                                <span class="text-[11px] text-slate-400">พจน์แรกในวงเล็บ</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="stepParam('b', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">-</button>
+                                <input type="number" id="paramB" value="10" min="-100" max="100" onchange="updateAreaModel()" class="w-16 py-1.5 text-center font-mono font-bold text-base bg-sky-50 border border-sky-200 rounded-lg text-sky-900 focus:ring-2 focus:ring-sky-500 outline-none">
+                                <button onclick="stepParam('b', 1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">+</button>
+                            </div>
+                        </div>
+
+                        <!-- Parameter c (Width 2) -->
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-bold text-amber-700 block">ความกว้างส่วนที่ 2 (\(c\))</span>
+                                <span class="text-[11px] text-slate-400">พจน์ที่สองในวงเล็บ</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="stepParam('c', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">-</button>
+                                <input type="number" id="paramC" value="-3" min="-100" max="100" onchange="updateAreaModel()" class="w-16 py-1.5 text-center font-mono font-bold text-base bg-amber-50 border border-amber-200 rounded-lg text-amber-900 focus:ring-2 focus:ring-amber-500 outline-none">
+                                <button onclick="stepParam('c', 1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Factory Action Controls: "รวมร่าง" vs "แยกส่วน" -->
+                <div class="flex flex-wrap items-center justify-center gap-4">
+                    <button id="btnMergeMode" onclick="setFactoryState('merged')" class="px-6 py-3 rounded-2xl font-bold text-sm sm:text-base transition flex items-center gap-2.5 shadow-md bg-brand-600 text-white ring-4 ring-brand-200 cursor-pointer">
+                        <i class="fa-solid fa-compress"></i> รวมร่าง: \(a \times (b + c)\)
+                    </button>
+                    <button id="btnSplitMode" onclick="setFactoryState('split')" class="px-6 py-3 rounded-2xl font-bold text-sm sm:text-base transition flex items-center gap-2.5 shadow-sm bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-300 cursor-pointer">
+                        <i class="fa-solid fa-expand"></i> แยกส่วน: \((a \times b) + (a \times c)\)
+                    </button>
+                </div>
+
+                <!-- Visual Area Factory Canvas + Real-Time Equation Display -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    
+                    <!-- Visual Rectangle Factory (7 cols) -->
+                    <div class="lg:col-span-7 blueprint-bg rounded-2xl border-2 border-slate-200 p-6 sm:p-8 flex flex-col items-center justify-center min-h-[300px] relative overflow-hidden">
+                        <div class="absolute top-3 left-4 text-xs font-bold text-slate-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-compass-drafting"></i> พื้นที่จำลองสี่เหลี่ยมผืนผ้า
+                        </div>
+                        <div id="factoryStateBadge" class="absolute top-3 right-4 text-xs font-bold px-3 py-1 rounded-full bg-brand-100 text-brand-800 border border-brand-200">
+                            โหมด: รวมร่างเป็นผืนเดียว
+                        </div>
+
+                        <!-- Dynamic Rectangle Assembly -->
+                        <div class="mt-6 flex items-center justify-center w-full">
+                            <!-- Left Height Bracket (a) -->
+                            <div class="flex items-center mr-3 select-none">
+                                <div class="px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white font-mono font-bold text-xs sm:text-sm shadow-sm whitespace-nowrap">
+                                    สูง \(a =\) <span id="visHeightVal">4</span>
+                                </div>
+                                <div class="w-2.5 h-36 sm:h-44 border-y-2 border-l-2 border-indigo-500 rounded-l-md ml-1.5"></div>
+                            </div>
+
+                            <!-- Blocks Wrapper -->
+                            <div class="flex flex-col items-center max-w-full">
+                                <!-- Top Combined Width Header (Visible in Merged Mode) -->
+                                <div id="mergedWidthHeader" class="mb-2 px-4 py-1.5 rounded-xl bg-brand-600 text-white font-mono font-bold text-xs sm:text-sm shadow-xs transition-all duration-300 text-center">
+                                    ความกว้างรวม \((b + c) =\) <span id="visCombinedWidth">10 + (-3) = 7</span>
+                                </div>
+
+                                <!-- Split Width Headers (Visible in Split Mode) -->
+                                <div id="splitWidthHeaders" class="hidden mb-2 flex items-center justify-center gap-5 transition-all duration-300">
+                                    <div class="px-3 py-1 rounded-lg bg-sky-600 text-white font-mono font-bold text-xs shadow-2xs">
+                                        กว้าง \(b =\) <span id="visWidthB">10</span>
+                                    </div>
+                                    <div class="px-3 py-1 rounded-lg bg-amber-600 text-white font-mono font-bold text-xs shadow-2xs">
+                                        กว้าง \(c =\) <span id="visWidthC">-3</span>
+                                    </div>
+                                </div>
+
+                                <!-- The Two Rectangle Blocks -->
+                                <div id="blocksRow" class="flex items-stretch justify-center transition-all duration-500 gap-0">
+                                    <!-- Block 1: (a × b) -->
+                                    <div id="rectBlock1" class="factory-block h-36 sm:h-44 min-w-[130px] sm:min-w-[175px] bg-sky-100/95 border-2 border-sky-500 rounded-l-2xl flex flex-col items-center justify-center p-3 text-center shadow-sm">
+                                        <span class="text-[11px] font-bold text-sky-700 mb-1">ส่วนที่ 1 \((a \times b)\)</span>
+                                        <span id="block1Formula" class="font-mono font-bold text-xs sm:text-sm text-slate-800">4 &times; 10</span>
+                                        <span id="block1Area" class="mt-1.5 px-3 py-0.5 rounded-lg bg-sky-600 text-white font-mono font-bold text-sm sm:text-base shadow-2xs">
+                                            = 40
+                                        </span>
+                                    </div>
+
+                                    <!-- Block 2: (a × c) -->
+                                    <div id="rectBlock2" class="factory-block h-36 sm:h-44 min-w-[115px] sm:min-w-[145px] bg-rose-100/95 border-2 border-l-0 border-rose-500 rounded-r-2xl flex flex-col items-center justify-center p-3 text-center shadow-sm">
+                                        <span class="text-[11px] font-bold text-rose-700 mb-1">ส่วนที่ 2 \((a \times c)\)</span>
+                                        <span id="block2Formula" class="font-mono font-bold text-xs sm:text-sm text-slate-800">4 &times; (-3)</span>
+                                        <span id="block2Area" class="mt-1.5 px-3 py-0.5 rounded-lg bg-rose-600 text-white font-mono font-bold text-sm sm:text-base shadow-2xs">
+                                            = -12
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Bottom Unified Area Result Callout -->
+                                <div class="mt-3 px-4 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-equals"></i>
+                                    <span>พื้นที่รวมทั้งหมด = <span id="visTotalArea" class="font-mono text-base">28</span> ตารางหน่วย</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Real-Time Equation Breakdown Panel (5 cols) -->
+                    <div class="lg:col-span-5 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200 mb-3">
+                                <i class="fa-solid fa-code-compare"></i> สมการแบบเรียลไทม์ (Real-Time Sync)
+                            </span>
+                            <h3 class="font-bold text-slate-900 text-base sm:text-lg mb-3">
+                                เปรียบเทียบทั้ง 2 วิธีคิดของสมบัติการแจกแจง
+                            </h3>
+
+                            <!-- Side 1: Merged Form a × (b + c) -->
+                            <div id="eqCardMerged" class="p-4 rounded-xl border-2 transition-all mb-3 bg-brand-50/80 border-brand-500 shadow-xs">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xs font-bold text-brand-800">
+                                        <i class="fa-solid fa-compress mr-1"></i> 1. แบบรวมร่าง: \(a \times (b + c)\)
+                                    </span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-600 text-white">บวกในวงเล็บก่อน</span>
+                                </div>
+                                <div id="eqMergedStep1" class="font-mono font-bold text-sm sm:text-base text-slate-900">
+                                    4 &times; (10 + (-3))
+                                </div>
+                                <div id="eqMergedStep2" class="font-mono font-bold text-sm text-brand-700 mt-1">
+                                    = 4 &times; 7 = 28
+                                </div>
+                            </div>
+
+                            <!-- Side 2: Split Form (a × b) + (a × c) -->
+                            <div id="eqCardSplit" class="p-4 rounded-xl border-2 transition-all bg-slate-50 border-slate-200">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xs font-bold text-slate-700">
+                                        <i class="fa-solid fa-expand mr-1"></i> 2. แบบแยกส่วน: \((a \times b) + (a \times c)\)
+                                    </span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">คูณกระจายทีละส่วน</span>
+                                </div>
+                                <div id="eqSplitStep1" class="font-mono font-bold text-sm sm:text-base text-slate-900">
+                                    (4 &times; 10) + (4 &times; (-3))
+                                </div>
+                                <div id="eqSplitStep2" class="font-mono font-bold text-sm text-emerald-700 mt-1">
+                                    = 40 + (-12) = 28
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Conclusion Callout -->
+                        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+                            <i class="fa-solid fa-lightbulb text-amber-600 mr-1"></i>
+                            <strong>ข้อสังเกต:</strong> ไม่ว่าจะกด <strong>รวมร่าง</strong> หรือ <strong>แยกส่วน</strong> ผลลัพธ์สุดท้ายย่อมเท่ากันเสมอ (\(28 = 28\)) ผู้เรียนสามารถเลือกใช้รูปแบบที่คิดเลขในใจได้ง่ายกว่า!
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: COMMUTATIVE & ASSOCIATIVE PROPERTY LAB (Supports Q4 & Q5 Exploration) -->
+            <div id="propLabContainer" class="hidden space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Sub-lab A: Commutative Tester (Testing + and × vs - and ÷) -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold px-3 py-1 rounded-lg bg-sky-100 text-sky-800">ทดสอบสมบัติการสลับที่</span>
+                            <div class="flex gap-1.5">
+                                <button onclick="setCommPreset(5, 8, '-')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg font-semibold">
+                                    ลอง \(5 - 8\)
+                                </button>
+                                <button onclick="setCommPreset(-7, 12, '+')" class="text-xs bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-lg font-semibold">
+                                    ลอง \(-7 + 12\)
+                                </button>
+                            </div>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base">สลับที่ตัวเลข \(x\) และ \(y\) ในเครื่องหมายต่างๆ</h3>
+
+                        <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <input type="number" id="commX" value="5" oninput="updateCommLab()" class="w-16 py-1.5 text-center font-mono font-bold border border-slate-300 rounded-lg bg-white">
+                            <select id="commOp" onchange="updateCommLab()" class="px-3 py-1.5 font-mono font-bold border border-slate-300 rounded-lg bg-white text-brand-700">
+                                <option value="-">- (ลบ)</option>
+                                <option value="+">+ (บวก)</option>
+                                <option value="*">&times; (คูณ)</option>
+                                <option value="/">&divide; (หาร)</option>
+                            </select>
+                            <input type="number" id="commY" value="8" oninput="updateCommLab()" class="w-16 py-1.5 text-center font-mono font-bold border border-slate-300 rounded-lg bg-white">
+                        </div>
+
+                        <div id="commResultBox" class="p-4 rounded-xl border bg-rose-50 border-rose-200 text-sm space-y-2">
+                            <!-- Updated via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Sub-lab B: Associative & Smart Grouping Tester -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold px-3 py-1 rounded-lg bg-purple-100 text-purple-800">ทดสอบการจัดกลุ่ม & เปลี่ยนหมู่</span>
+                            <div class="flex gap-1.5">
+                                <button onclick="showAssocDemo('add')" class="text-xs bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 px-2.5 py-1 rounded-lg font-semibold">
+                                    \((-17)+25+17\)
+                                </button>
+                                <button onclick="showAssocDemo('mul')" class="text-xs bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 px-2.5 py-1 rounded-lg font-semibold">
+                                    \((-25)\times 19 \times (-4)\)
+                                </button>
+                                <button onclick="showAssocDemo('div')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg font-semibold">
+                                    \((24\div 6)\div 2\)
+                                </button>
+                            </div>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base">เปรียบเทียบการจัดกลุ่มตัวเลขเพื่อคิดเลขเร็ว</h3>
+                        <div id="assocDemoBox" class="p-4 rounded-xl border bg-purple-50/70 border-purple-200 text-sm space-y-2 leading-relaxed">
+                            <!-- Updated via JS -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. คำถามหลังการทดลอง (5 ข้อ) -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center shadow-md shrink-0">
+                    <i class="fa-solid fa-clipboard-question"></i>
+                </div>
+                4. คำถามหลังการทดลอง (5 ข้อ)
+            </h2>
+            <p class="text-slate-600 text-sm mb-6">
+                ทดลองปรับค่าและกดปุ่ม <strong>"รวมร่าง"</strong> หรือ <strong>"แยกส่วน"</strong> ในโรงงานประกอบพื้นที่ด้านบน แล้วตอบคำถามทั้ง 5 ข้อ
+            </p>
+
+            <div class="space-y-5">
+                <!-- Post-lab Q1 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 1</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5 leading-relaxed">
+                            เมื่อกำหนด \(a = 4, b = 10\) และ \(c = -3\) พื้นที่รวมเมื่อกด "รวมร่าง" \(4 \times (10 + (-3))\) มีค่าเท่าใด
+                        </p>
+                    </div>
+                    <div class="pl-0 sm:pl-14 flex flex-wrap items-center gap-2">
+                        <button onclick="toggleAnswer('post1')" class="text-xs sm:text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3.5 py-2 rounded-xl font-semibold transition inline-flex items-center gap-2 border border-purple-200">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <button onclick="switchLabTab('area'); loadAreaPreset(4, 10, -3); setFactoryState('merged'); document.getElementById('areaLabContainer').scrollIntoView({behavior:'smooth', block:'center'})" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-medium transition">
+                            <i class="fa-solid fa-play mr-1 text-brand-600"></i> โหลดค่าลงโรงงาน (รวมร่าง)
+                        </button>
+                    </div>
+                    <div id="post1" class="hidden mt-3 p-4 bg-purple-50/70 rounded-xl text-slate-700 text-sm border border-purple-100 ml-0 sm:ml-14 leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> มีค่าเท่ากับ <strong>\(28\)</strong> ตารางหน่วย (คำนวณความกว้างรวมในวงเล็บก่อน \(10 + (-3) = 7\) แล้วนำไปคูณกับความสูง \(4 \times 7 = 28\))
+                    </div>
+                </div>
+
+                <!-- Post-lab Q2 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 2</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5 leading-relaxed">
+                            เมื่อกด "แยกส่วน" พื้นที่ส่วนแรก \((4 \times 10)\) และส่วนที่สอง \((4 \times (-3))\) มีค่าเท่าใด และเมื่อนำมารวมกันได้เท่ากับข้อ 1 หรือไม่
+                        </p>
+                    </div>
+                    <div class="pl-0 sm:pl-14 flex flex-wrap items-center gap-2">
+                        <button onclick="toggleAnswer('post2')" class="text-xs sm:text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3.5 py-2 rounded-xl font-semibold transition inline-flex items-center gap-2 border border-purple-200">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <button onclick="switchLabTab('area'); loadAreaPreset(4, 10, -3); setFactoryState('split'); document.getElementById('areaLabContainer').scrollIntoView({behavior:'smooth', block:'center'})" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-medium transition">
+                            <i class="fa-solid fa-play mr-1 text-brand-600"></i> โหลดค่าลงโรงงาน (แยกส่วน)
+                        </button>
+                    </div>
+                    <div id="post2" class="hidden mt-3 p-4 bg-purple-50/70 rounded-xl text-slate-700 text-sm border border-purple-100 ml-0 sm:ml-14 leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> พื้นที่ส่วนแรก \(4 \times 10 = 40\) และพื้นที่ส่วนที่สอง \(4 \times (-3) = -12\) เมื่อนำมารวมกันจะได้ \(40 + (-12) = 28\) ซึ่ง<strong>เท่ากับผลลัพธ์ในข้อ 1 ทุกประการ</strong>
+                    </div>
+                </div>
+
+                <!-- Post-lab Q3 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 3</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5 leading-relaxed">
+                            หากมีโจทย์ \((15 \times 98) + (15 \times 2)\) การกดปุ่ม "รวมร่าง" จะเปลี่ยนโจทย์เป็นรูปแบบใด และช่วยให้คิดเลขง่ายขึ้นอย่างไร
+                        </p>
+                    </div>
+                    <div class="pl-0 sm:pl-14 flex flex-wrap items-center gap-2">
+                        <button onclick="toggleAnswer('post3')" class="text-xs sm:text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3.5 py-2 rounded-xl font-semibold transition inline-flex items-center gap-2 border border-purple-200">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <button onclick="switchLabTab('area'); loadAreaPreset(15, 98, 2); setFactoryState('merged'); document.getElementById('areaLabContainer').scrollIntoView({behavior:'smooth', block:'center'})" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-medium transition">
+                            <i class="fa-solid fa-play mr-1 text-brand-600"></i> ทดลองโจทย์ \((15\times 98)+(15\times 2)\)
+                        </button>
+                    </div>
+                    <div id="post3" class="hidden mt-3 p-4 bg-purple-50/70 rounded-xl text-slate-700 text-sm border border-purple-100 ml-0 sm:ml-14 leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> การกด "รวมร่าง" จะดึงตัวร่วม \(15\) ออกมาหน้าวงเล็บ เปลี่ยนโจทย์เป็น <strong>\(15 \times (98 + 2)\)</strong> ซึ่งช่วยให้คิดเลขในใจได้ง่ายขึ้นมาก เพราะ \(98 + 2 = 100\) แล้วนำ \(15 \times 100 = 1,500\) ได้ทันทีโดยไม่ต้องตั้งคูณเลขสองหลัก
+                    </div>
+                </div>
+
+                <!-- Post-lab Q4 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 4</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5 leading-relaxed">
+                            ลองทดสอบสลับที่ตัวเลขในเครื่องหมายลบ เช่น \(5 - 8\) กับ \(8 - 5\) ผลลัพธ์เท่ากันหรือไม่ แสดงว่าสมบัติการสลับที่ใช้กับการลบได้หรือไม่
+                        </p>
+                    </div>
+                    <div class="pl-0 sm:pl-14 flex flex-wrap items-center gap-2">
+                        <button onclick="toggleAnswer('post4')" class="text-xs sm:text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3.5 py-2 rounded-xl font-semibold transition inline-flex items-center gap-2 border border-purple-200">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <button onclick="switchLabTab('prop'); setCommPreset(5, 8, '-'); document.getElementById('propLabContainer').scrollIntoView({behavior:'smooth', block:'center'})" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-medium transition">
+                            <i class="fa-solid fa-play mr-1 text-brand-600"></i> เปิดห้องทดสอบการสลับที่
+                        </button>
+                    </div>
+                    <div id="post4" class="hidden mt-3 p-4 bg-purple-50/70 rounded-xl text-slate-700 text-sm border border-purple-100 ml-0 sm:ml-14 leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> <strong>ไม่เท่ากัน</strong> เนื่องจาก \(5 - 8 = -3\) ในขณะที่ \(8 - 5 = 3\) (\(5 - 8 \neq 8 - 5\)) แสดงว่า<strong>สมบัติการสลับที่ใช้กับการลบไม่ได้</strong>
+                    </div>
+                </div>
+
+                <!-- Post-lab Q5 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 5</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5 leading-relaxed">
+                            การจัดกลุ่มตัวเลขที่บวกกันแล้วได้ลงท้ายด้วย \(0\) เช่น \((-17) + 25 + 17\) ใช้สมบัติใดบ้างในการสลับตำแหน่งและจับคู่
+                        </p>
+                    </div>
+                    <div class="pl-0 sm:pl-14 flex flex-wrap items-center gap-2">
+                        <button onclick="toggleAnswer('post5')" class="text-xs sm:text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3.5 py-2 rounded-xl font-semibold transition inline-flex items-center gap-2 border border-purple-200">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <button onclick="switchLabTab('prop'); showAssocDemo('add'); document.getElementById('propLabContainer').scrollIntoView({behavior:'smooth', block:'center'})" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-medium transition">
+                            <i class="fa-solid fa-play mr-1 text-brand-600"></i> ดูตัวอย่างการจัดกลุ่ม
+                        </button>
+                    </div>
+                    <div id="post5" class="hidden mt-3 p-4 bg-purple-50/70 rounded-xl text-slate-700 text-sm border border-purple-100 ml-0 sm:ml-14 leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> ใช้ 2 สมบัติร่วมกัน คือ <strong>สมบัติการสลับที่สำหรับการบวก</strong> (สลับตำแหน่ง \(25\) กับ \(17\) เป็น \((-17) + 17 + 25\)) และ <strong>สมบัติการเปลี่ยนหมู่สำหรับการบวก</strong> (จัดกลุ่ม \([(-17) + 17] + 25 = 0 + 25 = 25\))
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. คำถามสรุป (5 ข้อ) -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md shrink-0">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    5. คำถามสรุป (5 ข้อ)
+                </h2>
+                <button onclick="checkAllSummaryQuiz()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm">
+                    <i class="fa-solid fa-check-double"></i> ตรวจคำตอบทั้งหมด
+                </button>
+            </div>
+
+            <div class="space-y-5">
+                <!-- Summary Q1 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 1</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">
+                                สมการ \((-8) \times (5 + (-2)) = ((-8) \times 5) + ((-8) \times (-2))\) แสดงถึงสมบัติใด
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 pl-0 sm:pl-4 shrink-0">
+                            <select id="quiz1" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <option value="">-- เลือกสมบัติ --</option>
+                                <option value="commutative">สมบัติการสลับที่</option>
+                                <option value="associative">สมบัติการเปลี่ยนหมู่</option>
+                                <option value="distributive">สมบัติการแจกแจง</option>
+                            </select>
+                            <button onclick="toggleAnswer('sum1')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-semibold transition">เฉลย</button>
+                        </div>
+                    </div>
+                    <div id="quiz1Feedback" class="hidden mt-2 text-xs font-bold pl-0 sm:pl-14"></div>
+                    <div id="sum1" class="hidden mt-3 p-4 bg-emerald-50/70 rounded-xl text-slate-700 text-sm border border-emerald-100 ml-0 sm:ml-14">
+                        <strong>เฉลย:</strong> <strong>สมบัติการแจกแจง (Distributive Property)</strong> โดยแจกแจงการคูณด้วย \(-8\) เข้าไปคูณทั้ง \(5\) และ \(-2\) ภายในวงเล็บ (มีค่าเท่ากับ \(-24\) ทั้งสองข้าง)
+                    </div>
+                </div>
+
+                <!-- Summary Q2 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 2</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">
+                                จงใช้สมบัติการเปลี่ยนหมู่และสลับที่หาผลลัพธ์ของ \((-25) \times 19 \times (-4)\) อย่างรวดเร็ว
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 pl-0 sm:pl-4 shrink-0">
+                            <input type="number" id="quiz2" placeholder="คำตอบ..." class="w-32 px-3 py-2 text-center font-bold border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <button onclick="toggleAnswer('sum2')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-semibold transition">เฉลย</button>
+                        </div>
+                    </div>
+                    <div id="quiz2Feedback" class="hidden mt-2 text-xs font-bold pl-0 sm:pl-14"></div>
+                    <div id="sum2" class="hidden mt-3 p-4 bg-emerald-50/70 rounded-xl text-slate-700 text-sm border border-emerald-100 ml-0 sm:ml-14 leading-relaxed">
+                        <strong>วิธีคิดและเฉลย:</strong><br>
+                        สลับที่และจัดกลุ่มคู่ที่คูณกันได้ \(100\): \([(-25) \times (-4)] \times 19 = 100 \times 19 = \mathbf{1,900}\)
+                    </div>
+                </div>
+
+                <!-- Summary Q3 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 3</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">
+                                จงใช้สมบัติการแจกแจงหาผลลัพธ์ของ \((12 \times (-17)) + (12 \times 7)\)
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 pl-0 sm:pl-4 shrink-0">
+                            <input type="number" id="quiz3" placeholder="คำตอบ..." class="w-32 px-3 py-2 text-center font-bold border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <button onclick="toggleAnswer('sum3')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-semibold transition">เฉลย</button>
+                        </div>
+                    </div>
+                    <div id="quiz3Feedback" class="hidden mt-2 text-xs font-bold pl-0 sm:pl-14"></div>
+                    <div id="sum3" class="hidden mt-3 p-4 bg-emerald-50/70 rounded-xl text-slate-700 text-sm border border-emerald-100 ml-0 sm:ml-14 leading-relaxed">
+                        <strong>วิธีคิดและเฉลย:</strong><br>
+                        ดึงตัวร่วม \(12\) ออกมา: \(12 \times [(-17) + 7] = 12 \times (-10) = \mathbf{-120}\)
+                    </div>
+                </div>
+
+                <!-- Summary Q4 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 4</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">
+                                จงใช้สมบัติการแจกแจงช่วยคำนวณค่าของ \(9 \times 99\) (ใบ้: เปลี่ยน \(99\) เป็น \(100 - 1\))
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 pl-0 sm:pl-4 shrink-0">
+                            <input type="number" id="quiz4" placeholder="คำตอบ..." class="w-32 px-3 py-2 text-center font-bold border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <button onclick="toggleAnswer('sum4')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-semibold transition">เฉลย</button>
+                        </div>
+                    </div>
+                    <div id="quiz4Feedback" class="hidden mt-2 text-xs font-bold pl-0 sm:pl-14"></div>
+                    <div id="sum4" class="hidden mt-3 p-4 bg-emerald-50/70 rounded-xl text-slate-700 text-sm border border-emerald-100 ml-0 sm:ml-14 leading-relaxed">
+                        <strong>วิธีคิดและเฉลย:</strong><br>
+                        \(9 \times 99 = 9 \times (100 + (-1)) = (9 \times 100) + (9 \times (-1)) = 900 + (-9) = \mathbf{891}\)
+                    </div>
+                </div>
+
+                <!-- Summary Q5 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 5</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">
+                                "การหารมีสมบัติการเปลี่ยนหมู่ เช่น \((24 \div 6) \div 2 = 24 \div (6 \div 2)\)" ข้อความนี้ถูกต้องหรือไม่ จงแสดงวิธีพิสูจน์
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 pl-0 sm:pl-4 shrink-0">
+                            <select id="quiz5" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <option value="">-- เลือกคำตอบ --</option>
+                                <option value="true">ถูกต้อง</option>
+                                <option value="false">ไม่ถูกต้อง</option>
+                            </select>
+                            <button onclick="toggleAnswer('sum5')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-semibold transition">ดูวิธีพิสูจน์</button>
+                        </div>
+                    </div>
+                    <div id="quiz5Feedback" class="hidden mt-2 text-xs font-bold pl-0 sm:pl-14"></div>
+                    <div id="sum5" class="hidden mt-3 p-4 bg-emerald-50/70 rounded-xl text-slate-700 text-sm border border-emerald-100 ml-0 sm:ml-14 leading-relaxed">
+                        <strong>คำตอบ: ไม่ถูกต้อง</strong><br>
+                        <strong>วิธีพิสูจน์:</strong> คำนวณค่าของทั้งสองข้างเปรียบเทียบกัน
+                        <ul class="list-disc list-inside mt-1 space-y-1">
+                            <li>ข้างซ้าย: \((24 \div 6) \div 2 = 4 \div 2 = 2\)</li>
+                            <li>ข้างขวา: \(24 \div (6 \div 2) = 24 \div 3 = 8\)</li>
+                        </ul>
+                        <div class="mt-1.5 font-semibold text-rose-700">จะเห็นว่า \(2 \neq 8\) ดังนั้น การหารไม่มีสมบัติการเปลี่ยนหมู่</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-slate-500 text-xs sm:text-sm py-6 border-t border-slate-200">
+            <p>สื่อการเรียนรู้อินเทอร์แอกทีฟ คณิตศาสตร์พื้นฐาน - แผนที่ 6: สมบัติของการบวกและการคูณจำนวนเต็ม | ความกว้างสูงสุด 1,152px (max-w-6xl)</p>
+        </footer>
+
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Web Audio Synthesizer (No external audio files) ---
+        let soundEnabled = true;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function playTone(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new AudioCtx();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'merge') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(392.00, now); // G4
+                    osc.frequency.exponentialRampToValueAtTime(587.33, now + 0.14); // D5
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'split') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(587.33, now); // D5
+                    osc.frequency.exponentialRampToValueAtTime(392.00, now + 0.14); // G4
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(783.99, now + 0.1);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, now);
+                    osc.frequency.linearRampToValueAtTime(130, now + 0.22);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                }
+            } catch (e) {
+                // Ignore browser autoplay restrictions
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            icon.className = soundEnabled ? 'fa-solid fa-volume-high text-brand-600' : 'fa-solid fa-volume-xmark text-slate-400';
+        }
+
+        function toggleAnswer(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('hidden');
+            if (!el.classList.contains('hidden') && window.renderMathInElement) {
+                renderMathInElement(el);
+            }
+        }
+
+        // --- Switch Lab Tabs ---
+        function switchLabTab(tab) {
+            const areaContainer = document.getElementById('areaLabContainer');
+            const propContainer = document.getElementById('propLabContainer');
+            const areaBtn = document.getElementById('tabAreaBtn');
+            const propBtn = document.getElementById('tabPropBtn');
+
+            if (tab === 'area') {
+                areaContainer.classList.remove('hidden');
+                propContainer.classList.add('hidden');
+                areaBtn.className = 'px-3.5 py-2 rounded-lg font-bold text-xs sm:text-sm transition shadow-2xs bg-white text-brand-700';
+                propBtn.className = 'px-3.5 py-2 rounded-lg font-bold text-xs sm:text-sm transition text-slate-600 hover:text-slate-900';
+            } else {
+                areaContainer.classList.add('hidden');
+                propContainer.classList.remove('hidden');
+                propBtn.className = 'px-3.5 py-2 rounded-lg font-bold text-xs sm:text-sm transition shadow-2xs bg-white text-brand-700';
+                areaBtn.className = 'px-3.5 py-2 rounded-lg font-bold text-xs sm:text-sm transition text-slate-600 hover:text-slate-900';
+                updateCommLab();
+                showAssocDemo('add');
+            }
+        }
+
+        // --- Area Model Distributor State ---
+        let factoryState = 'merged'; // 'merged' | 'split'
+
+        function formatParen(n) {
+            return n < 0 ? `(${n})` : `${n}`;
+        }
+
+        function loadAreaPreset(a, b, c) {
+            document.getElementById('paramA').value = a;
+            document.getElementById('paramB').value = b;
+            document.getElementById('paramC').value = c;
+            updateAreaModel();
+        }
+
+        function stepParam(param, delta) {
+            const map = { a: 'paramA', b: 'paramB', c: 'paramC' };
+            const el = document.getElementById(map[param]);
+            const cur = parseInt(el.value, 10) || 0;
+            el.value = cur + delta;
+            updateAreaModel();
+        }
+
+        function setFactoryState(state) {
+            factoryState = state;
+            playTone(state === 'merged' ? 'merge' : 'split');
+
+            const btnMerge = document.getElementById('btnMergeMode');
+            const btnSplit = document.getElementById('btnSplitMode');
+            const badge = document.getElementById('factoryStateBadge');
+            const mergedHeader = document.getElementById('mergedWidthHeader');
+            const splitHeaders = document.getElementById('splitWidthHeaders');
+            const blocksRow = document.getElementById('blocksRow');
+            const block1 = document.getElementById('rectBlock1');
+            const block2 = document.getElementById('rectBlock2');
+            const eqMerged = document.getElementById('eqCardMerged');
+            const eqSplit = document.getElementById('eqCardSplit');
+
+            const c = parseInt(document.getElementById('paramC').value, 10) || 0;
+            const a = parseInt(document.getElementById('paramA').value, 10) || 0;
+            const b = parseInt(document.getElementById('paramB').value, 10) || 0;
+
+            const area1 = a * b;
+            const area2 = a * c;
+
+            const b1Color = area1 >= 0 ? 'bg-sky-100/95 border-sky-500' : 'bg-rose-100/95 border-rose-500';
+            const b2Color = area2 >= 0 ? 'bg-amber-100/95 border-amber-500' : 'bg-rose-100/95 border-rose-500';
+
+            if (state === 'merged') {
+                btnMerge.className = 'px-6 py-3 rounded-2xl font-bold text-sm sm:text-base transition flex items-center gap-2.5 shadow-md bg-brand-600 text-white ring-4 ring-brand-200 cursor-pointer';
+                btnSplit.className = 'px-6 py-3 rounded-2xl font-bold text-sm sm:text-base transition flex items-center gap-2.5 shadow-sm bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-300 cursor-pointer';
+                badge.innerText = 'โหมด: รวมร่างเป็นผืนเดียว';
+                badge.className = 'absolute top-3 right-4 text-xs font-bold px-3 py-1 rounded-full bg-brand-100 text-brand-800 border border-brand-200';
+
+                mergedHeader.classList.remove('hidden');
+                splitHeaders.classList.add('hidden');
+
+                blocksRow.className = 'flex items-stretch justify-center transition-all duration-500 gap-0';
+                block1.className = `factory-block h-36 sm:h-44 min-w-[130px] sm:min-w-[175px] border-2 rounded-l-2xl flex flex-col items-center justify-center p-3 text-center shadow-sm ${b1Color}`;
+                block2.className = `factory-block h-36 sm:h-44 min-w-[115px] sm:min-w-[145px] border-2 border-l-0 rounded-r-2xl flex flex-col items-center justify-center p-3 text-center shadow-sm ${b2Color}`;
+
+                eqMerged.className = 'p-4 rounded-xl border-2 transition-all mb-3 bg-brand-50/80 border-brand-500 shadow-xs';
+                eqSplit.className = 'p-4 rounded-xl border-2 transition-all bg-slate-50 border-slate-200';
+            } else {
+                btnSplit.className = 'px-6 py-3 rounded-2xl font-bold text-sm sm:text-base transition flex items-center gap-2.5 shadow-md bg-emerald-600 text-white ring-4 ring-emerald-200 cursor-pointer';
+                btnMerge.className = 'px-6 py-3 rounded-2xl font-bold text-sm sm:text-base transition flex items-center gap-2.5 shadow-sm bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-300 cursor-pointer';
+                badge.innerText = 'โหมด: แยกส่วนคิดพื้นที่ทีละชิ้น';
+                badge.className = 'absolute top-3 right-4 text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+
+                mergedHeader.classList.add('hidden');
+                splitHeaders.classList.remove('hidden');
+
+                blocksRow.className = 'flex items-stretch justify-center transition-all duration-500 gap-4 sm:gap-6';
+                block1.className = `factory-block h-36 sm:h-44 min-w-[130px] sm:min-w-[175px] border-2 rounded-2xl flex flex-col items-center justify-center p-3 text-center shadow-md ${b1Color}`;
+                block2.className = `factory-block h-36 sm:h-44 min-w-[115px] sm:min-w-[145px] border-2 rounded-2xl flex flex-col items-center justify-center p-3 text-center shadow-md ${b2Color}`;
+
+                eqSplit.className = 'p-4 rounded-xl border-2 transition-all bg-emerald-50/80 border-emerald-500 shadow-xs';
+                eqMerged.className = 'p-4 rounded-xl border-2 transition-all mb-3 bg-slate-50 border-slate-200';
+            }
+        }
+
+        function updateAreaModel() {
+            const a = parseInt(document.getElementById('paramA').value, 10) || 0;
+            const b = parseInt(document.getElementById('paramB').value, 10) || 0;
+            const c = parseInt(document.getElementById('paramC').value, 10) || 0;
+
+            const sumBC = b + c;
+            const area1 = a * b;
+            const area2 = a * c;
+            const totalArea = a * sumBC;
+
+            // Update Visual Labels
+            document.getElementById('visHeightVal').innerText = a;
+            document.getElementById('visCombinedWidth').innerText = `${b} + ${formatParen(c)} = ${sumBC}`;
+            document.getElementById('visWidthB').innerText = b;
+            document.getElementById('visWidthC').innerText = c;
+
+            document.getElementById('block1Formula').innerText = `${formatParen(a)} × ${formatParen(b)}`;
+            document.getElementById('block1Area').innerText = `= ${area1}`;
+            document.getElementById('block1Area').className = `mt-1.5 px-3 py-0.5 rounded-lg text-white font-mono font-bold text-sm sm:text-base shadow-2xs ${area1 >= 0 ? 'bg-sky-600' : 'bg-rose-600'}`;
+
+            document.getElementById('block2Formula').innerText = `${formatParen(a)} × ${formatParen(c)}`;
+            document.getElementById('block2Area').innerText = `= ${area2}`;
+            document.getElementById('block2Area').className = `mt-1.5 px-3 py-0.5 rounded-lg text-white font-mono font-bold text-sm sm:text-base shadow-2xs ${area2 >= 0 ? 'bg-amber-600' : 'bg-rose-600'}`;
+
+            document.getElementById('visTotalArea').innerText = totalArea;
+
+            // Update Real-Time Equations
+            document.getElementById('eqMergedStep1').innerText = `${formatParen(a)} × (${b} + ${formatParen(c)})`;
+            document.getElementById('eqMergedStep2').innerText = `= ${formatParen(a)} × ${formatParen(sumBC)} = ${totalArea}`;
+
+            document.getElementById('eqSplitStep1').innerText = `(${formatParen(a)} × ${formatParen(b)}) + (${formatParen(a)} × ${formatParen(c)})`;
+            document.getElementById('eqSplitStep2').innerText = `= ${area1} + ${formatParen(area2)} = ${totalArea}`;
+
+            // Re-apply block colors smoothly
+            setFactoryState(factoryState);
+        }
+
+        // --- Commutative & Associative Mini Lab ---
+        function setCommPreset(x, y, op) {
+            document.getElementById('commX').value = x;
+            document.getElementById('commY').value = y;
+            document.getElementById('commOp').value = op;
+            updateCommLab();
+        }
+
+        function updateCommLab() {
+            const x = parseInt(document.getElementById('commX').value, 10) || 0;
+            const y = parseInt(document.getElementById('commY').value, 10) || 0;
+            const op = document.getElementById('commOp').value;
+            const box = document.getElementById('commResultBox');
+
+            let leftVal, rightVal, opSymbol;
+            if (op === '+') {
+                opSymbol = '+';
+                leftVal = x + y;
+                rightVal = y + x;
+            } else if (op === '-') {
+                opSymbol = '-';
+                leftVal = x - y;
+                rightVal = y - x;
+            } else if (op === '*') {
+                opSymbol = '×';
+                leftVal = x * y;
+                rightVal = y * x;
+            } else {
+                opSymbol = '÷';
+                leftVal = y === 0 ? 'ไม่นิยาม' : Number((x / y).toFixed(2));
+                rightVal = x === 0 ? 'ไม่นิยาม' : Number((y / x).toFixed(2));
+            }
+
+            const isEqual = (leftVal === rightVal) && leftVal !== 'ไม่นิยาม';
+            box.className = `p-4 rounded-xl border text-sm space-y-2 ${isEqual ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'}`;
+
+            box.innerHTML = `
+                <div class="flex items-center justify-between font-mono font-bold">
+                    <span>ก่อนสลับที่: ${formatParen(x)} ${opSymbol} ${formatParen(y)}</span>
+                    <span class="px-2.5 py-0.5 rounded bg-white border">${leftVal}</span>
+                </div>
+                <div class="flex items-center justify-between font-mono font-bold">
+                    <span>หลังสลับที่: ${formatParen(y)} ${opSymbol} ${formatParen(x)}</span>
+                    <span class="px-2.5 py-0.5 rounded bg-white border">${rightVal}</span>
+                </div>
+                <div class="pt-2 border-t ${isEqual ? 'border-emerald-200 text-emerald-800' : 'border-rose-200 text-rose-800'} font-bold text-xs">
+                    ${isEqual
+                        ? `<i class="fa-solid fa-circle-check mr-1"></i> ผลลัพธ์เท่ากัน (${leftVal} = ${rightVal}) ยืนยันว่าใช้สมบัติการสลับที่ได้`
+                        : `<i class="fa-solid fa-circle-xmark mr-1"></i> ผลลัพธ์ไม่เท่ากัน (${leftVal} ≠ ${rightVal}) แสดงว่าสมบัติการสลับที่ใช้ไม่ได้!`}
+                </div>
+            `;
+        }
+
+        function showAssocDemo(type) {
+            const box = document.getElementById('assocDemoBox');
+            if (type === 'add') {
+                box.className = 'p-4 rounded-xl border bg-purple-50/80 border-purple-200 text-sm space-y-2 leading-relaxed';
+                box.innerHTML = `
+                    <div class="font-bold text-purple-900">โจทย์: (-17) + 25 + 17</div>
+                    <div class="text-xs text-slate-700">1. ใช้<strong>สมบัติการสลับที่</strong>: (-17) + 17 + 25</div>
+                    <div class="text-xs text-slate-700">2. ใช้<strong>สมบัติการเปลี่ยนหมู่</strong>: [(-17) + 17] + 25 = 0 + 25 = <strong>25</strong></div>
+                `;
+            } else if (type === 'mul') {
+                box.className = 'p-4 rounded-xl border bg-purple-50/80 border-purple-200 text-sm space-y-2 leading-relaxed';
+                box.innerHTML = `
+                    <div class="font-bold text-purple-900">โจทย์: (-25) &times; 19 &times; (-4)</div>
+                    <div class="text-xs text-slate-700">1. ใช้<strong>สมบัติการสลับที่</strong>: (-25) &times; (-4) &times; 19</div>
+                    <div class="text-xs text-slate-700">2. ใช้<strong>สมบัติการเปลี่ยนหมู่</strong>: [(-25) &times; (-4)] &times; 19 = 100 &times; 19 = <strong>1,900</strong></div>
+                `;
+            } else {
+                box.className = 'p-4 rounded-xl border bg-rose-50 border-rose-200 text-sm space-y-2 leading-relaxed';
+                box.innerHTML = `
+                    <div class="font-bold text-rose-900">พิสูจน์การหาร: (24 &divide; 6) &divide; 2 กับ 24 &divide; (6 &divide; 2)</div>
+                    <div class="text-xs text-slate-700">• ฝั่งซ้าย: (24 &divide; 6) &divide; 2 = 4 &divide; 2 = <strong>2</strong></div>
+                    <div class="text-xs text-slate-700">• ฝั่งขวา: 24 &divide; (6 &divide; 2) = 24 &divide; 3 = <strong>8</strong></div>
+                    <div class="text-xs font-bold text-rose-700">สรุป: 2 &ne; 8 ดังนั้น การหารไม่มีสมบัติการเปลี่ยนหมู่!</div>
+                `;
+            }
+        }
+
+        // --- Summary Quiz Grading ---
+        function checkAllSummaryQuiz() {
+            let anyCorrect = false;
+
+            // Q1: Dropdown (distributive)
+            const q1 = document.getElementById('quiz1').value;
+            const fb1 = document.getElementById('quiz1Feedback');
+            fb1.classList.remove('hidden');
+            if (!q1) {
+                fb1.className = 'mt-2 text-xs font-bold pl-0 sm:pl-14 text-amber-600';
+                fb1.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> กรุณาเลือกสมบัติก่อนตรวจ';
+            } else if (q1 === 'distributive') {
+                anyCorrect = true;
+                fb1.className = 'mt-2 text-xs font-bold pl-0 sm:pl-14 text-emerald-600';
+                fb1.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> ถูกต้อง! สมบัติการแจกแจง';
+            } else {
+                fb1.className = 'mt-2 text-xs font-bold pl-0 sm:pl-14 text-rose-600';
+                fb1.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i> ยังไม่ถูกต้อง ลองสังเกตการคูณกระจาย -8 เข้าไปในวงเล็บ';
+            }
+
+            // Q2, Q3, Q4: Numeric Inputs
+            const numericAnswers = {
+                quiz2: 1900,
+                quiz3: -120,
+                quiz4: 891
+            };
+
+            Object.keys(numericAnswers).forEach(id => {
+                const input = document.getElementById(id);
+                const fb = document.getElementById(`${id}Feedback`);
+                const val = parseInt(input.value.trim(), 10);
+
+                fb.classList.remove('hidden');
+                if (isNaN(val)) {
+                    fb.className = 'mt-2 text-xs font-bold pl-0 sm:pl-14 text-amber-600';
+                    fb.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> กรุณากรอกตัวเลขคำตอบก่อนตรวจ';
+                } else if (val === numericAnswers[id]) {
+                    anyCorrect = true;
+                    input.classList.remove('border-rose-400', 'bg-rose-50');
+                    input.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+                    fb.className = 'mt-2 text-xs font-bold pl-0 sm:pl-14 text-emerald-600';
+                    fb.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> ถูกต้อง! เยี่ยมมาก';
+                } else {
+                    input.classList.remove('border-emerald-500', 'bg-emerald-50');
+                    input.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-800');
+                    fb.className = 'mt-2 text-xs font-bold pl-0 sm:pl-14 text-rose-600';
+                    fb.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i> ยังไม่ถูกต้อง ลองกดดูเฉลยเพื่อตรวจสอบวิธีคิด';
+                }
+            });
+
+            // Q5: Dropdown (false)
+            const q5 = document.getElementById('quiz5').value;
+            const fb5 = document.getElementById('quiz5Feedback');
+            fb5.classList.remove('hidden');
+            if (!q5) {
+                fb5.className = 'mt-2 text-xs font-bold pl-0 sm:pl-14 text-amber-600';
+                fb5.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> กรุณาเลือกคำตอบก่อนตรวจ';
+            } else if (q5 === 'false') {
+                anyCorrect = true;
+                fb5.className = 'mt-2 text-xs font-bold pl-0 sm:pl-14 text-emerald-600';
+                fb5.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> ถูกต้อง! ข้อความนี้ไม่ถูกต้อง (2 ≠ 8)';
+            } else {
+                fb5.className = 'mt-2 text-xs font-bold pl-0 sm:pl-14 text-rose-600';
+                fb5.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i> ยังไม่ถูกต้อง ลองคำนวณค่าทั้งสองฝั่งของสมการดูอีกครั้ง';
+            }
+
+            playTone(anyCorrect ? 'correct' : 'wrong');
+        }
+
+        // Initialize on Window Load
+        window.onload = function() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false},
+                        {left: '\\(', right: '\\)', display: false},
+                        {left: '\\[', right: '\\]', display: true}
+                    ]
+                });
+            }
+            updateAreaModel();
+            updateCommLab();
+            showAssocDemo('add');
+        };
+    </script>
+</body>
+</html>

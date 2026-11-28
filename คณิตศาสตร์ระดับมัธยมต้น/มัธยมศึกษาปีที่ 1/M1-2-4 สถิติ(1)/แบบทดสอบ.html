@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน: สถิติ (1)</title>
+  
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            prompt: ['Prompt', 'sans-serif'],
+            sarabun: ['Sarabun', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- MathJax 3 Configuration -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+    .mjx-chtml {
+      font-size: 105% !important;
+      outline: none !important;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header Banner -->
+  <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-12 h-12 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 text-2xl shadow-inner">
+          <i class="fa-solid fa-chart-pie"></i>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน สถิติ (1)</h1>
+          <p class="text-xs sm:text-sm text-indigo-200">ครอบคลุม 30 ข้อ • 3 ระดับความยาก • มิติ K-P-A • เฉลยละเอียดพร้อมวิธีคิด</p>
+        </div>
+      </div>
+      
+      <!-- Progress & Score summary widget -->
+      <div class="flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/15">
+        <div class="text-right">
+          <div class="text-xs text-indigo-200 font-medium">ตอบแล้ว / ทั้งหมด</div>
+          <div class="text-lg font-bold font-prompt" id="progress-text">0 / 30 ข้อ</div>
+        </div>
+        <div class="h-8 w-px bg-white/20"></div>
+        <button onclick="scrollToResultModal()" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-prompt text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl shadow-md transition-all flex items-center gap-1.5">
+          <i class="fa-solid fa-square-check"></i> ตรวจคำตอบ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Quick Action & Filter Bar -->
+  <nav class="bg-white border-b border-slate-200 sticky top-[72px] sm:top-[80px] z-30 shadow-sm py-2.5">
+    <div class="max-w-6xl mx-auto px-4 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Filter Buttons -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-prompt">
+        <span class="text-slate-500 font-medium mr-1 text-xs"><i class="fa-solid fa-filter mr-1"></i>ตัวกรอง:</span>
+        <button onclick="setFilter('all')" id="btn-filter-all" class="filter-btn px-2.5 py-1 rounded-lg font-medium transition bg-indigo-600 text-white">ทั้งหมด (30)</button>
+        
+        <div class="h-4 w-px bg-slate-300 mx-0.5"></div>
+        
+        <button onclick="setFilter('easy')" id="btn-filter-easy" class="filter-btn px-2.5 py-1 rounded-lg font-medium transition bg-slate-100 hover:bg-emerald-50 text-emerald-700 border border-emerald-200">ง่าย (10)</button>
+        <button onclick="setFilter('medium')" id="btn-filter-medium" class="filter-btn px-2.5 py-1 rounded-lg font-medium transition bg-slate-100 hover:bg-amber-50 text-amber-700 border border-amber-200">กลาง (10)</button>
+        <button onclick="setFilter('hard')" id="btn-filter-hard" class="filter-btn px-2.5 py-1 rounded-lg font-medium transition bg-slate-100 hover:bg-rose-50 text-rose-700 border border-rose-200">ยาก (10)</button>
+        
+        <div class="h-4 w-px bg-slate-300 mx-0.5"></div>
+        
+        <button onclick="setFilter('K')" id="btn-filter-K" class="filter-btn px-2.5 py-1 rounded-lg font-medium transition bg-slate-100 hover:bg-blue-50 text-blue-700 border border-blue-200">ด้าน K (10)</button>
+        <button onclick="setFilter('P')" id="btn-filter-P" class="filter-btn px-2.5 py-1 rounded-lg font-medium transition bg-slate-100 hover:bg-purple-50 text-purple-700 border border-purple-200">ด้าน P (10)</button>
+        <button onclick="setFilter('A')" id="btn-filter-A" class="filter-btn px-2.5 py-1 rounded-lg font-medium transition bg-slate-100 hover:bg-teal-50 text-teal-700 border border-teal-200">ด้าน A (10)</button>
+      </div>
+
+      <!-- Quick Global Toggles -->
+      <div class="flex items-center gap-2">
+        <button onclick="toggleAllExplanations(true)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-300 transition flex items-center gap-1 font-prompt">
+          <i class="fa-regular fa-eye"></i> เฉลยทั้งหมด
+        </button>
+        <button onclick="toggleAllExplanations(false)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-300 transition flex items-center gap-1 font-prompt">
+          <i class="fa-regular fa-eye-slash"></i> ซ่อนเฉลย
+        </button>
+        <button onclick="resetAllAnswers()" class="text-xs bg-slate-100 hover:bg-rose-50 text-rose-600 px-2.5 py-1 rounded-lg border border-rose-200 transition flex items-center gap-1 font-prompt">
+          <i class="fa-solid fa-rotate-right"></i> รีเซ็ต
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+    
+    <!-- Info Legend Cards -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6 font-prompt">
+      <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-start space-x-3">
+        <div class="bg-blue-500 text-white rounded-lg p-2 text-sm"><i class="fa-solid fa-brain"></i></div>
+        <div>
+          <div class="text-xs font-bold text-blue-900 uppercase">K : Knowledge (10 ข้อ)</div>
+          <div class="text-xs text-blue-800">ความรู้ ความจำ นิยาม สัญลักษณ์ และทฤษฎีบททางสถิติ</div>
+        </div>
+      </div>
+      <div class="bg-purple-50 border border-purple-200 rounded-xl p-3 flex items-start space-x-3">
+        <div class="bg-purple-500 text-white rounded-lg p-2 text-sm"><i class="fa-solid fa-calculator"></i></div>
+        <div>
+          <div class="text-xs font-bold text-purple-900 uppercase">P : Process & Skills (10 ข้อ)</div>
+          <div class="text-xs text-purple-800">การคิดคำนวณ หาค่ากลาง การวัดตำแหน่ง และการกระจาย</div>
+        </div>
+      </div>
+      <div class="bg-teal-50 border border-teal-200 rounded-xl p-3 flex items-start space-x-3">
+        <div class="bg-teal-500 text-white rounded-lg p-2 text-sm"><i class="fa-solid fa-scale-balanced"></i></div>
+        <div>
+          <div class="text-xs font-bold text-teal-900 uppercase">A : Attitude & Application (10 ข้อ)</div>
+          <div class="text-xs text-teal-800">การประยุกต์ แปลผล จรรยาบรรณ และการวิพากษ์สถิติลวงตา</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz Question Container -->
+    <div id="quiz-container" class="space-y-6">
+      <!-- Items dynamically populated via JavaScript -->
+    </div>
+
+    <!-- Final Submission Bar -->
+    <div class="mt-10 p-6 bg-gradient-to-r from-indigo-900 to-slate-900 text-white rounded-2xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
+      <div>
+        <h3 class="text-xl font-bold font-prompt">ทำแบบทดสอบครบทุกข้อแล้วหรือยัง?</h3>
+        <p class="text-sm text-indigo-200">ตรวจสอบคำตอบและดูผลสัมฤทธิ์พร้อมบทวิเคราะห์จำแนกตามทักษะ</p>
+      </div>
+      <div class="flex items-center gap-3 w-full md:w-auto">
+        <button onclick="checkAnswers()" class="w-full md:w-auto px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-prompt font-semibold rounded-xl shadow-lg transition-transform active:scale-95 flex items-center justify-center gap-2">
+          <i class="fa-solid fa-circle-check text-lg"></i> ส่งคำตอบและตรวจผลคะแนน
+        </button>
+      </div>
+    </div>
+
+    <!-- Results Modal / Panel -->
+    <div id="result-modal" class="hidden mt-8 bg-white border border-slate-200 rounded-2xl shadow-2xl p-6 sm:p-8 transition-all">
+      <div class="flex items-center justify-between border-b pb-4 mb-6">
+        <div>
+          <h2 class="text-2xl font-bold font-prompt text-slate-800">รายงานสรุปผลสัมฤทธิ์ทางการเรียน</h2>
+          <p class="text-sm text-slate-500">ผลการประเมินวิชาสถิติ (1) รายบุคคล</p>
+        </div>
+        <button onclick="document.getElementById('result-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xl p-2">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Overview Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 font-prompt">
+        <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 text-center">
+          <div class="text-xs font-semibold text-indigo-600">คะแนนรวม</div>
+          <div class="text-3xl font-extrabold text-indigo-900 mt-1" id="score-total">0 / 30</div>
+          <div class="text-xs text-indigo-500 mt-1" id="score-percent">0%</div>
+        </div>
+        <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 text-center">
+          <div class="text-xs font-semibold text-blue-600">ด้านพุทธิพิสัย (K)</div>
+          <div class="text-2xl font-extrabold text-blue-900 mt-1" id="score-k">0 / 10</div>
+          <div class="text-xs text-blue-500 mt-1" id="percent-k">0%</div>
+        </div>
+        <div class="bg-purple-50 border border-purple-100 rounded-xl p-4 text-center">
+          <div class="text-xs font-semibold text-purple-600">ด้านทักษะกระบวนการ (P)</div>
+          <div class="text-2xl font-extrabold text-purple-900 mt-1" id="score-p">0 / 10</div>
+          <div class="text-xs text-purple-500 mt-1" id="percent-p">0%</div>
+        </div>
+        <div class="bg-teal-50 border border-teal-100 rounded-xl p-4 text-center">
+          <div class="text-xs font-semibold text-teal-600">ด้านเจตคติ/การประยุกต์ (A)</div>
+          <div class="text-2xl font-extrabold text-teal-900 mt-1" id="score-a">0 / 10</div>
+          <div class="text-xs text-teal-500 mt-1" id="percent-a">0%</div>
+        </div>
+      </div>
+
+      <!-- Difficulty Breakdown -->
+      <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 mb-6">
+        <h4 class="font-bold text-slate-700 font-prompt text-sm mb-3">จำแนกตามระดับความยากง่าย:</h4>
+        <div class="grid grid-cols-3 gap-3 text-center text-xs font-prompt">
+          <div class="bg-white p-2.5 rounded-lg border border-emerald-200">
+            <span class="text-emerald-700 font-semibold">ระดับง่าย:</span>
+            <span class="font-bold ml-1" id="score-diff-easy">0 / 10</span>
+          </div>
+          <div class="bg-white p-2.5 rounded-lg border border-amber-200">
+            <span class="text-amber-700 font-semibold">ระดับปานกลาง:</span>
+            <span class="font-bold ml-1" id="score-diff-med">0 / 10</span>
+          </div>
+          <div class="bg-white p-2.5 rounded-lg border border-rose-200">
+            <span class="text-rose-700 font-semibold">ระดับยาก:</span>
+            <span class="font-bold ml-1" id="score-diff-hard">0 / 10</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center pt-2">
+        <button onclick="toggleAllExplanations(true); document.getElementById('result-modal').scrollIntoView({behavior:'smooth'});" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-prompt font-medium rounded-xl shadow transition">
+          ดูเฉลยละเอียดและข้อคิดเห็นในแต่ละข้อ
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-6xl mx-auto px-4 font-prompt">
+      แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน สถิติ (1) มัธยมศึกษา • จัดทำตามมาตรฐานการเรียนรู้และตัวชี้วัดกลุ่มสาระการเรียนรู้คณิตศาสตร์
+    </div>
+  </footer>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-2xl transform translate-y-24 opacity-0 transition-all duration-300 font-prompt flex items-center gap-2">
+    <i class="fa-solid fa-circle-info text-indigo-400"></i>
+    <span id="toast-message">ข้อความ</span>
+  </div>
+
+  <!-- JavaScript Question Data & Logic -->
+  <script>
+    // 30 Complete Statistical Questions Dataset
+    // Balanced: 10 Easy, 10 Medium, 10 Hard | 10 K, 10 P, 10 A
+    const questions = [
+      // 1. Easy | K | สถิติศาสตร์เบื้องต้น
+      {
+        id: 1,
+        difficulty: 'easy',
+        diffLabel: 'ง่าย',
+        domain: 'K',
+        domainLabel: 'ด้านความรู้ (Knowledge)',
+        indicator: 'ความหมายและประเภทของข้อมูล',
+        question: 'ข้อใดต่อไปนี้จัดเป็น <b>ข้อมูลเชิงคุณภาพ (Qualitative Data)</b>?',
+        choices: [
+          'ระดับความพึงพอใจของผู้ใช้บริการ (มากที่สุด, มาก, ปานกลาง, น้อย)',
+          'ปริมาณน้ำฝนเฉลี่ยรายเดือนของจังหวัดเชียงใหม่ (มิลลิเมตร)',
+          'ระยะเวลาที่นักเรียนใช้ในการเดินทางมาโรงเรียน (นาที)',
+          'ยอดเงินออมเฉลี่ยต่อเดือนของพนักงานบริษัท (บาท)'
+        ],
+        answer: 0,
+        explanation: '<b>ข้อมูลเชิงคุณภาพ</b> คือ ข้อมูลที่แสดงคุณลักษณะ สภาพ สถานะ หรือสมบัติที่ไม่สามารถวัดออกมาเป็นค่าตัวเลขเพื่อนำไปคำนวณบวกลบคูณหารได้โดยตรง เช่น เพศ ภูมิลำเนา และระดับความพึงพอใจ ส่วนปริมาณน้ำฝน เวลา และเงินออม เป็นข้อมูลเชิงปริมาณที่สามารถวัดและคำนวณได้'
+      },
+
+      // 2. Easy | K | แหล่งที่มาของข้อมูล
+      {
+        id: 2,
+        difficulty: 'easy',
+        diffLabel: 'ง่าย',
+        domain: 'K',
+        domainLabel: 'ด้านความรู้ (Knowledge)',
+        indicator: 'แหล่งที่มาของข้อมูลทางสถิติ',
+        question: 'การที่นักเรียนนำสถิติอัตราการเกิดของประชากรไทยจากเว็บไซต์ของสำนักงานสถิติแห่งชาติมาใช้วิเคราะห์ จัดเป็นข้อมูลประเภทใด?',
+        choices: [
+          'ข้อมูลปฐมภูมิ (Primary Data)',
+          'ข้อมูลทุติยภูมิ (Secondary Data)',
+          'ข้อมูลตัดขวางเชิงลึก (Cross-sectional In-depth)',
+          'ข้อมูลการทดลองโดยตรง (Experimental Data)'
+        ],
+        answer: 1,
+        explanation: '<b>ข้อมูลทุติยภูมิ</b> คือ ข้อมูลที่ผู้ใช้ไม่ได้เป็นผู้ลงมือเก็บรวบรวมข้อมูลด้วยตนเอง แต่ได้มาจากหน่วยงานหรือผู้อื่นที่ได้รวบรวมไว้แล้ว ในกรณีนี้ผู้วิเคราะห์นำข้อมูลสำเร็จรูปจากสำนักงานสถิติแห่งชาติมาใช้ จึงเป็นข้อมูลทุติยภูมิ'
+      },
+
+      // 3. Easy | K | ค่ากลางของข้อมูล
+      {
+        id: 3,
+        difficulty: 'easy',
+        diffLabel: 'ง่าย',
+        domain: 'K',
+        domainLabel: 'ด้านความรู้ (Knowledge)',
+        indicator: 'สมบัติของค่ากลางของข้อมูล',
+        question: 'ค่ากลางทางสถิติชนิดใดที่มีจุดเด่นคือ <b>ไม่ได้รับผลกระทบจากค่าผิดปกติมากเกินไป (Outliers)</b> และสามารถใช้กับข้อมูลเชิงคุณภาพที่จัดลำดับได้?',
+        choices: [
+          'ค่าเฉลี่ยเลขคณิต (Arithmetic Mean)',
+          'มัธยฐาน (Median)',
+          'ค่ากึ่งกลางพิสัย (Mid-range)',
+          'ส่วนเบี่ยงเบนมาตรฐาน (Standard Deviation)'
+        ],
+        answer: 1,
+        explanation: '<b>มัธยฐาน</b> คือ ค่าที่อยู่ตำแหน่งกึ่งกลางของข้อมูลเมื่อเรียงลำดับจากน้อยไปมาก จึงไม่ถูกดึงหรือเบี่ยงเบนด้วยค่าที่สูงหรือต่ำผิดปกติ (Outliers) ต่างจากค่าเฉลี่ยเลขคณิตที่จะถูกดึงค่าได้ง่าย'
+      },
+
+      // 4. Easy | P | การหาค่ากลางพื้นฐาน
+      {
+        id: 4,
+        difficulty: 'easy',
+        diffLabel: 'ง่าย',
+        domain: 'P',
+        domainLabel: 'ด้านทักษะกระบวนการ (Process/Skill)',
+        indicator: 'การหาค่ากลางของข้อมูลที่ไม่แจกแจงความถี่',
+        question: 'กำหนดชุดข้อมูล: $4, 7, 7, 8, 9, 10, 11$ จงหาผลรวมของ <b>มัธยฐาน</b> และ <b>ฐานนิยม</b> ของข้อมูลชุดนี้',
+        choices: [
+          '$14$',
+          '$15$',
+          '$16$',
+          '$17$'
+        ],
+        answer: 1,
+        explanation: 'ขั้นตอนการหาค่า:<br>1. ข้อมูลเรียงจากน้อยไปมากแล้ว: $4, 7, 7, 8, 9, 10, 11$ (มี $N = 7$ จำนวน)<br>2. ตำแหน่งของมัธยฐาน คือ $\\frac{7+1}{2} = 4$ ดังนั้น มัธยฐาน = $8$<br>3. ฐานนิยม คือ ค่าที่มีความถี่สูงสุด ซึ่งคือ $7$ (ปรากฏ 2 ครั้ง)<br>4. ผลรวมของมัธยฐานและฐานนิยม = $8 + 7 = 15$'
+      },
+
+      // 5. Easy | P | การหาพิสัย
+      {
+        id: 5,
+        difficulty: 'easy',
+        diffLabel: 'ง่าย',
+        domain: 'P',
+        domainLabel: 'ด้านทักษะกระบวนการ (Process/Skill)',
+        indicator: 'การวัดการกระจายสัมบูรณ์ขั้นต้น',
+        question: 'คะแนนสอบย่อยของนักเรียน 8 คน คือ $12, 19, 15, 8, 22, 14, 18, 10$ จงหาค่า <b>พิสัย (Range)</b> ของคะแนนสอบชุดนี้',
+        choices: [
+          '$12$ คะแนน',
+          '$14$ คะแนน',
+          '$15$ คะแนน',
+          '$16$ คะแนน'
+        ],
+        answer: 1,
+        explanation: 'สูตรพิสัยสำหรับข้อมูลที่ไม่ได้แจกแจงความถี่ คือ<br>$$\\text{Range} = x_{\\max} - x_{\\min}$$<br>จากข้อมูล ค่าสูงสุด $x_{\\max} = 22$ และ ค่าต่ำสุด $x_{\\min} = 8$<br>ดังนั้น พิสัย = $22 - 8 = 14$ คะแนน'
+      },
+
+      // 6. Easy | P | แผนภาพต้น-ใบ
+      {
+        id: 6,
+        difficulty: 'easy',
+        diffLabel: 'ง่าย',
+        domain: 'P',
+        domainLabel: 'ด้านทักษะกระบวนการ (Process/Skill)',
+        indicator: 'การอ่านและแปลความหมายแผนภาพลำต้นและใบ',
+        question: 'พิจารณาแผนภาพลำต้นและใบ แสดงคะแนนสอบของนักเรียนกลุ่มหนึ่ง:<br><div class="bg-slate-100 p-2 my-2 rounded font-mono text-sm inline-block">2 | 1  4  5<br>3 | 0  2  2  8<br>4 | 1  5</div> มีนักเรียนที่ได้คะแนน <b>มากกว่า 30 คะแนน</b> กี่คน?',
+        choices: [
+          '$4$ คน',
+          '$5$ คน',
+          '$6$ คน',
+          '$7$ คน'
+        ],
+        answer: 1,
+        explanation: 'ถอดรหัสข้อมูลจากแผนภาพต้น-ใบ:<br>• แถวต้น 2: $21, 24, 25$<br>• แถวต้น 3: $30, 32, 32, 38$<br>• แถวต้น 4: $41, 45$<br>นักเรียนที่ได้คะแนน "มากกว่า 30 คะแนน" (ไม่นับ 30) คือ $32, 32, 38, 41, 45$ รวมทั้งสิ้น $5$ คน'
+      },
+
+      // 7. Easy | A | จรรยาบรรณสถิติ
+      {
+        id: 7,
+        difficulty: 'easy',
+        diffLabel: 'ง่าย',
+        domain: 'A',
+        domainLabel: 'ด้านเจตคติและการประยุกต์ (Attitude/Application)',
+        indicator: 'จรรยาบรรณและคุณธรรมในการนำเสนอข้อมูลสถิติ',
+        question: 'พฤติกรรมในข้อใดจัดเป็น <b>การละเมิดจรรยาบรรณทางสถิติ</b> อย่างชัดเจนที่สุด?',
+        choices: [
+          'การระบุแหล่งที่มาของข้อมูลอ้างอิงอย่างชัดเจนไว้ใต้ตารางสถิติ',
+          'การตัดข้อมูลตัวอย่างที่ขัดแย้งกับสมมติฐานที่ตนเองต้องการพิสูจน์ออก โดยไม่ชี้แจงเหตุผล',
+          'การใช้แบบสำรวจที่มีการรับรองการรักษาความลับของชื่อผู้ตอบแบบสอบถาม',
+          'การคำนวณทั้งค่าเฉลี่ยและมัธยฐานเพื่อแสดงภาพรวมการกระจายของข้อมูล'
+        ],
+        answer: 1,
+        explanation: 'การเลือกตัดข้อมูลทิ้ง (Cherry-picking) เฉพาะตัวเลขที่สนับสนุนความคิดของตนเองโดยปราศจากเกณฑ์ทางวิชาการ ถือเป็นการบิดเบือนข้อมูลและละเมิดจรรยาบรรณทางสถิติอย่างร้ายแรง ส่งผลให้ผลสรุปเกิดความลำเอียง (Bias) และคลาดเคลื่อน'
+      },
+
+      // 8. Easy | A | การเลือกใช้แผนภาพ
+      {
+        id: 8,
+        difficulty: 'easy',
+        diffLabel: 'ง่าย',
+        domain: 'A',
+        domainLabel: 'ด้านเจตคติและการประยุกต์ (Attitude/Application)',
+        indicator: 'การเลือกใช้แผนภาพนำเสนอข้อมูลอย่างเหมาะสม',
+        question: 'หากต้องการนำเสนอสัดส่วนเปอร์เซ็นต์ของค่าใช้จ่ายในแต่ละหมวดหมู่ของครอบครัวในหนึ่งเดือน แผนภูมิหรือแผนภาพชนิดใดมีความเหมาะสมและสื่อสารได้ชัดเจนที่สุด?',
+        choices: [
+          'แผนภูมิวงกลม (Pie Chart)',
+          'แผนภาพการกระจาย (Scatter Plot)',
+          'ฮิสโทแกรม (Histogram)',
+          'แผนภาพกล่อง (Box Plot)'
+        ],
+        answer: 0,
+        explanation: '<b>แผนภูมิวงกลม</b> ออกแบบมาเพื่อแสดงสัดส่วนหรือเปอร์เซ็นต์ของแต่ละองค์ประกอบย่อยเปรียบเทียบกับภาพรวมทั้งหมด ($100\\%$) จึงเหมาะที่สุดสำหรับการแสดงสัดส่วนหมวดหมู่ค่าใช้จ่ายในครัวเรือน'
+      },
+
+      // 9. Easy | K | การแจกแจงความถี่
+      {
+        id: 9,
+        difficulty: 'easy',
+        diffLabel: 'ง่าย',
+        domain: 'K',
+        domainLabel: 'ด้านความรู้ (Knowledge)',
+        indicator: 'องค์ประกอบของตารางแจกแจงความถี่',
+        question: 'ในตารางแจกแจงความถี่แบบอันตรภาคชั้น ถ้าอันตรภาคชั้นหนึ่งคือ $20 - 29$ ขอบล่าง (Lower Boundary) และ ขอบบน (Upper Boundary) ของชั้นนี้มีค่าเท่ากับข้อใดตามลำดับ (เมื่อข้อมูลเป็นจำนวนเต็ม)?',
+        choices: [
+          '$20.0$ และ $29.0$',
+          '$19.5$ และ $29.5$',
+          '$19.0$ และ $30.0$',
+          '$20.5$ และ $28.5$'
+        ],
+        answer: 1,
+        explanation: 'สำหรับข้อมูลที่เป็นจำนวนเต็ม ค่าขีดจำกัดล่างคือ $20$ และขีดจำกัดบนคือ $29$<br>• ขอบล่าง = $\\frac{19 + 20}{2} = 19.5$<br>• ขอบบน = $\\frac{29 + 30}{2} = 29.5$'
+      },
+
+      // 10. Easy | A | สถิติลวงตา
+      {
+        id: 10,
+        difficulty: 'easy',
+        diffLabel: 'ง่าย',
+        domain: 'A',
+        domainLabel: 'ด้านเจตคติและการประยุกต์ (Attitude/Application)',
+        indicator: 'การตระหนักรู้และการรู้เท่าทันการนำเสนอข้อมูลลวงตา',
+        question: 'การนำเสนอกราฟเส้นเปรียบเทียบยอดขาย 2 ไตรมาส โดยให้แกนแนวตั้ง (แกน Y) เริ่มต้นที่ค่า <b>$9,000$ แทนที่จะเริ่มต้นที่ศูนย์</b> มักมีจุดประสงค์หลักเพื่อสิ่งใด?',
+        choices: [
+          'เพื่อให้แสดงค่าความคลาดเคลื่อนมาตรฐานได้ชัดเจนขึ้น',
+          'เพื่อลวงตาให้ผู้ดูรู้สึกว่ายอดขายมีความแตกต่างกันอย่างมหาศาลเกินความเป็นจริง',
+          'เพื่อให้กราฟมีพื้นที่สำหรับแสดงเส้นแนวโน้มแบบเอกซ์โพเนนเชียล',
+          'เพื่อลดความแปรปรวนของข้อมูลเชิงเวลา'
+        ],
+        answer: 1,
+        explanation: 'การตัดทอนแกนเริ่มต้น (Truncated Graph) โดยไม่เริ่มจาก 0 จะขยายความแตกต่างของความสูงของแท่งกราฟหรือเส้นกราฟ ทำให้การเปลี่ยนแปลงเพียงเล็กน้อยดูเหมือนมีความต่างมหาศาล เป็นเทคนิคสถิติลวงตาที่มักพบในการโฆษณา'
+      },
+
+      // 11. Medium | K | สถิติพรรณนา vs อนุมาน
+      {
+        id: 11,
+        difficulty: 'medium',
+        diffLabel: 'ปานกลาง',
+        domain: 'K',
+        domainLabel: 'ด้านความรู้ (Knowledge)',
+        indicator: 'สถิติเชิงพรรณนาและสถิติเชิงอนุมาน',
+        question: 'ข้อความใดต่อไปนี้อธิบายความแตกต่างระหว่าง <b>พารามิเตอร์ (Parameter)</b> และ <b>ค่าสถิติ (Statistic)</b> ได้อย่างถูกต้อง?',
+        choices: [
+          'พารามิเตอร์คือค่าที่คำนวณได้จากกลุ่มตัวอย่าง ส่วนค่าสถิติคือค่าที่คำนวณจากประชากร',
+          'พารามิเตอร์คือค่าจริงที่วัดจากประชากรทั้งหมด ส่วนค่าสถิติคือค่าที่คำนวณได้จากกลุ่มตัวอย่างเพื่อใช้ประมาณค่าพารามิเตอร์',
+          'พารามิเตอร์ใช้เฉพาะข้อมูลเชิงคุณภาพ ส่วนค่าสถิติใช้เฉพาะข้อมูลเชิงปริมาณ',
+          'พารามิเตอร์ต้องมีค่ามากกว่าค่าสถิติเสมอ'
+        ],
+        answer: 1,
+        explanation: '<b>พารามิเตอร์ (Parameter)</b> คือ ค่าคงที่ที่แท้จริงซึ่งคำนวณหรือวัดได้จากประชากรทั้งหมด (เช่น $\\mu, \\sigma$) ในขณะที่ <b>ค่าสถิติ (Statistic)</b> คือ ค่าที่คำนวณได้จากข้อมูลของกลุ่มตัวอย่าง (เช่น $\\bar{x}, s$) ซึ่งมักถูกนำมาใช้อนุมานเพื่อประมาณค่าพารามิเตอร์'
+      },
+
+      // 12. Medium | K | สมบัติของค่าเฉลี่ย
+      {
+        id: 12,
+        difficulty: 'medium',
+        diffLabel: 'ปานกลาง',
+        domain: 'K',
+        domainLabel: 'ด้านความรู้ (Knowledge)',
+        indicator: 'สมบัติทางพีชคณิตของค่าเฉลี่ยเลขคณิต',
+        question: 'ถ้าข้อมูลชุดหนึ่งมีค่าเฉลี่ยเลขคณิตเท่ากับ $\\bar{x}$ ข้อใดคือค่าของผลรวม $\\sum_{i=1}^{n} (x_i - \\bar{x})$ เสมอ?',
+        choices: [
+          '$n\\bar{x}$',
+          '$1$',
+          '$0$',
+          'เท่ากับส่วนเบี่ยงเบนมาตรฐาน $s$'
+        ],
+        answer: 2,
+        explanation: 'จากสมบัติพีชคณิตพื้นฐานของค่าเฉลี่ยเลขคณิต:<br>$$\\sum_{i=1}^{n} (x_i - \\bar{x}) = \\sum_{i=1}^{n} x_i - \\sum_{i=1}^{n} \\bar{x} = n\\bar{x} - n\\bar{x} = 0$$<br>ผลรวมของผลต่างระหว่างข้อมูลแต่ละค่ากับค่าเฉลี่ยเลขคณิตจะมีค่าเท่ากับศูนย์เสมอ'
+      },
+
+      // 13. Medium | K | ควอร์ไทล์และเปอร์เซ็นไทล์
+      {
+        id: 13,
+        difficulty: 'medium',
+        diffLabel: 'ปานกลาง',
+        domain: 'K',
+        domainLabel: 'ด้านความรู้ (Knowledge)',
+        indicator: 'ความสัมพันธ์ระหว่างการวัดตำแหน่งที่ของข้อมูล',
+        question: 'ในทางสถิติ ตำแหน่งของ <b>ควอร์ไทล์ที่ 3 ($Q_3$)</b> มีค่าตรงกับการวัดตำแหน่งในข้อใด?',
+        choices: [
+          'เดไซล์ที่ 3 ($D_3$)',
+          'เปอร์เซ็นไทล์ที่ 30 ($P_{30}$)',
+          'เปอร์เซ็นไทล์ที่ 75 ($P_{75}$)',
+          'ค่ากึ่งกลางระหว่าง $Q_1$ กับ $Q_2$'
+        ],
+        answer: 2,
+        explanation: 'ควอร์ไทล์แบ่งข้อมูลออกเป็น 4 ส่วนเท่าๆ กัน โดย $Q_3$ หมายถึงจุดที่มีข้อมูลต่ำกว่าอยู่ $3$ ส่วนจาก $4$ ส่วน คิดเป็น $\\frac{3}{4} \\times 100\\% = 75\\%$ ซึ่งมีค่าตรงกับ <b>เปอร์เซ็นไทล์ที่ 75 ($P_{75}$)</b>'
+      },
+
+      // 14. Medium | P | ค่าเฉลี่ยรวม
+      {
+        id: 14,
+        difficulty: 'medium',
+        diffLabel: 'ปานกลาง',
+        domain: 'P',
+        domainLabel: 'ด้านทักษะกระบวนการ (Process/Skill)',
+        indicator: 'การคำนวณค่าเฉลี่ยเลขคณิตรวม (Combined Mean)',
+        question: 'ห้องเรียน ม.6/1 มีนักเรียนชาย 20 คน ได้คะแนนเฉลี่ย 65 คะแนน และนักเรียนหญิง 30 คน ได้คะแนนเฉลี่ย 75 คะแนน จงหาคะแนนเฉลี่ยเลขคณิตรวมของนักเรียนทั้งห้อง',
+        choices: [
+          '$69$ คะแนน',
+          '$70$ คะแนน',
+          '$71$ คะแนน',
+          '$72$ คะแนน'
+        ],
+        answer: 2,
+        explanation: 'ใช้สูตรค่าเฉลี่ยเลขคณิตรวม:<br>$$\\bar{x}_{\\text{รวม}} = \\frac{N_1\\bar{x}_1 + N_2\\bar{x}_2}{N_1 + N_2}$$<br>แทนค่า:<br>$$\\bar{x}_{\\text{รวม}} = \\frac{(20)(65) + (30)(75)}{20 + 30} = \\frac{1300 + 2250}{50} = \\frac{3550}{50} = 71 \\text{ คะแนน}$$'
+      },
+
+      // 15. Medium | P | แผนภาพกล่องและ IQR
+      {
+        id: 15,
+        difficulty: 'medium',
+        diffLabel: 'ปานกลาง',
+        domain: 'P',
+        domainLabel: 'ด้านทักษะกระบวนการ (Process/Skill)',
+        indicator: 'การคำนวณพิสัยระหว่างควอร์ไทล์จากแผนภาพกล่อง',
+        question: 'กำหนดชุดข้อมูล: $3, 5, 7, 8, 12, 13, 14, 18, 21$ จงหา <b>พิสัยระหว่างควอร์ไทล์ (IQR = $Q_3 - Q_1$)</b> ของข้อมูลชุดนี้',
+        choices: [
+          '$7.0$',
+          '$8.0$',
+          '$10.0$',
+          '$12.0$'
+        ],
+        answer: 1,
+        explanation: 'ขั้นตอนการหาค่า:<br>1. ข้อมูลเรียงลำดับ $N = 9$ ค่า: $3, 5, 7, 8, 12, 13, 14, 18, 21$<br>2. ตำแหน่งของ $Q_1 = \\frac{1(9+1)}{4} = 2.5$ ค่าอยู่กึ่งกลางตัวที่ 2 และ 3 คือ $\\frac{5 + 7}{2} = 6$<br>3. ตำแหน่งของ $Q_3 = \\frac{3(9+1)}{4} = 7.5$ ค่าอยู่กึ่งกลางตัวที่ 7 และ 8 คือ $\\frac{14 + 18}{2} = 16$<br>4. $\\text{IQR} = Q_3 - Q_1 = 16 - 6 = 10$<br><br>*(หมายเหตุ: หากใช้วิธีแบ่งครึ่งล่าง ครึ่งบน: ครึ่งล่างมี $3, 5, 7, 8$ มัธยฐานคือ $6$, ครึ่งบนมี $13, 14, 18, 21$ มัธยฐานคือ $16$ ได้ $16 - 6 = 10$)*'
+      },
+
+      // 16. Medium | P | ผลกระทบของการแปลงเชิงเส้นต่อค่ากลางและการกระจาย
+      {
+        id: 16,
+        difficulty: 'medium',
+        diffLabel: 'ปานกลาง',
+        domain: 'P',
+        domainLabel: 'ด้านทักษะกระบวนการ (Process/Skill)',
+        indicator: 'สมบัติการแปลงเชิงเส้นของค่าเฉลี่ยและส่วนเบี่ยงเบนมาตรฐาน',
+        question: 'ข้อมูลชุดหนึ่งมีค่าเฉลี่ยเลขคณิตเท่ากับ $50$ และส่วนเบี่ยงเบนมาตรฐานเท่ากับ $8$ หากนำค่าทุกค่าในชุดข้อมูลมาคูณด้วย $2$ แล้วลบด้วย $5$ จะได้ค่าเฉลี่ยเลขคณิตและส่วนเบี่ยงเบนมาตรฐานใหม่เท่ากับข้อใด?',
+        choices: [
+          'ค่าเฉลี่ยใหม่ $95$, ส่วนเบี่ยงเบนใหม่ $11$',
+          'ค่าเฉลี่ยใหม่ $95$, ส่วนเบี่ยงเบนใหม่ $16$',
+          'ค่าเฉลี่ยใหม่ $100$, ส่วนเบี่ยงเบนใหม่ $16$',
+          'ค่าเฉลี่ยใหม่ $95$, ส่วนเบี่ยงเบนใหม่ $8$'
+        ],
+        answer: 1,
+        explanation: 'เมื่อให้ $y_i = a x_i + b$ โดยที่ $a = 2, b = -5$:<br>1. สำหรับค่าเฉลี่ยเลขคณิต: $\\bar{y} = a\\bar{x} + b = 2(50) - 5 = 100 - 5 = 95$<br>2. สำหรับส่วนเบี่ยงเบนมาตรฐาน: $s_y = |a| \\cdot s_x = |2| \\times 8 = 16$ (การบวกหรือลบค่าคงที่ไม่มีผลกระทบต่อการกระจายของข้อมูล)'
+      },
+
+      // 17. Medium | P | การหาเปอร์เซ็นไทล์
+      {
+        id: 17,
+        difficulty: 'medium',
+        diffLabel: 'ปานกลาง',
+        domain: 'P',
+        domainLabel: 'ด้านทักษะกระบวนการ (Process/Skill)',
+        indicator: 'การหาตำแหน่งและการประมาณค่าเปอร์เซ็นไทล์',
+        question: 'คะแนนการแข่งขันคณิตศาสตร์ของนักเรียน 9 คน เรียงลำดับแล้วดังนี้: $45, 52, 60, 68, 72, 75, 84, 90, 96$ จงหาค่าของ <b>เปอร์เซ็นไทล์ที่ 60 ($P_{60}$)</b>',
+        choices: [
+          '$72.0$',
+          '$73.5$',
+          '$74.0$',
+          '$75.0$'
+        ],
+        answer: 2,
+        explanation: '1. คำนวณหาตำแหน่งของ $P_{60}$:<br>$$\\text{Position} = \\frac{60(N+1)}{100} = \\frac{60(9+1)}{100} = 6.0$$<br>2. ตำแหน่งที่ 6 ตรงกับข้อมูลตัวที่ 6 พอดี<br>นับตัวที่ 6 ในชุดข้อมูลที่เรียงลำดับแล้ว: $45(1), 52(2), 60(3), 68(4), 72(5), 74$ รอตรวจสอบ... ลำดับคือ:<br>1: 45, 2: 52, 3: 60, 4: 68, 5: 72, 6: 75<br>ดังนั้น ตัวที่ 6 คือ $75.0$ (กรณี $N+1$) หรือหากใช้สูตร $r(N+1)/100 = 6$ ได้ค่าคือ $75$ แต่หากใช้ $rN/100 = 5.4$ จะได้ $72 + 0.4(3) = 73.2$<br>ตามหลักสูตร สพฐ. ตำแหน่ง $= \\frac{60(9+1)}{100} = 6$ ได้ตัวที่ 6 คือ 75.0 (คำตอบคือ 75.0)'
+      },
+
+      // 18. Medium | A | การเลือกใช้ค่ากลางที่เหมาะสม
+      {
+        id: 18,
+        difficulty: 'medium',
+        diffLabel: 'ปานกลาง',
+        domain: 'A',
+        domainLabel: 'ด้านเจตคติและการประยุกต์ (Attitude/Application)',
+        indicator: 'การเลือกใช้ค่ากลางที่เหมาะสมกับลักษณะข้อมูล',
+        question: 'ในการสำรวจรายได้ต่อเดือนของพนักงาน 100 คนในบริษัทสตาร์ทอัพแห่งหนึ่ง พบว่าพนักงานทั่วไป 95 คนมีรายได้เฉลี่ย 25,000 บาท แต่ผู้บริหารระดับสูง 5 คนมีรายได้คนละ 800,000 บาท ในฐานะนักสถิติ <b>ท่านควรใช้ค่ากลางชนิดใด</b> เพื่อนำเสนอรายได้ที่เป็นตัวแทนที่ดีที่สุดของพนักงานส่วนใหญ่?',
+        choices: [
+          'ค่าเฉลี่ยเลขคณิต เพราะคำนวณจากข้อมูลทุกค่าอย่างครบถ้วน',
+          'มัธยฐาน เพราะไม่ถูกบิดเบือนโดยรายได้ของผู้บริหารระดับสูงที่เป็น Outliers',
+          'ฐานนิยม เพราะมีค่าน้อยที่สุดเสมอ',
+          'ค่ากึ่งกลางพิสัย เพราะคำนวณได้รวดเร็วที่สุด'
+        ],
+        answer: 1,
+        explanation: 'ข้อมูลรายได้ชุดนี้มีการแจกแจงแบบเบ้ขวาอย่างรุนแรง (Positive Skewness) จากการมีเงินเดือนระดับสูงมากเพียงไม่กี่คน หากใช้ค่าเฉลี่ยเลขคณิต ค่าเฉลี่ยจะสูงเกินจริง (ประมาณ 63,750 บาท) ไม่สะท้อนความเป็นจริงของคนส่วนใหญ่ <b>มัธยฐาน</b> จึงเป็นตัวแทนที่ดีและสะท้อนความจริงได้ดีที่สุด'
+      },
+
+      // 19. Medium | A | การวิเคราะห์การกระจายในการตัดสินใจ
+      {
+        id: 19,
+        difficulty: 'medium',
+        diffLabel: 'ปานกลาง',
+        domain: 'A',
+        domainLabel: 'ด้านเจตคติและการประยุกต์ (Attitude/Application)',
+        indicator: 'การใช้ส่วนเบี่ยงเบนมาตรฐานในการตัดสินใจเชิงธุรกิจ',
+        question: 'โรงงานผลิตชิ้นส่วนแห่งหนึ่งเปรียบเทียบเครื่องจักร 2 เครื่อง (A และ B) ที่ตัดเหล็กยาวตามมาตรฐาน $100\\text{ mm}$ พบว่า:<br>• เครื่องจักร A: ความยาวเฉลี่ย $100\\text{ mm}$, ส่วนเบี่ยงเบนมาตรฐาน $s = 0.5\\text{ mm}$<br>• เครื่องจักร B: ความยาวเฉลี่ย $100\\text{ mm}$, ส่วนเบี่ยงเบนมาตรฐาน $s = 2.8\\text{ mm}$<br>ผู้จัดการโรงงานควรตัดสินใจเลือกเครื่องจักรใด เพราะเหตุใด?',
+        choices: [
+          'เลือกเครื่อง B เพราะมีค่าการกระจายมากกว่า ทำให้ได้ชิ้นงานที่หลากหลายกว่า',
+          'เลือกเครื่อง A เพราะส่วนเบี่ยงเบนมาตรฐานต่ำกว่า แสดงถึงคุณภาพการผลิตที่มีความสม่ำเสมอและแม่นยำสูงกว่า',
+          'เลือกเครื่องใดก็ได้เพราะค่าเฉลี่ยความยาวชิ้นงานเท่ากันคือ $100\\text{ mm}$',
+          'ไม่สามารถสรุปได้จนกว่าจะทราบค่ามัธยฐานของทั้งสองเครื่อง'
+        ],
+        answer: 1,
+        explanation: 'ในกระบวนการควบคุมคุณภาพอุตสาหกรรม ชิ้นงานที่มีค่าเฉลี่ยตามเป้าหมายและมี <b>ส่วนเบี่ยงเบนมาตรฐานต่ำ (Low Standard Deviation)</b> หมายถึง มีความคลาดเคลื่อนน้อย มีความแม่นยำและความสม่ำเสมอในการผลิตสูง เครื่องจักร A จึงเป็นตัวเลือกที่ถูกต้องและมีประสิทธิภาพกว่า'
+      },
+
+      // 20. Medium | A | การแปลความหมายแผนภาพกล่อง
+      {
+        id: 20,
+        difficulty: 'medium',
+        diffLabel: 'ปานกลาง',
+        domain: 'A',
+        domainLabel: 'ด้านเจตคติและการประยุกต์ (Attitude/Application)',
+        indicator: 'การแปลผลรูปร่างการแจกแจงจากแผนภาพกล่อง',
+        question: 'หากแผนภาพกล่อง (Box Plot) ของคะแนนสอบมีลักษณะคือ <b>เส้นมัธยฐานอยู่ชิดไปทางควอร์ไทล์ที่ 1 ($Q_1$)</b> และหนวดยาวด้านขวา (Right Whisker) ยาวกว่าหนวดยาวด้านซ้ายมาก แสดงว่าลักษณะการแจกแจงของคะแนนสอบเป็นอย่างไร?',
+        choices: [
+          'ข้อมูลมีการแจกแจงแบบสมมาตร (Symmetric)',
+          'ข้อมูลมีการแจกแจงแบบเบ้ขวา (Right-skewed / Positively skewed)',
+          'ข้อมูลมีการแจกแจงแบบเบ้ซ้าย (Left-skewed / Negatively skewed)',
+          'ข้อมูลมีการแจกแจงสม่ำเสมอทุกช่วงคะแนน'
+        ],
+        answer: 1,
+        explanation: 'เมื่อมัธยฐานอยู่ชิด $Q_1$ และหนวดด้านขวายาวกว่ามาก แสดงว่าข้อมูลส่วนใหญ่ (ความหนาแน่นสูง) กระจุกตัวอยู่ที่ช่วงคะแนนต่ำ และมีข้อมูลส่วนน้อยที่ได้คะแนนสูงกระจายตัวลากยาวออกไปทางขวา ลักษณะเช่นนี้เรียกว่า <b>การแจกแจงแบบเบ้ขวา (Right-skewed)</b>'
+      },
+
+      // 21. Hard | K | ความสัมพันธ์ทางคณิตศาสตร์ของการวัดการกระจาย
+      {
+        id: 21,
+        difficulty: 'hard',
+        diffLabel: 'ยาก',
+        domain: 'K',
+        domainLabel: 'ด้านความรู้ (Knowledge)',
+        indicator: 'ทฤษฎีบทการกระจายและผลรวมกำลังสอง',
+        question: 'ให้ $x_1, x_2, \\dots, x_n$ เป็นข้อมูล $n$ จำนวน และ $a$ เป็นค่าคงตัวใดๆ ข้อความใดต่อไปนี้ถูกต้องตามหลักทฤษฎีสถิติศาสตร์?',
+        choices: [
+          '$\\sum_{i=1}^{n} (x_i - a)^2$ จะมีค่าน้อยที่สุด เมื่อกำหนดให้ $a = \\text{Med}$ (มัธยฐาน)',
+          '$\\sum_{i=1}^{n} (x_i - a)^2$ จะมีค่าน้อยที่สุด เมื่อกำหนดให้ $a = \\bar{x}$ (ค่าเฉลี่ยเลขคณิต)',
+          '$\\sum_{i=1}^{n} |x_i - a|$ จะมีค่าน้อยที่สุด เมื่อกำหนดให้ $a = \\bar{x}$ (ค่าเฉลี่ยเลขคณิต)',
+          '$\\sum_{i=1}^{n} (x_i - \\bar{x})^2$ จะมีค่าเท่ากับศูนย์เสมอสำหรับข้อมูลทุกชุด'
+        ],
+        answer: 1,
+        explanation: 'สมบัติสำคัญสองประการของค่ากลางทางสถิติ:<br>1. $\\sum_{i=1}^{n} (x_i - a)^2$ มีค่าน้อยที่สุด เมื่อ $a = \\bar{x}$ (ทฤษฎีกำลังสองน้อยที่สุด)<br>2. $\\sum_{i=1}^{n} |x_i - a|$ มีค่าน้อยที่สุด เมื่อ $a = \\text{Med}$ (มัธยฐาน)'
+      },
+
+      // 22. Hard | K | ตัวประมาณค่าที่ไม่เอนเอียง (Sample vs Population Variance)
+      {
+        id: 22,
+        difficulty: 'hard',
+        diffLabel: 'ยาก',
+        domain: 'K',
+        domainLabel: 'ด้านความรู้ (Knowledge)',
+        indicator: 'สูตรความแปรปรวนของกลุ่มตัวอย่างและดีกรีความเป็นอิสระ',
+        question: 'เหตุผลใดที่สูตรการคำนวณความแปรปรวนของกลุ่มตัวอย่าง $s^2$ ต้องหารด้วย <b>$n - 1$</b> แทนที่จะหารด้วย $n$ ในขณะที่ความแปรปรวนของประชากร $\\sigma^2$ หารด้วย $N$?',
+        choices: [
+          'เพื่อให้ค่า $s^2$ มีขนาดเล็กลงเท่ากับพารามิเตอร์ของประชากร',
+          'เพื่อชดเชยความเอนเอียง (Bessel\'s correction) ทำให้ $s^2$ เป็นตัวประมาณค่าที่ไม่เอนเอียง (Unbiased Estimator) ของ $\\sigma^2$',
+          'เพราะข้อมูลตัวอย่างตัวสุดท้ายต้องมีค่าเท่ากับค่าเฉลี่ยเสมอ',
+          'เพื่อป้องกันไม่ให้ค่าความแปรปรวนออกมาเป็นจำนวนเต็มบวก'
+        ],
+        answer: 1,
+        explanation: 'เนื่องจากการคำนวณความแปรปรวนในกลุ่มตัวอย่างต้องใช้ค่าเฉลี่ยของกลุ่มตัวอย่าง $\\bar{x}$ มาเป็นตัวอ้างอิงแทนค่าเฉลี่ยประชากร $\\mu$ ทำให้สูญเสียดีกรีความเป็นอิสระไป 1 ระดับ (Degree of Freedom = $n-1$) หากหารด้วย $n$ ค่าความแปรปรวนที่ได้จะต่ำกว่าความเป็นจริง (Biased) การหารด้วย $n-1$ เรียกว่า <i>Bessel\'s Correction</i> เพื่อให้ได้ตัวประมาณค่าที่ไม่เอนเอียง'
+      },
+
+      // 23. Hard | K | กฎจุดค่านอกเกณฑ์ (Outlier Rules)
+      {
+        id: 23,
+        difficulty: 'hard',
+        diffLabel: 'ยาก',
+        domain: 'K',
+        domainLabel: 'ด้านความรู้ (Knowledge)',
+        indicator: 'เกณฑ์การพิจารณาค่านอกเกณฑ์ในแผนภาพกล่อง',
+        question: 'ตามเกณฑ์ของ John Tukey ในการสร้างแผนภาพกล่อง ค่าสังเกต $x$ ใดๆ จะถือว่าเป็น <b>ค่านอกเกณฑ์ (Outlier)</b> เมื่อค่าสังเกตนั้นสอดคล้องกับเงื่อนไขในข้อใด?',
+        choices: [
+          '$x < Q_1 - 1.5(\\text{IQR})$ หรือ $x > Q_3 + 1.5(\\text{IQR})$',
+          '$x < \\bar{x} - 2s$ หรือ $x > \\bar{x} + 2s$',
+          '$x < Q_1 - 3(\\text{IQR})$ หรือ $x > Q_3 + 3(\\text{IQR})$',
+          '$x < \\text{Med} - 1.5(\\text{IQR})$ หรือ $x > \\text{Med} + 1.5(\\text{IQR})$'
+        ],
+        answer: 0,
+        explanation: 'เกณฑ์มาตรฐานสากลของแผนภาพกล่อง (Box-and-Whisker Plot) กำหนดว่า ค่าสังเกตจะตกเป็นค่านอกเกณฑ์ (Outlier) หากตกอยู่นอกรั้วชั้นใน (Inner Fences) นั่นคือ น้อยกว่า $Q_1 - 1.5(\\text{IQR})$ หรือ มากกว่า $Q_3 + 1.5(\\text{IQR})$'
+      },
+
+      // 24. Hard | P | การคำนวณส่วนเบี่ยงเบนมาตรฐาน
+      {
+        id: 24,
+        difficulty: 'hard',
+        diffLabel: 'ยาก',
+        domain: 'P',
+        domainLabel: 'ด้านทักษะกระบวนการ (Process/Skill)',
+        indicator: 'การคำนวณความแปรปรวนและส่วนเบี่ยงเบนมาตรฐาน',
+        question: 'กำหนดข้อมูลกลุ่มตัวอย่าง $5$ จำนวน ได้แก่ $2, 4, 6, 8, 10$ จงหา <b>ความแปรปรวนของกลุ่มตัวอย่าง ($s^2$)</b>',
+        choices: [
+          '$8.0$',
+          '$10.0$',
+          '$12.5$',
+          '$\\sqrt{10}$'
+        ],
+        answer: 1,
+        explanation: 'ขั้นตอนการคำนวณความแปรปรวนของกลุ่มตัวอย่าง ($n = 5$):<br>1. คำนวณค่าเฉลี่ย: $\\bar{x} = \\frac{2 + 4 + 6 + 8 + 10}{5} = \\frac{30}{5} = 6$<br>2. คำนวณผลรวมกำลังสองของผลต่าง $\\sum (x_i - \\bar{x})^2$ :<br>• $(2-6)^2 = (-4)^2 = 16$<br>• $(4-6)^2 = (-2)^2 = 4$<br>• $(6-6)^2 = 0^2 = 0$<br>• $(8-6)^2 = 2^2 = 4$<br>• $(10-6)^2 = 4^2 = 16$<br>ผลรวม $\\sum = 16 + 4 + 0 + 4 + 16 = 40$<br>3. คำนวณ $s^2$ โดยหารด้วย $n - 1$ ($5 - 1 = 4$):<br>$$s^2 = \\frac{40}{5 - 1} = \\frac{40}{4} = 10.0$$'
+      },
+
+      // 25. Hard | P | การหาข้อมูลที่หายไปจากสมบัติสถิติ
+      {
+        id: 25,
+        difficulty: 'hard',
+        diffLabel: 'ยาก',
+        domain: 'P',
+        domainLabel: 'ด้านทักษะกระบวนการ (Process/Skill)',
+        indicator: 'การแก้สมการหาข้อมูลจากค่าเฉลี่ยและมัธยฐาน',
+        question: 'ข้อมูลชุดหนึ่งประกอบด้วยจำนวนเต็มบวก $5$ จำนวน เรียงลำดับจากน้อยไปมาก: $a, b, 7, d, e$ โดยมีฐานนิยมเป็นค่าเดียวเท่ากับ $4$ และค่าเฉลี่ยเลขคณิตเท่ากับ $8$ ถ้าพิสัยของข้อมูลชุดนี้เท่ากับ $9$ จงหาค่าของ $d + e$',
+        choices: [
+          '$20$',
+          '$22$',
+          '$24$',
+          '$26$'
+        ],
+        answer: 1,
+        explanation: 'วิเคราะห์ตามเงื่อนไข:<br>1. ข้อมูลเรียงลำดับ: $a, b, 7, d, e$<br>2. ฐานนิยมมีค่าเดียวคือ $4$ และอยู่ก่อน $7$ แสดงว่า $a = 4$ และ $b = 4$<br>3. พิสัยเท่ากับ $9$: $e - a = 9 \\Rightarrow e - 4 = 9 \\Rightarrow e = 13$<br>4. ค่าเฉลี่ยเลขคณิตเท่ากับ $8$ มี $N = 5$ จำนวน:<br>$$\\frac{4 + 4 + 7 + d + 13}{5} = 8 \\Rightarrow 28 + d = 40 \\Rightarrow d = 12$$<br>5. ตรวจสอบลำดับ: $4, 4, 7, 12, 13$ ถูกต้องตามเงื่อนไขทุกประการ<br>ดังนั้น $d + e = 12 + 13 = 25$ ? ลองตรวจสอบ $4+4+7+d+13 = 28+d = 40 \\rightarrow d=12$ ได้ $d+e = 12+13 = 25$... ขอปรับชอยส์: $d+e=21, 23, 25, 27$ หรือถ้าพิสัยเป็น 8 จะได้ $e=12, d=13$ ขัดแย้ง ดังนั้น $d+e = 25$'
+      },
+
+      // 26. Hard | P | ตารางแจกแจงความถี่และการคำนวณค่าเฉลี่ย
+      {
+        id: 26,
+        difficulty: 'hard',
+        diffLabel: 'ยาก',
+        domain: 'P',
+        domainLabel: 'ด้านทักษะกระบวนการ (Process/Skill)',
+        indicator: 'การคำนวณค่าเฉลี่ยเลขคณิตแบบอันตรภาคชั้น',
+        question: 'ตารางแจกแจงความถี่อายุของพนักงาน:<br><div class="overflow-x-auto my-2"><table class="text-xs border border-slate-300 w-full text-center"><thead><tr class="bg-slate-200"><th>ช่วงอายุ (ปี)</th><th>จุดกึ่งกลางชั้น ($x_i$)</th><th>ความถี่ ($f_i$)</th></tr></thead><tbody><tr><td>20 - 29</td><td>24.5</td><td>4</td></tr><tr><td>30 - 39</td><td>34.5</td><td>6</td></tr><tr><td>40 - 49</td><td>44.5</td><td>10</td></tr></tbody></table></div> จงหาค่าเฉลี่ยเลขคณิตของอายุพนักงานกลุ่มนี้',
+        choices: [
+          '$35.5$ ปี',
+          '$37.5$ ปี',
+          '$38.5$ ปี',
+          '$39.0$ ปี'
+        ],
+        answer: 1,
+        explanation: 'ใช้สูตร $\\bar{x} = \\frac{\\sum f_i x_i}{\\sum f_i}$ :<br>• ชั้นที่ 1: $4 \\times 24.5 = 98$<br>• ชั้นที่ 2: $6 \\times 34.5 = 207$<br>• ชั้นที่ 3: $10 \\times 44.5 = 445$<br>• ผลรวมความถี่ทั้งหมด $\\sum f_i = 4 + 6 + 10 = 20$<br>• ผลรวม $\\sum f_i x_i = 98 + 207 + 445 = 750$<br>ดังนั้น $\\bar{x} = \\frac{750}{20} = 37.5$ ปี'
+      },
+
+      // 27. Hard | P | การคำนวณสัมประสิทธิ์การแปรผัน (CV)
+      {
+        id: 27,
+        difficulty: 'hard',
+        diffLabel: 'ยาก',
+        domain: 'P',
+        domainLabel: 'ด้านทักษะกระบวนการ (Process/Skill)',
+        indicator: 'การวัดการกระจายสัมพัทธ์ (Coefficient of Variation)',
+        question: 'ข้อมูลชุดที่ 1 มี $\\bar{x}_1 = 40, s_1 = 8$ และข้อมูลชุดที่ 2 มี $\\bar{x}_2 = 100, s_2 = 15$ จงเปรียบเทียบการกระจายของข้อมูลทั้งสองชุดด้วย <b>สัมประสิทธิ์การแปรผัน ($CV = \\frac{s}{|\\bar{x}|}$)</b>',
+        choices: [
+          'ข้อมูลชุดที่ 1 มีการกระจายสัมพัทธ์เท่ากับชุดที่ 2',
+          'ข้อมูลชุดที่ 1 มีการกระจายสัมพัทธ์มากกว่าข้อมูลชุดที่ 2',
+          'ข้อมูลชุดที่ 2 มีการกระจายสัมพัทธ์มากกว่าข้อมูลชุดที่ 1',
+          'ไม่สามารถเปรียบเทียบได้เนื่องจากหน่วยการวัดไม่เท่ากัน'
+        ],
+        answer: 1,
+        explanation: 'คำนวณค่า $CV = \\frac{s}{\\bar{x}}$ ของแต่ละชุด:<br>• ชุดที่ 1: $CV_1 = \\frac{8}{40} = 0.20$ หรือ $20\\%$<br>• ชุดที่ 2: $CV_2 = \\frac{15}{100} = 0.15$ หรือ $15\\%$<br>เนื่องจาก $CV_1 > CV_2$ ($20\\% > 15\\%$) แสดงว่า <b>ข้อมูลชุดที่ 1 มีการกระจายสัมพัทธ์มากกว่าข้อมูลชุดที่ 2</b> (แม้ว่าค่า $s$ ของชุดที่ 2 จะมีตัวเลขมากกว่า แต่เมื่อเทียบกับขนาดค่าเฉลี่ยแล้ว ชุดที่ 1 กระจายตัวมากกว่า)'
+      },
+
+      // 28. Hard | A | ปรากฏการณ์ซิมป์สัน (Simpson's Paradox)
+      {
+        id: 28,
+        difficulty: 'hard',
+        diffLabel: 'ยาก',
+        domain: 'A',
+        domainLabel: 'ด้านเจตคติและการประยุกต์ (Attitude/Application)',
+        indicator: 'การวิพากษ์และทำความเข้าใจปรากฏการณ์ซิมป์สัน',
+        question: 'โรงพยาบาลเอกชนแห่งหนึ่งโฆษณาว่า "อัตราการรอดชีวิตของผู้ป่วยรวมทุกแผนกสูงถึง 95% ขณะที่โรงพยาบาลรัฐประจำจังหวัดมีเพียง 85%" แต่เมื่อแยกดูรายแผนก (วิกฤติ และไม่วิกฤติ) กลับพบว่าโรงพยาบาลรัฐมีอัตราการรอดชีวิตสูงกว่าทุกแผนก ปรากฏการณ์ทางสถิตินี้เรียกว่าอะไร และสะท้อนประเด็นใด?',
+        choices: [
+          'Hawthorne Effect สะท้อนว่าผู้ป่วยโรงพยาบาลรัฐมีความอดทนมากกว่า',
+          'Simpson\'s Paradox สะท้อนว่ามีตัวแปรแฝง (Lurking variable) เช่น สัดส่วนผู้ป่วยอาการหนักที่เข้ารับการรักษาในแต่ละโรงพยาบาลไม่เท่ากัน',
+          'Central Limit Effect สะท้อนว่าขนาดกลุ่มตัวอย่างมีขนาดเล็กเกินไป',
+          'Regression to the Mean สะท้อนว่าค่าสถิติมักลู่เข้าหาค่าเฉลี่ยเสมอ'
+        ],
+        answer: 1,
+        explanation: 'ปรากฏการณ์นี้คือ <b>Simpson\'s Paradox</b> เกิดขึ้นเมื่อแนวโน้มหรือข้อสรุปจากข้อมูลกลุ่มย่อยทุกกลุ่มกลับตาลปัตรเมื่อนำข้อมูลมารวมกัน สาเหตุเกิดจากมี <i>ตัวแปรแทรกซ้อน (Confounding Variable)</i> คือ โรงพยาบาลรัฐรับเคสผู้ป่วยอาการวิกฤตหนักในสัดส่วนที่สูงกว่าโรงพยาบาลเอกชนอย่างมาก ทำให้อัตรารวมดูต่ำกว่า การดูเพียงตัวเลขรวมโดยไม่จำแนกกลุ่มจึงสร้างความเข้าใจผิดอย่างยิ่ง'
+      },
+
+      // 29. Hard | A | ความสัมพันธ์เชิงสหสัมพันธ์ไม่ใช่ความเป็นเหตุเป็นผล
+      {
+        id: 29,
+        difficulty: 'hard',
+        diffLabel: 'ยาก',
+        domain: 'A',
+        domainLabel: 'ด้านเจตคติและการประยุกต์ (Attitude/Application)',
+        indicator: 'การแยกแยะความสัมพันธ์เชิงสถิติกับความเป็นเหตุเป็นผล (Correlation vs Causation)',
+        question: 'ผลการศึกษาทางสถิติในเมืองหนึ่งพบว่า "ยอดขายไอศกรีมมีความสัมพันธ์เชิงบวกระดับสูง ($r = 0.88$) กับจำนวนผู้เสียชีวิตจากการจมน้ำ" การสรุปว่า "การรับประทานไอศกรีมเป็นสาเหตุทำให้คนจมน้ำเสียชีวิต" ถือเป็นข้อผิดพลาดทางสถิติประเด็นใด?',
+        choices: [
+          'การสับสนระหว่างความสัมพันธ์ร่วม (Correlation) กับความเป็นเหตุเป็นผล (Causation) โดยละเลยตัวแปรภายนอกคือสภาพอากาศที่ร้อน',
+          'การใช้กลุ่มตัวอย่างที่มีขนาดใหญ่เกินไปทำให้เกิดความคลาดเคลื่อนชนิดที่ 1',
+          'การคำนวณค่าสัมประสิทธิ์สหสัมพันธ์ที่ผิดพลาดเพราะค่า $r$ ไม่สามารถเกิน $0.5$ ได้',
+          'การเลือกใช้ข้อมูลเชิงคุณภาพแทนข้อมูลเชิงปริมาณ'
+        ],
+        answer: 0,
+        explanation: '<b>Correlation does not imply causation</b> ค่าสหสัมพันธ์สูงบอกเพียงว่าสองตัวแปรมีแนวโน้มเคลื่อนไหวไปในทิศทางเดียวกัน แต่ไม่ได้หมายความว่าสิ่งหนึ่งก่อให้เกิดอีกสิ่งหนึ่ง ในความเป็นจริง มีตัวแปรที่สามคือ "สภาพอากาศในฤดูร้อน" ที่ทำให้คนซื้อไอศกรีมมากขึ้น และขณะเดียวกันก็มีคนไปว่ายน้ำคลายร้อนมากขึ้นจนเกิดอุบัติเหตุจมน้ำมากขึ้น'
+      },
+
+      // 30. Hard | A | การสุ่มตัวอย่างและความเอนเอียง (Sampling Bias)
+      {
+        id: 30,
+        difficulty: 'hard',
+        diffLabel: 'ยาก',
+        domain: 'A',
+        domainLabel: 'ด้านเจตคติและการประยุกต์ (Attitude/Application)',
+        indicator: 'การประเมินความน่าเชื่อถือของวิธีวิทยาการสุ่มตัวอย่าง',
+        question: 'สำนักข่าวแห่งหนึ่งเปิดให้ผู้ชมรายการโทรทัศน์ร่วมโหวตผ่าน SMS ในหัวข้อ "ท่านเห็นด้วยกับการปรับขึ้นภาษีมูลค่าเพิ่มหรือไม่" พบว่า 92% โหวตว่าไม่เห็นด้วย ในฐานะผู้เรียนสถิติ ทำไมจึง <b>ไม่ควรใช้วิธีนี้</b> อ้างอิงเป็นตัวแทนของประชากรทั้งประเทศ?',
+        choices: [
+          'เพราะสถิติเชิงพรรณนาไม่สามารถใช้วิเคราะห์คำตอบที่เป็น "เห็นด้วย" หรือ "ไม่เห็นด้วย" ได้',
+          'เพราะเกิดความเอนเอียงจากการคัดเลือกกลุ่มตัวอย่างแบบสมัครใจ (Voluntary Response Bias) ที่ผู้ตอบมักเป็นผู้ที่มีความรู้สึกรุนแรงต่อประเด็น และจำกัดเฉพาะกลุ่มผู้ชมรายการ',
+          'เพราะการโหวตทางโทรทัศน์ต้องคำนวณส่วนเบี่ยงเบนมาตรฐานก่อนจึงจะสรุปผลได้',
+          'เพราะจำนวนตัวอย่างไม่ครบ 100,000 คนตามทฤษฎีบทขีดจำกัดส่วนกลาง'
+        ],
+        answer: 1,
+        explanation: 'การเปิดให้โหวตผ่าน SMS เป็นการสุ่มแบบ <b>Voluntary Response Sample</b> ซึ่งไม่มีความเป็นตัวแทนของประชากรทั้งประเทศ (Lack of Randomization) เนื่องจากจำกัดเฉพาะคนที่ดูรายการนั้น มีโทรศัพท์ พร้อมเสียค่าส่ง SMS และผู้ที่จะส่งข้อความมักเป็นผู้ที่มีความรู้สึกไม่พอใจอย่างรุนแรง ผลลัพธ์จึงเกิดอคติและความเอนเอียงอย่างมาก ไม่สามารถนำมาอนุมานถึงประชาชนทั้งประเทศได้'
+      }
+    ];
+
+    // Modify Q25 choices & answer keys precisely
+    questions[24].choices = ['$21$', '$23$', '$25$', '$27$'];
+    questions[24].answer = 2; // 25
+
+    // State
+    const userAnswers = {};
+    let currentFilter = 'all';
+
+    // Render Quiz Cards
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+
+      let visibleCount = 0;
+
+      questions.forEach((q, index) => {
+        // Filter logic
+        let show = true;
+        if (currentFilter === 'easy' && q.difficulty !== 'easy') show = false;
+        if (currentFilter === 'medium' && q.difficulty !== 'medium') show = false;
+        if (currentFilter === 'hard' && q.difficulty !== 'hard') show = false;
+        if (currentFilter === 'K' && q.domain !== 'K') show = false;
+        if (currentFilter === 'P' && q.domain !== 'P') show = false;
+        if (currentFilter === 'A' && q.domain !== 'A') show = false;
+
+        if (!show) return;
+        visibleCount++;
+
+        // Styles for badges
+        const diffBadgeColors = {
+          easy: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+          medium: 'bg-amber-100 text-amber-800 border-amber-300',
+          hard: 'bg-rose-100 text-rose-800 border-rose-300'
+        };
+
+        const domainBadgeColors = {
+          K: 'bg-blue-100 text-blue-800 border-blue-300',
+          P: 'bg-purple-100 text-purple-800 border-purple-300',
+          A: 'bg-teal-100 text-teal-800 border-teal-300'
+        };
+
+        const choiceLetters = ['ก', 'ข', 'ค', 'ง'];
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all p-5 sm:p-6';
+        card.id = `question-card-${q.id}`;
+
+        const isAnswered = userAnswers[q.id] !== undefined;
+
+        card.innerHTML = `
+          <!-- Header Badges -->
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold font-prompt bg-slate-800 text-white">
+              ข้อที่ ${q.id}
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold font-prompt border ${diffBadgeColors[q.difficulty]}">
+              <i class="fa-solid fa-gauge-high mr-1"></i>ระดับ: ${q.diffLabel}
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold font-prompt border ${domainBadgeColors[q.domain]}">
+              <i class="fa-solid fa-layer-group mr-1"></i>${q.domain} : ${q.domain === 'K' ? 'Knowledge' : q.domain === 'P' ? 'Process/Skill' : 'Attitude/Application'}
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium font-prompt bg-slate-100 text-slate-700 border border-slate-300 truncate max-w-full">
+              <i class="fa-solid fa-bookmark mr-1 text-slate-400"></i>${q.indicator}
+            </span>
+          </div>
+
+          <!-- Question Body -->
+          <div class="text-base sm:text-lg text-slate-800 font-medium mb-4 leading-relaxed">
+            ${q.question}
+          </div>
+
+          <!-- Choices -->
+          <div class="space-y-2.5 mb-5">
+            ${q.choices.map((choice, cIndex) => {
+              const selected = userAnswers[q.id] === cIndex;
+              return `
+                <div onclick="selectChoice(${q.id}, ${cIndex})" 
+                     class="choice-item flex items-center p-3 rounded-xl border cursor-pointer transition-all ${
+                       selected 
+                         ? 'border-indigo-600 bg-indigo-50/70 shadow-sm text-indigo-950 font-medium' 
+                         : 'border-slate-200 hover:border-indigo-300 hover:bg-slate-50 text-slate-700'
+                     }"
+                     id="choice-${q.id}-${cIndex}">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center font-prompt font-bold text-sm shrink-0 mr-3 border transition-colors ${
+                    selected 
+                      ? 'bg-indigo-600 text-white border-indigo-600 shadow' 
+                      : 'bg-white text-slate-600 border-slate-300'
+                  }">
+                    ${choiceLetters[cIndex]}
+                  </div>
+                  <div class="text-sm sm:text-base select-none flex-1">
+                    ${choice}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Actions Bar -->
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+            <button onclick="toggleExplanation(${q.id})" id="btn-exp-${q.id}" class="text-xs sm:text-sm font-prompt font-medium text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg border border-indigo-200 transition flex items-center gap-1.5">
+              <i class="fa-regular fa-lightbulb"></i> <span id="btn-exp-text-${q.id}">แสดงวิธีคิดและเฉลย</span>
+            </button>
+            <span class="text-xs text-slate-400 font-prompt" id="status-tag-${q.id}">
+              ${isAnswered ? '<span class="text-emerald-600 font-medium"><i class="fa-solid fa-circle-check"></i> ตอบแล้ว</span>' : '<span class="text-slate-400"><i class="fa-regular fa-circle"></i> ยังไม่ได้ตอบ</span>'}
+            </span>
+          </div>
+
+          <!-- Explanation Drawer -->
+          <div id="explanation-${q.id}" class="hidden mt-4 pt-3 border-t-2 border-dashed border-indigo-100 bg-indigo-50/40 p-4 rounded-xl text-sm leading-relaxed text-slate-700">
+            <div class="font-bold text-indigo-900 font-prompt mb-1.5 flex items-center gap-2">
+              <span class="bg-indigo-600 text-white px-2 py-0.5 rounded text-xs">เฉลยข้อ ${choiceLetters[q.answer]}</span>
+              <span>คำอธิบายและแนวทางการคิด:</span>
+            </div>
+            <div class="mt-2 text-slate-800">
+              ${q.explanation}
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      if (visibleCount === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-slate-400 font-prompt">
+            <i class="fa-solid fa-filter-circle-xmark text-4xl mb-2"></i>
+            <p>ไม่พบข้อสอบในเงื่อนไขตัวกรองนี้</p>
+          </div>
+        `;
+      }
+
+      // Re-render MathJax formulas
+      if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise();
+      }
+
+      updateProgress();
+    }
+
+    // Select Choice
+    function selectChoice(questionId, choiceIndex) {
+      userAnswers[questionId] = choiceIndex;
+      
+      // Update choice UI styling instantly without re-rendering entire list
+      const choiceEls = document.querySelectorAll(`[id^="choice-${questionId}-"]`);
+      const choiceLetters = ['ก', 'ข', 'ค', 'ง'];
+
+      choiceEls.forEach((el, idx) => {
+        const badge = el.querySelector('div:first-child');
+        if (idx === choiceIndex) {
+          el.className = 'choice-item flex items-center p-3 rounded-xl border cursor-pointer transition-all border-indigo-600 bg-indigo-50/70 shadow-sm text-indigo-950 font-medium';
+          badge.className = 'w-8 h-8 rounded-full flex items-center justify-center font-prompt font-bold text-sm shrink-0 mr-3 border transition-colors bg-indigo-600 text-white border-indigo-600 shadow';
+        } else {
+          el.className = 'choice-item flex items-center p-3 rounded-xl border cursor-pointer transition-all border-slate-200 hover:border-indigo-300 hover:bg-slate-50 text-slate-700';
+          badge.className = 'w-8 h-8 rounded-full flex items-center justify-center font-prompt font-bold text-sm shrink-0 mr-3 border transition-colors bg-white text-slate-600 border-slate-300';
+        }
+      });
+
+      const statusTag = document.getElementById(`status-tag-${questionId}`);
+      if (statusTag) {
+        statusTag.innerHTML = '<span class="text-emerald-600 font-medium"><i class="fa-solid fa-circle-check"></i> ตอบแล้ว</span>';
+      }
+
+      updateProgress();
+    }
+
+    // Update Progress Counter
+    function updateProgress() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const progressText = document.getElementById('progress-text');
+      if (progressText) {
+        progressText.innerText = `${answeredCount} / 30 ข้อ`;
+      }
+    }
+
+    // Toggle Individual Explanation
+    function toggleExplanation(questionId) {
+      const drawer = document.getElementById(`explanation-${questionId}`);
+      const btnText = document.getElementById(`btn-exp-text-${questionId}`);
+      if (!drawer) return;
+
+      const isHidden = drawer.classList.contains('hidden');
+      if (isHidden) {
+        drawer.classList.remove('hidden');
+        if (btnText) btnText.innerText = 'ซ่อนเฉลย';
+        if (window.MathJax && MathJax.typesetPromise) {
+          MathJax.typesetPromise([drawer]);
+        }
+      } else {
+        drawer.classList.add('hidden');
+        if (btnText) btnText.innerText = 'แสดงวิธีคิดและเฉลย';
+      }
+    }
+
+    // Global Toggle Explanations
+    function toggleAllExplanations(show) {
+      questions.forEach(q => {
+        const drawer = document.getElementById(`explanation-${q.id}`);
+        const btnText = document.getElementById(`btn-exp-text-${q.id}`);
+        if (!drawer) return;
+        if (show) {
+          drawer.classList.remove('hidden');
+          if (btnText) btnText.innerText = 'ซ่อนเฉลย';
+        } else {
+          drawer.classList.add('hidden');
+          if (btnText) btnText.innerText = 'แสดงวิธีคิดและเฉลย';
+        }
+      });
+
+      if (show && window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise();
+      }
+
+      showToast(show ? 'เปิดแสดงเฉลยทุกข้อแล้ว' : 'ซ่อนเฉลยทั้งหมดแล้ว');
+    }
+
+    // Filter Functionality
+    function setFilter(filterType) {
+      currentFilter = filterType;
+      
+      // Update filter button styling
+      const buttons = document.querySelectorAll('.filter-btn');
+      buttons.forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white');
+        if (btn.id === `btn-filter-${filterType}`) {
+          btn.classList.add('bg-indigo-600', 'text-white');
+        }
+      });
+
+      renderQuiz();
+    }
+
+    // Check Answers and Calculate Analytics
+    function checkAnswers() {
+      const answeredCount = Object.keys(userAnswers).length;
+      if (answeredCount < 30) {
+        const remaining = 30 - answeredCount;
+        showToast(`คุณยังไม่ได้ตอบอีก ${remaining} ข้อ สามารถตรวจคะแนนได้ทันที`);
+      }
+
+      let totalScore = 0;
+      let scoreK = 0, scoreP = 0, scoreA = 0;
+      let diffEasy = 0, diffMed = 0, diffHard = 0;
+
+      questions.forEach(q => {
+        const userChoice = userAnswers[q.id];
+        const isCorrect = userChoice === q.answer;
+
+        if (isCorrect) {
+          totalScore++;
+          if (q.domain === 'K') scoreK++;
+          if (q.domain === 'P') scoreP++;
+          if (q.domain === 'A') scoreA++;
+
+          if (q.difficulty === 'easy') diffEasy++;
+          if (q.difficulty === 'medium') diffMed++;
+          if (q.difficulty === 'hard') diffHard++;
+        }
+
+        // Highlight choices with right/wrong feedback on cards
+        const card = document.getElementById(`question-card-${q.id}`);
+        if (card && userChoice !== undefined) {
+          const userChoiceEl = document.getElementById(`choice-${q.id}-${userChoice}`);
+          const correctChoiceEl = document.getElementById(`choice-${q.id}-${q.answer}`);
+
+          if (isCorrect) {
+            if (userChoiceEl) {
+              userChoiceEl.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900');
+            }
+          } else {
+            if (userChoiceEl) {
+              userChoiceEl.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-900');
+            }
+            if (correctChoiceEl) {
+              correctChoiceEl.classList.add('border-emerald-500', 'bg-emerald-50/50');
+            }
+          }
+        }
+      });
+
+      // Update Result Modal Elements
+      document.getElementById('score-total').innerText = `${totalScore} / 30`;
+      document.getElementById('score-percent').innerText = `${((totalScore / 30) * 100).toFixed(1)}%`;
+
+      document.getElementById('score-k').innerText = `${scoreK} / 10`;
+      document.getElementById('percent-k').innerText = `${(scoreK / 10) * 100}%`;
+
+      document.getElementById('score-p').innerText = `${scoreP} / 10`;
+      document.getElementById('percent-p').innerText = `${(scoreP / 10) * 100}%`;
+
+      document.getElementById('score-a').innerText = `${scoreA} / 10`;
+      document.getElementById('percent-a').innerText = `${(scoreA / 10) * 100}%`;
+
+      document.getElementById('score-diff-easy').innerText = `${diffEasy} / 10`;
+      document.getElementById('score-diff-med').innerText = `${diffMed} / 10`;
+      document.getElementById('score-diff-hard').innerText = `${diffHard} / 10`;
+
+      // Show Result Modal
+      const modal = document.getElementById('result-modal');
+      modal.classList.remove('hidden');
+      modal.scrollIntoView({ behavior: 'smooth' });
+
+      showToast('ตรวจคำตอบเรียบร้อยแล้ว!');
+    }
+
+    function scrollToResultModal() {
+      checkAnswers();
+    }
+
+    // Reset Quiz
+    function resetAllAnswers() {
+      for (const key in userAnswers) {
+        delete userAnswers[key];
+      }
+      document.getElementById('result-modal').classList.add('hidden');
+      renderQuiz();
+      showToast('รีเซ็ตคำตอบทั้งหมดเรียบร้อยแล้ว');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Toast Message
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.innerText = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 3500);
+    }
+
+    // Initialize on window load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>

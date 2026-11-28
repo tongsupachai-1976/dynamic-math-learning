@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เรื่องที่ 8: การประยุกต์และสรุปความรู้เรื่องสถิติ (Statistical Investigation)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for Dynamic Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome for Educational Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Sarabun & Kanit for Thai typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Kanit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        },
+                        indigoEdu: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Kanit', sans-serif;
+        }
+        .tab-btn.active {
+            color: #4f46e5;
+            border-bottom: 3px solid #4f46e5;
+            font-weight: 600;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 bg-slate-50 min-h-screen flex flex-col">
+
+    <!-- Top Sticky Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigoEdu-600 text-white flex items-center justify-center text-lg font-bold shadow-md shadow-indigoEdu-200">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 block">คณิตศาสตร์พื้นฐาน ม.1</span>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">เรื่องที่ 8: การประยุกต์และสรุปความรู้เรื่องสถิติ</h1>
+                </div>
+            </div>
+            <!-- Quick navigation links -->
+            <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-600">
+                <a href="#objectives" class="px-3 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-100 transition">วัตถุประสงค์</a>
+                <a href="#content" class="px-3 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-100 transition">เนื้อหาหลัก</a>
+                <a href="#simulation" class="px-3 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-100 transition">แบบจำลองโต้ตอบ</a>
+                <a href="#inquiry" class="px-3 py-1.5 rounded-lg hover:text-indigo-600 hover:bg-slate-100 transition">คำถามค้นพบ</a>
+                <a href="#quiz" class="px-3 py-1.5 rounded-lg text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition font-semibold">แบบทดสอบวัดผล</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container: STRICT max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-12 flex-grow">
+
+        <!-- Hero Banner Section -->
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-indigo-600 to-sky-600 text-white p-6 sm:p-10 shadow-xl">
+            <div class="relative z-10 max-w-3xl">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur-md mb-4 text-indigo-50 border border-white/20">
+                    <i class="fa-solid fa-graduation-cap"></i> หน่วยการเรียนรู้: สถิติ (1)
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-4">
+                    การประยุกต์และกระบวนการสืบเสาะทางสถิติในชีวิตจริง
+                </h2>
+                <p class="text-indigo-100 text-base sm:text-lg leading-relaxed mb-6 font-light">
+                    เรียนรู้กระบวนการทางสถิติครบวงจร ตั้งแต่การตั้งคำถาม การออกแบบวิธีเก็บข้อมูล การวิเคราะห์ เลือกแผนภูมิที่เหมาะสม ตลอดจนการแปลผลเพื่อใช้ประกอบการตัดสินใจอย่างสมเหตุสมผล
+                </p>
+                <div class="flex flex-wrap gap-3">
+                    <a href="#simulation" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-indigo-700 font-bold hover:bg-indigo-50 transition shadow-lg shadow-indigo-900/30">
+                        <i class="fa-solid fa-play"></i> เริ่มแบบจำลองโต้ตอบ
+                    </a>
+                    <a href="#content" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-800/60 hover:bg-indigo-800 text-white font-medium transition border border-white/20">
+                        <i class="fa-solid fa-book-open"></i> ศึกษาเนื้อหาและตัวอย่าง
+                    </a>
+                </div>
+            </div>
+            <!-- Background Decorative Chart Icons -->
+            <div class="absolute -right-8 -bottom-10 opacity-15 text-9xl pointer-events-none hidden md:block">
+                <i class="fa-solid fa-chart-simple"></i>
+            </div>
+        </section>
+
+        <!-- 1. วัตถุประสงค์การเรียนรู้ (Learning Objectives) -->
+        <section id="objectives" class="scroll-mt-20">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <span class="text-indigo-600 font-bold text-sm tracking-wide uppercase">SECTION 1</span>
+                    <h3 class="text-2xl font-bold text-slate-800">1. วัตถุประสงค์การเรียนรู้</h3>
+                </div>
+                <span class="text-xs bg-indigo-100 text-indigo-700 font-semibold px-3 py-1 rounded-full flex items-center gap-1">
+                    <i class="fa-solid fa-bullseye"></i> 7 สมรรถนะหลัก
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Objective Card 1 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg flex-shrink-0">
+                        <i class="fa-solid fa-diagram-project"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-800 text-sm mb-1">1. อธิบายกระบวนการทางสถิติ</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">เข้าใจขั้นตอนสำคัญ 5 ขั้นตอนของกระบวนการทางสถิติตั้งแต่ต้นจนจบ</p>
+                    </div>
+                </div>
+                <!-- Objective Card 2 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg flex-shrink-0">
+                        <i class="fa-solid fa-circle-question"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-800 text-sm mb-1">2. ตั้งคำถามทางสถิติ</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">ตั้งคำถามที่ชัดเจน ก่อให้เกิดความแปรผันของข้อมูล และหาคำตอบได้ด้วยข้อมูล</p>
+                    </div>
+                </div>
+                <!-- Objective Card 3 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg flex-shrink-0">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-800 text-sm mb-1">3. เลือกวิธีเก็บรวบรวมข้อมูล</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">เลือกใช้แบบสอบถาม การสังเกต การสัมภาษณ์ หรือการทดลองได้อย่างเหมาะสม</p>
+                    </div>
+                </div>
+                <!-- Objective Card 4 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg flex-shrink-0">
+                        <i class="fa-solid fa-chart-column"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-800 text-sm mb-1">4. เลือกรูปแบบนำเสนอข้อมูล</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">เลือกใช้แผนภูมิแท่ง กราฟเส้น หรือแผนภูมิรูปวงกลม ตรงตามลักษณะของข้อมูล</p>
+                    </div>
+                </div>
+                <!-- Objective Card 5 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg flex-shrink-0">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-800 text-sm mb-1">5. อ่าน วิเคราะห์ และแปลผล</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">สรุปสาระสำคัญ เปรียบเทียบ และระบุแนวโน้มจากข้อมูลได้อย่างถูกต้อง</p>
+                    </div>
+                </div>
+                <!-- Objective Card 6 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-lg flex-shrink-0">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-800 text-sm mb-1">6. ใช้ข้อมูลประกอบการตัดสินใจ</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">นำผลสรุปทางสถิติไปใช้แก้ปัญหา วางแผนงาน หรือเสนอแนะแนวทางในชีวิตจริง</p>
+                    </div>
+                </div>
+                <!-- Objective Card 7 (Span across on large) -->
+                <div class="bg-indigo-50 border border-indigo-200 p-5 rounded-2xl sm:col-span-2 lg:col-span-3 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl flex-shrink-0">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <div class="flex-grow">
+                        <h4 class="font-bold text-indigo-950 text-base">7. สร้างผลงานการนำเสนอข้อมูลจากการสำรวจ (Statistical Project)</h4>
+                        <p class="text-xs sm:text-sm text-indigo-800">บูรณาการทักษะทั้งหมดเพื่อจัดทำโครงงานสำรวจและสื่อสารข้อมูลได้อย่างมีประสิทธิภาพและมีจริยธรรมทางสถิติ</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. เนื้อหาหลัก (Core Content) -->
+        <section id="content" class="scroll-mt-20">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <span class="text-indigo-600 font-bold text-sm tracking-wide uppercase">SECTION 2</span>
+                    <h3 class="text-2xl font-bold text-slate-800">2. เนื้อหาหลักและกระบวนการทางสถิติ</h3>
+                </div>
+            </div>
+
+            <!-- Content Tabs -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden mb-8">
+                <div class="flex border-b border-slate-200 overflow-x-auto bg-slate-50/50 p-2 gap-1 text-sm font-medium">
+                    <button onclick="switchContentTab('concept-types')" id="tab-btn-types" class="tab-btn active px-4 py-2.5 rounded-xl flex items-center gap-2 hover:bg-white transition whitespace-nowrap">
+                        <i class="fa-solid fa-database"></i> 1. ประเภทข้อมูล & คำถามสถิติ
+                    </button>
+                    <button onclick="switchContentTab('concept-charts')" id="tab-btn-charts" class="tab-btn px-4 py-2.5 rounded-xl flex items-center gap-2 hover:bg-white transition whitespace-nowrap text-slate-600">
+                        <i class="fa-solid fa-chart-pie"></i> 2. การเลือกใช้แผนภูมิ
+                    </button>
+                    <button onclick="switchContentTab('concept-case')" id="tab-btn-case" class="tab-btn px-4 py-2.5 rounded-xl flex items-center gap-2 hover:bg-white transition whitespace-nowrap text-slate-600">
+                        <i class="fa-solid fa-school"></i> 3. ตัวอย่างสถานการณ์จริง (8 ขั้นตอน)
+                    </button>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <!-- Tab 1: Types & Statistical Questions -->
+                    <div id="tab-content-types" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Data Types Card -->
+                            <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                                <h4 class="text-lg font-bold text-indigo-700 mb-3 flex items-center gap-2">
+                                    <i class="fa-solid fa-layer-group"></i> ทบทวนประเภทของข้อมูล
+                                </h4>
+                                <div class="space-y-4">
+                                    <div class="p-4 bg-white rounded-xl border border-slate-200">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span class="font-bold text-slate-800 text-sm">1. ข้อมูลเชิงปริมาณ (Quantitative Data)</span>
+                                            <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-semibold">ตัวเลข/คำนวณได้</span>
+                                        </div>
+                                        <p class="text-xs text-slate-600">ข้อมูลที่เป็นตัวเลขที่บอกขนาด จำนวน หรือปริมาณ สามารถนำมาบวก ลบ คูณ หาร หรือหาค่าเฉลี่ยได้ เช่น ความสูง น้ำหนัก คะแนนสอบ รายได้ เวลาเดินทาง</p>
+                                    </div>
+                                    <div class="p-4 bg-white rounded-xl border border-slate-200">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span class="font-bold text-slate-800 text-sm">2. ข้อมูลเชิงคุณภาพ (Qualitative Data)</span>
+                                            <span class="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded font-semibold">ข้อความ/คุณลักษณะ</span>
+                                        </div>
+                                        <p class="text-xs text-slate-600">ข้อมูลที่แสดงคุณลักษณะ สภาพ สถานะ ความคิดเห็น หรือการจัดหมวดหมู่ ไม่สามารถนำมาคำนวณทางคณิตศาสตร์ได้โดยตรง เช่น กิจกรรมที่ชอบ เพศ อาชีพ เบอร์เสื้อ หมายเลขโทรศัพท์</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Statistical Questions Card -->
+                            <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                                <h4 class="text-lg font-bold text-indigo-700 mb-3 flex items-center gap-2">
+                                    <i class="fa-solid fa-question"></i> การตั้งคำถามทางสถิติ (Statistical Questions)
+                                </h4>
+                                <p class="text-xs text-slate-600 mb-4">
+                                    <strong>คำถามทางสถิติ</strong> คือคำถามที่คาดหวังว่าคำตอบจะมีความหลากหลายหรือมีความแปรผัน (Variability) ของข้อมูล และต้องใช้การรวบรวมข้อมูลเพื่อหาคำตอบ
+                                </p>
+                                <div class="space-y-3">
+                                    <div class="p-3 bg-red-50 border border-red-200 rounded-xl text-xs">
+                                        <div class="font-bold text-red-800 flex items-center gap-1.5 mb-1">
+                                            <i class="fa-solid fa-circle-xmark"></i> ไม่ใช่คำถามทางสถิติ (คำตอบเดียวตายตัว):
+                                        </div>
+                                        <p class="text-slate-700">"ด.ช. ภูมิ สูงเท่าไร?" หรือ "วันนี้มีนักเรียน ม.1 มาเรียนกี่คน?" (คำตอบมีค่าเดียว ไม่มีความแปรผัน)</p>
+                                    </div>
+                                    <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs">
+                                        <div class="font-bold text-emerald-800 flex items-center gap-1.5 mb-1">
+                                            <i class="fa-solid fa-circle-check"></i> เป็นคำถามทางสถิติ (มีความแปรผัน):
+                                        </div>
+                                        <p class="text-slate-700">"ความสูงของนักเรียนชั้น ม.1 โรงเรียนเราเป็นอย่างไร?" หรือ "นักเรียน ม.1 แต่ละคนใช้เวลาเดินทางมาโรงเรียนกี่นาที?"</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Data Collection & Organization -->
+                        <div class="bg-indigo-50/70 p-6 rounded-2xl border border-indigo-100">
+                            <h4 class="font-bold text-indigo-900 mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-boxes-packing"></i> การเก็บรวบรวมและการจัดระเบียบข้อมูล
+                            </h4>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-4">
+                                เมื่อได้ข้อมูลดิบ (Raw Data) จากแบบสอบถามหรือการสำรวจ จำเป็นต้องนำมาจัดระเบียบด้วย <strong>รอยขีด (Tally)</strong> และ <strong>ตารางแจกแจงความถี่ (Frequency Table)</strong> เพื่อแปลงข้อมูลกระจัดกระจายให้อยู่ในรูปแบบที่พร้อมนำไปสร้างแผนภูมิและวิเคราะห์ต่อไป
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                                <div class="bg-white p-3 rounded-xl border border-indigo-100">
+                                    <span class="font-bold text-indigo-700 block mb-1">1. แบบสอบถาม (Survey)</span>
+                                    เหมาะกับข้อมูลจำนวนมาก สะดวกรวดเร็ว
+                                </div>
+                                <div class="bg-white p-3 rounded-xl border border-indigo-100">
+                                    <span class="font-bold text-indigo-700 block mb-1">2. การสัมภาษณ์ (Interview)</span>
+                                    ได้ข้อมูลเชิงลึก เจาะจง แต่ใช้เวลามาก
+                                </div>
+                                <div class="bg-white p-3 rounded-xl border border-indigo-100">
+                                    <span class="font-bold text-indigo-700 block mb-1">3. การสังเกต/ทดลอง</span>
+                                    เหมาะกับพฤติกรรมจริงหรือผลการทดลองทางวิทยาศาสตร์
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Chart Types Guide -->
+                    <div id="tab-content-charts" class="space-y-6 hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <!-- Pictogram -->
+                            <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col justify-between">
+                                <div>
+                                    <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg mb-3">
+                                        <i class="fa-solid fa-icons"></i>
+                                    </div>
+                                    <h4 class="font-bold text-slate-800 text-base mb-1">แผนภูมิรูปภาพ</h4>
+                                    <span class="text-[11px] text-orange-700 bg-orange-50 px-2 py-0.5 rounded font-medium inline-block mb-2">Pictogram</span>
+                                    <p class="text-xs text-slate-600 mb-3">ใช้รูปภาพหรือสัญลักษณ์แทนจำนวนสิ่งของ เหมาะสำหรับผู้เริ่มเรียน ดึงดูดสายตา เข้าใจง่าย</p>
+                                </div>
+                                <div class="text-[11px] bg-white p-2.5 rounded-lg border border-slate-200 text-slate-500">
+                                    <strong>ข้อควรระวัง:</strong> ต้องกำหนดข้อกำหนดชัดเจน เช่น 1 รูป แทน 10 คน และไม่เหมาะกับตัวเลขละเอียดสูง
+                                </div>
+                            </div>
+
+                            <!-- Bar Chart -->
+                            <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col justify-between">
+                                <div>
+                                    <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-lg mb-3">
+                                        <i class="fa-solid fa-chart-column"></i>
+                                    </div>
+                                    <h4 class="font-bold text-slate-800 text-base mb-1">แผนภูมิแท่ง</h4>
+                                    <span class="text-[11px] text-blue-700 bg-blue-50 px-2 py-0.5 rounded font-medium inline-block mb-2">Bar Chart</span>
+                                    <p class="text-xs text-slate-600 mb-3">ใช้แท่งสี่เหลี่ยมเปรียบเทียบปริมาณของแต่ละกลุ่ม เหมาะกับข้อมูลเชิงคุณภาพ หรือการเปรียบเทียบหลายหมวดหมู่</p>
+                                </div>
+                                <div class="text-[11px] bg-white p-2.5 rounded-lg border border-slate-200 text-slate-500">
+                                    <strong>ข้อควรระวัง:</strong> แกนตัวเลขควรเริ่มต้นที่ 0 เพื่อป้องกันการบิดเบือนการเปรียบเทียบ
+                                </div>
+                            </div>
+
+                            <!-- Line Graph -->
+                            <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col justify-between">
+                                <div>
+                                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg mb-3">
+                                        <i class="fa-solid fa-chart-line"></i>
+                                    </div>
+                                    <h4 class="font-bold text-slate-800 text-base mb-1">กราฟเส้น</h4>
+                                    <span class="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-medium inline-block mb-2">Line Graph</span>
+                                    <p class="text-xs text-slate-600 mb-3">แสดงการเปลี่ยนแปลงของข้อมูลตามลำดับเวลา (Time Series) ช่วยให้เห็นทิศทางและแนวโน้ม (Trend) ได้ชัดเจน</p>
+                                </div>
+                                <div class="text-[11px] bg-white p-2.5 rounded-lg border border-slate-200 text-slate-500">
+                                    <strong>การประยุกต์:</strong> อุณหภูมิรายวัน, ยอดขายรายเดือน, จำนวนชั่วโมงทำการบ้านใน 7 วัน
+                                </div>
+                            </div>
+
+                            <!-- Pie Chart -->
+                            <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col justify-between">
+                                <div>
+                                    <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-lg mb-3">
+                                        <i class="fa-solid fa-chart-pie"></i>
+                                    </div>
+                                    <h4 class="font-bold text-slate-800 text-base mb-1">แผนภูมิรูปวงกลม</h4>
+                                    <span class="text-[11px] text-purple-700 bg-purple-50 px-2 py-0.5 rounded font-medium inline-block mb-2">Pie Chart</span>
+                                    <p class="text-xs text-slate-600 mb-3">แสดงสัดส่วนของแต่ละส่วนประกอบเทียบกับข้อมูลทั้งหมด (100% หรือ 360 องศา) เห็นภาพรวมสัดส่วนชัดเจน</p>
+                                </div>
+                                <div class="text-[11px] bg-white p-2.5 rounded-lg border border-slate-200 text-slate-500">
+                                    <strong>ข้อควรระวัง:</strong> ผลรวมต้องครบ 100% และไม่ควรมีกลุ่มย่อยมากเกินไป (แนะนำไม่เกิน 5-7 กลุ่ม)
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Guide Decision Matrix -->
+                        <div class="bg-slate-900 text-white p-5 rounded-2xl">
+                            <h5 class="font-bold text-amber-400 mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-compass"></i> เคล็ดลับการเลือกแผนภูมิให้ตรงวัตถุประสงค์
+                            </h5>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-300">
+                                <div>• <strong>ต้องการเปรียบเทียบขนาด/จำนวน:</strong> ใช้ <em>แผนภูมิแท่ง</em></div>
+                                <div>• <strong>ต้องการดูสัดส่วนจากทั้งหมด 100%:</strong> ใช้ <em>แผนภูมิรูปวงกลม</em></div>
+                                <div>• <strong>ต้องการดูแนวโน้มตามเวลา:</strong> ใช้ <em>กราฟเส้น</em></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Real Case Study (8 Steps) -->
+                    <div id="tab-content-case" class="space-y-6 hidden">
+                        <div class="bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border-l-4 border-amber-500 p-4 rounded-r-xl mb-6">
+                            <span class="text-xs font-bold text-amber-800 uppercase tracking-wide">ตัวอย่างสถานการณ์จริง</span>
+                            <h4 class="text-lg font-bold text-slate-900 mt-0.5">
+                                โรงเรียนต้องการสำรวจความสนใจกิจกรรมของนักเรียนชั้น ม.1 เพื่อวางแผนจัดกิจกรรมในภาคเรียนต่อไป
+                            </h4>
+                        </div>
+
+                        <!-- 8 Step Accordion/Process Cards -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <!-- Step 1 -->
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                                <div class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center mb-2">1</div>
+                                <h5 class="font-bold text-slate-800 text-sm mb-1">ตั้งคำถามทางสถิติ</h5>
+                                <p class="text-xs text-slate-600">"นักเรียน ม.1 สนใจเข้าร่วมกิจกรรมชุมนุมประเภทใดมากที่สุด?"</p>
+                            </div>
+                            <!-- Step 2 -->
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                                <div class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center mb-2">2</div>
+                                <h5 class="font-bold text-slate-800 text-sm mb-1">กำหนดกลุ่มเป้าหมาย</h5>
+                                <p class="text-xs text-slate-600">นักเรียนระดับชั้น ม.1 ทั้งหมด 200 คน (สุ่มตัวอย่าง 120 คน หรือเก็บครบ)</p>
+                            </div>
+                            <!-- Step 3 -->
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                                <div class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center mb-2">3</div>
+                                <h5 class="font-bold text-slate-800 text-sm mb-1">ออกแบบวิธีเก็บข้อมูล</h5>
+                                <p class="text-xs text-slate-600">ใช้ Google Forms หรือแบบสอบถามกระดาษ ให้เลือก 1 กิจกรรมที่อยากเข้ามากที่สุด</p>
+                            </div>
+                            <!-- Step 4 -->
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                                <div class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center mb-2">4</div>
+                                <h5 class="font-bold text-slate-800 text-sm mb-1">เก็บรวบรวม & จัดระเบียบ</h5>
+                                <p class="text-xs text-slate-600">นับคะแนนรอยขีด (Tally) สรุปเป็นตารางความถี่ 5 หมวดหมู่ (กีฬา, ดนตรี, หุ่นยนต์/โค้ดดิ้ง, ศิลปะ, ภาษา)</p>
+                            </div>
+                            <!-- Step 5 -->
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                                <div class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center mb-2">5</div>
+                                <h5 class="font-bold text-slate-800 text-sm mb-1">เลือกแผนภูมิที่เหมาะสม</h5>
+                                <p class="text-xs text-slate-600">เลือก <strong>แผนภูมิแท่ง</strong> เพื่อเปรียบเทียบจำนวน และ <strong>แผนภูมิรูปวงกลม</strong> เพื่อดูสัดส่วนเปอร์เซ็นต์</p>
+                            </div>
+                            <!-- Step 6 -->
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                                <div class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center mb-2">6</div>
+                                <h5 class="font-bold text-slate-800 text-sm mb-1">สร้างแผนภูมินำเสนอ</h5>
+                                <p class="text-xs text-slate-600">สร้างแผนภูมิที่มีชื่อเรื่อง แกนชัดเจน แสดงหน่วย และสีกำกับข้อมูลครบถ้วน</p>
+                            </div>
+                            <!-- Step 7 -->
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                                <div class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center mb-2">7</div>
+                                <h5 class="font-bold text-slate-800 text-sm mb-1">วิเคราะห์และแปลความหมาย</h5>
+                                <p class="text-xs text-slate-600">พบว่า "หุ่นยนต์และโค้ดดิ้ง" สูงสุด 42% รองลงมาคือกีฬา (28%) และศิลปะน้อยสุด (8%)</p>
+                            </div>
+                            <!-- Step 8 -->
+                            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                                <div class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center mb-2">8</div>
+                                <h5 class="font-bold text-emerald-900 text-sm mb-1">สรุปผล & ตัดสินใจ</h5>
+                                <p class="text-xs text-emerald-800">โรงเรียนควรจัดสรรงบประมาณและห้องปฏิบัติการคอมพิวเตอร์เพิ่มขึ้นเพื่อรองรับความต้องการ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. แบบจำลองโต้ตอบ (Statistical Investigation Simulation) -->
+        <section id="simulation" class="scroll-mt-20">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <span class="text-indigo-600 font-bold text-sm tracking-wide uppercase">SECTION 3: INTERACTIVE LAB</span>
+                    <h3 class="text-2xl font-bold text-slate-800">3. แบบจำลองโครงงานทางสถิติ (Statistical Investigation Simulation)</h3>
+                </div>
+                <span class="text-xs bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full font-semibold flex items-center gap-1">
+                    <i class="fa-solid fa-flask"></i> จำลองจริงแบบ Interactive
+                </span>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-lg p-6 sm:p-8">
+                <!-- Simulation Control Panel -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Left: Configuration & Step Process (5 cols) -->
+                    <div class="lg:col-span-5 space-y-5 border-b lg:border-b-0 lg:border-r border-slate-200 pb-6 lg:pb-0 lg:pr-6">
+                        <!-- Step 1: Select Topic -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-2 flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center">1</span>
+                                เลือกหัวข้อที่สนใจสำรวจ:
+                            </label>
+                            <select id="sim-topic-select" onchange="onTopicChange()" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none font-medium text-slate-800">
+                                <option value="activity">1. กิจกรรมยามว่างที่นักเรียนชอบมากที่สุด</option>
+                                <option value="transport">2. วิธีการเดินทางมาโรงเรียนของนักเรียน</option>
+                                <option value="book">3. ประเภทหนังสือที่นักเรียนชอบอ่าน</option>
+                                <option value="homework">4. เวลาเฉลี่ยที่ใช้ในการทำการบ้านต่อวัน (ชั่วโมง)</option>
+                                <option value="digital">5. จำนวนชั่วโมงการใช้สื่อดิจิทัลต่อวัน</option>
+                                <option value="subject">6. ความสนใจในการเลือกเรียนวิชาเพิ่มเติม</option>
+                            </select>
+                        </div>
+
+                        <!-- Step 2: Info Box (Statistical Question & Target) -->
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                            <div>
+                                <span class="text-[11px] font-bold text-indigo-700 uppercase block">คำถามทางสถิติ (Statistical Question):</span>
+                                <p id="sim-question" class="text-xs font-medium text-slate-800 mt-0.5">"นักเรียน ม.1 สนใจทำกิจกรรมยามว่างประเภทใดมากที่สุด?"</p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div>
+                                    <span class="text-[10px] text-slate-500 block">กลุ่มเป้าหมาย (Population)</span>
+                                    <span id="sim-target" class="font-semibold text-slate-700">นักเรียนชั้น ม.1 (200 คน)</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-slate-500 block">ขนาดตัวอย่างจำลอง</span>
+                                    <span id="sim-sample-size" class="font-semibold text-indigo-600">n = 150 คน</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Simulation Action Button -->
+                        <div>
+                            <button onclick="runDataSimulation()" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-indigo-200 flex items-center justify-center gap-2 transition">
+                                <i class="fa-solid fa-dice"></i> กดสุ่มเก็บรวบรวมข้อมูลใหม่ (Simulate Sample)
+                            </button>
+                            <span class="text-[11px] text-slate-400 text-center block mt-1.5">ระบบจะจำลองการสุ่มกลุ่มตัวอย่างและสร้างตารางความถี่ใหม่</span>
+                        </div>
+
+                        <!-- Step 4: Chart View Options -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-2 flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center">2</span>
+                                เลือกรูปแบบแผนภูมินำเสนอ:
+                            </label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="setChartType('bar')" id="btn-chart-bar" class="chart-type-btn py-2 px-3 text-xs font-bold rounded-xl border border-indigo-600 bg-indigo-50 text-indigo-700 flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-chart-column"></i> แผนภูมิแท่ง
+                                </button>
+                                <button onclick="setChartType('pie')" id="btn-chart-pie" class="chart-type-btn py-2 px-3 text-xs font-bold rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-chart-pie"></i> รูปวงกลม
+                                </button>
+                                <button onclick="setChartType('line')" id="btn-chart-line" class="chart-type-btn py-2 px-3 text-xs font-bold rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-chart-line"></i> กราฟเส้น
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Frequency Table Summary -->
+                        <div>
+                            <h5 class="text-xs font-bold text-slate-700 mb-2 flex items-center justify-between">
+                                <span>ตารางแจกแจงความถี่ (Frequency Table)</span>
+                                <span class="text-[11px] text-emerald-600 font-semibold" id="table-total-count">รวม 150 คน</span>
+                            </h5>
+                            <div class="overflow-hidden border border-slate-200 rounded-xl">
+                                <table class="min-w-full text-xs text-left divide-y divide-slate-200">
+                                    <thead class="bg-slate-100 font-semibold text-slate-700">
+                                        <tr>
+                                            <th class="px-3 py-2">หมวดหมู่</th>
+                                            <th class="px-3 py-2 text-right">จำนวน (คน)</th>
+                                            <th class="px-3 py-2 text-right">ร้อยละ (%)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="sim-table-body" class="divide-y divide-slate-100 bg-white">
+                                        <!-- Dynamic Table Rows populated via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Dynamic Chart & Data Interpretation (7 cols) -->
+                    <div class="lg:col-span-7 flex flex-col justify-between space-y-6">
+                        <!-- Chart Container -->
+                        <div class="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 flex-grow flex flex-col">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 id="sim-chart-title" class="font-bold text-slate-800 text-sm sm:text-base">แผนภูมิแสดงผลการสำรวจ</h4>
+                                <span class="text-xs text-slate-500 font-medium bg-white px-2.5 py-1 rounded-md border border-slate-200">
+                                    <i class="fa-solid fa-chart-simple text-indigo-500 mr-1"></i> Interactive Chart
+                                </span>
+                            </div>
+                            <!-- Canvas Wrapper for Chart.js -->
+                            <div class="relative w-full h-[260px] sm:h-[320px] flex items-center justify-center">
+                                <canvas id="simCanvas"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Data Interpretation & Decision Making Cards -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Analysis Card -->
+                            <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-100">
+                                <span class="text-[11px] font-bold text-indigo-800 uppercase flex items-center gap-1.5 mb-1.5">
+                                    <i class="fa-solid fa-magnifying-glass-chart"></i> การวิเคราะห์และแปลความหมาย
+                                </span>
+                                <p id="sim-analysis-text" class="text-xs text-slate-700 leading-relaxed">
+                                    กำลังประมวลผลข้อมูล...
+                                </p>
+                            </div>
+                            <!-- Decision Making Card -->
+                            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+                                <span class="text-[11px] font-bold text-emerald-800 uppercase flex items-center gap-1.5 mb-1.5">
+                                    <i class="fa-solid fa-lightbulb"></i> ข้อเสนอแนะเพื่อการตัดสินใจ
+                                </span>
+                                <p id="sim-decision-text" class="text-xs text-slate-700 leading-relaxed">
+                                    กำลังสรุปแนวทางประกอบการตัดสินใจ...
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. คำถามนำเพื่อค้นพบ (Inquiry Questions) -->
+        <section id="inquiry" class="scroll-mt-20">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <span class="text-indigo-600 font-bold text-sm tracking-wide uppercase">SECTION 4: CRITICAL THINKING</span>
+                    <h3 class="text-2xl font-bold text-slate-800">4. คำถามนำเพื่อค้นพบและคิดวิเคราะห์</h3>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Inquiry 1 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start gap-3 mb-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">Q1</span>
+                            <h4 class="font-bold text-slate-800 text-sm">เหตุใดการตั้ง "คำถามทางสถิติ" จึงเป็นจุดเริ่มต้นที่สำคัญที่สุด?</h4>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                            ถ้าคำถามตั้งต้นไม่ชัดเจนหรือไม่มีความแปรผันของข้อมูล จะส่งผลกระทบต่อขั้นตอนอื่นอย่างไรบ้าง?
+                        </p>
+                    </div>
+                    <div>
+                        <button onclick="toggleInquiry('ans-1')" class="text-xs text-indigo-600 font-bold hover:underline flex items-center gap-1">
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i> ดูแนวคิดคำตอบ
+                        </button>
+                        <div id="ans-1" class="hidden mt-2 p-3 bg-indigo-50/70 rounded-xl text-xs text-slate-700 border border-indigo-100">
+                            <strong>แนวคิด:</strong> คำถามทางสถิติเป็นตัวกำหนด "กลุ่มเป้าหมาย" และ "ประเภทของข้อมูลที่จะเก็บ" หากตั้งคำถามไม่ชัดเจน จะนำไปสู่การเก็บข้อมูลที่ไม่ตรงประเด็น เสียเวลา และไม่สามารถนำไปสู่การแก้ปัญหาได้จริง
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inquiry 2 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start gap-3 mb-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">Q2</span>
+                            <h4 class="font-bold text-slate-800 text-sm">ข้อมูลชุดเดียวกันสามารถนำเสนอด้วยแผนภูมิได้หลายรูปแบบหรือไม่?</h4>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                            เช่น ยอดผู้ใช้บริการห้องสมุด สามารถใช้ทั้งแผนภูมิแท่งและกราฟเส้นได้หรือไม่ และเน้นจุดเด่นต่างกันอย่างไร?
+                        </p>
+                    </div>
+                    <div>
+                        <button onclick="toggleInquiry('ans-2')" class="text-xs text-indigo-600 font-bold hover:underline flex items-center gap-1">
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i> ดูแนวคิดคำตอบ
+                        </button>
+                        <div id="ans-2" class="hidden mt-2 p-3 bg-indigo-50/70 rounded-xl text-xs text-slate-700 border border-indigo-100">
+                            <strong>แนวคิด:</strong> <em>ทำได้</em> เช่น ข้อมูลเวลาเข้าใช้ห้องสมุดรายวัน หากต้องการ <strong>เปรียบเทียบแต่ละวัน</strong> ให้ใช้แผนภูมิแท่ง แต่หากต้องการดู <strong>แนวโน้มการเพิ่มขึ้น/ลดลงตามเวลา</strong> กราฟเส้นจะสื่อความหมายได้ชัดเจนกว่า
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inquiry 3 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start gap-3 mb-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">Q3</span>
+                            <h4 class="font-bold text-slate-800 text-sm">การนำเสนอข้อมูลที่ไม่เหมาะสม อาจทำให้ผู้รับข้อมูลเข้าใจผิดได้อย่างไร?</h4>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                            การย่อแกน (Truncated Graph) หรือการวาดสัดส่วนในแผนภูมิวงกลมผิด มีผลกระทบต่อการตัดสินใจอย่างไร?
+                        </p>
+                    </div>
+                    <div>
+                        <button onclick="toggleInquiry('ans-3')" class="text-xs text-indigo-600 font-bold hover:underline flex items-center gap-1">
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i> ดูแนวคิดคำตอบ
+                        </button>
+                        <div id="ans-3" class="hidden mt-2 p-3 bg-indigo-50/70 rounded-xl text-xs text-slate-700 border border-indigo-100">
+                            <strong>แนวคิด:</strong> การไม่เริ่มแกน Y ที่ 0 อาจทำให้ความต่างเพียงเล็กน้อยดูเหมือนแตกต่างกันมหาศาล หรือแผนภูมิวงกลมที่ผลรวมไม่ครบ 100% จะบิดเบือนข้อเท็จจริง นำไปสู่การตัดสินใจที่ผิดพลาดและขาดจรรยาบรรณ
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inquiry 4 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start gap-3 mb-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">Q4</span>
+                            <h4 class="font-bold text-slate-800 text-sm">สถิติช่วยให้เราตัดสินใจในชีวิตประจำวันอย่างฉลาดได้อย่างไร?</h4>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                            แทนที่จะใช้เพียง "ความรู้สึก" การมีข้อมูลเชิงประจักษ์ (Empirical Evidence) สร้างประโยชน์อย่างไร?
+                        </p>
+                    </div>
+                    <div>
+                        <button onclick="toggleInquiry('ans-4')" class="text-xs text-indigo-600 font-bold hover:underline flex items-center gap-1">
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i> ดูแนวคิดคำตอบ
+                        </button>
+                        <div id="ans-4" class="hidden mt-2 p-3 bg-indigo-50/70 rounded-xl text-xs text-slate-700 border border-indigo-100">
+                            <strong>แนวคิด:</strong> สถิติช่วยลดอคติส่วนตัว (Bias) ทำให้การจัดสรรงบประมาณ การบริหารเวลา หรือการเลือกซื้อสินค้ามีความคุ้มค่า ตรงเป้าหมาย และตรวจสอบได้อย่างโปร่งใส
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. แบบฝึกหัดสำหรับนักเรียน & กรณีศึกษาข้อผิดพลาด (Misleading Charts) -->
+        <section id="exercises" class="scroll-mt-20">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <span class="text-indigo-600 font-bold text-sm tracking-wide uppercase">SECTION 5: PRACTICE & CASE ANALYSIS</span>
+                    <h3 class="text-2xl font-bold text-slate-800">5. แบบฝึกหัดและการวิเคราะห์ข้อผิดพลาด (Misleading Charts)</h3>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Practice Exercise 1: Classify Question -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm">
+                    <span class="text-xs font-bold text-indigo-600 uppercase tracking-wide block mb-2">กิจกรรมที่ 1: ตรวจสอบคำถามทางสถิติ</span>
+                    <p class="text-sm text-slate-700 mb-4 font-medium">
+                        ข้อความใดต่อไปนี้เป็น <strong>"คำถามทางสถิติ" (Statistical Question)</strong>?
+                    </p>
+                    
+                    <div class="space-y-2 text-xs" id="exercise-q1-options">
+                        <button onclick="checkPractice(this, false, 'ยังไม่ใช่: คำถามนี้ถามถึงคนคนเดียว จึงมีคำตอบเดียวไม่มีความแปรผัน')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition">
+                            ก) นภัสวรรณมีส่วนสูงกี่เซนติเมตร
+                        </button>
+                        <button onclick="checkPractice(this, false, 'ยังไม่ใช่: คำถามนี้มีคำตอบที่เป็นข้อเท็จจริงค่าเดียว')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition">
+                            ข) ประเทศไทยมีทั้งหมดกี่จังหวัด
+                        </button>
+                        <button onclick="checkPractice(this, true, 'ถูกต้องยอดเยี่ยม! เป็นคำถามที่มีประชากรหลายคน และคาดหวังคำตอบที่หลากหลายมีความแปรผันของข้อมูล')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition">
+                            ค) นักเรียนโรงเรียนเราใช้เวลาเฉลี่ยกี่นาทีในการเดินทางมาโรงเรียน
+                        </button>
+                        <button onclick="checkPractice(this, false, 'ยังไม่ใช่: ค่าสูงสุดของคะแนนมีค่าเดียว')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition">
+                            ง) คะแนนสอบคณิตศาสตร์สูงสุดของห้อง ม.1/1 คือเท่าใด
+                        </button>
+                    </div>
+                    <div id="exercise-q1-feedback" class="mt-3 text-xs hidden"></div>
+                </div>
+
+                <!-- Practice Exercise 2: Misleading Chart Analysis -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-rose-600 uppercase tracking-wide block mb-2">กรณีศึกษา: แผนภูมิที่ชวนให้เข้าใจผิด (Misleading Chart)</span>
+                        <p class="text-xs text-slate-700 leading-relaxed mb-4">
+                            พิจารณาการโฆษณา: แบรนด์ A ขายได้ 100 ชิ้น, แบรนด์ B ขายได้ 95 ชิ้น แต่วาดแท่งกราฟแบรนด์ A สูงกว่าแบรนด์ B ถึง 4 เท่า! ข้อผิดพลาดนี้เกิดจากอะไร?
+                        </p>
+                        
+                        <!-- Visual illustration with CSS bars -->
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 mb-4 flex items-end justify-center gap-8 h-32">
+                            <div class="flex flex-col items-center">
+                                <span class="text-[10px] text-slate-500 mb-1 font-bold">100 ชิ้น</span>
+                                <div class="w-12 h-24 bg-indigo-600 rounded-t-md"></div>
+                                <span class="text-xs font-bold mt-1 text-slate-700">แบรนด์ A</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <span class="text-[10px] text-slate-500 mb-1 font-bold">95 ชิ้น</span>
+                                <div class="w-12 h-6 bg-slate-400 rounded-t-md"></div>
+                                <span class="text-xs font-bold mt-1 text-slate-700">แบรนด์ B</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button onclick="toggleInquiry('misleading-explain')" class="text-xs text-rose-600 font-bold hover:underline flex items-center gap-1">
+                            <i class="fa-solid fa-triangle-exclamation"></i> วิเคราะห์ข้อผิดพลาดและข้อแนะนำ
+                        </button>
+                        <div id="misleading-explain" class="hidden mt-3 p-3 bg-rose-50 rounded-xl text-xs text-slate-700 border border-rose-200">
+                            <strong>จุดที่ผิดพลาด:</strong> แกนตั้ง (Y-axis) ไม่ได้เริ่มต้นที่ 0 แต่เริ่มตัดแกนที่ 90 ทำให้ส่วนต่าง 5 ชิ้น ดูราวกับว่าแบรนด์ A มียอดขายชนะอย่างถล่มทลาย<br>
+                            <strong>ข้อแนะนำ:</strong> กราฟแท่งควรเริ่มต้นแกนที่ศูนย์เสมอ หรือหากจำเป็นต้องย่นระยะแกน ต้องมีสัญลักษณ์เส้นหยัก (Axis Break) ชัดเจนเพื่อความซื่อสัตย์ในการสื่อสาร
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน สถิติ (1) (Achievement Post-test) -->
+        <section id="quiz" class="scroll-mt-20">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <span class="text-indigo-600 font-bold text-sm tracking-wide uppercase">SECTION 6: ASSESSMENT</span>
+                    <h3 class="text-2xl font-bold text-slate-800">6. แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน สถิติ (1)</h3>
+                </div>
+                <span class="text-xs bg-indigo-100 text-indigo-700 font-bold px-3 py-1 rounded-full">
+                    10 ข้อ (ตรวจคะแนนอัตโนมัติ)
+                </span>
+            </div>
+
+            <!-- Quiz Main Box -->
+            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-lg p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-6 border-b border-slate-200 gap-4">
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-lg">แบบทดสอบท้ายบทเรียน: สถิติ (1)</h4>
+                        <p class="text-xs text-slate-500">เลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียวในแต่ละข้อ แล้วกดปุ่ม "ส่งคำตอบเพื่อตรวจผล"</p>
+                    </div>
+                    <div id="quiz-badge" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold text-center">
+                        สถานะ: ยังไม่ได้ส่งคำตอบ
+                    </div>
+                </div>
+
+                <!-- Quiz Questions Form -->
+                <form id="quiz-form" class="space-y-8">
+                    <!-- Questions will be dynamically loaded or pre-rendered -->
+                    <div id="quiz-container" class="space-y-6">
+                        <!-- Loaded dynamically via JavaScript for clean code structure -->
+                    </div>
+
+                    <!-- Submit & Reset Actions -->
+                    <div class="pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                        <button type="button" onclick="submitQuiz()" class="px-8 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-sm shadow-md shadow-indigo-200 transition flex items-center gap-2">
+                            <i class="fa-solid fa-check-circle"></i> ส่งคำตอบและตรวจคะแนน
+                        </button>
+                        <button type="button" onclick="resetQuiz()" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition">
+                            <i class="fa-solid fa-arrow-rotate-left mr-1"></i> ล้างคำตอบเพื่อทำใหม่
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Score Result Modal / Card (Hidden until submitted) -->
+                <div id="quiz-result-card" class="hidden mt-8 p-6 rounded-2xl border transition-all">
+                    <!-- Populated by submitQuiz() -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500 space-y-1">
+            <p class="font-medium text-slate-700">สื่อการเรียนรู้แบบโต้ตอบ: เรื่องที่ 8 การประยุกต์และสรุปความรู้เรื่องสถิติ (คณิตศาสตร์ ม.1)</p>
+            <p>ออกแบบตามมาตรฐานหลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน • บูรณาการกระบวนการสืบเสาะทางสถิติ</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Global variables for simulation
+        let myChart = null;
+        let currentChartType = 'bar';
+        let currentTopic = 'activity';
+
+        // Simulation Dataset Presets
+        const topicsData = {
+            activity: {
+                title: "กิจกรรมยามว่างที่นักเรียนชอบมากที่สุด",
+                question: "นักเรียนชั้น ม.1 ชอบทำกิจกรรมยามว่างประเภทใดมากที่สุด?",
+                target: "นักเรียนชั้น ม.1 (200 คน)",
+                sampleSize: 150,
+                categories: ["เล่นกีฬา", "เล่นเกมออนไลน์", "อ่านหนังสือ/การ์ตูน", "ดูซีรีส์/ฟังเพลง", "ทำงานศิลปะ/ประดิษฐ์"],
+                baseWeights: [35, 50, 20, 30, 15],
+                decisionTemplate: (maxCat) => `กิจกรรม "${maxCat}" ได้รับความนิยมสูงสุด โรงเรียนจึงควรจัดสรรพื้นที่หรือกิจกรรมชมรมสนับสนุนด้านนี้เป็นพิเศษ พร้อมทั้งส่งเสริมกิจกรรมอื่นๆ ให้หลากหลาย`
+            },
+            transport: {
+                title: "วิธีการเดินทางมาโรงเรียนของนักเรียน",
+                question: "นักเรียนชั้น ม.1 เดินทางมาโรงเรียนด้วยวิธีใดเป็นหลัก?",
+                target: "นักเรียนชั้น ม.1 (200 คน)",
+                sampleSize: 150,
+                categories: ["เดินเท้า", "จักรยาน/จยย.", "รถโดยสารประจำทาง", "รถรับส่งนักเรียน", "ผู้ปกครองมาส่งด้วยรถยนต์"],
+                baseWeights: [15, 30, 45, 35, 25],
+                decisionTemplate: (maxCat) => `วิธีการเดินทางหลักคือ "${maxCat}" ฝ่ายอาคารและจราจรควรจัดระเบียบจุดรับ-ส่งและประสานงานความปลอดภัยทางถนนในช่วงเวลาเร่งด่วน`
+            },
+            book: {
+                title: "ประเภทหนังสือที่นักเรียนชอบอ่าน",
+                question: "นักเรียนชั้น ม.1 สนใจอ่านหนังสือประเภทใดมากที่สุดเพื่อสั่งซื้อเข้าห้องสมุด?",
+                target: "นักเรียนชั้น ม.1 (200 คน)",
+                sampleSize: 150,
+                categories: ["การ์ตูน/มังงะ", "นิยาย/วรรณกรรม", "วิทยาศาสตร์/สารคดี", "ประวัติศาสตร์", "พัฒนาตนเอง/จิตวิทยา"],
+                baseWeights: [55, 30, 25, 15, 25],
+                decisionTemplate: (maxCat) => `หนังสือประเภท "${maxCat}" ได้รับความสนใจมากที่สุด คณะกรรมการห้องสมุดควรจัดสรรงบประมาณสั่งซื้อหมวดหมู่นี้เพิ่มขึ้น 40% ในภาคเรียนหน้า`
+            },
+            homework: {
+                title: "เวลาเฉลี่ยที่ใช้ทำการบ้านต่อวัน",
+                question: "นักเรียน ม.1 ใช้เวลาทำการบ้านเฉลี่ยวันละกี่ชั่วโมง?",
+                target: "นักเรียนชั้น ม.1 (200 คน)",
+                sampleSize: 150,
+                categories: ["น้อยกว่า 1 ชม.", "1 - 2 ชม.", "2 - 3 ชม.", "มากกว่า 3 ชม."],
+                baseWeights: [25, 70, 40, 15],
+                decisionTemplate: (maxCat) => `นักเรียนส่วนใหญ่อยู่ในช่วง "${maxCat}" ครูผู้สอนแต่ละกลุ่มสาระฯ ควรบูรณาการการบ้านร่วมกันเพื่อไม่ให้เป็นภาระเกิน 2 ชั่วโมงต่อวัน`
+            },
+            digital: {
+                title: "จำนวนชั่วโมงการใช้สื่อดิจิทัลต่อวัน",
+                question: "นักเรียน ม.1 ใช้เวลากับหน้าจอเพื่อความบันเทิงวันละกี่ชั่วโมง?",
+                target: "นักเรียนชั้น ม.1 (200 คน)",
+                sampleSize: 150,
+                categories: ["ต่ำกว่า 2 ชม.", "2 - 4 ชม.", "4 - 6 ชม.", "มากกว่า 6 ชม."],
+                baseWeights: [20, 65, 45, 20],
+                decisionTemplate: (maxCat) => `เวลาการใช้สื่อดิจิทัลส่วนใหญ่คือ "${maxCat}" โรงเรียนและผู้ปกครองควรจัดกิจกรรมส่งเสริม Digital Well-being เพื่อการใช้อย่างสมดุล`
+            },
+            subject: {
+                title: "ความสนใจในการเลือกวิชาเรียนเพิ่มเติม",
+                question: "นักเรียน ม.1 อยากให้โรงเรียนเปิดวิชาเลือกเสรีวิชาใดเพิ่มเติม?",
+                target: "นักเรียนชั้น ม.1 (200 คน)",
+                sampleSize: 150,
+                categories: ["การสร้างเกม/โค้ดดิ้ง", "การทำอาหาร/เบเกอรี่", "ภาษาเกาหลี/ญี่ปุ่น", "การเงินและการลงทุน", "ดนตรีสากล"],
+                baseWeights: [45, 30, 35, 20, 20],
+                decisionTemplate: (maxCat) => `วิชาเลือก "${maxCat}" ได้รับคะแนนนำสูงสุด ฝ่ายวิชาการสามารถเปิดเป็นรายวิชาเพิ่มเติมในภาคเรียนที่ 2 ได้ทันที`
+            }
+        };
+
+        let currentSimulationData = null;
+
+        // Color palettes for chart
+        const chartColors = [
+            'rgba(99, 102, 241, 0.85)',
+            'rgba(16, 185, 129, 0.85)',
+            'rgba(245, 158, 11, 0.85)',
+            'rgba(239, 68, 68, 0.85)',
+            'rgba(168, 85, 247, 0.85)',
+            'rgba(14, 165, 233, 0.85)'
+        ];
+
+        // Tab Switching for Content
+        function switchContentTab(tabId) {
+            ['concept-types', 'concept-charts', 'concept-case'].forEach(id => {
+                document.getElementById('tab-content-' + id.replace('concept-', '')).classList.add('hidden');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('text-slate-600');
+            });
+
+            const activeBtn = document.getElementById('tab-btn-' + tabId.replace('concept-', ''));
+            const activeContent = document.getElementById('tab-content-' + tabId.replace('concept-', ''));
+            
+            if (activeBtn && activeContent) {
+                activeBtn.classList.add('active');
+                activeBtn.classList.remove('text-slate-600');
+                activeContent.classList.remove('hidden');
+            }
+        }
+
+        // Toggle Inquiry Answers
+        function toggleInquiry(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.toggle('hidden');
+            }
+        }
+
+        // Topic change handler
+        function onTopicChange() {
+            currentTopic = document.getElementById('sim-topic-select').value;
+            const topic = topicsData[currentTopic];
+            document.getElementById('sim-question').innerText = `"${topic.question}"`;
+            document.getElementById('sim-target').innerText = topic.target;
+            document.getElementById('sim-sample-size').innerText = `n = ${topic.sampleSize} คน`;
+            runDataSimulation();
+        }
+
+        // Run Monte Carlo simulation / random distribution
+        function runDataSimulation() {
+            const topic = topicsData[currentTopic];
+            const categories = topic.categories;
+            const weights = topic.baseWeights;
+            const totalSample = topic.sampleSize;
+
+            // Generate slight random variations around base weights
+            let randomCounts = weights.map(w => {
+                const variance = Math.floor((Math.random() - 0.5) * 16);
+                return Math.max(5, w + variance);
+            });
+
+            // Normalize so sum equals totalSample
+            const sum = randomCounts.reduce((a, b) => a + b, 0);
+            randomCounts = randomCounts.map(count => Math.round((count / sum) * totalSample));
+            
+            // Adjust any rounding discrepancy
+            let newSum = randomCounts.reduce((a, b) => a + b, 0);
+            let diff = totalSample - newSum;
+            randomCounts[0] += diff;
+
+            currentSimulationData = {
+                categories: categories,
+                counts: randomCounts,
+                total: totalSample
+            };
+
+            renderSimulationTable();
+            renderSimulationChart();
+            renderSimulationInsights();
+        }
+
+        // Render frequency table
+        function renderSimulationTable() {
+            const tbody = document.getElementById('sim-table-body');
+            tbody.innerHTML = '';
+            
+            currentSimulationData.categories.forEach((cat, index) => {
+                const count = currentSimulationData.counts[index];
+                const pct = ((count / currentSimulationData.total) * 100).toFixed(1);
+                
+                const tr = document.createElement('tr');
+                tr.className = index % 2 === 0 ? 'bg-white' : 'bg-slate-50/70';
+                tr.innerHTML = `
+                    <td class="px-3 py-2 font-medium text-slate-800 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: ${chartColors[index % chartColors.length]}"></span>
+                        ${cat}
+                    </td>
+                    <td class="px-3 py-2 text-right font-semibold text-slate-700">${count}</td>
+                    <td class="px-3 py-2 text-right text-slate-500">${pct}%</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('table-total-count').innerText = `รวมทั้งหมด ${currentSimulationData.total} คน`;
+        }
+
+        // Switch chart type (Bar / Pie / Line)
+        function setChartType(type) {
+            currentChartType = type;
+            document.querySelectorAll('.chart-type-btn').forEach(b => {
+                b.className = 'chart-type-btn py-2 px-3 text-xs font-bold rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5';
+            });
+            const activeBtn = document.getElementById(`btn-chart-${type}`);
+            if (activeBtn) {
+                activeBtn.className = 'chart-type-btn py-2 px-3 text-xs font-bold rounded-xl border border-indigo-600 bg-indigo-50 text-indigo-700 flex items-center justify-center gap-1.5';
+            }
+            renderSimulationChart();
+        }
+
+        // Render Chart.js
+        function renderSimulationChart() {
+            if (!currentSimulationData) return;
+
+            const ctx = document.getElementById('simCanvas').getContext('2d');
+            const topic = topicsData[currentTopic];
+            document.getElementById('sim-chart-title').innerText = `${topic.title} (${currentChartType.toUpperCase()})`;
+
+            if (myChart) {
+                myChart.destroy();
+            }
+
+            const chartConfig = {
+                type: currentChartType === 'pie' ? 'doughnut' : currentChartType,
+                data: {
+                    labels: currentSimulationData.categories,
+                    datasets: [{
+                        label: 'จำนวนนักเรียน (คน)',
+                        data: currentSimulationData.counts,
+                        backgroundColor: currentChartType === 'line' ? 'rgba(99, 102, 241, 0.2)' : chartColors.slice(0, currentSimulationData.categories.length),
+                        borderColor: currentChartType === 'line' ? '#4f46e5' : '#ffffff',
+                        borderWidth: currentChartType === 'line' ? 3 : 2,
+                        fill: currentChartType === 'line',
+                        tension: 0.35,
+                        pointBackgroundColor: '#4f46e5',
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: currentChartType === 'pie',
+                            position: 'bottom',
+                            labels: {
+                                font: { family: 'Sarabun', size: 11 },
+                                boxWidth: 12
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.parsed.y !== undefined ? context.parsed.y : context.parsed;
+                                    const pct = ((value / currentSimulationData.total) * 100).toFixed(1);
+                                    return ` ${context.label}: ${value} คน (${pct}%)`;
+                                }
+                            }
+                        }
+                    },
+                    scales: currentChartType === 'pie' ? {} : {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 10,
+                                font: { family: 'Sarabun', size: 10 }
+                            },
+                            grid: {
+                                color: '#f1f5f9'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: { family: 'Sarabun', size: 10 },
+                                maxRotation: 20
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            };
+
+            myChart = new Chart(ctx, chartConfig);
+        }
+
+        // Render Automated Data Insights & Actionable Decision
+        function renderSimulationInsights() {
+            const counts = currentSimulationData.counts;
+            const cats = currentSimulationData.categories;
+            
+            let maxVal = -1, maxIdx = 0;
+            let minVal = 999999, minIdx = 0;
+
+            counts.forEach((c, i) => {
+                if (c > maxVal) { maxVal = c; maxIdx = i; }
+                if (c < minVal) { minVal = c; minIdx = i; }
+            });
+
+            const maxPct = ((maxVal / currentSimulationData.total) * 100).toFixed(1);
+            const minPct = ((minVal / currentSimulationData.total) * 100).toFixed(1);
+
+            document.getElementById('sim-analysis-text').innerHTML = `
+                จากกลุ่มตัวอย่างทั้งหมด <strong>${currentSimulationData.total} คน</strong> พบว่าตัวเลือก 
+                <span class="text-indigo-700 font-bold">"${cats[maxIdx]}"</span> มีความถี่สูงสุดคือ <strong>${maxVal} คน (${maxPct}%)</strong> 
+                ขณะที่ตัวเลือก <span class="text-slate-600">"${cats[minIdx]}"</span> มีความถี่ต่ำที่สุดคือ <strong>${minVal} คน (${minPct}%)</strong>
+            `;
+
+            const topic = topicsData[currentTopic];
+            document.getElementById('sim-decision-text').innerText = topic.decisionTemplate(cats[maxIdx]);
+        }
+
+        // Check interactive practice button
+        function checkPractice(btn, isCorrect, explanation) {
+            const parent = btn.parentElement;
+            parent.querySelectorAll('button').forEach(b => {
+                b.disabled = true;
+                b.className = 'w-full text-left p-3 rounded-xl border border-slate-200 text-slate-400 bg-slate-50 cursor-not-allowed text-xs';
+            });
+
+            const feedback = document.getElementById('exercise-q1-feedback');
+            feedback.classList.remove('hidden');
+
+            if (isCorrect) {
+                btn.className = 'w-full text-left p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-xs';
+                feedback.className = 'mt-3 p-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs';
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-1 text-emerald-600"></i> ${explanation}`;
+            } else {
+                btn.className = 'w-full text-left p-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-bold text-xs';
+                feedback.className = 'mt-3 p-3 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 text-xs';
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1 text-rose-600"></i> ${explanation}`;
+            }
+        }
+
+        // 10 Comprehensive Achievement Quiz Questions
+        const quizQuestions = [
+            {
+                q: "1. ข้อใดจัดเป็น 'คำถามทางสถิติ' (Statistical Question)?",
+                options: [
+                    "ด.ญ. สมใจ เกิดวันอะไร",
+                    "นักเรียนชั้น ม.1 แต่ละคนมีส่วนสูงกี่เซนติเมตร",
+                    "โรงเรียนของเรามีผู้อำนวยการชื่ออะไร",
+                    "วันนี้มีดวงอาทิตย์ขึ้นทางทิศใด"
+                ],
+                answer: 1,
+                explain: "คำถามทางสถิติต้องเป็นคำถามที่คาดหวังว่าคำตอบจะมีความหลากหลายหรือความแปรผันของข้อมูล (Variability) ซึ่งส่วนสูงของนักเรียนแต่ละคนจะแตกต่างกันไป"
+            },
+            {
+                q: "2. ข้อใดเป็นข้อมูลประเภท 'เชิงปริมาณ' (Quantitative Data)?",
+                options: [
+                    "หมายเลขบัตรประจำตัวประชาชน",
+                    "เบอร์เสื้อฟุตบอลของนักกีฬา",
+                    "เวลาที่ใช้ในการวิ่งรอบสนาม 400 เมตร (วินาที)",
+                    "ระดับความพึงพอใจ (มาก, ปานกลาง, น้อย)"
+                ],
+                answer: 2,
+                explain: "เวลาในการวิ่งเป็นตัวเลขที่แสดงปริมาณขนาด และสามารถนำมาคำนวณทางคณิตศาสตร์ เช่น หาค่าเฉลี่ยได้ ส่วนหมายเลขบัตรและเบอร์เสื้อเป็นเพียงรหัสระบุตัวตน (เชิงคุณภาพ)"
+            },
+            {
+                q: "3. หากนักเรียนต้องการนำเสนอข้อมูล 'อุณหภูมิสูงสุดในแต่ละวันตลอดระยะเวลา 1 เดือน' เพื่อศึกษาการเปลี่ยนแปลง ควรเลือกใช้แผนภูมิชนิดใดเหมาะสมที่สุด?",
+                options: [
+                    "แผนภูมิรูปวงกลม (Pie Chart)",
+                    "กราฟเส้น (Line Graph)",
+                    "แผนภูมิรูปภาพ (Pictogram)",
+                    "แผนภูมิตาราง"
+                ],
+                answer: 1,
+                explain: "กราฟเส้นเหมาะสมที่สุดสำหรับการแสดงข้อมูลที่เปลี่ยนแปลงตามลำดับเวลาต่อเนื่อง (Time Series) ทำให้เห็นทิศทางและแนวโน้มได้อย่างชัดเจน"
+            },
+            {
+                q: "4. แผนภูมิรูปวงกลมแสดงผลรวมของมุมที่จุดศูนย์กลางทั้งหมดกี่องศา และคิดเป็นกี่เปอร์เซ็นต์?",
+                options: [
+                    "180 องศา, 50%",
+                    "360 องศา, 100%",
+                    "360 องศา, 360%",
+                    "100 องศา, 100%"
+                ],
+                answer: 1,
+                explain: "มุมรอบจุดศูนย์กลางของวงกลมรวมกันได้ 360 องศา ซึ่งแทนปริมาณข้อมูลทั้งหมดคิดเป็น 100%"
+            },
+            {
+                q: "5. ถ้าต้องการทราบว่านักเรียนโรงเรียนเราเดินทางมาโรงเรียนด้วยวิธีใดบ้างและมีสัดส่วนเป็นอย่างไรเมื่อเทียบกับนักเรียนทั้งหมด แผนภูมิใดเน้น 'สัดส่วน' ได้ดีที่สุด?",
+                options: [
+                    "แผนภูมิรูปวงกลม (Pie Chart)",
+                    "กราฟเส้น (Line Graph)",
+                    "แผนภูมิแท่งเปรียบเทียบเชิงซ้อน",
+                    "แผนภูมิรูปภาพแบบไม่กำหนดมาตราส่วน"
+                ],
+                answer: 0,
+                explain: "แผนภูมิรูปวงกลมมีจุดเด่นที่สุดในการแสดง 'สัดส่วนของแต่ละส่วนประกอบเทียบกับข้อมูลทั้งหมด (Part-to-Whole Relationship)'"
+            },
+            {
+                q: "6. ลำดับขั้นตอนกระบวนการทางสถิติข้อใดเรียงลำดับได้ถูกต้อง?",
+                options: [
+                    "วิเคราะห์ข้อมูล -> ตั้งคำถาม -> แปลความหมาย -> เก็บข้อมูล",
+                    "ตั้งคำถามทางสถิติ -> เก็บข้อมูล -> จัดระเบียบและนำเสนอ -> วิเคราะห์และแปลความหมาย -> สรุปและตัดสินใจ",
+                    "เก็บข้อมูล -> สรุปผล -> ตั้งคำถาม -> นำเสนอข้อมูล",
+                    "เลือกแผนภูมิ -> ตั้งคำถาม -> เก็บข้อมูล -> สรุปผล"
+                ],
+                answer: 1,
+                explain: "กระบวนการทางสถิติเริ่มต้นด้วยการตั้งคำถามทางสถิติ -> เก็บรวบรวมข้อมูล -> จัดระเบียบ/นำเสนอ -> วิเคราะห์แปลผล -> สรุปผลเพื่อตัดสินใจ"
+            },
+            {
+                q: "7. การนำเสนอแผนภูมิแท่งที่มีแกนตั้ง (Y-axis) เริ่มต้นจากค่า 50 แทนที่จะเริ่มจาก 0 โดยไม่มีเส้นย่นระยะ อาจก่อให้เกิดปัญหาใด?",
+                options: [
+                    "ทำให้ประหยัดเนื้อที่กระดาษโดยไม่มีผลต่อการแปลความหมาย",
+                    "ทำให้การอ่านค่ามีความแม่นยำสูงขึ้นเสมอ",
+                    "บิดเบือนสายตา ทำให้เข้าใจผิดว่าข้อมูลสองกลุ่มมีความแตกต่างกันมากกว่าความเป็นจริงอย่างมาก (Misleading)",
+                    "ทำให้ผลรวมของข้อมูลไม่เท่ากับ 100%"
+                ],
+                answer: 2,
+                explain: "การตัดทอนแกน (Truncated Graph) โดยไม่เริ่มจากศูนย์จะขยายความแตกต่างให้ดูเว่อร์เกินจริง หลอกตาผู้รับสาร"
+            },
+            {
+                q: "8. ในการสำรวจรสชาติไอศกรีมที่นักเรียน 50 คนชอบ พบว่า: ช็อกโกแลต 20 คน, วานิลลา 15 คน, สตรอว์เบอร์รี 10 คน, มะนาว 5 คน จงหาว่า 'ช็อกโกแลต' คิดเป็นกี่เปอร์เซ็นต์?",
+                options: [
+                    "20%",
+                    "30%",
+                    "40%",
+                    "50%"
+                ],
+                answer: 2,
+                explain: "คำนวณจาก (20 / 50) x 100 = 40%"
+            },
+            {
+                q: "9. ข้อใดกล่าวถึง 'จริยธรรมทางสถิติ' ได้ถูกต้องที่สุด?",
+                options: [
+                    "สามารถตัดข้อมูลที่ขัดแย้งกับสมมติฐานของเราออกได้ เพื่อให้แผนภูมิดูสวยงาม",
+                    "ต้องเก็บข้อมูลตามความเป็นจริง ไม่บิดเบือนสเกลแผนภูมิ และรักษาข้อมูลส่วนบุคคลของผู้ให้ข้อมูล",
+                    "สามารถตกแต่งตัวเลขให้บริษัทดูมีกำไรเพื่อให้นักลงทุนเชื่อมั่น",
+                    "ควรสุ่มตัวอย่างเฉพาะเพื่อนสนิทที่คิดเหมือนกันเพื่อความรวดเร็ว"
+                ],
+                answer: 1,
+                explain: "จริยธรรมทางสถิติให้ความสำคัญกับความซื่อสัตย์ ความเที่ยงตรง การไม่บิดเบือนข้อมูล และการเคารพสิทธิส่วนบุคคลของผู้ตอบแบบสอบถาม"
+            },
+            {
+                q: "10. โรงเรียนสำรวจเวลาที่นักเรียน ม.1 ใช้เล่นเกมต่อวัน พบว่าส่วนใหญ่เล่นวันละ 4-5 ชั่วโมง และคะแนนสอบลดลง แนวทางการใช้สถิติเพื่อ 'ตัดสินใจ' ที่เหมาะสมที่สุดคือ?",
+                options: [
+                    "ลงโทษยึดโทรศัพท์มือถือของนักเรียนทุกคนตลอดไป",
+                    "เพิกเฉยเพราะเป็นเรื่องส่วนตัวของนักเรียน",
+                    "จัดอบรมการบริหารเวลา สื่อสารกับผู้ปกครอง และส่งเสริมกิจกรรมสร้างสรรค์ช่วงเลิกเรียน",
+                    "ยกเลิกการสอบทุกวิชาเพื่อไม่ให้นักเรียนเครียด"
+                ],
+                answer: 2,
+                explain: "การใช้สถิติเพื่อแก้ปัญหาต้องนำไปสู่แนวทางที่สร้างสรรค์ สมเหตุสมผล และเกิดประโยชน์อย่างยั่งยืนต่อกลุ่มเป้าหมาย"
+            }
+        ];
+
+        // Render Quiz into DOM
+        function initQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            quizQuestions.forEach((item, qIndex) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'p-5 rounded-2xl bg-slate-50 border border-slate-200';
+                qDiv.id = `quiz-q-${qIndex}`;
+
+                let optionsHtml = '';
+                item.options.forEach((opt, optIndex) => {
+                    optionsHtml += `
+                        <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-200 cursor-pointer hover:bg-indigo-50/50 transition">
+                            <input type="radio" name="question_${qIndex}" value="${optIndex}" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+                            <span class="text-xs sm:text-sm text-slate-700">${opt}</span>
+                        </label>
+                    `;
+                });
+
+                qDiv.innerHTML = `
+                    <h5 class="font-bold text-slate-800 text-sm sm:text-base mb-3 leading-snug">${item.q}</h5>
+                    <div class="space-y-2">
+                        ${optionsHtml}
+                    </div>
+                    <div id="quiz-explain-${qIndex}" class="hidden mt-3 p-3 rounded-xl text-xs"></div>
+                `;
+                container.appendChild(qDiv);
+            });
+        }
+
+        // Submit and Calculate Quiz Score
+        function submitQuiz() {
+            let score = 0;
+            let answeredCount = 0;
+
+            quizQuestions.forEach((item, qIndex) => {
+                const selected = document.querySelector(`input[name="question_${qIndex}"]:checked`);
+                const explainBox = document.getElementById(`quiz-explain-${qIndex}`);
+                const qCard = document.getElementById(`quiz-q-${qIndex}`);
+
+                explainBox.classList.remove('hidden');
+
+                if (selected) {
+                    answeredCount++;
+                    const selectedVal = parseInt(selected.value);
+                    if (selectedVal === item.answer) {
+                        score++;
+                        qCard.className = 'p-5 rounded-2xl bg-emerald-50/70 border border-emerald-300';
+                        explainBox.className = 'mt-3 p-3 rounded-xl bg-emerald-100/70 text-emerald-900 border border-emerald-200 text-xs';
+                        explainBox.innerHTML = `<strong><i class="fa-solid fa-circle-check text-emerald-600"></i> ถูกต้อง!</strong> ${item.explain}`;
+                    } else {
+                        qCard.className = 'p-5 rounded-2xl bg-rose-50/70 border border-rose-300';
+                        explainBox.className = 'mt-3 p-3 rounded-xl bg-rose-100/70 text-rose-900 border border-rose-200 text-xs';
+                        explainBox.innerHTML = `<strong><i class="fa-solid fa-circle-xmark text-rose-600"></i> ยังไม่ถูกต้อง:</strong> คำตอบที่ถูกคือ "${item.options[item.answer]}" <br><span class="text-slate-600 mt-1 block">คำอธิบาย: ${item.explain}</span>`;
+                    }
+                } else {
+                    qCard.className = 'p-5 rounded-2xl bg-amber-50/70 border border-amber-300';
+                    explainBox.className = 'mt-3 p-3 rounded-xl bg-amber-100/70 text-amber-900 border border-amber-200 text-xs';
+                    explainBox.innerHTML = `<strong><i class="fa-solid fa-triangle-exclamation text-amber-600"></i> ข้อนี้ยังไม่ได้ตอบ:</strong> คำตอบที่ถูกต้องคือ "${item.options[item.answer]}" <br><span class="text-slate-600 mt-1 block">${item.explain}</span>`;
+                }
+            });
+
+            // Evaluation badge
+            const pct = Math.round((score / quizQuestions.length) * 100);
+            let grade = '';
+            let gradeColor = '';
+
+            if (pct >= 80) {
+                grade = 'ยอดเยี่ยมมาก! (ระดับดีเยี่ยม)';
+                gradeColor = 'bg-emerald-600 text-white';
+            } else if (pct >= 60) {
+                grade = 'ผ่านเกณฑ์ดี (ระดับปานกลาง)';
+                gradeColor = 'bg-indigo-600 text-white';
+            } else {
+                grade = 'ควรทบทวนเนื้อหาเพิ่มเติม';
+                gradeColor = 'bg-amber-500 text-white';
+            }
+
+            const resultCard = document.getElementById('quiz-result-card');
+            resultCard.classList.remove('hidden');
+            resultCard.className = 'mt-8 p-6 rounded-2xl border bg-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-6 border-indigo-200';
+            resultCard.innerHTML = `
+                <div class="space-y-1 text-center sm:text-left">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">สรุปผลการประเมิน</span>
+                    <h3 class="text-2xl font-black text-slate-900">คุณได้คะแนน ${score} / ${quizQuestions.length} คะแนน (${pct}%)</h3>
+                    <p class="text-xs text-slate-600 font-medium">ผลการประเมิน: <span class="font-bold text-indigo-700">${grade}</span></p>
+                </div>
+                <div class="flex-shrink-0">
+                    <span class="inline-block px-5 py-2.5 rounded-xl font-bold text-sm ${gradeColor} shadow-md">
+                        <i class="fa-solid fa-award mr-1"></i> ${pct}% ประสิทธิผล
+                    </span>
+                </div>
+            `;
+
+            document.getElementById('quiz-badge').innerText = `ตรวจแล้ว: ${score}/${quizQuestions.length} คะแนน`;
+            document.getElementById('quiz-badge').className = `px-4 py-2 rounded-xl text-xs font-bold text-center ${gradeColor}`;
+
+            // Scroll gently to result card
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Reset Quiz form
+        function resetQuiz() {
+            document.getElementById('quiz-form').reset();
+            document.getElementById('quiz-result-card').classList.add('hidden');
+            document.getElementById('quiz-badge').innerText = 'สถานะ: ยังไม่ได้ส่งคำตอบ';
+            document.getElementById('quiz-badge').className = 'px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold text-center';
+            
+            quizQuestions.forEach((_, qIndex) => {
+                const explainBox = document.getElementById(`quiz-explain-${qIndex}`);
+                const qCard = document.getElementById(`quiz-q-${qIndex}`);
+                explainBox.classList.add('hidden');
+                qCard.className = 'p-5 rounded-2xl bg-slate-50 border border-slate-200';
+            });
+        }
+
+        // Start initialization on window load
+        window.onload = function() {
+            initQuiz();
+            runDataSimulation();
+        };
+    </script>
+</body>
+</html>

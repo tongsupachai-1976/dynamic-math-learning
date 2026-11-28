@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง ทศนิยมและเศษส่วน (30 ข้อ)</title>
+
+  <!-- Google Fonts: Sarabun & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- MathJax 3 Configuration -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$']],
+        displayMath: [['$$', '$$']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+      },
+      svg: {
+        fontCache: 'global'
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    mjx-container[jax="SVG"] {
+      display: inline-grid !important;
+      vertical-align: middle !important;
+    }
+    mjx-container[jax="SVG"][display="true"] {
+      display: block !important;
+      margin: 0.75rem 0 !important;
+    }
+    .option-btn {
+      transition: all 0.16s ease-in-out;
+    }
+    .option-btn:hover:not(.locked) {
+      border-color: #4f46e5;
+      background-color: #eef2ff;
+    }
+    .option-circle {
+      transition: all 0.16s ease-in-out;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- HEADER -->
+  <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border-b border-indigo-800/60 shadow-lg">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-semibold mb-3">
+            <span>แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน</span>
+            <span>•</span>
+            <span>รายวิชาคณิตศาสตร์พื้นฐาน</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-snug">
+            เรื่อง ทศนิยมและเศษส่วน (จำนวน 30 ข้อ)
+          </h1>
+          <p class="text-indigo-200 text-sm sm:text-base mt-1.5 font-medium">
+            ครอบคลุมระดับความยาก (ง่าย 10 / กลาง 10 / ยาก 10) และด้าน K (10) • P (10) • A (10)
+          </p>
+        </div>
+
+        <!-- Score & Action Summary Box -->
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:px-5 sm:py-4 flex flex-wrap items-center gap-4 shrink-0">
+          <div>
+            <div class="text-xs uppercase tracking-wider text-indigo-300 font-bold">ความคืบหน้า / คะแนน</div>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="answeredCount" class="text-2xl font-extrabold text-white">0</span>
+              <span class="text-sm text-indigo-200">/ 30 ข้อ</span>
+              <span class="mx-1 text-indigo-400">|</span>
+              <span class="text-sm text-emerald-300 font-bold">ถูก <span id="correctCount">0</span> ข้อ</span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <button id="submitAllBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition cursor-pointer">
+              ตรวจคะแนนรวม & วิเคราะห์ K/P/A
+            </button>
+            <button id="resetAllBtn" type="button" class="px-4 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs transition cursor-pointer">
+              ล้างคำตอบทั้งหมด
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- FILTER & CONTROL BAR -->
+  <div class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Filters -->
+        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+          <span class="font-bold text-slate-600 mr-1">ตัวกรอง:</span>
+          <select id="filterDifficulty" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-semibold text-slate-800 focus:outline-none focus:border-indigo-600">
+            <option value="ALL">ระดับความยาก: ทั้งหมด (30 ข้อ)</option>
+            <option value="ง่าย">ระดับ: ง่าย (10 ข้อ)</option>
+            <option value="กลาง">ระดับ: กลาง (10 ข้อ)</option>
+            <option value="ยาก">ระดับ: ยาก (10 ข้อ)</option>
+          </select>
+
+          <select id="filterDomain" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-semibold text-slate-800 focus:outline-none focus:border-indigo-600">
+            <option value="ALL">ด้านการวัด: ทั้งหมด (K/P/A)</option>
+            <option value="K">ด้าน K: ความรู้ความเข้าใจ (10 ข้อ)</option>
+            <option value="P">ด้าน P: ทักษะและกระบวนการ (10 ข้อ)</option>
+            <option value="A">ด้าน A: เจตคติและคุณลักษณะ (10 ข้อ)</option>
+          </select>
+        </div>
+
+        <!-- Global Solution Toggle -->
+        <div class="flex items-center gap-2">
+          <button id="toggleAllSolutionsBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs sm:text-sm transition cursor-pointer">
+            เปิด/ปิด เฉลยทุกข้อพร้อมกัน
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Score Analysis Modal / Banner (Hidden by default) -->
+    <section id="resultDashboard" class="hidden mb-8 bg-white rounded-2xl border-2 border-indigo-500 shadow-lg overflow-hidden">
+      <div class="bg-indigo-600 text-white px-6 py-4 flex items-center justify-between">
+        <h2 class="text-lg sm:text-xl font-extrabold">สรุปผลการประเมินผลสัมฤทธิ์ทางการเรียนรายด้าน (K / P / A) และระดับความยาก</h2>
+        <button type="button" onclick="document.getElementById('resultDashboard').classList.add('hidden')" class="text-indigo-100 hover:text-white font-bold text-sm px-2 py-1 rounded">
+          ปิดหน้าต่าง ✕
+        </button>
+      </div>
+      <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 text-center">
+          <div class="text-sm font-bold text-slate-500">คะแนนรวมทั้งหมด</div>
+          <div id="dashTotalScore" class="text-3xl sm:text-4xl font-extrabold text-indigo-700 my-1">0 / 30</div>
+          <div id="dashPercent" class="text-xs font-semibold text-slate-600">คิดเป็นร้อยละ 0.00</div>
+        </div>
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-sm">
+          <div class="font-bold text-slate-800 border-b border-slate-200 pb-1">จำแนกตามพฤติกรรม (K / P / A)</div>
+          <div class="flex justify-between"><span>ด้าน K (ความรู้ความเข้าใจ):</span> <strong id="dashK" class="text-indigo-700">0 / 10</strong></div>
+          <div class="flex justify-between"><span>ด้าน P (ทักษะ/กระบวนการ):</span> <strong id="dashP" class="text-emerald-700">0 / 10</strong></div>
+          <div class="flex justify-between"><span>ด้าน A (เจตคติ/การประยุกต์):</span> <strong id="dashA" class="text-amber-700">0 / 10</strong></div>
+        </div>
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-sm">
+          <div class="font-bold text-slate-800 border-b border-slate-200 pb-1">จำแนกตามระดับความยาก</div>
+          <div class="flex justify-between"><span>ระดับง่าย:</span> <strong id="dashEasy" class="text-emerald-700">0 / 10</strong></div>
+          <div class="flex justify-between"><span>ระดับกลาง:</span> <strong id="dashMed" class="text-amber-700">0 / 10</strong></div>
+          <div class="flex justify-between"><span>ระดับยาก:</span> <strong id="dashHard" class="text-rose-700">0 / 10</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Questions Container -->
+    <div id="questionsList" class="space-y-6">
+      <!-- Populated by JavaScript -->
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-8">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
+      <div class="font-semibold text-slate-200">
+        แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง ทศนิยมและเศษส่วน (30 ข้อ)
+      </div>
+      <div>
+        มาตรฐาน ค 1.1 ม.1/1 • แสดงผลสัญลักษณ์ทางคณิตศาสตร์ด้วย MathJax 3
+      </div>
+    </div>
+  </footer>
+
+  <!-- TEST DATA & INTERACTIVE LOGIC -->
+  <script>
+    // 30 Comprehensive Questions:
+    // Difficulty: ง่าย (10), กลาง (10), ยาก (10)
+    // Domain: K (10), P (10), A (10)
+    const questionsData = [
+      // ================= ระดับง่าย (10 ข้อ: K=4, P=3, A=3) =================
+      {
+        id: 1,
+        difficulty: "ง่าย",
+        domain: "K",
+        domainLabel: "ด้าน K (ความรู้ความเข้าใจ)",
+        indicator: "ค 1.1 ม.1/1.1 เข้าใจความหมาย ค่าประจำหลัก และเปรียบเทียบทศนิยม",
+        question: "เลขโดด $7$ ในทศนิยม $-14.375$ มีค่าประจำหลักและค่าของเลขโดดตรงกับข้อใด",
+        options: [
+          "ค่าประจำหลักคือ $\\frac{1}{10}$ และมีค่าเท่ากับ $-0.7$",
+          "ค่าประจำหลักคือ $\\frac{1}{100}$ และมีค่าเท่ากับ $-0.07$",
+          "ค่าประจำหลักคือ $\\frac{1}{100}$ และมีค่าเท่ากับ $0.07$",
+          "ค่าประจำหลักคือ $\\frac{1}{1000}$ และมีค่าเท่ากับ $-0.007$"
+        ],
+        answerIndex: 1,
+        explanation: "ในทศนิยม $-14.375$ เลขโดด $7$ อยู่ในตำแหน่งที่ $2$ หลังจุดทศนิยม (หลักส่วนร้อย) จึงมีค่าประจำหลักเป็น $\\frac{1}{100}$ และเนื่องจากจำนวนเต็มชุดมีเครื่องหมายลบ ค่าของเลขโดด $7$ จึงเท่ากับ $-0.07$"
+      },
+      {
+        id: 2,
+        difficulty: "ง่าย",
+        domain: "K",
+        domainLabel: "ด้าน K (ความรู้ความเข้าใจ)",
+        indicator: "ค 1.1 ม.1/1.1 เปรียบเทียบและเรียงลำดับทศนิยมบวกและทศนิยมลบ",
+        question: "ข้อใดเรียงลำดับทศนิยมจาก <strong>น้อยไปมาก</strong> ได้ถูกต้อง",
+        options: [
+          "$-0.45, -0.5, -0.05, 0.12$",
+          "$-0.5, -0.45, -0.05, 0.12$",
+          "$-0.05, -0.45, -0.5, 0.12$",
+          "$0.12, -0.05, -0.45, -0.5$"
+        ],
+        answerIndex: 1,
+        explanation: "บนเส้นจำนวน จำนวนลบที่อยู่ห่างจากศูนย์ไปทางซ้ายมากกว่าจะมีค่าน้อยกว่า เมื่อเขียนเป็นทศนิยม 2 ตำแหน่งจะได้ $-0.50 < -0.45 < -0.05 < 0.12$ ดังนั้นเรียงจากน้อยไปมากคือ $-0.5, -0.45, -0.05, 0.12$"
+      },
+      {
+        id: 3,
+        difficulty: "ง่าย",
+        domain: "P",
+        domainLabel: "ด้าน P (ทักษะและกระบวนการ)",
+        indicator: "ค 1.1 ม.1/1.2 หาผลบวกและผลลบของทศนิยมได้",
+        question: "จงหาผลลัพธ์ของ $(-3.85) + 1.4$",
+        options: [
+          "$-5.25$",
+          "$-2.45$",
+          "$2.45$",
+          "$5.25$"
+        ],
+        answerIndex: 1,
+        explanation: "การบวกทศนิยมที่มีเครื่องหมายต่างกัน ให้นำค่าสัมบูรณ์ที่มากกว่าลบด้วยค่าสัมบูรณ์ที่น้อยกว่า แล้วตอบตามเครื่องหมายของตัวที่มีค่าสัมบูรณ์มากกว่า: $|-3.85| - |1.40| = 3.85 - 1.40 = 2.45$ ใส่เครื่องหมายลบได้ $-2.45$"
+      },
+      {
+        id: 4,
+        difficulty: "ง่าย",
+        domain: "P",
+        domainLabel: "ด้าน P (ทักษะและกระบวนการ)",
+        indicator: "ค 1.1 ม.1/1.3 หาผลคูณและผลหารของทศนิยมได้",
+        question: "จงหาผลคูณของ $(-0.25) \\times (-0.4)$",
+        options: [
+          "$-1.0$",
+          "$-0.1$",
+          "$0.1$",
+          "$1.0$"
+        ],
+        answerIndex: 2,
+        explanation: "จำนวนลบคูณกับจำนวนลบได้ผลลัพธ์เป็นบวก นำ $25 \\times 4 = 100$ ตัวตั้งมีทศนิยม 2 ตำแหน่ง และตัวคูณมี 1 ตำแหน่ง รวมเป็น 3 ตำแหน่ง จึงได้ $0.100 = 0.1$"
+      },
+      {
+        id: 5,
+        difficulty: "ง่าย",
+        domain: "K",
+        domainLabel: "ด้าน K (ความรู้ความเข้าใจ)",
+        indicator: "ค 1.1 ม.1/1.4 เปรียบเทียบเศษส่วนและจำแนกเศษส่วนที่เท่ากัน",
+        question: "ข้อใดเปรียบเทียบเศษส่วนได้ถูกต้อง",
+        options: [
+          "$-\\frac{3}{4} > -\\frac{2}{3}$",
+          "$-\\frac{5}{6} < -\\frac{7}{8}$",
+          "$-\\frac{2}{5} > -\\frac{1}{2}$",
+          "$-\\frac{1}{3} < -\\frac{2}{5}$"
+        ],
+        answerIndex: 2,
+        explanation: "ทำตัวส่วนของ $-\\frac{2}{5}$ และ $-\\frac{1}{2}$ ให้เท่ากับ $10$ จะได้ $-\\frac{2}{5} = -\\frac{4}{10}$ และ $-\\frac{1}{2} = -\\frac{5}{10}$ เนื่องจาก $-4 > -5$ ดังนั้น $-\\frac{4}{10} > -\\frac{5}{10}$ หรือ $-\\frac{2}{5} > -\\frac{1}{2}$"
+      },
+      {
+        id: 6,
+        difficulty: "ง่าย",
+        domain: "P",
+        domainLabel: "ด้าน P (ทักษะและกระบวนการ)",
+        indicator: "ค 1.1 ม.1/1.5 หาผลบวกและผลลบของเศษส่วนได้",
+        question: "ผลลัพธ์ของ $\\frac{5}{6} - \\frac{1}{4}$ เท่ากับข้อใด",
+        options: [
+          "$\\frac{4}{2}$",
+          "$\\frac{7}{12}$",
+          "$\\frac{13}{12}$",
+          "$\\frac{2}{3}$"
+        ],
+        answerIndex: 1,
+        explanation: "หา ค.ร.น. ของตัวส่วน $6$ และ $4$ คือ $12$ แปลงเศษส่วนได้ $\\frac{5 \\times 2}{6 \\times 2} - \\frac{1 \\times 3}{4 \\times 3} = \\frac{10}{12} - \\frac{3}{12} = \\frac{7}{12}$"
+      },
+      {
+        id: 7,
+        difficulty: "ง่าย",
+        domain: "K",
+        domainLabel: "ด้าน K (ความรู้ความเข้าใจ)",
+        indicator: "ค 1.1 ม.1/1.7 เขียนเศษส่วนให้อยู่ในรูปทศนิยมและอ่านสัญลักษณ์ทศนิยมซ้ำได้",
+        question: "ทศนิยมซ้ำ $0.4\\dot{1}\\dot{8}$ เขียนในรูปกระจายได้ตรงกับข้อใด",
+        options: [
+          "$0.418418418\\dots$",
+          "$0.4181818\\dots$",
+          "$0.418888\\dots$",
+          "$0.441818\\dots$"
+        ],
+        answerIndex: 1,
+        explanation: "สัญลักษณ์จุดซ้ำอยู่เหนือเลขโดด $1$ และ $8$ แสดงว่าชุดเลขโดด $18$ ซ้ำไปเรื่อยๆ อย่างไม่มีที่สิ้นสุด ส่วนเลขโดด $4$ ด้านหน้าไม่ซ้ำ จึงกระจายได้เป็น $0.4181818\\dots$"
+      },
+      {
+        id: 8,
+        difficulty: "ง่าย",
+        domain: "A",
+        domainLabel: "ด้าน A (เจตคติและคุณลักษณะ)",
+        indicator: "ค 1.1 ม.1/1.8 ตระหนักถึงความสมเหตุสมผลและเลือกใช้เศษส่วน-ทศนิยมในชีวิตประจำวัน",
+        question: "นักเรียนคนหนึ่งซื้อสมุดราคาเล่มละ $12.75$ บาท จำนวน $2$ เล่ม และให้ธนบัตรฉบับละ $50$ บาท เขาควรได้รับเงินทอนเท่าใดจึงจะถูกต้องและตรวจสอบได้รอบคอบ",
+        options: [
+          "$24.50$ บาท",
+          "$25.50$ บาท",
+          "$37.25$ บาท",
+          "$25.25$ บาท"
+        ],
+        answerIndex: 0,
+        explanation: "ราคาสมุด $2$ เล่มเท่ากับ $12.75 \\times 2 = 25.50$ บาท เมื่อจ่ายเงิน $50.00$ บาท จะได้รับเงินทอน $50.00 - 25.50 = 24.50$ บาท (ตรวจสอบย้อนกลับ: $24.50 + 25.50 = 50.00$ บาท)"
+      },
+      {
+        id: 9,
+        difficulty: "ง่าย",
+        domain: "A",
+        domainLabel: "ด้าน A (เจตคติและคุณลักษณะ)",
+        indicator: "ค 1.1 ม.1/1.6 เห็นคุณค่าของการตัดทอนเศษส่วนเพื่อลดความซับซ้อน",
+        question: "ในการหาผลคูณ $\\frac{7}{15} \\times \\frac{5}{14}$ ข้อใดแสดงแนวคิดการตัดทอนก่อนคูณที่ช่วยให้คำนวณได้แม่นยำและรวดเร็วที่สุด",
+        options: [
+          "นำ $7 \\times 5 = 35$ และ $15 \\times 14 = 210$ แล้วค่อยหารด้วย $35$",
+          "ตัดทอนคู่ $7$ กับ $14$ (ได้ $1$ กับ $2$) และคู่ $5$ กับ $15$ (ได้ $1$ กับ $3$) จะได้ $\\frac{1}{3} \\times \\frac{1}{2} = \\frac{1}{6}$",
+          "ทำตัวส่วนให้เท่ากันเป็น $210$ ก่อนแล้วจึงนำตัวเศษมาคูณกัน",
+          "เปลี่ยนเป็นทศนิยม $0.46 \\times 0.35$ เพื่อความง่ายในการตั้งคูณ"
+        ],
+        answerIndex: 1,
+        explanation: "การตัดทอนตัวเศษกับตัวส่วนก่อนคูณช่วยลดขนาดตัวเลขและป้องกันความผิดพลาดในการคูณเลขหลายหลัก โดย $\\frac{7}{14} = \\frac{1}{2}$ และ $\\frac{5}{15} = \\frac{1}{3}$ จึงได้ผลลัพธ์ $\\frac{1}{6}$ ทันที"
+      },
+      {
+        id: 10,
+        difficulty: "ง่าย",
+        domain: "A",
+        domainLabel: "ด้าน A (เจตคติและคุณลักษณะ)",
+        indicator: "ค 1.1 ม.1/1.7 เห็นความสำคัญของการเลือกใช้ทศนิยมและเศษส่วนตามบริบทจริง",
+        question: "ในสถานการณ์ใดต่อไปนี้ การใช้ <strong>เศษส่วน</strong> สื่อความหมายได้ชัดเจนและเหมาะสมกว่าการใช้ทศนิยม",
+        options: [
+          "การแสดงราคาน้ำมันเชื้อเพลิงต่อลิตรที่สถานีบริการน้ำมัน",
+          "การบอกน้ำหนักของทองคำรูปพรรณในร้านทอง",
+          "การแบ่งพิซซ่า $1$ ถาดออกเป็น $3$ ส่วนเท่าๆ กันให้เพื่อน $3$ คน",
+          "การแสดงอุณหภูมิร่างกายของผู้ป่วยด้วยเทอร์โมมิเตอร์ดิจิทัล"
+        ],
+        answerIndex: 2,
+        explanation: "การแบ่งพิซซ่า $1$ ถาดออกเป็น $3$ ส่วนเท่าๆ กัน เขียนแทนด้วยเศษส่วน $\\frac{1}{3}$ ถาดได้อย่างลงตัวและชัดเจน แต่หากเขียนเป็นทศนิยมจะได้ $0.333\\dots$ ซึ่งเป็นทศนิยมซ้ำไม่รู้จบ"
+      },
+
+      // ================= ระดับกลาง (10 ข้อ: K=3, P=4, A=3) =================
+      {
+        id: 11,
+        difficulty: "กลาง",
+        domain: "K",
+        domainLabel: "ด้าน K (ความรู้ความเข้าใจ)",
+        indicator: "ค 1.1 ม.1/1.6 เข้าใจหลักการหารเศษส่วนและสมบัติของส่วนกลับ",
+        question: "กำหนดให้ $a = -1\\frac{2}{5}$ และ $b = \\frac{7}{10}$ ค่าของ $a \\div b$ ตรงกับข้อใด",
+        options: [
+          "$-2$",
+          "$-\\frac{49}{50}$",
+          "$2$",
+          "$-\\frac{1}{2}$"
+        ],
+        answerIndex: 0,
+        explanation: "แปลงจำนวนคละ $a = -1\\frac{2}{5} = -\\frac{7}{5}$ จากนั้นเปลี่ยนเครื่องหมายหารเป็นคูณด้วยส่วนกลับของตัวหาร: $\\left(-\\frac{7}{5}\\right) \\div \\frac{7}{10} = \\left(-\\frac{7}{5}\\right) \\times \\frac{10}{7} = -\\frac{10}{5} = -2$"
+      },
+      {
+        id: 12,
+        difficulty: "กลาง",
+        domain: "K",
+        domainLabel: "ด้าน K (ความรู้ความเข้าใจ)",
+        indicator: "ค 1.1 ม.1/1.7 จำแนกเศษส่วนที่แปลงเป็นทศนิยมรู้จบและทศนิยมซ้ำไม่รู้จบได้",
+        question: "เศษส่วนในข้อใดเมื่อแปลงเป็นทศนิยมแล้วจะได้ <strong>ทศนิยมซ้ำไม่รู้จบ</strong> (ไม่ใช่ทศนิยมซ้ำศูนย์)",
+        options: [
+          "$\\frac{9}{24}$",
+          "$\\frac{14}{35}$",
+          "$\\frac{7}{15}$",
+          "$\\frac{11}{16}$"
+        ],
+        answerIndex: 2,
+        explanation: "ทอนแต่ละข้อเป็นเศษส่วนอย่างต่ำ: $\\frac{9}{24} = \\frac{3}{8} = 0.375$ (รู้จบ), $\\frac{14}{35} = \\frac{2}{5} = 0.4$ (รู้จบ), $\\frac{11}{16} = 0.6875$ (รู้จบ) ส่วน $\\frac{7}{15}$ ตัวส่วนมีตัวประกอบเป็น $3$ และ $5$ จึงหารไม่ลงตัว ได้ $0.4\\dot{6}$ ซึ่งเป็นทศนิยมซ้ำไม่รู้จบ"
+      },
+      {
+        id: 13,
+        difficulty: "กลาง",
+        domain: "P",
+        domainLabel: "ด้าน P (ทักษะและกระบวนการ)",
+        indicator: "ค 1.1 ม.1/1.3 หาผลหารของทศนิยมโดยการเลื่อนจุดทศนิยมได้อย่างถูกต้อง",
+        question: "จงหาผลลัพธ์ของ $(-4.32) \\div 0.12$",
+        options: [
+          "$-3.6$",
+          "$-36$",
+          "$-0.36$",
+          "$36$"
+        ],
+        answerIndex: 1,
+        explanation: "เลื่อนจุดทศนิยมของทั้งตัวตั้งและตัวหารไปทางขวา $2$ ตำแหน่ง เพื่อให้ตัวหารเป็นจำนวนเต็ม: $(-432) \\div 12 = -36$"
+      },
+      {
+        id: 14,
+        difficulty: "กลาง",
+        domain: "P",
+        domainLabel: "ด้าน P (ทักษะและกระบวนการ)",
+        indicator: "ค 1.1 ม.1/1.5 บวกและลบจำนวนคละที่มีเครื่องหมายต่างกันได้",
+        question: "ค่าของ $\\left(-2\\frac{1}{3}\\right) - \\left(-1\\frac{5}{6}\\right)$ เท่ากับข้อใด",
+        options: [
+          "$-4\\frac{1}{6}$",
+          "$-\\frac{1}{2}$",
+          "$\\frac{1}{2}$",
+          "$-1\\frac{1}{2}$"
+        ],
+        answerIndex: 1,
+        explanation: "เปลี่ยนการลบด้วยจำนวนลบเป็นการบวก: $-2\\frac{1}{3} + 1\\frac{5}{6} = -\\frac{7}{3} + \\frac{11}{6} = -\\frac{14}{6} + \\frac{11}{6} = -\\frac{3}{6} = -\\frac{1}{2}$"
+      },
+      {
+        id: 15,
+        difficulty: "กลาง",
+        domain: "P",
+        domainLabel: "ด้าน P (ทักษะและกระบวนการ)",
+        indicator: "ค 1.1 ม.1/1.8 หาผลลัพธ์ของการดำเนินการระคนที่มีทั้งทศนิยมและเศษส่วนได้",
+        question: "จงหาผลลัพธ์ของ $\\left(0.75 + \\frac{1}{2}\\right) \\times \\left(-\\frac{4}{5}\\right)$",
+        options: [
+          "$-1$",
+          "$-\\frac{4}{5}$",
+          "$1$",
+          "$-1\\frac{1}{4}$"
+        ],
+        answerIndex: 0,
+        explanation: "แปลง $0.75 = \\frac{3}{4}$ แล้วคำนวณในวงเล็บก่อน: $\\left(\\frac{3}{4} + \\frac{1}{2}\\right) \\times \\left(-\\frac{4}{5}\\right) = \\left(\\frac{3}{4} + \\frac{2}{4}\\right) \\times \\left(-\\frac{4}{5}\\right) = \\frac{5}{4} \\times \\left(-\\frac{4}{5}\\right) = -1$"
+      },
+      {
+        id: 16,
+        difficulty: "กลาง",
+        domain: "P",
+        domainLabel: "ด้าน P (ทักษะและกระบวนการ)",
+        indicator: "ค 1.1 ม.1/1.7 แปลงทศนิยมให้อยู่ในรูปเศษส่วนอย่างต่ำได้",
+        question: "ทศนิยม $-1.36$ เขียนให้อยู่ในรูปเศษส่วนอย่างต่ำได้ตรงกับข้อใด",
+        options: [
+          "$-\\frac{136}{100}$",
+          "$-\\frac{34}{25}$",
+          "$-1\\frac{9}{20}$",
+          "$-\\frac{68}{50}$"
+        ],
+        answerIndex: 1,
+        explanation: "$-1.36$ เป็นทศนิยม 2 ตำแหน่ง เขียนเป็นเศษส่วนได้ $-\\frac{136}{100}$ จากนั้นหารทั้งตัวเศษและตัวส่วนด้วย ห.ร.ม. คือ $4$ จะได้ $-\\frac{136 \\div 4}{100 \\div 4} = -\\frac{34}{25}$"
+      },
+      {
+        id: 17,
+        difficulty: "กลาง",
+        domain: "K",
+        domainLabel: "ด้าน K (ความรู้ความเข้าใจ)",
+        indicator: "ค 1.1 ม.1/1.8 เข้าใจลำดับการดำเนินการทางคณิตศาสตร์ (PEMDAS)",
+        question: "ในการคำนวณค่าของ $3.5 - \\frac{2}{3} \\times 1.5 + \\frac{1}{4}$ ข้อใดกล่าวถึงลำดับการคำนวณได้ถูกต้อง",
+        options: [
+          "นำ $3.5 - \\frac{2}{3}$ ก่อน แล้วจึงคูณด้วย $1.5$ และบวก $\\frac{1}{4}$",
+          "นำ $\\frac{2}{3} \\times 1.5$ ก่อน แล้วจึงคำนวณการลบและการบวกจากซ้ายไปขวา",
+          "นำ $1.5 + \\frac{1}{4}$ ก่อน แล้วจึงคูณด้วย $\\frac{2}{3}$",
+          "ทำจากขวาไปซ้ายโดยเริ่มจาก $\\frac{1}{4} + 1.5$"
+        ],
+        answerIndex: 1,
+        explanation: "ตามหลักลำดับการดำเนินการทางคณิตศาสตร์ (PEMDAS) ต้องทำการคูณและหารก่อนการบวกและลบเสมอ ดังนั้นต้องหาผลคูณ $\\frac{2}{3} \\times 1.5 = 1$ ก่อน แล้วจึงนำ $3.5 - 1 + 0.25 = 2.75$ จากซ้ายไปขวา"
+      },
+      {
+        id: 18,
+        difficulty: "กลาง",
+        domain: "A",
+        domainLabel: "ด้าน A (เจตคติและคุณลักษณะ)",
+        indicator: "ค 1.1 ม.1/1.8 เลือกกลยุทธ์การแปลงรูปจำนวนได้อย่างเหมาะสมและแม่นยำ",
+        question: "นักเรียนต้องการหาค่าที่แม่นยำของ $\\frac{5}{6} + 0.4 \\times 1.5$ กลยุทธ์ใดเหมาะสมที่สุดเพราะเหตุใด",
+        options: [
+          "แปลงทุกตัวเป็นทศนิยม 2 ตำแหน่ง ($0.83 + 0.4 \\times 1.5$) เพราะบวกลบได้ง่าย",
+          "แปลงทศนิยมทุกตัวเป็นเศษส่วน ($\\frac{5}{6} + \\frac{2}{5} \\times \\frac{3}{2}$) เพราะ $\\frac{5}{6}$ เป็นทศนิยมซ้ำไม่รู้จบ จึงไม่เกิดความคลาดเคลื่อนจากการปัดเศษ",
+          "ปัดเศษ $\\frac{5}{6}$ เป็น $1$ เพื่อความรวดเร็วในการประมาณค่า",
+          "คูณทุกพจน์ด้วย $10$ ก่อนแล้วค่อยหารด้วย $6$"
+        ],
+        answerIndex: 1,
+        explanation: "เนื่องจาก $\\frac{5}{6} = 0.8333\\dots$ เป็นทศนิยมซ้ำไม่รู้จบ หากแปลงเป็นทศนิยมจะเกิดความคลาดเคลื่อนจากการปัดเศษ การแปลงทศนิยมเป็นเศษส่วน ($0.4 = \\frac{2}{5}, 1.5 = \\frac{3}{2}$) ทำให้ตัดทอนได้ $\\frac{5}{6} + \\frac{3}{5} = \\frac{43}{30}$ อย่างแม่นยำ"
+      },
+      {
+        id: 19,
+        difficulty: "กลาง",
+        domain: "A",
+        domainLabel: "ด้าน A (เจตคติและคุณลักษณะ)",
+        indicator: "ค 1.1 ม.1/1.2 วิเคราะห์และตรวจสอบความสมเหตุสมผลของข้อมูลเชิงปริมาณ",
+        question: "ร้านค้าติดป้ายลดราคาสินค้าจาก $480$ บาท เหลือเพียง $\\frac{3}{4}$ ของราคาเดิม ในขณะที่อีกร้านหนึ่งลดราคาจาก $480$ บาท ลง $0.25$ เท่าของราคาเดิม ข้อสรุปใดถูกต้อง",
+        options: [
+          "ร้านแรกราคาถูกกว่าร้านที่สอง $120$ บาท",
+          "ร้านที่สองราคาถูกกว่าร้านแรก $120$ บาท",
+          "ทั้งสองร้านขายสินค้าในราคาเท่ากันคือ $360$ บาท",
+          "ทั้งสองร้านขายสินค้าในราคาเท่ากันคือ $120$ บาท"
+        ],
+        answerIndex: 2,
+        explanation: "ร้านแรกขายราคา $\\frac{3}{4} \\times 480 = 360$ บาท ส่วนร้านที่สองลดลง $0.25 \\times 480 = 120$ บาท เหลือราคาขาย $480 - 120 = 360$ บาท เพราะ $\\frac{3}{4} = 1 - 0.25 = 0.75$ ทั้งสองร้านจึงขายราคาเท่ากัน"
+      },
+      {
+        id: 20,
+        difficulty: "กลาง",
+        domain: "A",
+        domainLabel: "ด้าน A (เจตคติและคุณลักษณะ)",
+        indicator: "ค 1.1 ม.1/1.8 ประยุกต์ใช้ความรู้เรื่องเศษส่วนและทศนิยมในการวางแผนออมเงิน",
+        question: "เด็กหญิงมานีได้รับเงินค่าขนมวันละ $80$ บาท เธอตั้งใจออมเงินวันละ $\\frac{1}{5}$ ของเงินที่ได้รับ และใช้จ่ายค่าอาหารกลางวัน $0.65$ ของเงินที่ได้รับ เธอจะเหลือเงินเก็บสำรองเพิ่มเติมวันละกี่บาท",
+        options: [
+          "$12$ บาท",
+          "$16$ บาท",
+          "$28$ บาท",
+          "$52$ บาท"
+        ],
+        answerIndex: 0,
+        explanation: "เงินออมตั้งใจ $= \\frac{1}{5} \\times 80 = 16$ บาท ค่าอาหารกลางวัน $= 0.65 \\times 80 = 52$ บาท รวมใช้และออมไป $16 + 52 = 68$ บาท ดังนั้นเหลือเงินเก็บสำรองเพิ่มเติม $80 - 68 = 12$ บาท"
+      },
+
+      // ================= ระดับยาก (10 ข้อ: K=3, P=3, A=4) =================
+      {
+        id: 21,
+        difficulty: "ยาก",
+        domain: "K",
+        domainLabel: "ด้าน K (ความรู้ความเข้าใจ)",
+        indicator: "ค 1.1 ม.1/1.7 เข้าใจความสัมพันธ์ของทศนิยมซ้ำกับเศษส่วนและหาค่าประจำตำแหน่ง",
+        question: "กำหนดให้ $\\frac{3}{7} = 0.\\dot{4}2857\\dot{1}$ เลขโดดในทศนิยมตำแหน่งที่ $100$ ของ $\\frac{3}{7}$ คือเลขโดดใด",
+        options: [
+          "$2$",
+          "$4$",
+          "$5$",
+          "$8$"
+        ],
+        answerIndex: 2,
+        explanation: "$\\frac{3}{7} = 0.\\dot{4}2857\\dot{1}$ มีชุดเลขโดดซ้ำทีละ $6$ ตัว คือ $4, 2, 8, 5, 7, 1$ นำตำแหน่งที่ $100$ หารด้วย $6$: $100 \\div 6 = 16$ เศษ $4$ เลขโดดตัวที่ $4$ ในชุดซ้ำคือ $5$"
+      },
+      {
+        id: 22,
+        difficulty: "ยาก",
+        domain: "K",
+        domainLabel: "ด้าน K (ความรู้ความเข้าใจ)",
+        indicator: "ค 1.1 ม.1/1.4 วิเคราะห์สมบัติของเศษส่วนและทศนิยมในช่วงจำนวนที่กำหนด",
+        question: "เศษส่วนในข้อใดมีค่าอยู่ระหว่าง $-0.6$ และ $-0.5$",
+        options: [
+          "$-\\frac{2}{3}$",
+          "$-\\frac{5}{9}$",
+          "$-\\frac{3}{7}$",
+          "$-\\frac{5}{8}$"
+        ],
+        answerIndex: 1,
+        explanation: "แปลงทุกตัวเลือกเป็นทศนิยม: $-\\frac{2}{3} = -0.\\dot{6} \\approx -0.667$ (น้อยกว่า $-0.6$), $-\\frac{5}{9} = -0.\\dot{5} \\approx -0.556$ (อยู่ระหว่าง $-0.6$ และ $-0.5$), $-\\frac{3}{7} \\approx -0.429$ (มากกว่า $-0.5$), $-\\frac{5}{8} = -0.625$ (น้อยกว่า $-0.6$)"
+      },
+      {
+        id: 23,
+        difficulty: "ยาก",
+        domain: "K",
+        domainLabel: "ด้าน K (ความรู้ความเข้าใจ)",
+        indicator: "ค 1.1 ม.1/1.8 วิเคราะห์โครงสร้างนิพจน์ระคนซับซ้อนและสมบัติการแจกแจง",
+        question: "ค่าของ $\\left(-3\\frac{3}{4}\\right) \\times 2.4 + \\left(-3\\frac{3}{4}\\right) \\times (-0.4)$ เท่ากับข้อใด",
+        options: [
+          "$-10.5$",
+          "$-7.5$",
+          "$7.5$",
+          "$-9.0$"
+        ],
+        answerIndex: 1,
+        explanation: "ใช้สมบัติการแจกแจงดึงตัวร่วม $\\left(-3\\frac{3}{4}\\right) = -3.75$ ออกมา: $-3.75 \\times [2.4 + (-0.4)] = -3.75 \\times 2.0 = -7.5$"
+      },
+      {
+        id: 24,
+        difficulty: "ยาก",
+        domain: "P",
+        domainLabel: "ด้าน P (ทักษะและกระบวนการ)",
+        indicator: "ค 1.1 ม.1/1.8 แก้โจทย์การดำเนินการระคนที่มีวงเล็บซ้อนและจำนวนลบได้",
+        question: "จงหาผลลัพธ์ของ $\\left[\\left(-1.8 + \\frac{3}{5}\\right) \\div \\left(-\\frac{3}{10}\\right)\\right] - 2\\frac{1}{4}$",
+        options: [
+          "$1\\frac{3}{4}$",
+          "$6\\frac{1}{4}$",
+          "$-6\\frac{1}{4}$",
+          "$2\\frac{1}{4}$"
+        ],
+        answerIndex: 0,
+        explanation: "ทำในวงเล็บเล็กก่อน: $-1.8 + 0.6 = -1.2 = -\\frac{6}{5}$ จากนั้นหารด้วย $-\\frac{3}{10}$: $\\left(-\\frac{6}{5}\\right) \\times \\left(-\\frac{10}{3}\\right) = 4$ สุดท้ายนำ $4 - 2\\frac{1}{4} = 1\\frac{3}{4}$"
+      },
+      {
+        id: 25,
+        difficulty: "ยาก",
+        domain: "P",
+        domainLabel: "ด้าน P (ทักษะและกระบวนการ)",
+        indicator: "ค 1.1 ม.1/1.6 หาค่าของเศษส่วนซ้อนที่มีทศนิยมผสมอยู่ได้",
+        question: "จงหาค่าของ $\\frac{1.25 - \\frac{1}{2}}{\\frac{3}{8} + 0.125}$",
+        options: [
+          "$\\frac{3}{4}$",
+          "$1\\frac{1}{2}$",
+          "$2$",
+          "$\\frac{2}{3}$"
+        ],
+        answerIndex: 1,
+        explanation: "คำนวณตัวเศษ: $1.25 - 0.50 = 0.75 = \\frac{3}{4}$ คำนวณตัวส่วน: $\\frac{3}{8} = 0.375$ ดังนั้นตัวส่วนคือ $0.375 + 0.125 = 0.500 = \\frac{1}{2}$ นำตัวเศษหารด้วยตัวส่วน: $\\frac{3}{4} \\div \\frac{1}{2} = \\frac{3}{4} \\times 2 = \\frac{3}{2} = 1\\frac{1}{2}$"
+      },
+      {
+        id: 26,
+        difficulty: "ยาก",
+        domain: "P",
+        domainLabel: "ด้าน P (ทักษะและกระบวนการ)",
+        indicator: "ค 1.1 ม.1/1.8 แก้สมการหรือหาตัวไม่ทราบค่าจากความสัมพันธ์ของเศษส่วนและทศนิยม",
+        question: "ถ้า $\\frac{2}{5}$ ของจำนวนหนึ่ง มากกว่า $0.25$ ของจำนวนนั้นอยู่ $18$ แล้วจำนวนนั้นมีค่าเท่าใด",
+        options: [
+          "$90$",
+          "$108$",
+          "$120$",
+          "$150$"
+        ],
+        answerIndex: 2,
+        explanation: "แปลง $\\frac{2}{5} = 0.40$ ผลต่างระหว่าง $0.40$ ของจำนวนนั้นกับ $0.25$ ของจำนวนนั้นคือ $0.40 - 0.25 = 0.15$ (หรือ $\\frac{3}{20}$) ของจำนวนนั้น ซึ่งเท่ากับ $18$ ดังนั้นจำนวนนั้นคือ $18 \\div 0.15 = 120$"
+      },
+      {
+        id: 27,
+        difficulty: "ยาก",
+        domain: "A",
+        domainLabel: "ด้าน A (เจตคติและคุณลักษณะ)",
+        indicator: "ค 1.1 ม.1/1.8 วิเคราะห์และแก้โจทย์ปัญหาเชิงพาณิชย์ที่มีหลายขั้นตอน",
+        question: "แม่ค้าซื้อทุเรียนมา $30$ กิโลกรัม ราคากิโลกรัมละ $85.50$ บาท คัดแยกขายเกรดพรีเมียมได้ $\\frac{2}{3}$ ของทั้งหมดในราคากิโลกรัมละ $120$ บาท ที่เหลือขายลดราคาในราคากิโลกรัมละ $65.50$ บาท แม่ค้าได้กำไรหรือขาดทุนกี่บาท",
+        options: [
+          "ได้กำไร $490$ บาท",
+          "ได้กำไร $540$ บาท",
+          "ขาดทุน $490$ บาท",
+          "ได้กำไร $3,055$ บาท"
+        ],
+        answerIndex: 0,
+        explanation: "ต้นทุน $= 30 \\times 85.50 = 2,565$ บาท ขายเกรดพรีเมียม $\\frac{2}{3} \\times 30 = 20$ กก. เป็นเงิน $20 \\times 120 = 2,400$ บาท ที่เหลือ $10$ กก. ขายได้เงิน $10 \\times 65.50 = 655$ บาท รวมรายรับ $2,400 + 655 = 3,055$ บาท ได้กำไร $3,055 - 2,565 = 490$ บาท"
+      },
+      {
+        id: 28,
+        difficulty: "ยาก",
+        domain: "A",
+        domainLabel: "ด้าน A (เจตคติและคุณลักษณะ)",
+        indicator: "ค 1.1 ม.1/1.8 ประยุกต์ใช้สัดส่วนและปริมาตรในสถานการณ์ปัญหาสิ่งแวดล้อม",
+        question: "ถังเก็บน้ำฝนทรงสี่เหลี่ยมมุมฉากมีน้ำอยู่ $\\frac{3}{4}$ ของความจุถัง เมื่อเปิดน้ำไปรดน้ำต้นไม้ $18.5$ ลิตร และเติมน้ำฝนเพิ่มเข้าไปอีก $6.5$ ลิตร ปรากฏว่ามีน้ำอยู่ $\\frac{3}{5}$ ของความจุถัง ถังใบนี้จุน้ำได้ทั้งหมดกี่ลิตร",
+        options: [
+          "$60$ ลิตร",
+          "$75$ ลิตร",
+          "$80$ ลิตร",
+          "$100$ ลิตร"
+        ],
+        answerIndex: 2,
+        explanation: "ปริมาณน้ำสุทธิที่ลดลงคือ $18.5 - 6.5 = 12$ ลิตร คิดเป็นสัดส่วนของถังที่เปลี่ยนไปคือ $\\frac{3}{4} - \\frac{3}{5} = \\frac{15}{20} - \\frac{12}{20} = \\frac{3}{20}$ ของความจุถัง ดังนั้นความจุเต็มถังเท่ากับ $12 \\div \\frac{3}{20} = 12 \\times \\frac{20}{3} = 80$ ลิตร"
+      },
+      {
+        id: 29,
+        difficulty: "ยาก",
+        domain: "A",
+        domainLabel: "ด้าน A (เจตคติและคุณลักษณะ)",
+        indicator: "ค 1.1 ม.1/1.8 ตัดสินใจเลือกทางเลือกที่คุ้มค่าที่สุดจากการวิเคราะห์ข้อมูลเชิงตัวเลข",
+        question: "ครอบครัวหนึ่งวางแผนเดินทางระยะทาง $240$ กิโลเมตร รถยนต์ A ใช้น้ำมันเฉลี่ย $16$ กิโลเมตรต่อลิตร (ราคาน้ำมันลิตรละ $36.50$ บาท) ส่วนรถยนต์ B ใช้น้ำมัน $\\frac{3}{4}$ ของปริมาณน้ำมันที่รถยนต์ A ใช้ แต่เติมน้ำมันเกรดพรีเมียมราคาลิตรละ $45.00$ บาท รถยนต์คันใดประหยัดค่าน้ำมันมากกว่ากัน และประหยัดกว่ากี่บาท",
+        options: [
+          "รถยนต์ A ประหยัดกว่า $41.25$ บาท",
+          "รถยนต์ B ประหยัดกว่า $41.25$ บาท",
+          "รถยนต์ B ประหยัดกว่า $56.25$ บาท",
+          "ทั้งสองคันเสียค่าน้ำมันเท่ากัน"
+        ],
+        answerIndex: 1,
+        explanation: "รถยนต์ A ใช้น้ำมัน $240 \\div 16 = 15$ ลิตร คิดเป็นเงิน $15 \\times 36.50 = 547.50$ บาท รถยนต์ B ใช้น้ำมัน $\\frac{3}{4} \\times 15 = 11.25$ ลิตร คิดเป็นเงิน $11.25 \\times 45.00 = 506.25$ บาท ดังนั้นรถยนต์ B ประหยัดกว่า $547.50 - 506.25 = 41.25$ บาท"
+      },
+      {
+        id: 30,
+        difficulty: "ยาก",
+        domain: "A",
+        domainLabel: "ด้าน A (เจตคติและคุณลักษณะ)",
+        indicator: "ค 1.1 ม.1/1.8 วิเคราะห์ข้อผิดพลาดในการคำนวณและให้เหตุผลทางคณิตศาสตร์",
+        question: "นักเรียนคนหนึ่งคำนวณโจทย์ $4.8 \\div \\left(\\frac{3}{5} + 0.2\\right)$ โดยใช้สมบัติการแจกแจงเขียนเป็น $(4.8 \\div \\frac{3}{5}) + (4.8 \\div 0.2) = 8 + 24 = 32$ ข้อใดวิจารณ์วิธีคิดของนักเรียนคนนี้ได้ถูกต้องที่สุด",
+        options: [
+          "ถูกต้อง เพราะการหารสามารถแจกแจงเข้าในวงเล็บการบวกได้เช่นเดียวกับการคูณ",
+          "ไม่ถูกต้อง เพราะการหารไม่สามารถแจกแจงตัวตั้งเข้าในตัวหารที่บวกกันได้ คำตอบที่ถูกต้องคือ $4.8 \\div 0.8 = 6$",
+          "ไม่ถูกต้อง เพราะต้องเปลี่ยน $0.2$ เป็น $\\frac{1}{2}$ ก่อน จึงจะได้คำตอบที่ถูกต้อง",
+          "ไม่ถูกต้อง เพราะผลหารของ $4.8 \\div \\frac{3}{5}$ ต้องเท่ากับ $2.88$ ไม่ใช่ $8$"
+        ],
+        answerIndex: 1,
+        explanation: "สมบัติการแจกแจงใช้ได้เฉพาะ $a \\times (b + c) = (a \\times b) + (a \\times c)$ หรือ $(a + b) \\div c = (a \\div c) + (b \\div c)$ เท่านั้น ไม่สามารถแจกแจงตัวตั้งหารด้วยผลบวกในตัวหารได้ วิธีที่ถูกต้องคือคำนวณในวงเล็บก่อน: $\\frac{3}{5} + 0.2 = 0.6 + 0.2 = 0.8$ แล้วนำ $4.8 \\div 0.8 = 6$"
+      }
+    ];
+
+    const thaiChoiceLabels = ['ก', 'ข', 'ค', 'ง'];
+    const userSelections = {}; // { questionId: selectedOptionIndex }
+    let isTestSubmitted = false;
+    let allSolutionsOpen = false;
+
+    const questionsListEl = document.getElementById('questionsList');
+    const filterDifficultyEl = document.getElementById('filterDifficulty');
+    const filterDomainEl = document.getElementById('filterDomain');
+    const answeredCountEl = document.getElementById('answeredCount');
+    const correctCountEl = document.getElementById('correctCount');
+    const submitAllBtn = document.getElementById('submitAllBtn');
+    const resetAllBtn = document.getElementById('resetAllBtn');
+    const toggleAllSolutionsBtn = document.getElementById('toggleAllSolutionsBtn');
+    const resultDashboardEl = document.getElementById('resultDashboard');
+
+    function getDifficultyBadgeStyle(diff) {
+      if (diff === 'ง่าย') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (diff === 'กลาง') return 'bg-amber-50 text-amber-800 border-amber-200';
+      return 'bg-rose-50 text-rose-700 border-rose-200';
+    }
+
+    function getDomainBadgeStyle(domain) {
+      if (domain === 'K') return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+      if (domain === 'P') return 'bg-sky-50 text-sky-700 border-sky-200';
+      return 'bg-purple-50 text-purple-700 border-purple-200';
+    }
+
+    function updateHeaderCounters() {
+      const answered = Object.keys(userSelections).length;
+      let correct = 0;
+      questionsData.forEach(q => {
+        if (userSelections[q.id] === q.answerIndex) correct++;
+      });
+      answeredCountEl.textContent = answered;
+      correctCountEl.textContent = correct;
+    }
+
+    function renderQuestions() {
+      const diffFilter = filterDifficultyEl.value;
+      const domFilter = filterDomainEl.value;
+
+      const filtered = questionsData.filter(q => {
+        const matchDiff = diffFilter === 'ALL' || q.difficulty === diffFilter;
+        const matchDom = domFilter === 'ALL' || q.domain === domFilter;
+        return matchDiff && matchDom;
+      });
+
+      questionsListEl.innerHTML = '';
+
+      if (filtered.length === 0) {
+        questionsListEl.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500">
+            ไม่พบข้อสอบที่ตรงกับเงื่อนไขตัวกรองที่เลือก
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(q => {
+        const selectedIdx = userSelections[q.id];
+        const hasAnswered = selectedIdx !== undefined;
+
+        const card = document.createElement('article');
+        card.id = `q-card-${q.id}`;
+        card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition hover:border-slate-300';
+
+        // 1. Top Badge Bar: [ข้อที่] | [ระดับความยาก] | [ด้าน K/P/A] | [ตัวชี้วัดการเรียนรู้]
+        const badgeHeader = `
+          <div class="bg-slate-50 border-b border-slate-200/80 px-5 py-3 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-900 text-white font-extrabold">
+              ข้อที่ ${q.id}
+            </span>
+            <span class="text-slate-300 font-bold">|</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-lg border font-bold ${getDifficultyBadgeStyle(q.difficulty)}">
+              ระดับ: ${q.difficulty}
+            </span>
+            <span class="text-slate-300 font-bold">|</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-lg border font-bold ${getDomainBadgeStyle(q.domain)}">
+              ${q.domainLabel}
+            </span>
+            <span class="text-slate-300 font-bold hidden sm:inline">|</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 font-medium">
+              ตัวชี้วัด: ${q.indicator}
+            </span>
+          </div>
+        `;
+
+        // 2. Question Body & 4 Clickable Options with Circles ก ข ค ง
+        let optionsHtml = '<div class="grid grid-cols-1 gap-2.5 mt-4">';
+        q.options.forEach((optText, idx) => {
+          const isSelected = selectedIdx === idx;
+          const isCorrectOption = q.answerIndex === idx;
+
+          let btnClasses = 'border-slate-200 bg-white text-slate-800';
+          let circleClasses = 'border-slate-300 bg-slate-50 text-slate-700';
+          let statusTag = '';
+
+          if (isSelected && !isTestSubmitted) {
+            btnClasses = 'border-indigo-600 bg-indigo-50/70 text-indigo-950 ring-1 ring-indigo-600';
+            circleClasses = 'border-indigo-600 bg-indigo-600 text-white font-extrabold';
+          } else if (isTestSubmitted) {
+            if (isCorrectOption) {
+              btnClasses = 'border-emerald-500 bg-emerald-50/80 text-emerald-950 ring-1 ring-emerald-500';
+              circleClasses = 'border-emerald-600 bg-emerald-600 text-white font-extrabold';
+              statusTag = '<span class="ml-auto text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full shrink-0">✓ คำตอบที่ถูกต้อง</span>';
+            } else if (isSelected && !isCorrectOption) {
+              btnClasses = 'border-rose-400 bg-rose-50/80 text-rose-950';
+              circleClasses = 'border-rose-600 bg-rose-600 text-white font-extrabold';
+              statusTag = '<span class="ml-auto text-xs font-extrabold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-full shrink-0">✕ คำตอบที่คุณเลือก</span>';
+            }
+          }
+
+          optionsHtml += `
+            <button type="button"
+              onclick="selectOption(${q.id}, ${idx})"
+              class="option-btn w-full text-left p-3.5 sm:px-4 sm:py-3 rounded-xl border-2 flex items-center gap-3.5 cursor-pointer ${btnClasses}">
+              <span class="option-circle w-8 h-8 rounded-full border-2 flex items-center justify-center text-sm font-bold shrink-0 ${circleClasses}">
+                ${thaiChoiceLabels[idx]}
+              </span>
+              <span class="text-sm sm:text-base leading-relaxed">${optText}</span>
+              ${statusTag}
+            </button>
+          `;
+        });
+        optionsHtml += '</div>';
+
+        // 3. Solution Toggle Button & Hidden Detailed Explanation Box
+        const solHiddenClass = allSolutionsOpen ? '' : 'hidden';
+        const solBtnText = allSolutionsOpen ? 'ซ่อนเฉลยและวิธีคิด' : 'เปิดดูเฉลยและวิธีคิดละเอียด';
+
+        const footerBar = `
+          <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs sm:text-sm font-semibold ${hasAnswered ? 'text-indigo-600' : 'text-slate-400'}">
+              ${hasAnswered ? `เลือกคำตอบข้อ ${thaiChoiceLabels[selectedIdx]} แล้ว` : 'ยังไม่ได้เลือกคำตอบ'}
+            </div>
+            <button type="button"
+              id="sol-btn-${q.id}"
+              onclick="toggleSolution(${q.id})"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-700 transition cursor-pointer">
+              <span>${solBtnText}</span>
+            </button>
+          </div>
+
+          <div id="sol-box-${q.id}" class="${solHiddenClass} mt-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 p-4 text-sm sm:text-base text-slate-800 space-y-1.5">
+            <div class="flex items-center gap-2 font-extrabold text-emerald-800">
+              <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-xs">เฉลยข้อ ${thaiChoiceLabels[q.answerIndex]}</span>
+              <span>ขั้นตอนวิธีคิดละเอียด:</span>
+            </div>
+            <p class="leading-relaxed text-slate-800 pt-1">${q.explanation}</p>
+          </div>
+        `;
+
+        card.innerHTML = `
+          ${badgeHeader}
+          <div class="p-5 sm:p-6">
+            <div class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed">
+              ${q.question}
+            </div>
+            ${optionsHtml}
+            ${footerBar}
+          </div>
+        `;
+
+        questionsListEl.appendChild(card);
+      });
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([questionsListEl]).catch(err => console.error(err));
+      }
+    }
+
+    function selectOption(questionId, optionIdx) {
+      userSelections[questionId] = optionIdx;
+      updateHeaderCounters();
+      renderQuestions();
+    }
+
+    function toggleSolution(questionId) {
+      const box = document.getElementById(`sol-box-${questionId}`);
+      const btn = document.getElementById(`sol-btn-${questionId}`);
+      if (!box || !btn) return;
+
+      const isHidden = box.classList.contains('hidden');
+      if (isHidden) {
+        box.classList.remove('hidden');
+        btn.innerHTML = '<span>ซ่อนเฉลยและวิธีคิด</span>';
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise([box]).catch(err => console.error(err));
+        }
+      } else {
+        box.classList.add('hidden');
+        btn.innerHTML = '<span>เปิดดูเฉลยและวิธีคิดละเอียด</span>';
+      }
+    }
+
+    toggleAllSolutionsBtn.addEventListener('click', () => {
+      allSolutionsOpen = !allSolutionsOpen;
+      renderQuestions();
+    });
+
+    submitAllBtn.addEventListener('click', () => {
+      isTestSubmitted = true;
+      allSolutionsOpen = true;
+      updateHeaderCounters();
+      renderQuestions();
+
+      // Calculate detailed breakdown
+      let total = 0;
+      const stats = { K: 0, P: 0, A: 0, ง่าย: 0, กลาง: 0, ยาก: 0 };
+
+      questionsData.forEach(q => {
+        if (userSelections[q.id] === q.answerIndex) {
+          total++;
+          stats[q.domain]++;
+          stats[q.difficulty]++;
+        }
+      });
+
+      const pct = ((total / 30) * 100).toFixed(2);
+      document.getElementById('dashTotalScore').textContent = `${total} / 30`;
+      document.getElementById('dashPercent').textContent = `คิดเป็นร้อยละ ${pct}`;
+      document.getElementById('dashK').textContent = `${stats.K} / 10`;
+      document.getElementById('dashP').textContent = `${stats.P} / 10`;
+      document.getElementById('dashA').textContent = `${stats.A} / 10`;
+      document.getElementById('dashEasy').textContent = `${stats['ง่าย']} / 10`;
+      document.getElementById('dashMed').textContent = `${stats['กลาง']} / 10`;
+      document.getElementById('dashHard').textContent = `${stats['ยาก']} / 10`;
+
+      resultDashboardEl.classList.remove('hidden');
+      resultDashboardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    resetAllBtn.addEventListener('click', () => {
+      for (const k in userSelections) {
+        delete userSelections[k];
+      }
+      isTestSubmitted = false;
+      allSolutionsOpen = false;
+      resultDashboardEl.classList.add('hidden');
+      updateHeaderCounters();
+      renderQuestions();
+    });
+
+    filterDifficultyEl.addEventListener('change', renderQuestions);
+    filterDomainEl.addEventListener('change', renderQuestions);
+
+    // Initial render
+    window.addEventListener('DOMContentLoaded', () => {
+      renderQuestions();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บทเรียนเรื่อง การสร้างทางเรขาคณิต</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #f4f6f9;
+        }
+
+        /* ส่วนหัวด้านบน */
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: #ffffff;
+            padding: 12px 20px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+        }
+
+        /* แถบเมนูแนวนอนพร้อม Scrollbar */
+        nav.menu-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #ffffff;
+            padding: 10px 16px;
+            overflow-x: auto;
+            white-space: nowrap;
+            border-bottom: 1px solid #cbd5e1;
+            flex-shrink: 0;
+        }
+
+        /* ตกแต่งแถบเลื่อน (Scrollbar) */
+        nav.menu-bar::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        nav.menu-bar::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 4px;
+        }
+
+        nav.menu-bar::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+
+        nav.menu-bar::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* ปุ่มเมนูแต่ละเรื่อง */
+        .menu-btn {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .menu-btn:hover {
+            background-color: #e0e7ff;
+            border-color: #6366f1;
+            color: #1d4ed8;
+        }
+
+        .menu-btn.active {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+        }
+
+        /* พื้นที่แสดงเนื้อหา iframe ด้านล่าง */
+        main.content-area {
+            flex-grow: 1;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+    </style>
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbziyI-6qIQzCU0_c0IiCg42xdq24LKDUzKwvqvA4wfwW124Uja3lQEiJtrRacdLF3j05g/exec";
+  const token = localStorage.getItem("dms_m1_token");
+  const userEmail = localStorage.getItem("dms_m1_user_email");
+
+  // 1. ถ้าไม่มี Token หรืออีเมลในเครื่อง ดีดกลับทันที
+  if (!token || token === "undefined" || !userEmail) {
+    window.location.replace("../login.html");
+  } else {
+    // 2. ส่งไปเช็กกับ Google Sheet ว่า Token ตรงกับคอลัมน์ Q หรือไม่
+    const cb = "verify_cb_" + Math.round(100000 * Math.random());
+    const script = document.createElement("script");
+
+    window[cb] = (res) => {
+      delete window[cb];
+      if (script.parentNode) script.parentNode.removeChild(script);
+
+      // ถ้า Token ปลอม หรือโดนล็อกอินซ้อนจากเครื่องอื่น ให้ล้างค่าและดีดออก
+      if (!res || res.status !== "valid") {
+        localStorage.removeItem("dms_m1_token");
+        localStorage.removeItem("dms_m1_user_email");
+        localStorage.removeItem("dms_m1_user_name");
+        localStorage.removeItem("dms_m1_user_role");
+        localStorage.removeItem("dms_m1_expire_date");
+        window.location.replace("login.html");
+      }
+    };
+
+    script.src = `${SCRIPT_URL}?action=verify&email=${encodeURIComponent(userEmail)}&token=${encodeURIComponent(token)}&callback=${cb}`;
+    document.head.appendChild(script);
+  }
+</script>
+
+</head>
+<body>
+
+    <header>
+        บทเรียนคณิตศาสตร์: เรื่อง การสร้างทางเรขาคณิต
+    </header>
+
+    <nav class="menu-bar" id="menuBar">
+        <button class="menu-btn active" onclick="loadPage(this, '1การใช้เครื่องมือพื้นฐาน.html')">
+            1. การใช้เครื่องมือพื้นฐาน
+        </button>
+        <button class="menu-btn" onclick="loadPage(this, '2การสร้างส่วนของเส้นตรงให้ยาวเท่ากับส่วนของเส้นตรงที่กำหนดให้.html')">
+            2. การสร้างส่วนของเส้นตรงให้ยาวเท่ากับส่วนของเส้นตรงที่กำหนดให้
+        </button>
+        <button class="menu-btn" onclick="loadPage(this, '3การสร้างมุมให้มีขนาดเท่ากับมุมที่กำหนดให้.html')">
+            3. การสร้างมุมให้มีขนาดเท่ากับมุมที่กำหนดให้
+        </button>
+        <button class="menu-btn" onclick="loadPage(this, '4การแบ่งครึ่งส่วนของเส้นตรงและแบ่งครึ่งมุม.html')">
+            4. การแบ่งครึ่งส่วนของเส้นตรงและแบ่งครึ่งมุม
+        </button>
+        <button class="menu-btn" onclick="loadPage(this, '5การสร้างเส้นตั้งฉากจากจุดภายนอกมายังเส้นตรงที่กำหนดให้.html')">
+            5. การสร้างเส้นตั้งฉากจากจุดภายนอกมายังเส้นตรงที่กำหนดให้
+        </button>
+        <button class="menu-btn" onclick="loadPage(this, '6การสร้างเส้นตั้งฉากที่จุดจุดหนึ่งบนเส้นตรง.html')">
+            6. การสร้างเส้นตั้งฉากที่จุดจุดหนึ่งบนเส้นตรง
+        </button>
+        <button class="menu-btn" onclick="loadPage(this, '7การสร้างมุมที่มีขนาดต่างๆ.html')">
+            7. การสร้างมุมที่มีขนาดต่างๆ
+        </button>
+        <button class="menu-btn" onclick="loadPage(this, '8การสร้างรูปเรขาคณิตพื้นฐานและการประยุกต์ใช้งาน.html')">
+            8. การสร้างรูปเรขาคณิตพื้นฐานและการประยุกต์ใช้งาน
+        </button>
+        <button class="menu-btn" onclick="loadPage(this, 'แบบทดสอบ.html')">
+            แบบทดสอบ
+        </button>
+    </nav>
+
+    <main class="content-area">
+        <iframe id="contentFrame" src="1การใช้เครื่องมือพื้นฐาน.html" title="เนื้อหาบทเรียน"></iframe>
+    </main>
+
+    <script>
+        function loadPage(buttonElement, fileName) {
+            // เปลี่ยนไฟล์ที่แสดงใน iframe
+            document.getElementById('contentFrame').src = fileName;
+
+            // อัปเดตสถานะปุ่มที่กำลังเลือก (Active)
+            const buttons = document.querySelectorAll('.menu-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            buttonElement.classList.add('active');
+        }
+    </script>
+
+</body>
+</html>

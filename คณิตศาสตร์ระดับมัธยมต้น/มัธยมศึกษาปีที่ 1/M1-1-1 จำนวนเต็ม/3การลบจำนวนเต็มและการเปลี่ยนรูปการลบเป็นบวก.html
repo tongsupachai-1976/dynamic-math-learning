@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 3: การลบจำนวนเต็มและการเปลี่ยนรูปการลบเป็นบวก</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- KaTeX for mathematical notation -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            800: '#5b21b6',
+                            900: '#4c1d95',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background: linear-gradient(135deg, #f5f3ff 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .transformer-box {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .flip-anim {
+            animation: flipEffect 0.5s ease-in-out;
+        }
+        @keyframes flipEffect {
+            0% { transform: scale(1) rotateY(0deg); filter: brightness(1); }
+            50% { transform: scale(1.1) rotateY(90deg); filter: brightness(1.3); }
+            100% { transform: scale(1) rotateY(0deg); filter: brightness(1); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Main Container with Fixed Max Width 1152px -->
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- Header / Banner -->
+        <header class="glass-card rounded-3xl p-6 sm:p-10 shadow-xl mb-8 relative overflow-hidden border-t-4 border-brand-600">
+            <div class="absolute -right-10 -bottom-10 opacity-10 text-brand-900 pointer-events-none">
+                <i class="fa-solid fa-right-left text-9xl"></i>
+            </div>
+            <div class="flex items-center gap-3 text-brand-700 font-semibold mb-2 text-sm sm:text-base">
+                <span class="bg-brand-100 px-3 py-1 rounded-full text-brand-800">แผนที่การเรียนรู้ที่ 3</span>
+                <span><i class="fa-solid fa-calculator mr-1"></i> การลบจำนวนเต็ม</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 mb-3 tracking-tight">
+                การลบจำนวนเต็มและการเปลี่ยนรูปการลบเป็นบวก
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-lg max-w-3xl">
+                ศึกษาหลักการหาจำนวนตรงข้าม เทคนิคการเปลี่ยนประโยคสัญลักษณ์การลบให้อยู่ในรูปการบวกด้วยจำนวนตรงข้าม และทดลองใช้งานเครื่องแปลงร่างสมการลบแบบอินเทอร์แอกทีฟ
+            </p>
+        </header>
+
+        <!-- 1. Learning Objectives -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-4 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-500 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                1. จุดประสงค์การเรียนรู้
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-brand-50/50 p-5 rounded-xl border border-brand-100 flex flex-col justify-between">
+                    <div class="w-8 h-8 rounded-full bg-brand-200 text-brand-800 flex items-center font-bold justify-center mb-3">1</div>
+                    <p class="text-slate-700 text-sm sm:text-base">หาจำนวนตรงข้าม (Additive Inverse) ของจำนวนเต็มที่กำหนดให้ได้อย่างถูกต้อง</p>
+                </div>
+                <div class="bg-brand-50/50 p-5 rounded-xl border border-brand-100 flex flex-col justify-between">
+                    <div class="w-8 h-8 rounded-full bg-brand-200 text-brand-800 flex items-center font-bold justify-center mb-3">2</div>
+                    <p class="text-slate-700 text-sm sm:text-base">เปลี่ยนประโยคสัญลักษณ์การลบให้อยู่ในรูปการบวกด้วยจำนวนตรงข้ามได้</p>
+                </div>
+                <div class="bg-brand-50/50 p-5 rounded-xl border border-brand-100 flex flex-col justify-between">
+                    <div class="w-8 h-8 rounded-full bg-brand-200 text-brand-800 flex items-center font-bold justify-center mb-3">3</div>
+                    <p class="text-slate-700 text-sm sm:text-base">หาผลลบของจำนวนเต็มได้อย่างถูกต้องแม่นยำในทุกกรณี</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Content Summary -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                </div>
+                2. สรุปเนื้อหาสำคัญ
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-900 mb-2 flex items-center gap-2 text-lg text-violet-700">
+                            <i class="fa-solid fa-arrows-split-up-and-left text-sm"></i> จำนวนตรงข้าม (Additive Inverse)
+                        </h3>
+                        <p class="text-slate-600 text-sm mb-3">คือ จำนวนที่อยู่ห่างจาก \(0\) บนเส้นจำนวนเป็นระยะทางเท่ากัน แต่อยู่คนละข้างของ \(0\)</p>
+                        <div class="bg-slate-50 p-3 rounded-lg text-xs font-mono text-slate-700 border border-slate-200 space-y-1">
+                            <div>จำนวนตรงข้ามของ \(5\) คือ \(-5\)</div>
+                            <div>จำนวนตรงข้ามของ \(-5\) คือ \(-(-5) = 5\)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-900 mb-2 flex items-center gap-2 text-lg text-violet-700">
+                            <i class="fa-solid fa-shuffle text-sm"></i> หลักการลบจำนวนเต็ม
+                        </h3>
+                        <p class="text-slate-600 text-sm mb-3">การลบจำนวนเต็ม คือ การบวกตัวตั้งด้วยจำนวนตรงข้ามของตัวลบ</p>
+                        <div class="bg-slate-50 p-3 rounded-lg text-xs font-mono text-slate-700 border border-slate-200 space-y-1 text-center font-bold text-violet-800">
+                            \(\text{ตัวตั้ง} - \text{ตัวลบ} = \text{ตัวตั้ง} + \text{จำนวนตรงข้ามของตัวลบ}\)
+                            <div class="text-slate-600 font-normal pt-1">เขียนเป็นสัญลักษณ์: \(a - b = a + (-b)\)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Interactive Model: Subtraction Transformer -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-xl mb-8 border-2 border-brand-500/30">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 pb-4 border-b border-slate-200 gap-4">
+                <div>
+                    <span class="bg-purple-100 text-purple-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-1 inline-block">Interactive Model</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-3">
+                        <i class="fa-solid fa-wand-magic-sparkles text-brand-600"></i> เครื่องแปลงร่างสมการลบ (Subtraction Transformer)
+                    </h2>
+                </div>
+                <!-- Presets -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setPreset(3, 7)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-medium transition border border-slate-300">โจทย์: \(3 - 7\)</button>
+                    <button onclick="setPreset(5, -4)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-medium transition border border-slate-300">โจทย์: \(5 - (-4)\)</button>
+                    <button onclick="setPreset(-6, -6)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-medium transition border border-slate-300">โจทย์: \((-6) - (-6)\)</button>
+                </div>
+            </div>
+
+            <!-- Transformer Box Container -->
+            <div class="bg-white p-6 sm:p-10 rounded-2xl border border-slate-200 shadow-inner flex flex-col items-center justify-center space-y-8">
+                
+                <!-- Inputs selection -->
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs font-bold text-slate-500">ตัวตั้ง:</label>
+                        <input type="number" id="inputA" value="3" onchange="updateTransformer()" class="w-20 px-3 py-2 text-center font-bold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+                    <div class="text-2xl font-bold text-slate-400">-</div>
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs font-bold text-slate-500">ตัวลบ:</label>
+                        <input type="number" id="inputB" value="7" onchange="updateTransformer()" class="w-20 px-3 py-2 text-center font-bold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+                    <button onclick="triggerTransformAnimation()" class="bg-brand-600 hover:bg-brand-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-md transition flex items-center gap-2 ml-2">
+                        <i class="fa-solid fa-rotate"></i> แปลงร่างสมการ
+                    </button>
+                </div>
+
+                <!-- Visual Equation Display Blocks -->
+                <div id="equationVisualBox" class="flex flex-wrap items-center justify-center gap-4 p-6 bg-slate-50 rounded-2xl border border-slate-200 w-full max-w-2xl transformer-box">
+                    <!-- Block A (Minuend) -->
+                    <div id="blockA" class="bg-white px-5 py-4 rounded-xl border-2 border-slate-300 shadow-sm text-center min-w-[90px]">
+                        <span class="text-xs text-slate-400 block mb-1">ตัวตั้ง</span>
+                        <span id="displayA" class="text-xl font-bold text-slate-800">3</span>
+                    </div>
+
+                    <!-- Operator Button (Clickable to Transform) -->
+                    <div class="flex flex-col items-center">
+                        <span class="text-[10px] text-slate-400 mb-1">คลิกเพื่อพลิก</span>
+                        <button id="operatorBtn" onclick="toggleTransform()" class="w-14 h-14 rounded-2xl bg-red-500 hover:bg-red-600 text-white font-bold text-2xl shadow-lg flex items-center justify-center transition active:scale-95 cursor-pointer" title="คลิกเพื่อเปลี่ยนลบเป็นบวก">
+                            -
+                        </button>
+                    </div>
+
+                    <!-- Block B (Subtrahend / Inverse) -->
+                    <div id="blockB" class="bg-white px-5 py-4 rounded-xl border-2 border-slate-300 shadow-sm text-center min-w-[90px]">
+                        <span id="labelBTitle" class="text-xs text-slate-400 block mb-1">ตัวลบ</span>
+                        <span id="displayB" class="text-xl font-bold text-slate-800">7</span>
+                    </div>
+
+                    <div class="text-2xl font-bold text-slate-400">=</div>
+
+                    <!-- Result Block -->
+                    <div id="blockResult" class="bg-brand-50 px-6 py-4 rounded-xl border-2 border-brand-200 shadow-sm text-center min-w-[100px]">
+                        <span class="text-xs text-brand-600 block mb-1">ผลลัพธ์</span>
+                        <span id="displayResult" class="text-xl font-bold text-brand-700">-4</span>
+                    </div>
+                </div>
+
+                <!-- Status & Explanation Box -->
+                <div id="transformerStatus" class="text-center text-sm text-slate-600 bg-white p-4 rounded-xl border border-slate-200 w-full max-w-2xl shadow-sm">
+                    <strong>สถานะปัจจุบัน:</strong> อยู่ในรูปการลบปกติ <span class="font-mono text-slate-800">3 - 7</span> (คลิกปุ่มสีแดงตรงกลางเพื่อแปลงเป็นบวกด้วยจำนวนตรงข้าม)
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. Post-Lab Questions (5 items) -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-clipboard-question"></i>
+                </div>
+                4. คำถามหลังการทดลอง (5 ข้อ)
+            </h2>
+            <div class="space-y-6">
+                <!-- Question 1 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 1</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">เมื่อตั้งโจทย์ \(3 - 7\) แล้วกดพลิกเครื่องหมายตรงกลาง ตัวเลขด้านหลังเปลี่ยนเป็นจำนวนใด และผลลัพธ์ที่ได้คือเท่าใด</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('ans1')" class="text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="ans1" class="hidden mt-3 p-4 bg-purple-50/60 rounded-xl text-slate-700 text-sm border border-purple-100">
+                            <strong>แนวคำตอบ:</strong> ตัวเลขด้านหลัง (\(7\)) จะเปลี่ยนเป็นจำนวนตรงข้ามคือ \(-7\) กลายเป็นประโยคสัญลักษณ์ \(3 + (-7)\) และผลลัพธ์ที่ได้คือ \(-4\)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 2</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">เมื่อตั้งโจทย์ \(5 - (-4)\) แล้วกดพลิกเครื่องหมายตรงกลาง สมการใหม่ที่เกิดขึ้นคืออะไร และเหตุใดผลลัพธ์จึงมากกว่าตัวตั้ง</p>
+                    </div>
+                    <div class="pl-0 sm:pp-10">
+                        <button onclick="toggleAnswer('ans2')" class="text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="ans2" class="hidden mt-3 p-4 bg-purple-50/60 rounded-xl text-slate-700 text-sm border border-purple-100">
+                            <strong>แนวคำตอบ:</strong> สมการใหม่คือ \(5 + 4\) ผลลัพธ์คือ \(9\) ซึ่งมากกว่าตัวตั้ง (\(5\)) เพราะการลบด้วยจำนวนลบเท่ากับการบวกด้วยจำนวนบวก (การหักลบหนี้สินออกทำให้มีค่าเพิ่มขึ้น)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 3</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">จากการทดลองเปลี่ยนรูปสมการ ตัวตั้ง (ตัวเลขตัวแรก) มีการเปลี่ยนแปลงเครื่องหมายหรือไม่</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('ans3')" class="text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="ans3" class="hidden mt-3 p-4 bg-purple-50/60 rounded-xl text-slate-700 text-sm border border-purple-100">
+                            <strong>แนวคำตอบ:</strong> <strong>ไม่มีการเปลี่ยนแปลงเครื่องหมาย</strong> ตัวตั้งยังคงเดิมทุกประการ ผู้ที่จะเปลี่ยนรูปคือเครื่องหมายการลบเป็นบวก และตัวลบ (ตัวหลัง) จะเปลี่ยนเป็นจำนวนตรงข้ามเท่านั้น
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 4</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">ลองทดลองตั้งโจทย์ \((-6) - (-6)\) เมื่อแปลงรูปแล้วได้สมการใด และผลลัพธ์เป็นเท่าใด</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('ans4')" class="text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="ans4" class="hidden mt-3 p-4 bg-purple-50/60 rounded-xl text-slate-700 text-sm border border-purple-100">
+                            <strong>แนวคำตอบ:</strong> เมื่อแปลงรูปจะได้ \((-6) + 6\) และผลลัพธ์เป็น \(0\) พอดี (เนื่องจากเป็นจำนวนตรงข้ามบวกกัน)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 5</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">การลบด้วยจำนวนเต็มลบ เช่น \(-(-8)\) ให้ผลลัพธ์เหมือนกับการดำเนินการใดในทางคณิตศาสตร์</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('ans5')" class="text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="ans5" class="hidden mt-3 p-4 bg-purple-50/60 rounded-xl text-slate-700 text-sm border border-purple-100">
+                            <strong>แนวคำตอบ:</strong> ให้ผลลัพธ์เหมือนกับการ<strong>บวกด้วยจำนวนเต็มบวก</strong>ตัวนั้น (\(+8\)) เพราะการลบด้วยจำนวนลบเท่ากับการบวกด้วยจำนวนตรงข้ามที่เป็นบวก
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Conclusion / Summary Questions (5 items) -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                5. คำถามสรุป (5 ข้อ)
+            </h2>
+            <div class="space-y-6">
+                <!-- Summary Question 1 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 1</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">จำนวนตรงข้ามของ \(-24\) และ \(19\) คือจำนวนใดตามลำดับ</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('sum1')" class="text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="sum1" class="hidden mt-3 p-4 bg-blue-50/60 rounded-xl text-slate-700 text-sm border border-blue-100">
+                            <strong>แนวคำตอบ:</strong> จำนวนตรงข้ามของ \(-24\) คือ \(24\) และจำนวนตรงข้ามของ \(19\) คือ \(-19\) ตามลำดับ
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Question 2 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 2</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">จงเขียน \(12 - 20\) ให้อยู่ในรูปการบวก และหาผลลัพธ์</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('sum2')" class="text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="sum2" class="hidden mt-3 p-4 bg-blue-50/60 rounded-xl text-slate-700 text-sm border border-blue-100">
+                            <strong>แนวคำตอบ:</strong> เขียนในรูปการบวกได้เป็น \(12 + (-20)\) และมีผลลัพธ์เท่ากับ \(-8\)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Question 3 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 3</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">จงหาผลลัพธ์ของ \((-14) - 9\)</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('sum3')" class="text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="sum3" class="hidden mt-3 p-4 bg-blue-50/60 rounded-xl text-slate-700 text-sm border border-blue-100">
+                            <strong>แนวคำตอบ:</strong> เปลี่ยนเป็น \((-14) + (-9) = -23\)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Question 4 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 4</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">จงหาผลลัพธ์ของ \((-10) - (-18)\)</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('sum4')" class="text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="sum4" class="hidden mt-3 p-4 bg-blue-50/60 rounded-xl text-slate-700 text-sm border border-blue-100">
+                            <strong>แนวคำตอบ:</strong> เปลี่ยนเป็น \((-10) + 18 = 8\)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Question 5 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 5</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">อุณหภูมิยอดดอยตอนเช้าวัดได้ \(-2^\circ\text{C}\) ตอนบ่ายวัดได้ \(11^\circ\text{C}\) อุณหภูมิเปลี่ยนแปลงเพิ่มขึ้นกี่องศาเซลเซียส (เขียนประโยคสัญลักษณ์การลบและหาคำตอบ)</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('sum5')" class="text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="sum5" class="hidden mt-3 p-4 bg-blue-50/60 rounded-xl text-slate-700 text-sm border border-blue-100">
+                            <strong>แนวคำตอบ:</strong> ประโยคสัญลักษณ์: \(11 - (-2)\)<br>
+                            แปลงเป็นบวก: \(11 + 2 = 13\)<br>
+                            <strong>ตอบ:</strong> อุณหภูมิเปลี่ยนแปลงเพิ่มขึ้น \(13^\circ\text{C}\)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-slate-500 text-xs sm:text-sm py-6 border-t border-slate-200">
+            <p>สื่อการเรียนรู้อินเทอร์แอกทีฟ คณิตศาสตร์พื้นฐาน - แผนที่ 3: การลบจำนวนเต็ม | ความกว้างสูงสุด 1152px (max-w-6xl)</p>
+        </footer>
+
+    </div>
+
+    <!-- JavaScript for Subtraction Transformer -->
+    <script>
+        // Toggle Answer Visibility
+        function toggleAnswer(id) {
+            const el = document.getElementById(id);
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+            } else {
+                el.classList.add('hidden');
+            }
+        }
+
+        let isTransformed = false;
+
+        function setPreset(a, b) {
+            document.getElementById('inputA').value = a;
+            document.getElementById('inputB').value = b;
+            isTransformed = false;
+            updateTransformer();
+        }
+
+        function triggerTransformAnimation() {
+            const box = document.getElementById('equationVisualBox');
+            box.classList.add('flip-anim');
+            setTimeout(() => box.classList.remove('flip-anim'), 500);
+            toggleTransform();
+        }
+
+        function toggleTransform() {
+            isTransformed = !isTransformed;
+            updateTransformer();
+        }
+
+        function updateTransformer() {
+            let a = parseInt(document.getElementById('inputA').value) || 0;
+            let b = parseInt(document.getElementById('inputB').value) || 0;
+
+            const displayA = document.getElementById('displayA');
+            const displayB = document.getElementById('displayB');
+            const operatorBtn = document.getElementById('operatorBtn');
+            const labelBTitle = document.getElementById('labelBTitle');
+            const displayResult = document.getElementById('displayResult');
+            const statusBox = document.getElementById('transformerStatus');
+
+            displayA.innerText = a;
+
+            if (!isTransformed) {
+                // Normal Subtraction Mode: a - b
+                operatorBtn.innerText = "-";
+                operatorBtn.className = "w-14 h-14 rounded-2xl bg-red-500 hover:bg-red-600 text-white font-bold text-2xl shadow-lg flex items-center justify-center transition active:scale-95 cursor-pointer";
+                displayB.innerText = b;
+                labelBTitle.innerText = "ตัวลบ";
+
+                let res = a - b;
+                displayResult.innerText = res;
+
+                statusBox.innerHTML = `<strong>สถานะปัจจุบัน:</strong> อยู่ในรูปการลบ <span class="font-mono text-slate-800">${a} - (${b})</span> = <strong class="text-brand-700">${res}</strong> (คลิกปุ่มสีแดงเพื่อแปลงเป็นบวก)`;
+            } else {
+                // Transformed Addition Mode: a + (-b)
+                operatorBtn.innerText = "+";
+                operatorBtn.className = "w-14 h-14 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-2xl shadow-lg flex items-center justify-center transition active:scale-95 cursor-pointer";
+                
+                let inverseB = -b;
+                displayB.innerText = inverseB;
+                labelBTitle.innerText = "จำนวนตรงข้าม";
+
+                let res = a + inverseB;
+                displayResult.innerText = res;
+
+                statusBox.innerHTML = `<strong>แปลงร่างสำเร็จ:</strong> เปลี่ยนลบเป็นบวกและกลับเครื่องหมายตัวลบเป็นจำนวนตรงข้าม <span class="font-mono text-slate-800">${a} + (${inverseB})</span> = <strong class="text-brand-700">${res}</strong>`;
+            }
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            updateTransformer();
+        };
+    </script>
+</body>
+</html>

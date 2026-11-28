@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เรื่องที่ 5 การนำเสนอข้อมูลด้วยแผนภูมิแท่ง</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        prompt: ['Prompt', 'sans-serif'],
+                        sarabun: ['Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            scroll-behavior: smooth;
+        }
+        h1, h2, h3, h4, h5, h6, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        /* Custom Tooltip styling */
+        .chart-tooltip {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            transform: translate(-50%, -110%);
+            z-index: 50;
+        }
+        .bar-transition {
+            transition: height 0.35s cubic-bezier(0.4, 0, 0.2, 1), y 0.35s cubic-bezier(0.4, 0, 0.2, 1), fill 0.2s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-xs">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">๕</span>
+                <div>
+                    <h1 class="font-heading text-lg sm:text-xl font-bold text-slate-900 leading-tight">สื่อการเรียนรู้คณิตศาสตร์</h1>
+                    <p class="text-xs text-slate-500">เรื่องที่ 5 การนำเสนอข้อมูลด้วยแผนภูมิแท่ง (Interactive Module)</p>
+                </div>
+            </div>
+            <nav class="hidden md:flex items-center space-x-1 text-sm font-medium">
+                <a href="#objectives" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">วัตถุประสงค์</a>
+                <a href="#core-content" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">เนื้อหาหลัก</a>
+                <a href="#interactive-studio" class="px-3 py-1.5 rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 transition font-semibold">ห้องทดลองจำลอง</a>
+                <a href="#guided-discovery" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">คำถามชวนคิด</a>
+                <a href="#exercises" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">แบบฝึกหัด</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container: Constant Fixed Width Constraint (max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8) -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-12">
+
+        <!-- Hero Section -->
+        <section class="bg-gradient-to-br from-blue-700 via-blue-800 to-indigo-900 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden">
+            <div class="absolute -right-10 -bottom-10 opacity-10 pointer-events-none">
+                <svg width="400" height="400" viewBox="0 0 200 200" fill="currentColor">
+                    <rect x="20" y="80" width="30" height="100" rx="4"></rect>
+                    <rect x="65" y="40" width="30" height="140" rx="4"></rect>
+                    <rect x="110" y="100" width="30" height="80" rx="4"></rect>
+                    <rect x="155" y="20" width="30" height="160" rx="4"></rect>
+                </svg>
+            </div>
+            <div class="relative z-10 max-w-3xl">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/30 text-blue-100 border border-blue-400/30 mb-4 backdrop-blur-sm">
+                    บทเรียนสถิติและข้อมูลเบื้องต้น
+                </span>
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight font-heading mb-4 text-white">
+                    การนำเสนอข้อมูลด้วยแผนภูมิแท่ง
+                </h1>
+                <p class="text-base sm:text-lg text-blue-100 leading-relaxed font-light mb-6">
+                    เรียนรู้หลักการสร้าง การอ่าน การเปรียบเทียบข้อมูลเชิงสถิติ และการวิเคราะห์แผนภูมิแท่งเชิงประกอบอย่างเป็นระบบ พร้อมสตูดิโอจำลองแบบโต้ตอบที่ปรับเปลี่ยนข้อมูลได้แบบเรียลไทม์
+                </p>
+                <div class="flex flex-wrap gap-3">
+                    <a href="#interactive-studio" class="inline-flex items-center gap-2 bg-white text-blue-800 hover:bg-blue-50 font-semibold px-5 py-2.5 rounded-xl text-sm transition shadow-md">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        เปิดสตูดิโอแผนภูมิแท่ง
+                    </a>
+                    <a href="#exercises" class="inline-flex items-center gap-2 bg-blue-600/50 hover:bg-blue-600 text-white font-medium px-5 py-2.5 rounded-xl text-sm border border-blue-400/40 transition">
+                        ทดสอบความรู้ (6 ข้อ)
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1. วัตถุประสงค์การเรียนรู้ (Learning Objectives) -->
+        <section id="objectives" class="scroll-mt-20">
+            <div class="flex items-center space-x-3 mb-6">
+                <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold">1</div>
+                <div>
+                    <h2 class="text-2xl font-bold font-heading text-slate-900">วัตถุประสงค์การเรียนรู้</h2>
+                    <p class="text-sm text-slate-500">เป้าหมายสำคัญที่ผู้เรียนจะได้รับหลังจากจบบทเรียนนี้</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Objective 1 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition group">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    </div>
+                    <h3 class="font-heading font-semibold text-slate-900 mb-1">1. อธิบายความหมาย</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">อธิบายความหมาย ลักษณะเฉพาะ และประโยชน์ของการนำเสนอข้อมูลด้วยแผนภูมิแท่งได้ถูกต้อง</p>
+                </div>
+
+                <!-- Objective 2 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition group">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    </div>
+                    <h3 class="font-heading font-semibold text-slate-900 mb-1">2. อ่านและแปลความหมาย</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">อ่านค่าความสูง แปลงตัวเลข และสรุปสาระสำคัญจากแผนภูมิแท่งได้อย่างแม่นยำ</p>
+                </div>
+
+                <!-- Objective 3 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition group">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <h3 class="font-heading font-semibold text-slate-900 mb-1">3. สร้างแผนภูมิจากตาราง</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">แปลงข้อมูลเชิงตัวเลขจากตารางสถิติไปเป็นแผนภูมิแท่งที่ถูกต้องตามหลักเรขาคณิต</p>
+                </div>
+
+                <!-- Objective 4 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition group">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                    </div>
+                    <h3 class="font-heading font-semibold text-slate-900 mb-1">4. กำหนดมาตราส่วนและความกว้าง</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">เลือกช่วงมาตราส่วน (Scale) ความกว้างของแท่ง และระยะห่างที่สม่ำเสมอและสมส่วน</p>
+                </div>
+
+                <!-- Objective 5 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition group">
+                    <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    </div>
+                    <h3 class="font-heading font-semibold text-slate-900 mb-1">5. เปรียบเทียบข้อมูล</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">เปรียบเทียบผลต่าง มากที่สุด น้อยที่สุด และลำดับความถี่ของข้อมูลในแต่ละกลุ่มได้อย่างรวดเร็ว</p>
+                </div>
+
+                <!-- Objective 6 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition group">
+                    <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7C5 4 4 5 4 7zm4 7l3-3 2 2 4-4"></path></svg>
+                    </div>
+                    <h3 class="font-heading font-semibold text-slate-900 mb-1">6. วิเคราะห์แผนภูมิเชิงประกอบ</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">วิเคราะห์และสรุปผลข้อมูลเชิงลึกจากแผนภูมิแท่งเปรียบเทียบหลายกลุ่มข้อมูลได้อย่างรอบคอบ</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. เนื้อหาหลัก (Core Content) -->
+        <section id="core-content" class="scroll-mt-20 space-y-8">
+            <div class="flex items-center space-x-3 mb-2">
+                <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold">2</div>
+                <div>
+                    <h2 class="text-2xl font-bold font-heading text-slate-900">เนื้อหาหลัก</h2>
+                    <p class="text-sm text-slate-500">ทฤษฎี โครงสร้างองค์ประกอบ และตัวอย่างการสร้างแผนภูมิแท่งมาตรฐาน</p>
+                </div>
+            </div>
+
+            <!-- Content Cards -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Left Column: Explanation & Diagram -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                        <h3 class="font-heading font-semibold text-lg text-slate-900 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                            ความหมายและองค์ประกอบของแผนภูมิแท่ง
+                        </h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            <strong>แผนภูมิแท่ง (Bar Chart)</strong> คือ รูปแบบการนำเสนอข้อมูลเชิงปริมาณโดยใช้ <span class="text-blue-700 font-semibold">รูปสี่เหลี่ยมผืนผ้า</span> ซึ่งแต่ละแท่งจะมีความกว้างเท่ากัน และมีความสูง (หรือความยาว) แปรผันตรงตามจำนวนหรือปริมาณของข้อมูลนั้น ๆ
+                        </p>
+                        
+                        <!-- Interactive Diagram / Visual Anatomy -->
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                            <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">โครงสร้างสำคัญ 6 ประการ:</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                                <div class="p-2.5 bg-white rounded-lg border border-slate-200 flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0">1</span>
+                                    <div><strong>ชื่อแผนภูมิ:</strong> บอกให้ทราบว่าแสดงข้อมูลเรื่องใด เมื่อใด</div>
+                                </div>
+                                <div class="p-2.5 bg-white rounded-lg border border-slate-200 flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0">2</span>
+                                    <div><strong>แกนตั้ง (แกน Y):</strong> มักแสดงความถี่หรือปริมาณข้อมูล</div>
+                                </div>
+                                <div class="p-2.5 bg-white rounded-lg border border-slate-200 flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0">3</span>
+                                    <div><strong>แกนนอน (แกน X):</strong> แสดงรายการหรือประเภทของข้อมูล</div>
+                                </div>
+                                <div class="p-2.5 bg-white rounded-lg border border-slate-200 flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0">4</span>
+                                    <div><strong>มาตราส่วน (Scale):</strong> ระยะห่างของตัวเลขต้องเท่ากันทุกช่วง</div>
+                                </div>
+                                <div class="p-2.5 bg-white rounded-lg border border-slate-200 flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0">5</span>
+                                    <div><strong>ตัวแท่งสี่เหลี่ยม:</strong> ความกว้างต้องเท่ากันทุกแท่ง เริ่มต้นที่ศูนย์</div>
+                                </div>
+                                <div class="p-2.5 bg-white rounded-lg border border-slate-200 flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0">6</span>
+                                    <div><strong>คำอธิบายสัญลักษณ์:</strong> จำเป็นมากเมื่อมีข้อมูลมากกว่า 1 ชุด</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-amber-50 rounded-xl border border-amber-200 text-amber-900 text-xs sm:text-sm">
+                            <span class="font-bold">💡 กฎเหล็กของแผนภูมิแท่งที่ดี:</span>
+                            <ul class="list-disc list-inside mt-1 space-y-1 text-amber-800">
+                                <li>แท่งทุกแท่งต้องเริ่มต้นจากเส้นฐานเดียวกัน (ค่า 0) เสมอ เพื่อไม่ให้เกิดภาพลวงตา</li>
+                                <li>ระยะห่างระหว่างแท่ง (Gap) ต้องสม่ำเสมอตลอดทั้งแผนภูมิ</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Single vs Multiple Bar Chart explanation -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                        <h3 class="font-heading font-semibold text-lg text-slate-900">
+                            การจำแนกประเภทของแผนภูมิแท่ง
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+                                <span class="inline-block px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800 mb-2">แผนภูมิแท่งเชิงเดี่ยว (Single Bar Chart)</span>
+                                <p class="text-slate-600 text-xs leading-relaxed">
+                                    แสดงลักษณะของข้อมูลเพียงตัวแปรเดียว เช่น จำนวนนักเรียนจำแนกตามกีฬาที่ชอบ อ่านค่าง่าย ชัดเจนในมิติเดียว
+                                </p>
+                            </div>
+                            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+                                <span class="inline-block px-2 py-0.5 rounded text-xs font-semibold bg-purple-100 text-purple-800 mb-2">แผนภูมิแท่งเปรียบเทียบ / เชิงประกอบ (Grouped Bar Chart)</span>
+                                <p class="text-slate-600 text-xs leading-relaxed">
+                                    แสดงข้อมูลที่มีการจำแนกย่อยตั้งแต่ 2 ชุดขึ้นไปเคียงข้างกัน เช่น สถิติกีฬาที่ชอบแยก ชาย-หญิง เพื่อเปรียบเทียบในหมวดหมู่เดียวกันได้ทันที
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Example Section from Curriculum -->
+                <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <span class="text-xs font-bold text-blue-600 tracking-wider uppercase">ตัวอย่างตามบทเรียน</span>
+                        <h3 class="font-heading text-lg font-bold text-slate-900 mt-0.5">จำนวนนักเรียนที่ชอบกีฬาแต่ละประเภท</h3>
+                    </div>
+
+                    <!-- Example Table -->
+                    <div class="overflow-hidden rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead class="bg-slate-100 text-slate-700 font-heading">
+                                <tr>
+                                    <th class="py-2.5 px-4 font-semibold border-b border-slate-200">ประเภทกีฬา (แกนนอน)</th>
+                                    <th class="py-2.5 px-4 font-semibold text-right border-b border-slate-200">จำนวน (คน) (แกนตั้ง)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-700">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-2 px-4 flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-600"></span>ฟุตบอล</td>
+                                    <td class="py-2 px-4 text-right font-medium">20</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-2 px-4 flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-500"></span>วอลเลย์บอล</td>
+                                    <td class="py-2 px-4 text-right font-medium">15</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-2 px-4 flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-400"></span>แบดมินตัน</td>
+                                    <td class="py-2 px-4 text-right font-medium">10</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-2 px-4 flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-300"></span>บาสเกตบอล</td>
+                                    <td class="py-2 px-4 text-right font-medium">12</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Static Visual Sample Chart SVG -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
+                        <p class="text-xs font-semibold text-slate-600 mb-2">แผนภูมิแท่งแสดงผลลัพธ์ (มาตราส่วนช่วงละ 5 คน)</p>
+                        <svg viewBox="0 0 340 180" class="w-full h-auto max-h-48">
+                            <!-- Grid lines -->
+                            <line x1="45" y1="20" x2="320" y2="20" stroke="#e2e8f0" stroke-dasharray="2,2" />
+                            <text x="35" y="24" font-size="10" fill="#64748b" text-anchor="end">20</text>
+                            
+                            <line x1="45" y1="55" x2="320" y2="55" stroke="#e2e8f0" stroke-dasharray="2,2" />
+                            <text x="35" y="59" font-size="10" fill="#64748b" text-anchor="end">15</text>
+                            
+                            <line x1="45" y1="90" x2="320" y2="90" stroke="#e2e8f0" stroke-dasharray="2,2" />
+                            <text x="35" y="94" font-size="10" fill="#64748b" text-anchor="end">10</text>
+                            
+                            <line x1="45" y1="125" x2="320" y2="125" stroke="#e2e8f0" stroke-dasharray="2,2" />
+                            <text x="35" y="129" font-size="10" fill="#64748b" text-anchor="end">5</text>
+                            
+                            <!-- Baseline Y=0 -->
+                            <line x1="45" y1="150" x2="320" y2="150" stroke="#94a3b8" stroke-width="1.5" />
+                            <text x="35" y="153" font-size="10" fill="#64748b" text-anchor="end">0</text>
+                            
+                            <!-- Axis line X -->
+                            <line x1="45" y1="15" x2="45" y2="150" stroke="#94a3b8" stroke-width="1.5" />
+                            
+                            <!-- Bars: 20 -> y=20 (h=130), 15 -> y=55 (h=95), 10 -> y=90 (h=60), 12 -> y=76 (h=74) -->
+                            <!-- ฟุตบอล (20) -->
+                            <rect x="65" y="20" width="40" height="130" fill="#3b82f6" rx="3" />
+                            <text x="85" y="163" font-size="10" fill="#334155" text-anchor="middle">ฟุตบอล</text>
+                            <text x="85" y="15" font-size="10" font-weight="bold" fill="#1d4ed8" text-anchor="middle">20</text>
+                            
+                            <!-- วอลเลย์บอล (15) -->
+                            <rect x="130" y="55" width="40" height="95" fill="#3b82f6" rx="3" />
+                            <text x="150" y="163" font-size="10" fill="#334155" text-anchor="middle">วอลเลย์ฯ</text>
+                            <text x="150" y="50" font-size="10" font-weight="bold" fill="#1d4ed8" text-anchor="middle">15</text>
+                            
+                            <!-- แบดมินตัน (10) -->
+                            <rect x="195" y="90" width="40" height="60" fill="#3b82f6" rx="3" />
+                            <text x="215" y="163" font-size="10" fill="#334155" text-anchor="middle">แบดฯ</text>
+                            <text x="215" y="85" font-size="10" font-weight="bold" fill="#1d4ed8" text-anchor="middle">10</text>
+                            
+                            <!-- บาสเกตบอล (12) -->
+                            <rect x="260" y="76" width="40" height="74" fill="#3b82f6" rx="3" />
+                            <text x="280" y="163" font-size="10" fill="#334155" text-anchor="middle">บาสฯ</text>
+                            <text x="280" y="71" font-size="10" font-weight="bold" fill="#1d4ed8" text-anchor="middle">12</text>
+                        </svg>
+                        <p class="text-[11px] text-slate-500 mt-2">แกนตั้ง: จำนวนนักเรียน (คน) | แกนนอน: ประเภทกีฬา</p>
+                    </div>
+
+                    <div class="text-xs text-slate-600 bg-blue-50/70 p-3 rounded-lg border border-blue-100 flex items-center justify-between">
+                        <span>💡 ฟุตบอลได้รับความนิยมสูงสุด (20 คน) แบดมินตันน้อยที่สุด (10 คน)</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 3. แบบจำลองโต้ตอบ (Interactive Bar Chart Studio & Sandbox) -->
+        <section id="interactive-studio" class="scroll-mt-20">
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-2">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold">3</div>
+                    <div>
+                        <h2 class="text-2xl font-bold font-heading text-slate-900">แบบจำลองโต้ตอบ (Interactive Bar Chart Studio)</h2>
+                        <p class="text-sm text-slate-500">ทดลองป้อนข้อมูล ปรับสเกล ปรับขนาดแท่ง เปรียบเทียบข้อมูลหลายกลุ่ม และตรวจสอบความถูกต้อง</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-load-sports" class="text-xs font-semibold px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-lg transition">โหลดตัวอย่างกีฬา</button>
+                    <button id="btn-load-exam" class="text-xs font-semibold px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-lg transition">โหลดตัวอย่างคะแนนสอบ</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-md overflow-hidden">
+                
+                <!-- Studio Toolbar / Tabs -->
+                <div class="border-b border-slate-200 bg-slate-50/80 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center space-x-2">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">รูปแบบแผนภูมิ:</label>
+                        <div class="inline-flex p-1 bg-slate-200 rounded-xl text-xs font-medium">
+                            <button id="mode-single-btn" class="px-3 py-1.5 rounded-lg bg-white shadow-xs text-blue-700 font-semibold transition">แผนภูมิแท่งเดี่ยว</button>
+                            <button id="mode-grouped-btn" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">แผนภูมิแท่งเชิงประกอบ (เปรียบเทียบ)</button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <button id="btn-run-audit" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg shadow-xs transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            ตรวจสอบความถูกต้องของการนำเสนอ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Studio Workspace Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                    
+                    <!-- Left: Data Editor & Controls (5 Cols) -->
+                    <div class="lg:col-span-5 p-6 space-y-6 bg-slate-50/40 overflow-y-auto max-h-[700px]">
+                        
+                        <!-- 1. Metadata Info -->
+                        <div class="space-y-3">
+                            <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider">ชื่อแผนภูมิและแกน</h3>
+                            <div>
+                                <label class="block text-xs text-slate-500 mb-1">ชื่อแผนภูมิ (Title):</label>
+                                <input type="text" id="chart-title-input" value="จำนวนนักเรียนที่ชอบกีฬาแต่ละประเภท" class="w-full text-sm px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs text-slate-500 mb-1">ชื่อแกนตั้ง (Y-Axis):</label>
+                                    <input type="text" id="chart-ylabel-input" value="จำนวน (คน)" class="w-full text-xs px-3 py-1.5 bg-white border border-slate-300 rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-500 mb-1">ชื่อแกนนอน (X-Axis):</label>
+                                    <input type="text" id="chart-xlabel-input" value="ประเภทกีฬา" class="w-full text-xs px-3 py-1.5 bg-white border border-slate-300 rounded-lg">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Data Table Editor -->
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider">ตารางข้อมูล</h3>
+                                <button id="btn-add-row" class="text-xs font-medium text-blue-600 hover:text-blue-800 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                                    เพิ่มแถวข้อมูล
+                                </button>
+                            </div>
+                            
+                            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-xs">
+                                <table class="w-full text-xs" id="interactive-data-table">
+                                    <thead class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                                        <tr>
+                                            <th class="py-2 px-2 text-left font-semibold">รายการ (แกนนอน)</th>
+                                            <th class="py-2 px-2 text-right font-semibold" id="col-head-1">ชุดข้อมูลที่ 1</th>
+                                            <th class="py-2 px-2 text-right font-semibold hidden" id="col-head-2">ชุดข้อมูลที่ 2</th>
+                                            <th class="py-2 px-1 text-center w-8"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-body" class="divide-y divide-slate-100 text-slate-700">
+                                        <!-- Dynamically generated rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 3. Formatting & Scaling Controls -->
+                        <div class="space-y-4 pt-2 border-t border-slate-200">
+                            <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider">การตั้งค่ามาตราส่วนและการแสดงผล</h3>
+                            
+                            <!-- Scale Step -->
+                            <div class="grid grid-cols-2 gap-3 items-center">
+                                <label class="text-xs text-slate-600">มาตราส่วนแกน Y (ช่วงสเกล):</label>
+                                <select id="select-scale-step" class="text-xs px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg">
+                                    <option value="auto">คำนวณอัตโนมัติ (Auto)</option>
+                                    <option value="2">ช่วงละ 2 หน่วย</option>
+                                    <option value="5" selected>ช่วงละ 5 หน่วย</option>
+                                    <option value="10">ช่วงละ 10 หน่วย</option>
+                                    <option value="20">ช่วงละ 20 หน่วย</option>
+                                </select>
+                            </div>
+
+                            <!-- Bar Width Slider -->
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-600 mb-1">
+                                    <span>ความกว้างของแท่ง (Bar Width):</span>
+                                    <span id="label-bar-width" class="font-mono font-medium text-blue-600">38 px</span>
+                                </div>
+                                <input type="range" id="input-bar-width" min="16" max="60" value="38" class="w-full accent-blue-600 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+
+                            <!-- Bar Gap Slider -->
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-600 mb-1">
+                                    <span>ระยะห่างระหว่างแท่ง (Gap):</span>
+                                    <span id="label-bar-gap" class="font-mono font-medium text-blue-600">28 px</span>
+                                </div>
+                                <input type="range" id="input-bar-gap" min="10" max="60" value="28" class="w-full accent-blue-600 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+
+                            <!-- Checkboxes for toggles -->
+                            <div class="grid grid-cols-2 gap-2 pt-1 text-xs text-slate-700">
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" id="check-show-datalabels" checked class="rounded text-blue-600 focus:ring-blue-500">
+                                    <span>แสดงตัวเลขกำกับแท่ง</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" id="check-show-grid" checked class="rounded text-blue-600 focus:ring-blue-500">
+                                    <span>แสดงเส้นกริดแนวนอน</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer text-amber-700 font-medium">
+                                    <input type="checkbox" id="check-truncate-y" class="rounded text-amber-600 focus:ring-amber-500">
+                                    <span>ทดลองตัดแกน (ไม่เริ่มที่ 0)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Right: Dynamic SVG Render Canvas & Audit (7 Cols) -->
+                    <div class="lg:col-span-7 p-6 flex flex-col justify-between bg-white relative">
+                        
+                        <!-- Chart Viewport Container -->
+                        <div class="w-full relative flex flex-col items-center">
+                            
+                            <!-- Header in chart -->
+                            <div class="text-center mb-3">
+                                <h3 id="render-chart-title" class="text-base sm:text-lg font-heading font-bold text-slate-900">จำนวนนักเรียนที่ชอบกีฬาแต่ละประเภท</h3>
+                                <p id="render-chart-subtitle" class="text-xs text-slate-500">แสดงผลจากเครื่องมือจำลองโต้ตอบแบบเรียลไทม์</p>
+                            </div>
+
+                            <!-- Dynamic Legend (shown for grouped) -->
+                            <div id="chart-legend" class="hidden items-center justify-center gap-6 mb-3 text-xs">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-3.5 h-3.5 rounded-sm bg-blue-600 inline-block"></span>
+                                    <span id="legend-name-1">กลุ่มที่ 1 (ชาย)</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-3.5 h-3.5 rounded-sm bg-amber-500 inline-block"></span>
+                                    <span id="legend-name-2">กลุ่มที่ 2 (หญิง)</span>
+                                </div>
+                            </div>
+
+                            <!-- SVG Drawing Area -->
+                            <div class="w-full overflow-x-auto p-2 bg-slate-50/50 rounded-2xl border border-slate-100 relative min-h-[360px] flex items-center justify-center">
+                                <svg id="main-chart-svg" class="w-full h-auto max-w-full" viewBox="0 0 540 330" style="min-width: 480px;"></svg>
+                                
+                                <!-- Floating Tooltip on Hover/Touch -->
+                                <div id="chart-tooltip" class="chart-tooltip bg-slate-900 text-white text-xs py-1.5 px-3 rounded-lg shadow-lg font-medium">
+                                    <span id="tooltip-text">ฟุตบอล: 20 คน</span>
+                                </div>
+                            </div>
+
+                            <!-- Interactivity hint -->
+                            <div class="flex items-center justify-between w-full text-[11px] text-slate-400 mt-2 px-2">
+                                <span>* ชี้เมาส์หรือแตะที่แท่งกราฟเพื่อดูค่ารายละเอียด</span>
+                                <span>แกน X: <span id="hint-x-axis">ประเภทกีฬา</span></span>
+                            </div>
+                        </div>
+
+                        <!-- Audit Result Modal / Panel (Shows when clicked or warning) -->
+                        <div id="audit-result-panel" class="mt-4 p-4 rounded-2xl border transition-all duration-300 bg-slate-50 border-slate-200">
+                            <div class="flex items-start justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <span id="audit-status-icon" class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold">✓</span>
+                                    <h4 id="audit-title" class="font-heading text-sm font-bold text-slate-900">ผลการตรวจสอบมาตรฐานการนำเสนอ</h4>
+                                </div>
+                                <span id="audit-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ผ่านเกณฑ์มาตรฐาน</span>
+                            </div>
+                            <p id="audit-feedback" class="text-xs text-slate-600 mt-2 leading-relaxed">
+                                แผนภูมินี้เริ่มต้นแกนจาก 0, ระยะห่างระหว่างแท่งสม่ำเสมอ, มีการระบุชื่อแกนและชื่อแผนภูมิชัดเจน ถูกต้องตามหลักสถิติศาสตร์
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. คำถามนำเพื่อค้นพบ (Guided Discovery Questions) -->
+        <section id="guided-discovery" class="scroll-mt-20 space-y-6">
+            <div class="flex items-center space-x-3 mb-2">
+                <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold">4</div>
+                <div>
+                    <h2 class="text-2xl font-bold font-heading text-slate-900">คำถามนำเพื่อค้นพบ (Guided Discovery)</h2>
+                    <p class="text-sm text-slate-500">กระตุ้นทักษะการคิดวิเคราะห์เชิงลึก คลิกที่การ์ดคำถามเพื่อเปิดอ่านแนวคิดและคำเฉลย</p>
+                </div>
+            </div>
+
+            <div class="space-y-3" id="accordion-container">
+                
+                <!-- Q1 -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden transition">
+                    <button class="w-full text-left p-5 flex items-center justify-between gap-4 discovery-toggle" data-target="ans-1">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 text-xs font-bold flex items-center justify-center shrink-0">คำถาม 1</span>
+                            <span class="font-heading font-semibold text-slate-900 text-sm sm:text-base">เหตุใดแผนภูมิแท่งจึงเหมาะสำหรับการเปรียบเทียบข้อมูล?</span>
+                        </div>
+                        <svg class="w-5 h-5 text-slate-400 transform transition-transform chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div id="ans-1" class="hidden px-5 pb-5 pt-1 text-sm text-slate-600 border-t border-slate-100 bg-slate-50/50 leading-relaxed">
+                        <strong class="text-blue-800">แนวคิดสำคัญ:</strong> เพราะสายตามนุษย์สามารถรับรู้และประเมิน "ความยาวหรือความสูง" ของวัตถุที่มีจุดเริ่มต้นเดียวกันได้แม่นยำและรวดเร็วที่สุด เมื่อเทียบกับการกะขนาดพื้นที่วงกลม หรือการดูมุม แท่งสี่เหลี่ยมผืนผ้าที่มีความกว้างเท่ากันช่วยให้สมองจัดลำดับ มาก-น้อย ได้ทันทีโดยแทบไม่ต้องคำนวณตัวเลข
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden transition">
+                    <button class="w-full text-left p-5 flex items-center justify-between gap-4 discovery-toggle" data-target="ans-2">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 text-xs font-bold flex items-center justify-center shrink-0">คำถาม 2</span>
+                            <span class="font-heading font-semibold text-slate-900 text-sm sm:text-base">การกำหนดมาตราส่วนที่แตกต่างกันส่งผลต่อการอ่านกราฟอย่างไร?</span>
+                        </div>
+                        <svg class="w-5 h-5 text-slate-400 transform transition-transform chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div id="ans-2" class="hidden px-5 pb-5 pt-1 text-sm text-slate-600 border-t border-slate-100 bg-slate-50/50 leading-relaxed">
+                        <strong class="text-blue-800">แนวคิดสำคัญ:</strong> การเลือกช่วงมาตราส่วน (Scale Interval) ส่งผลโดยตรงต่อความชันและความสูงของแท่ง:
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li><strong>หากกำหนดช่วงสเกลกว้างเกินไป (เช่น ช่วงละ 50 ในข้อมูลหลักสิบ):</strong> แท่งจะเตี้ยมากจนดูแทบไม่เห็นความแตกต่างของข้อมูล</li>
+                            <li><strong>หากกำหนดช่วงสเกลแคบเกินไป:</strong> แท่งจะสูงล้นพื้นที่ หรือสร้างความรู้สึกว่าข้อมูลต่างกันอย่างมหาศาลเกินจริง</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden transition">
+                    <button class="w-full text-left p-5 flex items-center justify-between gap-4 discovery-toggle" data-target="ans-3">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 text-xs font-bold flex items-center justify-center shrink-0">คำถาม 3</span>
+                            <span class="font-heading font-semibold text-slate-900 text-sm sm:text-base">หากแท่งมีความสูงเท่ากันหมายความว่าอย่างไร?</span>
+                        </div>
+                        <svg class="w-5 h-5 text-slate-400 transform transition-transform chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div id="ans-3" class="hidden px-5 pb-5 pt-1 text-sm text-slate-600 border-t border-slate-100 bg-slate-50/50 leading-relaxed">
+                        <strong class="text-blue-800">แนวคิดสำคัญ:</strong> หมายความว่ารายการหรือกลุ่มข้อมูลเหล่านั้นมี <strong>"ปริมาณหรือความถี่เท่ากันทุกประการ"</strong> (บนแกนมาตราส่วนเดียวกัน) แสดงถึงความเสมอภาค หรือความนิยมที่อยู่ในระดับเดียวกันพอดี
+                    </div>
+                </div>
+
+                <!-- Q4 -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden transition">
+                    <button class="w-full text-left p-5 flex items-center justify-between gap-4 discovery-toggle" data-target="ans-4">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 text-xs font-bold flex items-center justify-center shrink-0">คำถาม 4</span>
+                            <span class="font-heading font-semibold text-slate-900 text-sm sm:text-base">แผนภูมิแท่งเชิงประกอบช่วยให้เปรียบเทียบข้อมูลได้อย่างไร?</span>
+                        </div>
+                        <svg class="w-5 h-5 text-slate-400 transform transition-transform chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div id="ans-4" class="hidden px-5 pb-5 pt-1 text-sm text-slate-600 border-t border-slate-100 bg-slate-50/50 leading-relaxed">
+                        <strong class="text-blue-800">แนวคิดสำคัญ:</strong> แผนภูมิแท่งเชิงประกอบ (Grouped/Multiple Bar Chart) ช่วยให้เราเปรียบเทียบข้อมูลได้พร้อมกัน <strong>2 มิติ</strong> คือ:
+                        <ol class="list-decimal list-inside mt-2 space-y-1">
+                            <li>เปรียบเทียบความแตกต่างระหว่างกลุ่มย่อย <em>ภายในหัวข้อเดียวกัน</em> (เช่น กีฬาฟุตบอล ชายชอบมากกว่าหญิงกี่คน)</li>
+                            <li>เปรียบเทียบแนวโน้มภาพรวม <em>ข้ามแต่ละหมวดหมู่</em> (เช่น เปรียบเทียบผลรวมของแต่ละชนิดกีฬา)</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Q5 -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden transition">
+                    <button class="w-full text-left p-5 flex items-center justify-between gap-4 discovery-toggle" data-target="ans-5">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 text-xs font-bold flex items-center justify-center shrink-0">คำถาม 5</span>
+                            <span class="font-heading font-semibold text-slate-900 text-sm sm:text-base">การเลือกมาตราส่วนที่ไม่เหมาะสมอาจทำให้เข้าใจข้อมูลผิดได้หรือไม่?</span>
+                        </div>
+                        <svg class="w-5 h-5 text-slate-400 transform transition-transform chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div id="ans-5" class="hidden px-5 pb-5 pt-1 text-sm text-slate-600 border-t border-slate-100 bg-slate-50/50 leading-relaxed">
+                        <strong class="text-rose-600">คำตอบคือ: ทำให้เข้าใจผิดได้อย่างยิ่ง! (Misleading Graph)</strong>
+                        <p class="mt-2">
+                            การนำเสนอข้อมูลที่ผิดพลาดที่พบบ่อยที่สุดคือ <strong>"การตัดแกนเริ่มต้น (Y-axis Truncation)"</strong> โดยไม่เริ่มที่เลข 0 ตัวอย่างเช่น คะแนน 98 กับ 100 ถ้าเริ่มแกนที่ 97 แท่งของคะแนน 100 จะดูสูงกว่า 98 ถึง 3 เท่าตัว ทั้งที่จริงแล้วคะแนนต่างกันเพียง 2% เท่านั้น (สามารถทดลองเปิดฟังก์ชัน "ทดลองตัดแกน" ในสตูดิโอด้านบนเพื่อสังเกตปรากฏการณ์นี้ได้)
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 5. แบบฝึกหัดสำหรับนักเรียน (Interactive Assessment & Exercises) -->
+        <section id="exercises" class="scroll-mt-20 space-y-6">
+            <div class="flex items-center justify-between flex-wrap gap-3">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold">5</div>
+                    <div>
+                        <h2 class="text-2xl font-bold font-heading text-slate-900">แบบฝึกหัดสำหรับนักเรียน (Interactive Assessment)</h2>
+                        <p class="text-sm text-slate-500">ทดสอบความเข้าใจ 6 ข้อ ครอบคลุมทุกทักษะการเรียนรู้ ตรวจคำตอบได้ทันที</p>
+                    </div>
+                </div>
+                <!-- Score Indicator -->
+                <div id="score-box" class="px-4 py-2 bg-blue-50 border border-blue-200 rounded-xl text-blue-900 text-sm font-semibold flex items-center gap-2">
+                    <span>คะแนนที่ได้:</span>
+                    <span id="score-text" class="text-lg font-bold text-blue-600">0 / 6</span>
+                </div>
+            </div>
+
+            <!-- Quiz Questions Form -->
+            <form id="quiz-form" class="space-y-6">
+                
+                <!-- Q1: อ่านข้อมูล -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4 question-card" data-q="1">
+                    <div class="flex items-start justify-between">
+                        <div class="space-x-2">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-blue-100 text-blue-700">ทักษะ 1: การอ่านข้อมูล</span>
+                            <h3 class="font-heading font-semibold text-base text-slate-900 mt-2">
+                                1. จากตารางตัวอย่างกีฬาที่ชอบ นักเรียนที่ชอบ "ฟุตบอล" และ "วอลเลย์บอล" รวมกันมีจำนวนกี่คน?
+                            </h3>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q1" value="A" class="mr-3 text-blue-600">
+                            <span>ก. 30 คน</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q1" value="B" class="mr-3 text-blue-600">
+                            <span>ข. 35 คน</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q1" value="C" class="mr-3 text-blue-600">
+                            <span>ค. 25 คน</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q1" value="D" class="mr-3 text-blue-600">
+                            <span>ง. 40 คน</span>
+                        </label>
+                    </div>
+                    <div class="feedback-box hidden text-xs p-3 rounded-xl"></div>
+                </div>
+
+                <!-- Q2: สร้างแผนภูมิจากตาราง -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4 question-card" data-q="2">
+                    <div>
+                        <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-700">ทักษะ 2: การสร้างแผนภูมิ</span>
+                        <h3 class="font-heading font-semibold text-base text-slate-900 mt-2">
+                            2. หากต้องการนำเสนอจำนวนหนังสือที่นักเรียนอ่าน (5 คน, 8 คน, 12 คน, 15 คน) ควรจัดวางสิ่งใดบนแกน?
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q2" value="A" class="mr-3 text-blue-600">
+                            <span>ก. แกนตั้งแสดงจำนวนคน และแกนนอนแสดงประเภทหรือชื่อหนังสือ</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q2" value="B" class="mr-3 text-blue-600">
+                            <span>ข. แกนตั้งแสดงเฉพาะวันที่ และแกนนอนไม่ต้องระบุข้อมูล</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q2" value="C" class="mr-3 text-blue-600">
+                            <span>ค. ต้องวางตัวเลขจำนวนคนไว้ที่แกนนอนเท่านั้น ห้ามวางบนแกนตั้ง</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q2" value="D" class="mr-3 text-blue-600">
+                            <span>ง. แผนภูมิแท่งไม่สามารถแสดงข้อมูลจำนวนคนได้</span>
+                        </label>
+                    </div>
+                    <div class="feedback-box hidden text-xs p-3 rounded-xl"></div>
+                </div>
+
+                <!-- Q3: การกำหนดมาตราส่วน -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4 question-card" data-q="3">
+                    <div>
+                        <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-700">ทักษะ 3: การกำหนดมาตราส่วน</span>
+                        <h3 class="font-heading font-semibold text-base text-slate-900 mt-2">
+                            3. ถ้าข้อมูลมีค่าระหว่าง 25 ถึง 180 คน การแบ่งช่วงมาตราส่วนบนแกนตั้งแบบใด "เหมาะสมและอ่านง่ายที่สุด"?
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q3" value="A" class="mr-3 text-blue-600">
+                            <span>ก. เพิ่มช่วงละ 1 หน่วย (1, 2, 3, ...)</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q3" value="B" class="mr-3 text-blue-600">
+                            <span>ข. เพิ่มช่วงละ 20 หน่วย (0, 20, 40, ..., 200)</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q3" value="C" class="mr-3 text-blue-600">
+                            <span>ค. เพิ่มช่วงละ 7 หน่วย (7, 14, 21, ...)</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q3" value="D" class="mr-3 text-blue-600">
+                            <span>ง. เพิ่มช่วงแบบไม่คงที่ เช่น 10, 50, 100, 180</span>
+                        </label>
+                    </div>
+                    <div class="feedback-box hidden text-xs p-3 rounded-xl"></div>
+                </div>
+
+                <!-- Q4: การเปรียบเทียบข้อมูล -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4 question-card" data-q="4">
+                    <div>
+                        <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-100 text-indigo-700">ทักษะ 4: การเปรียบเทียบข้อมูล</span>
+                        <h3 class="font-heading font-semibold text-base text-slate-900 mt-2">
+                            4. จากข้อมูลตัวอย่างกีฬา นักเรียนที่ชอบฟุตบอล (20 คน) มีจำนวนมากกว่าแบดมินตัน (10 คน) คิดเป็นกี่เท่า?
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q4" value="A" class="mr-3 text-blue-600">
+                            <span>ก. 1.5 เท่า</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q4" value="B" class="mr-3 text-blue-600">
+                            <span>ข. 2 เท่า</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q4" value="C" class="mr-3 text-blue-600">
+                            <span>ค. 3 เท่า</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q4" value="D" class="mr-3 text-blue-600">
+                            <span>ง. 10 เท่า</span>
+                        </label>
+                    </div>
+                    <div class="feedback-box hidden text-xs p-3 rounded-xl"></div>
+                </div>
+
+                <!-- Q5: วิเคราะห์แผนภูมิเชิงประกอบ -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4 question-card" data-q="5">
+                    <div>
+                        <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-purple-100 text-purple-700">ทักษะ 5: แผนภูมิเชิงประกอบ</span>
+                        <h3 class="font-heading font-semibold text-base text-slate-900 mt-2">
+                            5. ข้อใดคือ "สิ่งที่ต้องมีเสมอ" ในแผนภูมิแท่งเปรียบเทียบหรือเชิงประกอบ เพื่อป้องกันความสับสน?
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q5" value="A" class="mr-3 text-blue-600">
+                            <span>ก. คำอธิบายสัญลักษณ์หรือสีของแต่ละกลุ่มข้อมูล (Legend)</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q5" value="B" class="mr-3 text-blue-600">
+                            <span>ข. การใช้สีแท่งเหมือนกันทั้งหมดทุกกลุ่ม</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q5" value="C" class="mr-3 text-blue-600">
+                            <span>ค. การนำแท่งทุกแท่งมาซ้อนทับกันโดยไม่เว้นระยะ</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q5" value="D" class="mr-3 text-blue-600">
+                            <span>ง. ต้องไม่ระบุตัวเลขใด ๆ ทั้งสิ้นบนแกน</span>
+                        </label>
+                    </div>
+                    <div class="feedback-box hidden text-xs p-3 rounded-xl"></div>
+                </div>
+
+                <!-- Q6: ตรวจสอบข้อผิดพลาด -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4 question-card" data-q="6">
+                    <div>
+                        <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-rose-100 text-rose-700">ทักษะ 6: ตรวจสอบข้อผิดพลาด</span>
+                        <h3 class="font-heading font-semibold text-base text-slate-900 mt-2">
+                            6. ข้อใดต่อไปนี้ถือเป็น "ข้อผิดพลาดร้ายแรง" ในการนำเสนอแผนภูมิแท่งที่ทำให้ผู้รับสารเข้าใจผิด?
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q6" value="A" class="mr-3 text-blue-600">
+                            <span>ก. การเริ่มต้นจุดกำเนิดของแกนตัวเลขที่ 0</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q6" value="B" class="mr-3 text-blue-600">
+                            <span>ข. การกำหนดให้แท่งมีความกว้างไม่เท่ากันในแต่ละรายการ</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q6" value="C" class="mr-3 text-blue-600">
+                            <span>ค. การเว้นระยะห่างระหว่างแท่งเท่า ๆ กันอย่างเป็นระเบียบ</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q6" value="D" class="mr-3 text-blue-600">
+                            <span>ง. การเขียนชื่อแกนกำกับหน่วยอย่างชัดเจน</span>
+                        </label>
+                    </div>
+                    <div class="feedback-box hidden text-xs p-3 rounded-xl"></div>
+                </div>
+
+                <!-- Submit Button Area -->
+                <div class="flex items-center justify-between pt-4">
+                    <button type="button" id="btn-submit-quiz" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-md transition flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        ส่งและตรวจคำตอบทันที
+                    </button>
+                    <button type="button" id="btn-reset-quiz" class="px-4 py-2 text-slate-500 hover:text-slate-800 text-sm font-medium transition">
+                        ล้างคำตอบ
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Footer -->
+        <footer class="pt-8 border-t border-slate-200 text-center text-xs text-slate-500 space-y-2">
+            <p>สื่อการเรียนรู้ดิจิทัล สาระการเรียนรู้คณิตศาสตร์ ระดับประถมศึกษา/มัธยมศึกษาตอนต้น</p>
+            <p>© สื่อพัฒนาสมรรถนะการรู้สถิติและการคิดเชิงคณิตศาสตร์ (Data Literacy & Visualization)</p>
+        </footer>
+
+    </main>
+
+    <!-- Interactive Script -->
+    <script>
+        // --- State Management ---
+        const state = {
+            mode: 'single', // 'single' or 'grouped'
+            title: 'จำนวนนักเรียนที่ชอบกีฬาแต่ละประเภท',
+            yLabel: 'จำนวน (คน)',
+            xLabel: 'ประเภทกีฬา',
+            barWidth: 38,
+            barGap: 28,
+            scaleStep: 5,
+            autoScale: false,
+            showLabels: true,
+            showGrid: true,
+            truncateY: false,
+            // Data series
+            categories: ['ฟุตบอล', 'วอลเลย์บอล', 'แบดมินตัน', 'บาสเกตบอล'],
+            series1: [20, 15, 10, 12],
+            series2: [14, 8, 12, 10], // For grouped mode (e.g. Female or Term 2)
+            seriesNames: ['ชาย / กลุ่ม 1', 'หญิง / กลุ่ม 2']
+        };
+
+        // DOM Elements Cache
+        const svg = document.getElementById('main-chart-svg');
+        const tooltip = document.getElementById('chart-tooltip');
+        const tooltipText = document.getElementById('tooltip-text');
+        const tableBody = document.getElementById('table-body');
+        const modeSingleBtn = document.getElementById('mode-single-btn');
+        const modeGroupedBtn = document.getElementById('mode-grouped-btn');
+        const colHead2 = document.getElementById('col-head-2');
+        const chartLegend = document.getElementById('chart-legend');
+        const renderTitle = document.getElementById('render-chart-title');
+        const renderSubtitle = document.getElementById('render-chart-subtitle');
+        const hintXAxis = document.getElementById('hint-x-axis');
+        const inputWidth = document.getElementById('input-bar-width');
+        const labelWidth = document.getElementById('label-bar-width');
+        const inputGap = document.getElementById('input-bar-gap');
+        const labelGap = document.getElementById('label-bar-gap');
+        const selectStep = document.getElementById('select-scale-step');
+        const checkLabels = document.getElementById('check-show-datalabels');
+        const checkGrid = document.getElementById('check-show-grid');
+        const checkTruncate = document.getElementById('check-truncate-y');
+        const titleInput = document.getElementById('chart-title-input');
+        const yLabelInput = document.getElementById('chart-ylabel-input');
+        const xLabelInput = document.getElementById('chart-xlabel-input');
+
+        // Audit Elements
+        const auditPanel = document.getElementById('audit-result-panel');
+        const auditStatusIcon = document.getElementById('audit-status-icon');
+        const auditTitle = document.getElementById('audit-title');
+        const auditBadge = document.getElementById('audit-badge');
+        const auditFeedback = document.getElementById('audit-feedback');
+        const btnRunAudit = document.getElementById('btn-run-audit');
+
+        // --- Init Functions ---
+        function initApp() {
+            renderTable();
+            renderChart();
+            bindEvents();
+        }
+
+        // Render input table based on mode
+        function renderTable() {
+            tableBody.innerHTML = '';
+            state.categories.forEach((cat, index) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+                
+                const val1 = state.series1[index] !== undefined ? state.series1[index] : 0;
+                const val2 = state.series2[index] !== undefined ? state.series2[index] : 0;
+
+                tr.innerHTML = `
+                    <td class="py-2 px-2">
+                        <input type="text" data-index="${index}" class="input-cat-name w-full text-xs px-2 py-1 bg-white border border-slate-200 rounded" value="${cat}">
+                    </td>
+                    <td class="py-2 px-2 text-right">
+                        <input type="number" min="0" max="1000" data-index="${index}" data-series="1" class="input-val-1 w-20 text-xs px-2 py-1 text-right bg-white border border-slate-200 rounded font-mono" value="${val1}">
+                    </td>
+                    <td class="py-2 px-2 text-right ${state.mode === 'grouped' ? '' : 'hidden'} td-val-2">
+                        <input type="number" min="0" max="1000" data-index="${index}" data-series="2" class="input-val-2 w-20 text-xs px-2 py-1 text-right bg-white border border-slate-200 rounded font-mono" value="${val2}">
+                    </td>
+                    <td class="py-2 px-1 text-center">
+                        <button data-index="${index}" class="btn-del-row text-slate-400 hover:text-rose-600 transition p-1" title="ลบแถว">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+            attachTableInputListeners();
+        }
+
+        // Attach listeners to input elements inside table
+        function attachTableInputListeners() {
+            document.querySelectorAll('.input-cat-name').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const idx = parseInt(e.target.dataset.index);
+                    state.categories[idx] = e.target.value;
+                    renderChart();
+                });
+            });
+
+            document.querySelectorAll('.input-val-1').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const idx = parseInt(e.target.dataset.index);
+                    state.series1[idx] = parseFloat(e.target.value) || 0;
+                    renderChart();
+                });
+            });
+
+            document.querySelectorAll('.input-val-2').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const idx = parseInt(e.target.dataset.index);
+                    state.series2[idx] = parseFloat(e.target.value) || 0;
+                    renderChart();
+                });
+            });
+
+            document.querySelectorAll('.btn-del-row').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const idx = parseInt(btn.dataset.index);
+                    if (state.categories.length <= 1) {
+                        return; // Always keep at least 1 row
+                    }
+                    state.categories.splice(idx, 1);
+                    state.series1.splice(idx, 1);
+                    state.series2.splice(idx, 1);
+                    renderTable();
+                    renderChart();
+                });
+            });
+        }
+
+        // --- Dynamic Chart Rendering Engine (SVG) ---
+        function renderChart() {
+            // Update Title texts
+            renderTitle.innerText = state.title || 'แผนภูมิแท่ง';
+            hintXAxis.innerText = state.xLabel || 'รายการ';
+
+            // SVG Viewport Coordinates
+            const width = 540;
+            const height = 330;
+            const padLeft = 60;
+            const padRight = 30;
+            const padTop = 30;
+            const padBottom = 65;
+
+            const chartW = width - padLeft - padRight;
+            const chartH = height - padTop - padBottom;
+
+            // Compute Max Value
+            let allValues = [...state.series1];
+            if (state.mode === 'grouped') {
+                allValues = allValues.concat(state.series2);
+            }
+            let rawMax = Math.max(...allValues, 1);
+            let rawMin = Math.min(...allValues);
+
+            // Determine Y Axis domain
+            let yMin = 0;
+            if (state.truncateY && rawMin > 5) {
+                yMin = Math.floor(rawMin * 0.7); // Truncation distortion simulation
+            }
+
+            let step = state.scaleStep;
+            let yMax = 0;
+
+            if (state.autoScale) {
+                // Determine nice step automatically
+                const range = rawMax - yMin;
+                if (range <= 15) step = 2;
+                else if (range <= 40) step = 5;
+                else if (range <= 100) step = 10;
+                else if (range <= 250) step = 25;
+                else step = 50;
+            }
+
+            yMax = Math.ceil(rawMax / step) * step;
+            if (yMax <= rawMax) yMax += step;
+            if (yMax === yMin) yMax += step;
+
+            const effectiveRange = yMax - yMin;
+
+            // Generate SVG Inner Content
+            let svgContent = '';
+
+            // 1. Grid Lines and Y-Axis Scale
+            const stepsCount = Math.min(Math.round(effectiveRange / step), 12);
+            for (let i = 0; i <= stepsCount; i++) {
+                const val = yMin + (i * step);
+                if (val > yMax) break;
+                const ratio = (val - yMin) / effectiveRange;
+                const yPos = padTop + chartH - (ratio * chartH);
+
+                // Grid line
+                if (state.showGrid) {
+                    svgContent += `
+                        <line x1="${padLeft}" y1="${yPos}" x2="${width - padRight}" y2="${yPos}" 
+                              stroke="#e2e8f0" stroke-width="1" stroke-dasharray="${i === 0 ? '0' : '2,2'}" />
+                    `;
+                }
+
+                // Y-Tick Text
+                svgContent += `
+                    <text x="${padLeft - 10}" y="${yPos + 4}" font-size="10" fill="#64748b" text-anchor="end" font-family="'Sarabun', sans-serif">
+                        ${val}
+                    </text>
+                `;
+            }
+
+            // 2. Y-Axis Main Title
+            svgContent += `
+                <text x="${padLeft - 18}" y="${padTop - 12}" font-size="11" font-weight="600" fill="#475569" text-anchor="start" font-family="'Prompt', sans-serif">
+                    ${state.yLabel}
+                </text>
+            `;
+
+            // 3. Axes Baseline
+            svgContent += `
+                <line x1="${padLeft}" y1="${padTop + chartH}" x2="${width - padRight}" y2="${padTop + chartH}" stroke="#94a3b8" stroke-width="1.5" />
+                <line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${padTop + chartH}" stroke="#94a3b8" stroke-width="1.5" />
+            `;
+
+            // 4. Render Bars & X-Axis Labels
+            const catCount = state.categories.length;
+            const availableX = chartW;
+            const slotWidth = availableX / (catCount || 1);
+
+            state.categories.forEach((cat, idx) => {
+                const centerX = padLeft + (idx * slotWidth) + (slotWidth / 2);
+                
+                // Label X
+                svgContent += `
+                    <text x="${centerX}" y="${padTop + chartH + 20}" font-size="11" fill="#334155" text-anchor="middle" font-family="'Prompt', sans-serif" font-weight="500">
+                        ${cat.length > 9 ? cat.substring(0, 8) + '...' : cat}
+                    </text>
+                `;
+
+                if (state.mode === 'single') {
+                    // Single Bar Rendering
+                    const val = state.series1[idx] || 0;
+                    const clampedVal = Math.max(val - yMin, 0);
+                    const bHeight = (clampedVal / effectiveRange) * chartH;
+                    const bWidth = Math.min(state.barWidth, slotWidth * 0.8);
+                    const bX = centerX - (bWidth / 2);
+                    const bY = padTop + chartH - bHeight;
+
+                    svgContent += `
+                        <rect class="bar-transition cursor-pointer group-bar" 
+                              x="${bX}" y="${bY}" width="${bWidth}" height="${bHeight}" 
+                              fill="#3b82f6" rx="4"
+                              data-category="${cat}" data-value="${val}" data-group="กลุ่ม 1"
+                              onmouseover="showTooltip(evt, '${cat}', '${val}', 'จำนวน')"
+                              onmouseout="hideTooltip()"
+                        />
+                    `;
+
+                    // Data Label
+                    if (state.showLabels && bHeight > 0) {
+                        svgContent += `
+                            <text x="${centerX}" y="${bY - 6}" font-size="10" font-weight="bold" fill="#1d4ed8" text-anchor="middle" font-family="'Prompt', sans-serif">
+                                ${val}
+                            </text>
+                        `;
+                    }
+                } else {
+                    // Grouped Bar Rendering (2 series)
+                    const val1 = state.series1[idx] || 0;
+                    const val2 = state.series2[idx] || 0;
+
+                    const individualWidth = Math.min(state.barWidth * 0.55, (slotWidth * 0.42));
+                    const pairGap = 3;
+
+                    // Bar 1
+                    const clampedVal1 = Math.max(val1 - yMin, 0);
+                    const bHeight1 = (clampedVal1 / effectiveRange) * chartH;
+                    const bX1 = centerX - individualWidth - (pairGap / 2);
+                    const bY1 = padTop + chartH - bHeight1;
+
+                    // Bar 2
+                    const clampedVal2 = Math.max(val2 - yMin, 0);
+                    const bHeight2 = (clampedVal2 / effectiveRange) * chartH;
+                    const bX2 = centerX + (pairGap / 2);
+                    const bY2 = padTop + chartH - bHeight2;
+
+                    svgContent += `
+                        <rect class="bar-transition cursor-pointer" 
+                              x="${bX1}" y="${bY1}" width="${individualWidth}" height="${bHeight1}" 
+                              fill="#2563eb" rx="3"
+                              data-category="${cat}" data-value="${val1}" data-group="${state.seriesNames[0]}"
+                              onmouseover="showTooltip(evt, '${cat} (${state.seriesNames[0]})', '${val1}', '')"
+                              onmouseout="hideTooltip()"
+                        />
+                        <rect class="bar-transition cursor-pointer" 
+                              x="${bX2}" y="${bY2}" width="${individualWidth}" height="${bHeight2}" 
+                              fill="#f59e0b" rx="3"
+                              data-category="${cat}" data-value="${val2}" data-group="${state.seriesNames[1]}"
+                              onmouseover="showTooltip(evt, '${cat} (${state.seriesNames[1]})', '${val2}', '')"
+                              onmouseout="hideTooltip()"
+                        />
+                    `;
+
+                    if (state.showLabels) {
+                        if (bHeight1 > 0) {
+                            svgContent += `<text x="${bX1 + individualWidth/2}" y="${bY1 - 5}" font-size="9" font-weight="bold" fill="#1d4ed8" text-anchor="middle">${val1}</text>`;
+                        }
+                        if (bHeight2 > 0) {
+                            svgContent += `<text x="${bX2 + individualWidth/2}" y="${bY2 - 5}" font-size="9" font-weight="bold" fill="#b45309" text-anchor="middle">${val2}</text>`;
+                        }
+                    }
+                }
+            });
+
+            // 5. X-Axis Label bottom title
+            svgContent += `
+                <text x="${width / 2}" y="${padTop + chartH + 42}" font-size="11" font-weight="600" fill="#475569" text-anchor="middle" font-family="'Prompt', sans-serif">
+                    ${state.xLabel}
+                </text>
+            `;
+
+            svg.innerHTML = svgContent;
+            runAuditCheck(false); // Live silent audit
+        }
+
+        // --- Tooltip Handler ---
+        window.showTooltip = function(evt, label, val, unit) {
+            tooltipText.innerHTML = `<strong>${label}</strong>: ${val} ${unit}`;
+            tooltip.style.opacity = '1';
+
+            const rect = svg.getBoundingClientRect();
+            const clientX = evt.clientX;
+            const clientY = evt.clientY;
+
+            tooltip.style.left = `${clientX - rect.left}px`;
+            tooltip.style.top = `${clientY - rect.top}px`;
+        }
+
+        window.hideTooltip = function() {
+            tooltip.style.opacity = '0';
+        }
+
+        // --- Audit & Validation System ---
+        function runAuditCheck(isUserClick = true) {
+            const issues = [];
+            const warnings = [];
+
+            // 1. Truncation Check
+            if (state.truncateY) {
+                issues.push('แกน Y ไม่ได้เริ่มต้นจาก 0 (Truncated Graph) อาจบิดเบือนความสูงของแท่งและสร้างความเข้าใจผิดเชิงเปรียบเทียบ');
+            }
+
+            // 2. Bar Width Ratio Check
+            if (state.barWidth > 55) {
+                warnings.push('แท่งมีความกว้างมากเกินไปเมื่อเทียบกับช่องว่าง ทำให้แผนภูมิอึดอัดและอ่านค่ายากขึ้น');
+            } else if (state.barWidth < 18) {
+                warnings.push('แท่งมีความบางเกินไปจนมีลักษณะคล้ายเส้นกราฟ อาจลดความเด่นชัดของข้อมูล');
+            }
+
+            // 3. Title & Label Checks
+            if (!state.title || state.title.trim().length === 0) {
+                issues.push('ไม่ได้ระบุชื่อแผนภูมิ ทำให้ผู้รับสารไม่ทราบว่าเป็นการนำเสนอข้อมูลเรื่องใด');
+            }
+            if (!state.yLabel || state.yLabel.trim().length === 0) {
+                warnings.push('ควรระบุหน่วยหรือชื่อแกนตั้ง (Y-Axis) ให้ชัดเจน');
+            }
+
+            // 4. Data Series Empty Checks
+            if (state.categories.length === 0) {
+                issues.push('ไม่มีข้อมูลรายการในตาราง');
+            }
+
+            // Update Audit Panel UI
+            if (issues.length === 0 && warnings.length === 0) {
+                auditPanel.className = "mt-4 p-4 rounded-2xl border transition-all duration-300 bg-emerald-50/70 border-emerald-200";
+                auditStatusIcon.className = "w-5 h-5 rounded-full bg-emerald-200 text-emerald-800 flex items-center justify-center text-xs font-bold";
+                auditStatusIcon.innerText = "✓";
+                auditBadge.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300";
+                auditBadge.innerText = "ได้มาตรฐานสถิติ";
+                auditTitle.innerText = "การนำเสนอถูกต้องตามหลักสถิติศาสตร์";
+                auditFeedback.innerHTML = "ยอดเยี่ยม! แผนภูมิเริ่มต้นจากฐาน 0 แท่งมีความกว้างสม่ำเสมอ และมีการระบุชื่อแกนและมาตราส่วนอย่างครบถ้วน ไม่บิดเบือนข้อเท็จจริง";
+            } else if (issues.length > 0) {
+                auditPanel.className = "mt-4 p-4 rounded-2xl border transition-all duration-300 bg-rose-50/70 border-rose-200";
+                auditStatusIcon.className = "w-5 h-5 rounded-full bg-rose-200 text-rose-800 flex items-center justify-center text-xs font-bold";
+                auditStatusIcon.innerText = "!";
+                auditBadge.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300";
+                auditBadge.innerText = "พบข้อควรแก้ไข";
+                auditTitle.innerText = "พบข้อผิดพลาดที่อาจทำให้เข้าใจข้อมูลคลาดเคลื่อน";
+                auditFeedback.innerHTML = `<ul class="list-disc list-inside space-y-1 text-rose-800">${issues.map(i => `<li>${i}</li>`).join('')}</ul>`;
+            } else {
+                auditPanel.className = "mt-4 p-4 rounded-2xl border transition-all duration-300 bg-amber-50/70 border-amber-200";
+                auditStatusIcon.className = "w-5 h-5 rounded-full bg-amber-200 text-amber-800 flex items-center justify-center text-xs font-bold";
+                auditStatusIcon.innerText = "i";
+                auditBadge.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300";
+                auditBadge.innerText = "ข้อแนะนำเพิ่มเติม";
+                auditTitle.innerText = "แผนภูมิใช้งานได้ แต่ปรับปรุงให้ดียิ่งขึ้นได้";
+                auditFeedback.innerHTML = `<ul class="list-disc list-inside space-y-1 text-amber-800">${warnings.map(w => `<li>${w}</li>`).join('')}</ul>`;
+            }
+        }
+
+        // --- Event Listeners Binding ---
+        function bindEvents() {
+            // Switch Mode Buttons
+            modeSingleBtn.addEventListener('click', () => {
+                state.mode = 'single';
+                modeSingleBtn.className = "px-3 py-1.5 rounded-lg bg-white shadow-xs text-blue-700 font-semibold transition";
+                modeGroupedBtn.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
+                colHead2.classList.add('hidden');
+                chartLegend.classList.add('hidden');
+                chartLegend.classList.remove('flex');
+                document.querySelectorAll('.td-val-2').forEach(el => el.classList.add('hidden'));
+                renderChart();
+            });
+
+            modeGroupedBtn.addEventListener('click', () => {
+                state.mode = 'grouped';
+                modeGroupedBtn.className = "px-3 py-1.5 rounded-lg bg-white shadow-xs text-blue-700 font-semibold transition";
+                modeSingleBtn.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
+                colHead2.classList.remove('hidden');
+                chartLegend.classList.remove('hidden');
+                chartLegend.classList.add('flex');
+                document.querySelectorAll('.td-val-2').forEach(el => el.classList.remove('hidden'));
+                renderChart();
+            });
+
+            // Metadata inputs
+            titleInput.addEventListener('input', (e) => {
+                state.title = e.target.value;
+                renderChart();
+            });
+            yLabelInput.addEventListener('input', (e) => {
+                state.yLabel = e.target.value;
+                renderChart();
+            });
+            xLabelInput.addEventListener('input', (e) => {
+                state.xLabel = e.target.value;
+                renderChart();
+            });
+
+            // Slider Inputs
+            inputWidth.addEventListener('input', (e) => {
+                state.barWidth = parseInt(e.target.value);
+                labelWidth.innerText = `${state.barWidth} px`;
+                renderChart();
+            });
+            inputGap.addEventListener('input', (e) => {
+                state.barGap = parseInt(e.target.value);
+                labelGap.innerText = `${state.barGap} px`;
+                renderChart();
+            });
+
+            // Select Scale Step
+            selectStep.addEventListener('change', (e) => {
+                if (e.target.value === 'auto') {
+                    state.autoScale = true;
+                } else {
+                    state.autoScale = false;
+                    state.scaleStep = parseInt(e.target.value);
+                }
+                renderChart();
+            });
+
+            // Toggles
+            checkLabels.addEventListener('change', (e) => {
+                state.showLabels = e.target.checked;
+                renderChart();
+            });
+            checkGrid.addEventListener('change', (e) => {
+                state.showGrid = e.target.checked;
+                renderChart();
+            });
+            checkTruncate.addEventListener('change', (e) => {
+                state.truncateY = e.target.checked;
+                renderChart();
+            });
+
+            // Add Row Button
+            document.getElementById('btn-add-row').addEventListener('click', () => {
+                state.categories.push(`รายการที่ ${state.categories.length + 1}`);
+                state.series1.push(10);
+                state.series2.push(8);
+                renderTable();
+                renderChart();
+            });
+
+            // Preset Loaders
+            document.getElementById('btn-load-sports').addEventListener('click', () => {
+                state.title = 'จำนวนนักเรียนที่ชอบกีฬาแต่ละประเภท';
+                state.xLabel = 'ประเภทกีฬา';
+                state.yLabel = 'จำนวน (คน)';
+                state.categories = ['ฟุตบอล', 'วอลเลย์บอล', 'แบดมินตัน', 'บาสเกตบอล'];
+                state.series1 = [20, 15, 10, 12];
+                state.series2 = [14, 12, 8, 9];
+                state.seriesNames = ['ชาย', 'หญิง'];
+                state.truncateY = false;
+                checkTruncate.checked = false;
+                titleInput.value = state.title;
+                xLabelInput.value = state.xLabel;
+                yLabelInput.value = state.yLabel;
+                renderTable();
+                renderChart();
+            });
+
+            document.getElementById('btn-load-exam').addEventListener('click', () => {
+                state.title = 'คะแนนเฉลี่ย 4 วิชาของนักเรียนชั้น ม.1';
+                state.xLabel = 'กลุ่มสาระวิชา';
+                state.yLabel = 'คะแนนเฉลี่ย (เต็ม 100)';
+                state.categories = ['คณิตศาสตร์', 'วิทยาศาสตร์', 'ภาษาไทย', 'ภาษาอังกฤษ'];
+                state.series1 = [68, 74, 82, 70];
+                state.series2 = [72, 78, 85, 75];
+                state.seriesNames = ['ภาคเรียนที่ 1', 'ภาคเรียนที่ 2'];
+                titleInput.value = state.title;
+                xLabelInput.value = state.xLabel;
+                yLabelInput.value = state.yLabel;
+                renderTable();
+                renderChart();
+            });
+
+            btnRunAudit.addEventListener('click', () => {
+                runAuditCheck(true);
+                auditPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+
+            // Discovery Accordion
+            document.querySelectorAll('.discovery-toggle').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetId = btn.getAttribute('data-target');
+                    const targetEl = document.getElementById(targetId);
+                    const icon = btn.querySelector('.chevron-icon');
+                    const isHidden = targetEl.classList.contains('hidden');
+
+                    if (isHidden) {
+                        targetEl.classList.remove('hidden');
+                        icon.style.transform = 'rotate(180deg)';
+                    } else {
+                        targetEl.classList.add('hidden');
+                        icon.style.transform = 'rotate(0deg)';
+                    }
+                });
+            });
+
+            // Quiz Submission Logic
+            setupQuiz();
+        }
+
+        // --- Interactive Quiz Controller ---
+        function setupQuiz() {
+            const correctAnswers = {
+                q1: { ans: 'B', explanation: 'ถูกต้อง: ฟุตบอลมี 20 คน และวอลเลย์บอลมี 15 คน ดังนั้น 20 + 15 = 35 คน' },
+                q2: { ans: 'A', explanation: 'ถูกต้อง: โดยมาตรฐานสถิติ แกนตั้งมักใช้แสดงปริมาณหรือความถี่ (จำนวนคน) และแกนนอนใช้แสดงหมวดหมู่หรือรายการ' },
+                q3: { ans: 'B', explanation: 'ถูกต้อง: ข้อมูลสูงสุด 180 การแบ่งช่วงละ 20 หน่วยจะทำให้มีเส้นสเกลประมาณ 9-10 ช่วง ซึ่งพอเหมาะและนับง่าย' },
+                q4: { ans: 'B', explanation: 'ถูกต้อง: ฟุตบอล 20 คน เทียบกับ แบดมินตัน 10 คน คือ 20 ÷ 10 = 2 เท่าพอดี' },
+                q5: { ans: 'A', explanation: 'ถูกต้อง: แผนภูมิแท่งเปรียบเทียบหรือเชิงประกอบมีแท่งหลายกลุ่มวางเคียงกัน จำเป็นอย่างยิ่งที่จะต้องมีสัญลักษณ์หรือกล่องคำอธิบายสี (Legend)' },
+                q6: { ans: 'B', explanation: 'ถูกต้อง: กฎพื้นฐานของแผนภูมิแท่งคือ "ความกว้างของแท่งทุกแท่งต้องเท่ากัน" เพราะถ้าความกว้างไม่เท่ากัน พื้นที่ของแท่งจะบิดเบือนการรับรู้ของสายตา' }
+            };
+
+            const submitBtn = document.getElementById('btn-submit-quiz');
+            const resetBtn = document.getElementById('btn-reset-quiz');
+            const scoreText = document.getElementById('score-text');
+
+            submitBtn.addEventListener('click', () => {
+                let score = 0;
+                let answeredCount = 0;
+
+                for (let i = 1; i <= 6; i++) {
+                    const qName = `q${i}`;
+                    const selected = document.querySelector(`input[name="${qName}"]:checked`);
+                    const card = document.querySelector(`.question-card[data-q="${i}"]`);
+                    const feedback = card.querySelector('.feedback-box');
+
+                    feedback.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+
+                    if (selected) {
+                        answeredCount++;
+                        if (selected.value === correctAnswers[qName].ans) {
+                            score++;
+                            feedback.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200');
+                            feedback.innerHTML = `<strong>ยอดเยี่ยม! คำตอบถูกต้อง</strong> • ${correctAnswers[qName].explanation}`;
+                        } else {
+                            feedback.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
+                            feedback.innerHTML = `<strong>ยังไม่ถูกต้อง</strong> • ${correctAnswers[qName].explanation}`;
+                        }
+                    } else {
+                        feedback.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200');
+                        feedback.innerHTML = `<strong>กรุณาเลือกคำตอบในข้อนี้</strong>`;
+                    }
+                }
+
+                scoreText.innerText = `${score} / 6`;
+                if (score >= 5) {
+                    scoreText.className = "text-lg font-bold text-emerald-600";
+                } else if (score >= 3) {
+                    scoreText.className = "text-lg font-bold text-amber-600";
+                } else {
+                    scoreText.className = "text-lg font-bold text-rose-600";
+                }
+            });
+
+            resetBtn.addEventListener('click', () => {
+                document.getElementById('quiz-form').reset();
+                document.querySelectorAll('.feedback-box').forEach(box => box.classList.add('hidden'));
+                scoreText.innerText = '0 / 6';
+                scoreText.className = "text-lg font-bold text-blue-600";
+            });
+        }
+
+        // Run application on DOM load
+        window.onload = function() {
+            initApp();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 6: การหาพื้นที่ของรูปเรขาคณิตสองมิติซับซ้อน</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Prompt, Sarabun & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX for accurate mathematical typography -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            scroll-behavior: smooth;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .katex {
+            font-size: 1.06em;
+        }
+        @keyframes dashFlow {
+            to {
+                stroke-dashoffset: -24;
+            }
+        }
+        .animate-dash {
+            animation: dashFlow 1.2s linear infinite;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .slice-guide {
+            cursor: pointer;
+            transition: opacity 0.2s ease, stroke-width 0.2s ease;
+        }
+        .slice-guide:hover {
+            stroke-width: 5;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- ===================================================================== -->
+    <!-- HEADER SECTION (max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8) -->
+    <!-- ===================================================================== -->
+    <header class="bg-gradient-to-r from-slate-900 via-indigo-900 to-blue-800 text-white shadow-md">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-heading font-medium bg-white/10 text-sky-200 backdrop-blur-sm border border-white/20 mb-2">
+                        <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"></path>
+                        </svg>
+                        แผนการเรียนรู้ที่ 6 • เรขาคณิตสองมิติและการวัด
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-snug">
+                        แผนที่ 6: การหาพื้นที่ของรูปเรขาคณิตสองมิติซับซ้อน
+                    </h1>
+                </div>
+
+                <nav class="flex flex-wrap gap-2 text-xs sm:text-sm font-heading">
+                    <a href="#sec-objectives" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition">1. จุดประสงค์</a>
+                    <a href="#sec-summary" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition">2. สรุปเนื้อหา</a>
+                    <a href="#sec-interactive" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-900 font-semibold hover:bg-amber-300 transition shadow-sm">3. โมเดลทดลอง</a>
+                    <a href="#sec-postlab" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition">4. คำถามหลังทดลอง</a>
+                    <a href="#sec-quiz" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition">5. คำถามสรุป</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN CONTENT                                                          -->
+    <!-- ===================================================================== -->
+    <main>
+
+        <!-- SECTION 1: จุดประสงค์การเรียนรู้ -->
+        <section id="sec-objectives" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl shadow-sm border border-indigo-100 p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+                <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-xs font-heading font-semibold uppercase tracking-wider text-indigo-600 mb-1">ส่วนที่ 1</div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800 mb-2">จุดประสงค์การเรียนรู้</h2>
+                    <p class="text-base sm:text-lg text-slate-700 leading-relaxed">
+                        ผู้เรียนสามารถคำนวณหาพื้นที่ของรูปเรขาคณิตสองมิติที่มีรูปร่างซับซ้อน โดยใช้กลยุทธ์<strong>การแบ่งส่วน (Decomposition)</strong> และ<strong>การหักออก (Subtraction)</strong> ได้ถูกต้อง
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: สรุปเนื้อหา -->
+        <section id="sec-summary" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="mb-6">
+                <span class="text-xs font-heading font-semibold uppercase tracking-wider text-sky-600">ส่วนที่ 2</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">สรุปเนื้อหาสำคัญ</h2>
+                <p class="text-slate-600 mt-1">
+                    <strong>รูปหลายเหลี่ยมซับซ้อน (Composite Shapes)</strong> คือ รูปที่เกิดจากการนำรูปเรขาคณิตพื้นฐาน (สามเหลี่ยม, สี่เหลี่ยม, วงกลม) มาประกอบเข้าด้วยกันหรือเจาะเว้าออกไป
+                </p>
+            </div>
+
+            <!-- 2 Core Strategies Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <!-- Strategy 1: Addition / Decomposition -->
+                <div class="bg-white rounded-2xl shadow-sm border border-emerald-200/80 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 font-heading font-bold text-sm border border-emerald-200">
+                                <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center">1</span>
+                                วิธีแบ่งส่วนย่อย (Addition / Decomposition)
+                            </span>
+                            <span class="text-xs font-heading font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
+                                นำพื้นที่มาบวกกัน (+)
+                            </span>
+                        </div>
+
+                        <!-- Visual SVG Illustration -->
+                        <div class="bg-slate-50 rounded-xl p-4 mb-4 border border-slate-100 flex items-center justify-center">
+                            <svg viewBox="0 0 280 110" class="w-full max-w-[280px] h-auto">
+                                <!-- Part A1 (top rectangle) -->
+                                <rect x="30" y="15" width="45" height="45" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+                                <text x="52.5" y="42" font-size="13" font-weight="bold" fill="#065f46" text-anchor="middle" font-family="Prompt">A₁</text>
+                                <!-- Part A2 (bottom rectangle) -->
+                                <rect x="30" y="60" width="95" height="35" fill="#a7f3d0" stroke="#059669" stroke-width="2"/>
+                                <text x="77.5" y="82" font-size="13" font-weight="bold" fill="#065f46" text-anchor="middle" font-family="Prompt">A₂</text>
+                                <!-- Dashed slice line -->
+                                <line x1="24" y1="60" x2="82" y2="60" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="4 3"/>
+
+                                <!-- Arrow -->
+                                <text x="148" y="60" font-size="18" fill="#64748b" text-anchor="middle">→</text>
+
+                                <!-- Separated A1 + A2 -->
+                                <rect x="172" y="25" width="36" height="36" fill="#d1fae5" stroke="#059669" stroke-width="2" rx="3"/>
+                                <text x="190" y="47" font-size="12" font-weight="bold" fill="#065f46" text-anchor="middle" font-family="Prompt">A₁</text>
+                                <text x="220" y="48" font-size="16" font-weight="bold" fill="#059669" text-anchor="middle">+</text>
+                                <rect x="232" y="32" width="38" height="24" fill="#a7f3d0" stroke="#059669" stroke-width="2" rx="3"/>
+                                <text x="251" y="48" font-size="12" font-weight="bold" fill="#065f46" text-anchor="middle" font-family="Prompt">A₂</text>
+                            </svg>
+                        </div>
+
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            ลากเส้นแบ่งรูปซับซ้อนออกเป็นรูปเรขาคณิตพื้นฐานย่อยๆ ที่ไม่ทับซ้อนกัน คำนวณหาพื้นที่ทีละส่วน แล้วนำพื้นที่ทั้งหมดมา <strong class="text-emerald-700">บวกกัน</strong>
+                        </p>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100">
+                        <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3 text-center text-emerald-950 font-medium text-sm sm:text-base">
+                            $A_{\text{รวม}} = A_1 + A_2 + A_3 + \dots + A_n$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strategy 2: Subtraction / Bounding Box -->
+                <div class="bg-white rounded-2xl shadow-sm border border-rose-200/80 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-rose-50 text-rose-700 font-heading font-bold text-sm border border-rose-200">
+                                <span class="w-5 h-5 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center">2</span>
+                                วิธีเติมเต็มแล้วหักออก (Subtraction)
+                            </span>
+                            <span class="text-xs font-heading font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg">
+                                นำพื้นที่มาลบออก (−)
+                            </span>
+                        </div>
+
+                        <!-- Visual SVG Illustration -->
+                        <div class="bg-slate-50 rounded-xl p-4 mb-4 border border-slate-100 flex items-center justify-center">
+                            <svg viewBox="0 0 280 110" class="w-full max-w-[280px] h-auto">
+                                <!-- Outer full rectangle -->
+                                <rect x="28" y="18" width="96" height="74" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+                                <!-- Cutout inner hole -->
+                                <circle cx="76" cy="55" r="20" fill="#ffe4e6" stroke="#e11d48" stroke-width="2" stroke-dasharray="4 3"/>
+                                <text x="76" y="59" font-size="11" font-weight="bold" fill="#be123c" text-anchor="middle" font-family="Prompt">เจาะรู</text>
+
+                                <!-- Arrow -->
+                                <text x="145" y="60" font-size="18" fill="#64748b" text-anchor="middle">→</text>
+
+                                <!-- Big minus Small -->
+                                <rect x="166" y="28" width="44" height="36" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2" rx="3"/>
+                                <text x="188" y="50" font-size="11" font-weight="bold" fill="#3730a3" text-anchor="middle" font-family="Prompt">ใหญ่</text>
+                                <text x="223" y="51" font-size="18" font-weight="bold" fill="#e11d48" text-anchor="middle">−</text>
+                                <circle cx="249" cy="46" r="14" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+                                <text x="249" y="50" font-size="10" font-weight="bold" fill="#be123c" text-anchor="middle" font-family="Prompt">เว้า</text>
+                            </svg>
+                        </div>
+
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            มองเป็นรูปเรขาคณิตใหญ่ที่สมบูรณ์ หาพื้นที่ทั้งหมด แล้ว <strong class="text-rose-700">ลบออก</strong> ด้วยพื้นที่ส่วนที่เว้าแหว่งหรือส่วนที่เจาะรูออกไป
+                        </p>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100">
+                        <div class="bg-rose-50/80 border border-rose-200 rounded-xl p-3 text-center text-rose-950 font-medium text-sm sm:text-base">
+                            $A_{\text{รวม}} = A_{\text{รูปใหญ่}} - A_{\text{ส่วนเว้า/เจาะรู}}$
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formula Reference Bar -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+                <div class="text-xs font-heading font-semibold uppercase tracking-wider text-slate-500 mb-3">สูตรพื้นที่รูปเรขาคณิตพื้นฐานที่ต้องใช้ร่วมกัน</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <div class="font-heading font-semibold text-indigo-900 mb-1">รูปสี่เหลี่ยมผืนผ้า / จัตุรัส</div>
+                        <div class="text-slate-700">$\text{พื้นที่} = \text{กว้าง} \times \text{ยาว}$</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <div class="font-heading font-semibold text-emerald-900 mb-1">รูปสามเหลี่ยม</div>
+                        <div class="text-slate-700">$\text{พื้นที่} = \frac{1}{2} \times \text{ฐาน} \times \text{สูง}$</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <div class="font-heading font-semibold text-amber-900 mb-1">รูปสี่เหลี่ยมคางหมู</div>
+                        <div class="text-slate-700">$\text{พื้นที่} = \frac{1}{2} \times \text{ผลบวกด้านคู่ขนาน} \times \text{สูง}$</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <div class="font-heading font-semibold text-sky-900 mb-1">รูปวงกลม ($\pi \approx 3.14$)</div>
+                        <div class="text-slate-700">$\text{พื้นที่} = \pi r^2$</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: โมเดลอินเทอร์แรกทีฟ (Interactive Model) -->
+        <section id="sec-interactive" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden">
+                <!-- Header Bar -->
+                <div class="bg-slate-900 text-white px-6 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div>
+                        <span class="inline-block text-xs font-heading font-semibold uppercase tracking-wider text-amber-400 mb-1">ส่วนที่ 3 • โมเดลอินเทอร์แรกทีฟ (Interactive Model)</span>
+                        <h2 class="text-xl sm:text-2xl font-bold">Area Puzzle Cutter &amp; Solver</h2>
+                        <p class="text-slate-300 text-sm mt-0.5">เลือกโจทย์รูปทรงซับซ้อน ใช้เครื่องมือ <strong>กรรไกรตัดแบ่ง</strong> หรือ <strong>กรอบเติมเต็ม</strong> เพื่อแยกชิ้นส่วนและเปิดเผยความยาวด้านที่ซ่อนอยู่</p>
+                    </div>
+
+                    <!-- Shape Selector Pills -->
+                    <div class="flex flex-wrap gap-1.5" id="shapeTabs">
+                        <button type="button" data-shape="lshape" class="shape-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-indigo-600 text-white shadow transition">
+                            1. รูปตัว L
+                        </button>
+                        <button type="button" data-shape="house" class="shape-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                            2. รูปบ้าน
+                        </button>
+                        <button type="button" data-shape="ushape" class="shape-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                            3. รูปตัว U
+                        </button>
+                        <button type="button" data-shape="lawn" class="shape-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                            4. สนามหญ้ามีบ่อน้ำ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tool Controls Bar -->
+                <div class="bg-slate-50 border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-heading font-semibold text-slate-500 mr-1">เลือกเครื่องมือ:</span>
+                        <button id="toolOriginal" type="button" class="tool-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition">
+                            รูปต้นฉบับ (ยังไม่ตัด)
+                        </button>
+                        <button id="toolSlice" type="button" class="tool-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-emerald-600 text-white shadow-sm hover:bg-emerald-700 transition flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"></path></svg>
+                            กรรไกรตัดแบ่ง (Slice Tool)
+                        </button>
+                        <button id="toolBox" type="button" class="tool-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-medium bg-white text-rose-700 border border-rose-200 hover:bg-rose-50 transition flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
+                            กรอบเติมเต็ม (Bounding Box)
+                        </button>
+                    </div>
+
+                    <!-- Sub-options for L-shape cut direction -->
+                    <div id="subOptionBar" class="flex items-center gap-2">
+                        <!-- Dynamically populated when L-Shape Slice is active -->
+                    </div>
+                </div>
+
+                <!-- Interactive Workspace Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-12">
+                    <!-- Left 7 Cols: Interactive SVG Board -->
+                    <div class="lg:col-span-7 p-4 sm:p-6 bg-slate-100/70 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-between">
+                        <div class="w-full bg-white rounded-2xl border border-slate-300 shadow-inner p-3 sm:p-4 relative overflow-hidden">
+                            <!-- Interactive Banner Tip -->
+                            <div id="canvasInstruction" class="mb-2 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-xs sm:text-sm text-indigo-900 font-medium flex items-center justify-between gap-2">
+                                <span id="instructionText">คลิกที่เส้นประสีแดงบนรูป หรือกดปุ่มด้านบนเพื่อตัดแบ่งรูปทรง</span>
+                                <span id="modeBadge" class="shrink-0 px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-heading">พร้อมทดลอง</span>
+                            </div>
+
+                            <!-- Responsive SVG Stage -->
+                            <div class="w-full flex items-center justify-center">
+                                <svg id="puzzleSvg" viewBox="0 0 520 340" class="w-full h-auto max-h-[360px] select-none"></svg>
+                            </div>
+                        </div>
+
+                        <!-- Legend Bar -->
+                        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 px-1">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-indigo-200 border border-indigo-500 inline-block"></span> ส่วนย่อยที่ 1 ($A_1$)</span>
+                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-200 border border-emerald-500 inline-block"></span> ส่วนย่อยที่ 2 ($A_2$)</span>
+                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-200 border border-amber-500 inline-block"></span> ส่วนย่อยที่ 3 ($A_3$)</span>
+                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-rose-200 border border-rose-500 inline-block"></span> พื้นที่หักออก (−)</span>
+                            </div>
+                            <span class="text-amber-700 font-semibold">* ตัวเลขสีส้ม = ด้านที่คำนวณเพิ่มอัตโนมัติ</span>
+                        </div>
+                    </div>
+
+                    <!-- Right 5 Cols: Step-by-Step Solver & Student Calculation Check -->
+                    <div class="lg:col-span-5 p-5 sm:p-6 bg-white flex flex-col justify-between space-y-5">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <h3 id="solverTitle" class="font-heading font-bold text-lg sm:text-xl text-slate-800">
+                                    1. รูปตัว L (L-Shape)
+                                </h3>
+                                <span id="strategyPill" class="px-2.5 py-1 rounded-full text-xs font-heading font-semibold bg-emerald-100 text-emerald-800">
+                                    วิธีแบ่งส่วนย่อย (+)
+                                </span>
+                            </div>
+
+                            <!-- Hidden Dimensions Derived Box -->
+                            <div id="derivedDimsBox" class="mb-4 p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs sm:text-sm text-amber-950">
+                                <!-- Populated by JS -->
+                            </div>
+
+                            <!-- Step-by-Step Calculation Box -->
+                            <div class="rounded-2xl border border-slate-200 overflow-hidden mb-4">
+                                <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between">
+                                    <span class="text-xs font-heading font-semibold">ขั้นตอนการคำนวณพื้นที่</span>
+                                    <button id="btnToggleSteps" type="button" class="text-xs font-heading px-2.5 py-1 rounded-lg bg-amber-400 text-slate-900 font-semibold hover:bg-amber-300 transition">
+                                        ซ่อนวิธีทำ
+                                    </button>
+                                </div>
+                                <div id="stepsContent" class="p-4 space-y-2.5 text-sm sm:text-base text-slate-700 bg-slate-50/50">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Student Self-Check Area Input -->
+                        <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200">
+                            <label for="userAreaInput" class="block text-xs font-heading font-bold text-indigo-900 mb-1.5">
+                                ทดสอบคำนวณด้วยตนเอง: พื้นที่รวมทั้งหมดเท่ากับเท่าใด?
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <input type="number" step="0.01" id="userAreaInput" placeholder="กรอกตัวเลขพื้นที่..."
+                                    class="w-full px-3.5 py-2 rounded-xl border border-indigo-300 bg-white text-slate-800 font-mono-num text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <button id="btnVerifyArea" type="button" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold text-xs sm:text-sm transition">
+                                    ตรวจคำตอบ
+                                </button>
+                            </div>
+                            <div id="verifyResultMsg" class="hidden mt-2 text-xs sm:text-sm font-medium"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: คำถามหลังการทดลอง (5 ข้อ) -->
+        <section id="sec-postlab" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="mb-6">
+                <span class="text-xs font-heading font-semibold uppercase tracking-wider text-indigo-600">ส่วนที่ 4</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                <p class="text-slate-600 mt-1">วิเคราะห์ผลจากการทดลองใช้เครื่องมือกรรไกรตัดแบ่งและกรอบเติมเต็มด้านบน จากนั้นกด <span class="font-semibold text-indigo-600">"ดูเฉลยและคำอธิบาย"</span></p>
+            </div>
+
+            <div id="postLabContainer" class="space-y-4">
+                <!-- Populated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- SECTION 5: คำถามสรุป (5 ข้อ) -->
+        <section id="sec-quiz" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-100 mb-6">
+                    <div>
+                        <span class="text-xs font-heading font-semibold uppercase tracking-wider text-emerald-600">ส่วนที่ 5</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">คำถามสรุป (5 ข้อ)</h2>
+                        <p class="text-slate-600 mt-1">เลือกคำตอบที่ถูกต้องที่สุดเพื่อประเมินความเข้าใจในกลยุทธ์การหาพื้นที่รูปซับซ้อน</p>
+                    </div>
+                    <div id="quizScoreBadge" class="hidden px-4 py-2 rounded-2xl bg-indigo-600 text-white font-heading font-semibold text-sm sm:text-base shadow-sm">
+                        คะแนนของคุณ: <span id="quizScoreText">0 / 5</span>
+                    </div>
+                </div>
+
+                <div id="summaryQuizContainer" class="space-y-6">
+                    <!-- Populated by JavaScript -->
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                    <button id="btnCheckQuiz" type="button" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold text-sm sm:text-base shadow-md transition">
+                        ตรวจคำตอบทั้งหมด
+                    </button>
+                    <button id="btnResetQuiz" type="button" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-heading font-medium text-sm transition">
+                        ล้างคำตอบทำใหม่
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER SECTION (max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8) -->
+    <!-- ===================================================================== -->
+    <footer class="bg-slate-900 text-slate-400 mt-8">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+                <div class="font-heading text-slate-200 font-medium">
+                    แผนที่ 6: การหาพื้นที่ของรูปเรขาคณิตสองมิติซับซ้อน
+                </div>
+                <div>
+                    สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • Area Puzzle Cutter &amp; Solver
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT: INTERACTIVE PUZZLE CUTTER ENGINE & QUIZ LOGIC             -->
+    <!-- ===================================================================== -->
+    <script>
+        // Safe KaTeX rendering helper
+        function renderMathIn(el) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(el || document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // =========================================================================
+        // 1. INTERACTIVE MODEL: AREA PUZZLE CUTTER & SOLVER
+        // =========================================================================
+        let currentShape = 'lshape'; // 'lshape' | 'house' | 'ushape' | 'lawn'
+        let currentTool = 'slice';   // 'original' | 'slice' | 'box'
+        let lCutMode = 'horizontal'; // 'horizontal' | 'vertical'
+        let stepsVisible = true;
+
+        const shapeConfigs = {
+            lshape: {
+                title: '1. รูปตัว L (L-Shape)',
+                answer: 64,
+                unit: 'ตร.หน่วย',
+                tolerance: 0.01
+            },
+            house: {
+                title: '2. รูปบ้าน (สี่เหลี่ยม + หลังคาสามเหลี่ยม)',
+                answer: 96,
+                unit: 'ตร.หน่วย',
+                tolerance: 0.01
+            },
+            ushape: {
+                title: '3. รูปตัว U (U-Shape)',
+                answer: 96,
+                unit: 'ตร.หน่วย',
+                tolerance: 0.01
+            },
+            lawn: {
+                title: '4. สนามหญ้าสี่เหลี่ยมผืนผ้ามีบ่อน้ำวงกลม',
+                answer: 137.44, // 150 - 4*3.14 = 137.44 (or 150 - 4*pi = 137.43)
+                unit: 'ตร.ม.',
+                tolerance: 0.15
+            }
+        };
+
+        // Helper for SVG dimension arrows & crisp labels
+        function svgDimLabel(x, y, text, isHidden = false) {
+            const bg = isHidden ? '#fef3c7' : '#ffffff';
+            const border = isHidden ? '#f59e0b' : '#cbd5e1';
+            const color = isHidden ? '#b45309' : '#0f172a';
+            const width = Math.max(34, text.length * 7.5 + 12);
+            return `
+                <g transform="translate(${x}, ${y})">
+                    <rect x="${-width / 2}" y="-11" width="${width}" height="22" rx="6" fill="${bg}" stroke="${border}" stroke-width="1.5"/>
+                    <text x="0" y="4" font-size="12" font-weight="700" fill="${color}" text-anchor="middle" font-family="JetBrains Mono, Prompt, sans-serif">${text}</text>
+                </g>
+            `;
+        }
+
+        function updateSubOptionBar() {
+            const bar = document.getElementById('subOptionBar');
+            if (currentShape === 'lshape' && currentTool === 'slice') {
+                bar.innerHTML = `
+                    <span class="text-xs font-heading text-slate-500">แนวตัด:</span>
+                    <button type="button" onclick="setLCutMode('horizontal')"
+                        class="px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition ${lCutMode === 'horizontal' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'}">
+                        ตัดแนวนอน (วิธีที่ 1)
+                    </button>
+                    <button type="button" onclick="setLCutMode('vertical')"
+                        class="px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition ${lCutMode === 'vertical' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'}">
+                        ตัดแนวตั้ง (วิธีที่ 2)
+                    </button>
+                `;
+            } else {
+                bar.innerHTML = '';
+            }
+        }
+
+        window.setLCutMode = function(mode) {
+            lCutMode = mode;
+            renderWorkspace();
+        };
+
+        window.setTool = function(tool) {
+            currentTool = tool;
+            renderWorkspace();
+        };
+
+        function renderWorkspace() {
+            // Update shape tabs styling
+            document.querySelectorAll('.shape-tab').forEach(btn => {
+                if (btn.dataset.shape === currentShape) {
+                    btn.className = 'shape-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-indigo-600 text-white shadow transition';
+                } else {
+                    btn.className = 'shape-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+                }
+            });
+
+            // Update tool buttons styling
+            const btnOrig = document.getElementById('toolOriginal');
+            const btnSlice = document.getElementById('toolSlice');
+            const btnBox = document.getElementById('toolBox');
+
+            btnOrig.className = currentTool === 'original'
+                ? 'tool-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-slate-800 text-white shadow-sm transition'
+                : 'tool-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition';
+
+            btnSlice.className = currentTool === 'slice'
+                ? 'tool-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-emerald-600 text-white shadow-sm transition flex items-center gap-1.5'
+                : 'tool-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-medium bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-50 transition flex items-center gap-1.5';
+
+            btnBox.className = currentTool === 'box'
+                ? 'tool-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-rose-600 text-white shadow-sm transition flex items-center gap-1.5'
+                : 'tool-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-medium bg-white text-rose-700 border border-rose-200 hover:bg-rose-50 transition flex items-center gap-1.5';
+
+            updateSubOptionBar();
+
+            const svg = document.getElementById('puzzleSvg');
+            const derivedBox = document.getElementById('derivedDimsBox');
+            const stepsBox = document.getElementById('stepsContent');
+            const strategyPill = document.getElementById('strategyPill');
+            const instrText = document.getElementById('instructionText');
+            const modeBadge = document.getElementById('modeBadge');
+            document.getElementById('solverTitle').textContent = shapeConfigs[currentShape].title;
+
+            // Grid background pattern for SVG
+            let svgContent = `
+                <defs>
+                    <pattern id="smallGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                        <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#f1f5f9" stroke-width="1"/>
+                    </pattern>
+                </defs>
+                <rect width="520" height="340" fill="url(#smallGrid)"/>
+            `;
+
+            // =====================================================================
+            // CASE 1: รูปตัว L (Total width = 10, Total height = 10, Top width = 4, Right height = 4)
+            // =====================================================================
+            if (currentShape === 'lshape') {
+                // Coordinates: Top-left (140, 45), scale 24px per unit -> width 240 (10), height 240 (10)
+                // Top width = 4 (96px), Bottom-right step height = 4 (96px)
+                if (currentTool === 'original') {
+                    instrText.textContent = 'คลิกที่เส้นประสีแดงบนรูป หรือเลือกเครื่องมือ "กรรไกรตัดแบ่ง" / "กรอบเติมเต็ม"';
+                    modeBadge.textContent = 'รูปต้นฉบับ';
+                    strategyPill.textContent = 'รอเลือกกลยุทธ์';
+                    strategyPill.className = 'px-2.5 py-1 rounded-full text-xs font-heading font-semibold bg-slate-200 text-slate-700';
+
+                    svgContent += `
+                        <polygon points="140,45 236,45 236,189 380,189 380,285 140,285"
+                            fill="#e0e7ff" stroke="#4338ca" stroke-width="3" stroke-linejoin="round"/>
+                        <!-- Clickable interactive slice guides -->
+                        <line x1="135" y1="189" x2="242" y2="189" stroke="#e11d48" stroke-width="3" stroke-dasharray="6 4" class="slice-guide animate-dash" onclick="setLCutMode('horizontal'); setTool('slice');"/>
+                        <line x1="236" y1="184" x2="236" y2="290" stroke="#059669" stroke-width="3" stroke-dasharray="6 4" class="slice-guide animate-dash" onclick="setLCutMode('vertical'); setTool('slice');"/>
+                        ${svgDimLabel(188, 32, '4')}
+                        ${svgDimLabel(116, 165, '10')}
+                        ${svgDimLabel(260, 302, '10')}
+                        ${svgDimLabel(402, 237, '4')}
+                    `;
+                    derivedBox.innerHTML = `<strong>คำใบ้:</strong> สังเกตว่าความสูงด้านซ้ายคือ $10$ หน่วย และความยาวฐานด้านล่างคือ $10$ หน่วย ยังมีด้านด้านในอีก 2 ด้านที่ซ่อนตัวเลขอยู่ ลองกดตัดแบ่งเพื่อเปิดเผยตัวเลข!`;
+                    stepsBox.innerHTML = `
+                        <p class="text-slate-600">เลือกเครื่องมือ <strong>"กรรไกรตัดแบ่ง"</strong> (ตัดแนวนอนหรือแนวตั้ง) หรือ <strong>"กรอบเติมเต็ม"</strong> เพื่อดูการคำนวณทีละขั้นตอน</p>
+                    `;
+                } else if (currentTool === 'slice') {
+                    strategyPill.textContent = 'วิธีแบ่งส่วนย่อย (+)';
+                    strategyPill.className = 'px-2.5 py-1 rounded-full text-xs font-heading font-semibold bg-emerald-100 text-emerald-800';
+                    modeBadge.textContent = lCutMode === 'horizontal' ? 'ตัดแนวนอน' : 'ตัดแนวตั้ง';
+                    instrText.textContent = 'ตัดแบ่งสำเร็จ! ชิ้นส่วนแยกสีพร้อมเปิดเผยความยาวด้านที่ซ่อนอยู่ (ป้ายสีส้ม)';
+
+                    if (lCutMode === 'horizontal') {
+                        // A1 (top): 4 x 6 = 24, A2 (bottom): 10 x 4 = 40 -> Total = 64
+                        svgContent += `
+                            <!-- A1 shifted slightly up -->
+                            <g transform="translate(0, -6)">
+                                <rect x="140" y="45" width="96" height="144" fill="#c7d2fe" stroke="#4338ca" stroke-width="2.5"/>
+                                <text x="188" y="122" font-size="16" font-weight="bold" fill="#312e81" text-anchor="middle" font-family="Prompt">A₁</text>
+                                ${svgDimLabel(188, 30, '4')}
+                                ${svgDimLabel(266, 117, '10 - 4 = 6', true)}
+                            </g>
+                            <!-- A2 shifted slightly down -->
+                            <g transform="translate(0, 6)">
+                                <rect x="140" y="189" width="240" height="96" fill="#a7f3d0" stroke="#047857" stroke-width="2.5"/>
+                                <text x="260" y="242" font-size="16" font-weight="bold" fill="#064e3b" text-anchor="middle" font-family="Prompt">A₂</text>
+                                ${svgDimLabel(260, 304, '10')}
+                                ${svgDimLabel(402, 237, '4')}
+                            </g>
+                            <line x1="125" y1="189" x2="395" y2="189" stroke="#e11d48" stroke-width="2" stroke-dasharray="6 4"/>
+                        `;
+                        derivedBox.innerHTML = `<strong>ความยาวด้านที่ซ่อนอยู่:</strong> ความสูงของชิ้นบน $A_1 = 10 - 4 = 6$ หน่วย`;
+                        stepsBox.innerHTML = `
+                            <div><strong>1. พื้นที่ส่วนบน ($A_1$):</strong> สี่เหลี่ยมผืนผ้า กว้าง $4$ ยาว $6$<br>
+                            $\\quad A_1 = 4 \\times 6 = 24\\text{ ตร.หน่วย}$</div>
+                            <div><strong>2. พื้นที่ส่วนล่าง ($A_2$):</strong> สี่เหลี่ยมผืนผ้า กว้าง $4$ ยาว $10$<br>
+                            $\\quad A_2 = 4 \\times 10 = 40\\text{ ตร.หน่วย}$</div>
+                            <div class="pt-2 border-t border-slate-200 font-semibold text-indigo-900">
+                            <strong>3. พื้นที่รวมทั้งหมด:</strong> $A_1 + A_2 = 24 + 40 = 64\\text{ ตร.หน่วย}$</div>
+                        `;
+                    } else {
+                        // Vertical cut: A1 (left): 4 x 10 = 40, A2 (right): 6 x 4 = 24 -> Total = 64
+                        svgContent += `
+                            <!-- A1 left -->
+                            <g transform="translate(-6, 0)">
+                                <rect x="140" y="45" width="96" height="240" fill="#c7d2fe" stroke="#4338ca" stroke-width="2.5"/>
+                                <text x="188" y="170" font-size="16" font-weight="bold" fill="#312e81" text-anchor="middle" font-family="Prompt">A₁</text>
+                                ${svgDimLabel(188, 30, '4')}
+                                ${svgDimLabel(115, 165, '10')}
+                            </g>
+                            <!-- A2 right -->
+                            <g transform="translate(6, 0)">
+                                <rect x="236" y="189" width="144" height="96" fill="#a7f3d0" stroke="#047857" stroke-width="2.5"/>
+                                <text x="308" y="242" font-size="16" font-weight="bold" fill="#064e3b" text-anchor="middle" font-family="Prompt">A₂</text>
+                                ${svgDimLabel(308, 172, '10 - 4 = 6', true)}
+                                ${svgDimLabel(402, 237, '4')}
+                            </g>
+                            <line x1="236" y1="35" x2="236" y2="300" stroke="#e11d48" stroke-width="2" stroke-dasharray="6 4"/>
+                        `;
+                        derivedBox.innerHTML = `<strong>ความยาวด้านที่ซ่อนอยู่:</strong> ความยาวฐานของชิ้นขวา $A_2 = 10 - 4 = 6$ หน่วย`;
+                        stepsBox.innerHTML = `
+                            <div><strong>1. พื้นที่ส่วนซ้าย ($A_1$):</strong> สี่เหลี่ยมผืนผ้า กว้าง $4$ ยาว $10$<br>
+                            $\\quad A_1 = 4 \\times 10 = 40\\text{ ตร.หน่วย}$</div>
+                            <div><strong>2. พื้นที่ส่วนขวา ($A_2$):</strong> สี่เหลี่ยมผืนผ้า กว้าง $4$ ยาว $6$<br>
+                            $\\quad A_2 = 4 \\times 6 = 24\\text{ ตร.หน่วย}$</div>
+                            <div class="pt-2 border-t border-slate-200 font-semibold text-indigo-900">
+                            <strong>3. พื้นที่รวมทั้งหมด:</strong> $A_1 + A_2 = 40 + 24 = 64\\text{ ตร.หน่วย}$</div>
+                        `;
+                    }
+                } else {
+                    // Bounding Box Subtraction: 10 x 10 = 100 minus 6 x 6 = 36 -> 64
+                    strategyPill.textContent = 'วิธีเติมเต็มแล้วหักออก (−)';
+                    strategyPill.className = 'px-2.5 py-1 rounded-full text-xs font-heading font-semibold bg-rose-100 text-rose-800';
+                    modeBadge.textContent = 'กรอบเติมเต็ม';
+                    instrText.textContent = 'สร้างสี่เหลี่ยมจัตุรัสใหญ่ 10 × 10 แล้วหักพื้นที่ส่วนเว้ามุมขวาบนออก';
+
+                    svgContent += `
+                        <!-- Full bounding box -->
+                        <rect x="140" y="45" width="240" height="240" fill="#e0e7ff" stroke="#4338ca" stroke-width="2.5"/>
+                        <!-- Subtracted top-right cutout -->
+                        <rect x="236" y="45" width="144" height="144" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="6 4"/>
+                        <text x="308" y="114" font-size="14" font-weight="bold" fill="#be123c" text-anchor="middle" font-family="Prompt">ส่วนเว้า (−)</text>
+                        <text x="308" y="133" font-size="12" font-weight="bold" fill="#be123c" text-anchor="middle" font-family="JetBrains Mono">6 × 6</text>
+                        <text x="195" y="235" font-size="15" font-weight="bold" fill="#312e81" text-anchor="middle" font-family="Prompt">พื้นที่ต้องการ</text>
+
+                        ${svgDimLabel(115, 165, '10')}
+                        ${svgDimLabel(260, 303, '10')}
+                        ${svgDimLabel(308, 30, '10 - 4 = 6', true)}
+                        ${svgDimLabel(415, 117, '10 - 4 = 6', true)}
+                    `;
+                    derivedBox.innerHTML = `<strong>ขนาดส่วนเว้าที่เติมเต็ม:</strong> กว้าง $10 - 4 = 6$ หน่วย และสูง $10 - 4 = 6$ หน่วย`;
+                    stepsBox.innerHTML = `
+                        <div><strong>1. พื้นที่กรอบสี่เหลี่ยมใหญ่:</strong> $10 \\times 10 = 100\\text{ ตร.หน่วย}$</div>
+                        <div><strong>2. พื้นที่ส่วนเว้า (สีชมพู):</strong> $6 \\times 6 = 36\\text{ ตร.หน่วย}$</div>
+                        <div class="pt-2 border-t border-slate-200 font-semibold text-rose-900">
+                        <strong>3. พื้นที่ตัว L ที่เหลือ:</strong> $100 - 36 = 64\\text{ ตร.หน่วย}$</div>
+                    `;
+                }
+            }
+
+            // =====================================================================
+            // CASE 2: รูปบ้าน (Base 12 x 6 = 72, Roof Triangle base 12, height 4 -> 24, Total = 96)
+            // =====================================================================
+            else if (currentShape === 'house') {
+                // Base rect: x=140..380 (width 240 = 12), y=145..265 (height 120 = 6)
+                // Roof apex: (260, 65) -> height 80 = 4
+                if (currentTool === 'original') {
+                    instrText.textContent = 'คลิกเส้นประเพื่อตัดแยกระหว่าง "หลังคาสามเหลี่ยม" กับ "ตัวบ้านสี่เหลี่ยม"';
+                    modeBadge.textContent = 'รูปต้นฉบับ';
+                    strategyPill.textContent = 'รอเลือกกลยุทธ์';
+                    strategyPill.className = 'px-2.5 py-1 rounded-full text-xs font-heading font-semibold bg-slate-200 text-slate-700';
+
+                    svgContent += `
+                        <polygon points="260,65 380,145 380,265 140,265 140,145"
+                            fill="#e0e7ff" stroke="#4338ca" stroke-width="3" stroke-linejoin="round"/>
+                        <line x1="130" y1="145" x2="390" y2="145" stroke="#e11d48" stroke-width="3" stroke-dasharray="6 4" class="slice-guide animate-dash" onclick="setTool('slice')"/>
+                        <!-- Total height guide -->
+                        <line x1="415" y1="65" x2="415" y2="265" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 3"/>
+                        ${svgDimLabel(435, 165, '10')}
+                        ${svgDimLabel(115, 205, '6')}
+                        ${svgDimLabel(260, 285, '12')}
+                    `;
+                    derivedBox.innerHTML = `<strong>คำใบ้:</strong> ความสูงรวมจากพื้นถึงยอดหลังคาคือ $10$ หน่วย และตัวบ้านสูง $6$ หน่วย ลองใช้กรรไกรตัดแยกหลังคาออกเพื่อหาความสูงของหลังคา`;
+                    stepsBox.innerHTML = `<p class="text-slate-600">กดปุ่ม <strong>"กรรไกรตัดแบ่ง"</strong> หรือ <strong>"กรอบเติมเต็ม"</strong> ด้านบนเพื่อเริ่มวิเคราะห์พื้นที่</p>`;
+                } else if (currentTool === 'slice') {
+                    strategyPill.textContent = 'วิธีแบ่งส่วนย่อย (+)';
+                    strategyPill.className = 'px-2.5 py-1 rounded-full text-xs font-heading font-semibold bg-emerald-100 text-emerald-800';
+                    modeBadge.textContent = 'ตัดแบ่ง 2 ส่วน';
+                    instrText.textContent = 'แยกเป็นรูปสามเหลี่ยม (หลังคา) และรูปสี่เหลี่ยมผืนผ้า (ตัวบ้าน)';
+
+                    svgContent += `
+                        <!-- Roof triangle shifted up -->
+                        <g transform="translate(0, -8)">
+                            <polygon points="260,65 380,145 140,145" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
+                            <line x1="260" y1="65" x2="260" y2="145" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3"/>
+                            <text x="225" y="125" font-size="14" font-weight="bold" fill="#92400e" text-anchor="middle" font-family="Prompt">A₁</text>
+                            ${svgDimLabel(315, 100, '10 - 6 = 4', true)}
+                        </g>
+                        <!-- Base rectangle shifted down -->
+                        <g transform="translate(0, 6)">
+                            <rect x="140" y="145" width="240" height="120" fill="#c7d2fe" stroke="#4338ca" stroke-width="2.5"/>
+                            <text x="260" y="210" font-size="16" font-weight="bold" fill="#312e81" text-anchor="middle" font-family="Prompt">A₂</text>
+                            ${svgDimLabel(115, 205, '6')}
+                            ${svgDimLabel(260, 285, '12')}
+                        </g>
+                    `;
+                    derivedBox.innerHTML = `<strong>ความยาวที่ซ่อนอยู่:</strong> ฐานสามเหลี่ยมยาว $12$ หน่วย และสูง $10 - 6 = 4$ หน่วย`;
+                    stepsBox.innerHTML = `
+                        <div><strong>1. พื้นที่หลังคาสามเหลี่ยม ($A_1$):</strong><br>
+                        $\\quad A_1 = \\frac{1}{2} \\times 12 \\times 4 = 24\\text{ ตร.หน่วย}$</div>
+                        <div><strong>2. พื้นที่ตัวบ้านสี่เหลี่ยม ($A_2$):</strong><br>
+                        $\\quad A_2 = 12 \\times 6 = 72\\text{ ตร.หน่วย}$</div>
+                        <div class="pt-2 border-t border-slate-200 font-semibold text-indigo-900">
+                        <strong>3. พื้นที่รวมทั้งหมด:</strong> $24 + 72 = 96\\text{ ตร.หน่วย}$</div>
+                    `;
+                } else {
+                    strategyPill.textContent = 'วิธีเติมเต็มแล้วหักออก (−)';
+                    strategyPill.className = 'px-2.5 py-1 rounded-full text-xs font-heading font-semibold bg-rose-100 text-rose-800';
+                    modeBadge.textContent = 'กรอบเติมเต็ม';
+                    instrText.textContent = 'สร้างกรอบสี่เหลี่ยมใหญ่ 12 × 10 แล้วลบสามเหลี่ยมมุมซ้ายบนและขวาบนออก';
+
+                    svgContent += `
+                        <rect x="140" y="65" width="240" height="200" fill="#e0e7ff" stroke="#4338ca" stroke-width="2.5"/>
+                        <!-- Left top triangle cutout -->
+                        <polygon points="140,65 260,65 140,145" fill="#ffe4e6" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 3"/>
+                        <!-- Right top triangle cutout -->
+                        <polygon points="260,65 380,65 380,145" fill="#ffe4e6" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 3"/>
+                        <text x="175" y="92" font-size="11" font-weight="bold" fill="#be123c" text-anchor="middle" font-family="Prompt">ลบ (−)</text>
+                        <text x="345" y="92" font-size="11" font-weight="bold" fill="#be123c" text-anchor="middle" font-family="Prompt">ลบ (−)</text>
+                        <text x="260" y="195" font-size="15" font-weight="bold" fill="#312e81" text-anchor="middle" font-family="Prompt">พื้นที่รูปบ้าน</text>
+
+                        ${svgDimLabel(260, 48, '12')}
+                        ${svgDimLabel(405, 165, '10')}
+                        ${svgDimLabel(110, 105, '4', true)}
+                    `;
+                    derivedBox.innerHTML = `<strong>ส่วนมุมที่ถูกหักออก:</strong> สามเหลี่ยมมุมฉาก 2 รูป (ฐาน $6$ สูง $4$ เท่ากัน) รวมพื้นที่ $= 2 \\times (\\frac{1}{2} \\times 6 \\times 4) = 24$`;
+                    stepsBox.innerHTML = `
+                        <div><strong>1. พื้นที่กรอบสี่เหลี่ยมใหญ่:</strong> $12 \\times 10 = 120\\text{ ตร.หน่วย}$</div>
+                        <div><strong>2. พื้นที่สามเหลี่ยมมุมบน 2 รูป:</strong> $12 + 12 = 24\\text{ ตร.หน่วย}$</div>
+                        <div class="pt-2 border-t border-slate-200 font-semibold text-rose-900">
+                        <strong>3. พื้นที่รูปบ้านที่เหลือ:</strong> $120 - 24 = 96\\text{ ตร.หน่วย}$</div>
+                    `;
+                }
+            }
+
+            // =====================================================================
+            // CASE 3: รูปตัว U (Outer 14 x 9 = 126, Inner cutout 6 x 5 = 30 -> Area = 96)
+            // =====================================================================
+            else if (currentShape === 'ushape') {
+                // Outer: x=120..400 (280 = 14), y=60..240 (180 = 9)
+                // Left pillar width: 4 (80px -> x=120..200), Middle gap width: 6 (120px -> x=200..320), Right pillar width: 4 (80px -> x=320..400)
+                // Inner cutout depth: 5 (100px -> y=60..160), Bottom base height: 4 (80px -> y=160..240)
+                if (currentTool === 'original') {
+                    instrText.textContent = 'เปรียบเทียบความเร็วระหว่าง "ตัดแบ่ง 3 ชิ้น" กับ "กรอบเติมเต็มแล้วลบส่วนเว้า"';
+                    modeBadge.textContent = 'รูปต้นฉบับ';
+                    strategyPill.textContent = 'รอเลือกกลยุทธ์';
+                    strategyPill.className = 'px-2.5 py-1 rounded-full text-xs font-heading font-semibold bg-slate-200 text-slate-700';
+
+                    svgContent += `
+                        <polygon points="120,60 200,60 200,160 320,160 320,60 400,60 400,240 120,240"
+                            fill="#e0e7ff" stroke="#4338ca" stroke-width="3" stroke-linejoin="round"/>
+                        <line x1="200" y1="55" x2="200" y2="245" stroke="#059669" stroke-width="2.5" stroke-dasharray="5 4" class="slice-guide animate-dash" onclick="setTool('slice')"/>
+                        <line x1="320" y1="55" x2="320" y2="245" stroke="#059669" stroke-width="2.5" stroke-dasharray="5 4" class="slice-guide animate-dash" onclick="setTool('slice')"/>
+
+                        ${svgDimLabel(160, 44, '4')}
+                        ${svgDimLabel(360, 44, '4')}
+                        ${svgDimLabel(260, 144, '6')}
+                        ${svgDimLabel(218, 110, '5')}
+                        ${svgDimLabel(96, 150, '9')}
+                        ${svgDimLabel(260, 258, '14')}
+                    `;
+                    derivedBox.innerHTML = `<strong>ข้อสังเกต:</strong> รูปตัว U มีความสมมาตรซ้าย-ขวา ลองสังเกตจำนวนขั้นตอนเมื่อใช้วิธี <strong>กรอบเติมเต็ม</strong> เทียบกับ <strong>ตัดแบ่ง 3 ชิ้น</strong>`;
+                    stepsBox.innerHTML = `<p class="text-slate-600">กดปุ่ม <strong>"กรรไกรตัดแบ่ง"</strong> (3 ชิ้น) หรือ <strong>"กรอบเติมเต็ม"</strong> (ลบส่วนเว้า) เพื่อเปรียบเทียบขั้นตอน</p>`;
+                } else if (currentTool === 'slice') {
+                    strategyPill.textContent = 'วิธีแบ่ง 3 ชิ้น (+)';
+                    strategyPill.className = 'px-2.5 py-1 rounded-full text-xs font-heading font-semibold bg-emerald-100 text-emerald-800';
+                    modeBadge.textContent = 'แบ่งเป็น 3 ส่วน';
+                    instrText.textContent = 'ตัดแนวตั้งแบ่งเป็น 3 ชิ้น: แท่งซ้าย (A₁) + ฐานกลาง (A₂) + แท่งขวา (A₃)';
+
+                    svgContent += `
+                        <g transform="translate(-6, 0)">
+                            <rect x="120" y="60" width="80" height="180" fill="#c7d2fe" stroke="#4338ca" stroke-width="2.5"/>
+                            <text x="160" y="155" font-size="15" font-weight="bold" fill="#312e81" text-anchor="middle" font-family="Prompt">A₁</text>
+                            ${svgDimLabel(160, 44, '4')}
+                            ${svgDimLabel(95, 150, '9')}
+                        </g>
+                        <g transform="translate(0, 4)">
+                            <rect x="200" y="160" width="120" height="80" fill="#a7f3d0" stroke="#047857" stroke-width="2.5"/>
+                            <text x="260" y="205" font-size="15" font-weight="bold" fill="#064e3b" text-anchor="middle" font-family="Prompt">A₂</text>
+                            ${svgDimLabel(260, 144, '6')}
+                            ${svgDimLabel(260, 258, '9 - 5 = 4', true)}
+                        </g>
+                        <g transform="translate(6, 0)">
+                            <rect x="320" y="60" width="80" height="180" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
+                            <text x="360" y="155" font-size="15" font-weight="bold" fill="#92400e" text-anchor="middle" font-family="Prompt">A₃</text>
+                            ${svgDimLabel(360, 44, '4')}
+                            ${svgDimLabel(425, 150, '9')}
+                        </g>
+                    `;
+                    derivedBox.innerHTML = `<strong>ความหนาฐานตรงกลาง ($A_2$):</strong> สูง $= 9 - 5 = 4$ หน่วย (ต้องคำนวณย่อยถึง 3 ชิ้นแล้วนำมาบวกกัน)`;
+                    stepsBox.innerHTML = `
+                        <div><strong>1. แท่งซ้าย ($A_1$):</strong> $4 \\times 9 = 36\\text{ ตร.หน่วย}$</div>
+                        <div><strong>2. ฐานกลาง ($A_2$):</strong> $6 \\times 4 = 24\\text{ ตร.หน่วย}$</div>
+                        <div><strong>3. แท่งขวา ($A_3$):</strong> $4 \\times 9 = 36\\text{ ตร.หน่วย}$</div>
+                        <div class="pt-2 border-t border-slate-200 font-semibold text-indigo-900">
+                        <strong>4. รวม 3 ชิ้น:</strong> $36 + 24 + 36 = 96\\text{ ตร.หน่วย}$</div>
+                    `;
+                } else {
+                    strategyPill.textContent = 'วิธีหักออก (−) เร็วกว่า!';
+                    strategyPill.className = 'px-2.5 py-1 rounded-full text-xs font-heading font-semibold bg-rose-100 text-rose-800';
+                    modeBadge.textContent = 'กรอบเติมเต็ม';
+                    instrText.textContent = 'ใช้กรอบสี่เหลี่ยมใหญ่ 14 × 9 ลบส่วนเว้าตรงกลาง 6 × 5 ออกเพียงครั้งเดียว!';
+
+                    svgContent += `
+                        <rect x="120" y="60" width="280" height="180" fill="#e0e7ff" stroke="#4338ca" stroke-width="2.5"/>
+                        <rect x="200" y="60" width="120" height="100" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="6 4"/>
+                        <text x="260" y="108" font-size="14" font-weight="bold" fill="#be123c" text-anchor="middle" font-family="Prompt">ส่วนเว้า (−)</text>
+                        <text x="260" y="126" font-size="12" font-weight="bold" fill="#be123c" text-anchor="middle" font-family="JetBrains Mono">6 × 5</text>
+                        <text x="260" y="205" font-size="15" font-weight="bold" fill="#312e81" text-anchor="middle" font-family="Prompt">พื้นที่ตัว U</text>
+
+                        ${svgDimLabel(260, 44, '6')}
+                        ${svgDimLabel(342, 110, '5')}
+                        ${svgDimLabel(95, 150, '9')}
+                        ${svgDimLabel(260, 258, '14')}
+                    `;
+                    derivedBox.innerHTML = `<strong>ข้อดีของวิธีนี้:</strong> ไม่ต้องหาความสูงฐานตรงกลาง ใช้ตัวเลขที่โจทย์กำหนดให้คำนวณได้ทันทีใน 2 ขั้นตอน`;
+                    stepsBox.innerHTML = `
+                        <div><strong>1. พื้นที่สี่เหลี่ยมใหญ่ทั้งหมด:</strong> $14 \\times 9 = 126\\text{ ตร.หน่วย}$</div>
+                        <div><strong>2. พื้นที่ส่วนเว้าตรงกลาง:</strong> $6 \\times 5 = 30\\text{ ตร.หน่วย}$</div>
+                        <div class="pt-2 border-t border-slate-200 font-semibold text-rose-900">
+                        <strong>3. พื้นที่ตัว U ที่เหลือ:</strong> $126 - 30 = 96\\text{ ตร.หน่วย}$</div>
+                    `;
+                }
+            }
+
+            // =====================================================================
+            // CASE 4: สนามหญ้ามีบ่อน้ำวงกลม (15m x 10m = 150, Circle r = 2m -> pi*4 ≈ 12.56 -> 137.44)
+            // =====================================================================
+            else if (currentShape === 'lawn') {
+                // Lawn rect: x=110..410 (300 = 15m), y=70..270 (200 = 10m), Circle center (260, 170), r = 40px (2m)
+                if (currentTool === 'original' || currentTool === 'box') {
+                    strategyPill.textContent = 'วิธีหักออก (Subtraction)';
+                    strategyPill.className = 'px-2.5 py-1 rounded-full text-xs font-heading font-semibold bg-rose-100 text-rose-800';
+                    modeBadge.textContent = 'หักพื้นที่บ่อน้ำ';
+                    instrText.textContent = 'สนามหญ้า 15 × 10 ม. เจาะบ่อน้ำวงกลมรัศมี 2 ม. ตรงกลาง → ใช้กลยุทธ์หักออก (−)';
+
+                    svgContent += `
+                        <!-- Green Lawn -->
+                        <rect x="110" y="70" width="300" height="200" rx="4" fill="#bbf7d0" stroke="#15803d" stroke-width="3"/>
+                        <!-- Circular Pond -->
+                        <circle cx="260" cy="170" r="44" fill="${currentTool === 'box' ? '#ffe4e6' : '#bae6fd'}" stroke="${currentTool === 'box' ? '#e11d48' : '#0284c7'}" stroke-width="2.5" ${currentTool === 'box' ? 'stroke-dasharray="6 4"' : ''}/>
+                        <!-- Radius line -->
+                        <line x1="260" y1="170" x2="304" y2="170" stroke="#0f172a" stroke-width="2"/>
+                        <circle cx="260" cy="170" r="3" fill="#0f172a"/>
+                        <text x="260" y="155" font-size="12" font-weight="bold" fill="${currentTool === 'box' ? '#be123c' : '#0369a1'}" text-anchor="middle" font-family="Prompt">${currentTool === 'box' ? 'หักออก (−)' : 'บ่อน้ำ'}</text>
+                        ${svgDimLabel(282, 187, 'r = 2 ม.', true)}
+                        ${svgDimLabel(260, 52, '15 เมตร')}
+                        ${svgDimLabel(76, 170, '10 เมตร')}
+                    `;
+                    derivedBox.innerHTML = `<strong>กลยุทธ์ที่เหมาะสมที่สุด:</strong> วิธีเติมเต็มแล้วหักออก (นำพื้นที่สนามหญ้าสี่เหลี่ยมผืนผ้าทั้งหมด ลบด้วยพื้นที่บ่อน้ำรูปวงกลม)`;
+                    stepsBox.innerHTML = `
+                        <div><strong>1. พื้นที่สนามหญ้าทั้งหมด:</strong><br>
+                        $\\quad A_{\\text{สนาม}} = 15 \\times 10 = 150\\text{ ตร.ม.}$</div>
+                        <div><strong>2. พื้นที่บ่อน้ำวงกลม ($\pi \\approx 3.14$):</strong><br>
+                        $\\quad A_{\\text{บ่อน้ำ}} = \\pi r^2 \\approx 3.14 \\times 2^2 = 12.56\\text{ ตร.ม.}$</div>
+                        <div class="pt-2 border-t border-slate-200 font-semibold text-emerald-900">
+                        <strong>3. พื้นที่หญ้าที่เหลือ:</strong><br>
+                        $\\quad 150 - 12.56 = 137.44\\text{ ตร.ม.}$ (หรือ $150 - 4\\pi$)</div>
+                    `;
+                } else {
+                    // Slice mode note for curved hole
+                    strategyPill.textContent = 'ไม่แนะนำวิธีตัดแบ่ง';
+                    strategyPill.className = 'px-2.5 py-1 rounded-full text-xs font-heading font-semibold bg-amber-100 text-amber-800';
+                    modeBadge.textContent = 'เปรียบเทียบวิธี';
+                    instrText.textContent = 'เนื่องจากตรงกลางเป็นวงกลม การตัดแบ่งเป็นชิ้นตรงทำได้ยาก ควรใช้วิธี "หักออก" แทน!';
+
+                    svgContent += `
+                        <rect x="110" y="70" width="300" height="200" rx="4" fill="#bbf7d0" stroke="#15803d" stroke-width="3"/>
+                        <line x1="216" y1="70" x2="216" y2="270" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>
+                        <line x1="304" y1="70" x2="304" y2="270" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>
+                        <circle cx="260" cy="170" r="44" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="5 3"/>
+                        <text x="260" y="168" font-size="12" font-weight="bold" fill="#be123c" text-anchor="middle" font-family="Prompt">เจาะรูวงกลม</text>
+                        <text x="260" y="185" font-size="11" fill="#be123c" text-anchor="middle" font-family="Prompt">r = 2 ม.</text>
+                        ${svgDimLabel(260, 52, '15 เมตร')}
+                        ${svgDimLabel(76, 170, '10 เมตร')}
+                    `;
+                    derivedBox.innerHTML = `<strong>ข้อค้นพบสำคัญ:</strong> เมื่อรูปทรงมีส่วนโค้งหรือเจาะรูตรงกลาง กลยุทธ์ <strong>การหักออก (Subtraction)</strong> จะง่ายและแม่นยำกว่าการตัดแบ่งมาก`;
+                    stepsBox.innerHTML = `
+                        <div><strong>1. พื้นที่สนามหญ้าทั้งหมด:</strong> $15 \\times 10 = 150\\text{ ตร.ม.}$</div>
+                        <div><strong>2. หักพื้นที่บ่อน้ำวงกลม:</strong> $3.14 \\times 2^2 = 12.56\\text{ ตร.ม.}$</div>
+                        <div class="pt-2 border-t border-slate-200 font-semibold text-emerald-900">
+                        <strong>3. พื้นที่หญ้าที่เหลือ:</strong> $150 - 12.56 = 137.44\\text{ ตร.ม.}$</div>
+                    `;
+                }
+            }
+
+            svg.innerHTML = svgContent;
+            renderMathIn(derivedBox);
+            renderMathIn(stepsBox);
+
+            // Reset student verification input on shape change
+            document.getElementById('verifyResultMsg').classList.add('hidden');
+        }
+
+        // Event Listeners for Shape Tabs & Tools
+        document.querySelectorAll('.shape-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentShape = btn.dataset.shape;
+                document.getElementById('userAreaInput').value = '';
+                renderWorkspace();
+            });
+        });
+
+        document.getElementById('toolOriginal').addEventListener('click', () => setTool('original'));
+        document.getElementById('toolSlice').addEventListener('click', () => setTool('slice'));
+        document.getElementById('toolBox').addEventListener('click', () => setTool('box'));
+
+        document.getElementById('btnToggleSteps').addEventListener('click', () => {
+            stepsVisible = !stepsVisible;
+            const content = document.getElementById('stepsContent');
+            const btn = document.getElementById('btnToggleSteps');
+            if (stepsVisible) {
+                content.classList.remove('hidden');
+                btn.textContent = 'ซ่อนวิธีทำ';
+            } else {
+                content.classList.add('hidden');
+                btn.textContent = 'แสดงวิธีทำ';
+            }
+        });
+
+        document.getElementById('btnVerifyArea').addEventListener('click', () => {
+            const val = parseFloat(document.getElementById('userAreaInput').value);
+            const msgEl = document.getElementById('verifyResultMsg');
+            const cfg = shapeConfigs[currentShape];
+            msgEl.classList.remove('hidden', 'text-emerald-700', 'text-rose-700', 'text-amber-700');
+
+            if (isNaN(val)) {
+                msgEl.classList.add('text-amber-700');
+                msgEl.textContent = 'กรุณากรอกตัวเลขพื้นที่ก่อนกดตรวจคำตอบ';
+                return;
+            }
+
+            if (Math.abs(val - cfg.answer) <= cfg.tolerance) {
+                msgEl.classList.add('text-emerald-700');
+                msgEl.innerHTML = `✓ ถูกต้องยอดเยี่ยม! พื้นที่รวมคือ <strong>${cfg.answer} ${cfg.unit}</strong>`;
+            } else {
+                msgEl.classList.add('text-rose-700');
+                msgEl.innerHTML = `✗ ยังไม่ตรง ลองตรวจสอบความยาวด้านที่ซ่อนอยู่หรือเปิดดูขั้นตอนการคำนวณด้านบนอีกครั้ง`;
+            }
+        });
+
+        // =========================================================================
+        // 2. DATA FOR SECTION 4 (คำถามหลังการทดลอง 5 ข้อ)
+        // =========================================================================
+        const postLabQuestions = [
+            {
+                q: "รูปตัว L สามารถใช้กรรไกรตัดแบ่งออกเป็นรูปสี่เหลี่ยมผืนผ้า 2 รูป ได้กี่วิธีที่แตกต่างกัน และผลรวมพื้นที่ที่ได้เท่ากันหรือไม่?",
+                a: "ตัดแบ่งได้ <strong>2 วิธีที่แตกต่างกัน</strong> คือ <strong>1) ตัดตามแนวนอน</strong> และ <strong>2) ตัดตามแนวตั้ง</strong> และ <strong>ผลรวมพื้นที่ที่ได้เท่ากันเสมอ</strong> (เช่น ในโมเดลด้านบน ตัดแนวนอนได้ $24 + 40 = 64\\text{ ตร.หน่วย}$ และตัดแนวตั้งได้ $40 + 24 = 64\\text{ ตร.หน่วย}$)"
+            },
+            {
+                q: "ในการหาพื้นที่รูปตัว U ระหว่างวิธี \"ตัดแบ่งเป็นสี่เหลี่ยม 3 ชิ้น\" กับวิธี \"หาพื้นที่สี่เหลี่ยมใหญ่แล้วลบส่วนเว้าตรงกลาง\" วิธีใดใช้ขั้นตอนน้อยกว่า?",
+                a: "วิธี <strong>\"หาพื้นที่สี่เหลี่ยมใหญ่แล้วลบส่วนเว้าตรงกลาง (Subtraction)\"</strong> ใช้ขั้นตอนน้อยกว่าและรวดเร็วกว่า เพราะคำนวณพื้นที่สี่เหลี่ยมเพียง 2 รูปแล้วนำมาลบกัน ($A_{\\text{ใหญ่}} - A_{\\text{เว้า}}$) ในขณะที่วิธีตัดแบ่ง 3 ชิ้นต้องหาพื้นที่ย่อยถึง 3 รูปแล้วนำมาบวกกัน"
+            },
+            {
+                q: "เมื่อลากเส้นแบ่งรูปทรงซับซ้อน เราจะหาความยาวของด้านที่ไม่มีตัวเลขกำกับได้อย่างไร?",
+                a: "หาได้โดยอาศัย <strong>สมบัติของด้านตรงข้ามที่ขนานกัน</strong> ของรูปสี่เหลี่ยมมุมฉาก โดยนำ <strong>ความยาวรวมทั้งหมดของด้านในแนวเดียวกัน (แนวนอนหรือแนวตั้ง) ลบออกด้วยความยาวของส่วนย่อยที่ทราบค่าแล้ว</strong> เช่น ด้านรวมยาว $10$ หน่วย ส่วนย่อยยาว $4$ หน่วย ด้านที่เหลือจึงยาว $10 - 4 = 6$ หน่วย"
+            },
+            {
+                q: "หากมีรูปสี่เหลี่ยมจัตุรัสที่มีครึ่งวงกลมประกบอยู่ทั้ง 4 ด้าน เราสามารถยุบรวมส่วนโค้งทั้ง 4 ให้กลายเป็นรูปเรขาคณิตพื้นฐานใดเพื่อความรวดเร็วในการคำนวณ?",
+                a: "สามารถยุบรวมครึ่งวงกลมที่เท่ากันทั้ง 4 รูป ให้กลายเป็น <strong>รูปวงกลมเต็มวง จำนวน 2 วง</strong> (เนื่องจาก $4 \\times \\frac{1}{2} = 2$ วง) แล้วจึงนำพื้นที่ของรูปสี่เหลี่ยมจัตุรัสมาบวกกับพื้นที่ของวงกลม 2 วง ($A_{\\text{รวม}} = s^2 + 2\\pi r^2$)"
+            },
+            {
+                q: "ข้อควรระวังในการแบ่งพื้นที่ย่อยคืออะไร (เพื่อไม่ให้คำนวณพื้นที่ซ้ำซ้อน)?",
+                a: "ต้องลากเส้นแบ่งให้รูปย่อยแต่ละชิ้น <strong>แยกขาดจากกันอย่างชัดเจน ไม่วางซ้อนทับกัน (No Overlap)</strong> และ <strong>ต้องครอบคลุมพื้นที่ทั้งหมดของรูปทรงเดิมโดยไม่ตกหล่นส่วนใดส่วนหนึ่งไป (No Gaps)</strong>"
+            }
+        ];
+
+        function initPostLab() {
+            const container = document.getElementById('postLabContainer');
+            container.innerHTML = postLabQuestions.map((item, idx) => `
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 font-heading font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                ${idx + 1}
+                            </span>
+                            <p class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed">${item.q}</p>
+                        </div>
+                        <button type="button" onclick="togglePostLabAnswer(${idx})" id="btnPostLab-${idx}"
+                            class="shrink-0 self-start sm:self-center px-4 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+                            ดูเฉลยและคำอธิบาย
+                        </button>
+                    </div>
+                    <div id="ansPostLab-${idx}" class="hidden mt-4 pt-4 border-t border-slate-100 pl-0 sm:pl-11 animate-pop">
+                        <div class="p-4 rounded-xl bg-emerald-50/80 border border-emerald-200 text-slate-800 text-sm sm:text-base leading-relaxed">
+                            <span class="font-heading font-bold text-emerald-800 block mb-1">แนวคำตอบและคำอธิบาย:</span>
+                            ${item.a}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.togglePostLabAnswer = function(idx) {
+            const ansBox = document.getElementById(`ansPostLab-${idx}`);
+            const btn = document.getElementById(`btnPostLab-${idx}`);
+            const isHidden = ansBox.classList.contains('hidden');
+            if (isHidden) {
+                ansBox.classList.remove('hidden');
+                btn.textContent = 'ซ่อนเฉลย';
+                btn.classList.replace('bg-indigo-50', 'bg-slate-100');
+                btn.classList.replace('text-indigo-700', 'text-slate-700');
+                renderMathIn(ansBox);
+            } else {
+                ansBox.classList.add('hidden');
+                btn.textContent = 'ดูเฉลยและคำอธิบาย';
+                btn.classList.replace('bg-slate-100', 'bg-indigo-50');
+                btn.classList.replace('text-slate-700', 'text-indigo-700');
+            }
+        };
+
+        // =========================================================================
+        // 3. DATA FOR SECTION 5 (คำถามสรุป 5 ข้อ)
+        // =========================================================================
+        const summaryQuizData = [
+            {
+                q: "1. อธิบายความแตกต่างระหว่างกลยุทธ์การหาพื้นที่แบบ \"แบ่งส่วน\" และแบบ \"หักออก\"",
+                options: [
+                    "แบบแบ่งส่วนใช้กับรูปที่มีเส้นโค้งเท่านั้น ส่วนแบบหักออกใช้กับรูปหลายเหลี่ยมเท่านั้น",
+                    "แบบแบ่งส่วนคือการแยกพื้นที่เป็นชิ้นย่อยๆ แล้วนำพื้นที่มาบวกกัน ส่วนแบบหักออกคือการมองเป็นรูปใหญ่ที่สมบูรณ์แล้วลบด้วยพื้นที่ส่วนที่เว้าแหว่งหรือเจาะรู",
+                    "แบบแบ่งส่วนจะได้พื้นที่มากกว่าแบบหักออกเสมอ",
+                    "แบบแบ่งส่วนต้องใช้สูตรเส้นรอบรูป ส่วนแบบหักออกใช้สูตรปริมาตร"
+                ],
+                correct: 1,
+                explanation: "<strong>แบบแบ่งส่วน (Decomposition)</strong> คือการตัดแบ่งรูปซับซ้อนออกเป็นรูปพื้นฐานย่อยๆ แล้วนำพื้นที่มา <strong>บวกกัน</strong> ($A_1 + A_2 + \\dots$) ส่วน <strong>แบบหักออก (Subtraction)</strong> คือการเติมเต็มให้เป็นรูปเรขาคณิตใหญ่แล้ว <strong>ลบออก</strong> ด้วยส่วนที่เว้าหรือเจาะรู ($A_{\\text{ใหญ่}} - A_{\\text{เว้า}}$)"
+            },
+            {
+                q: "2. สนามหญ้ารูปสี่เหลี่ยมผืนผ้ากว้าง 10 เมตร ยาว 15 เมตร มีบ่อน้ำรูปวงกลมรัศมี 2 เมตรอยู่ตรงกลาง ควรใช้กลยุทธ์ใดในการหาพื้นที่หญ้าที่เหลือ?",
+                options: [
+                    "กลยุทธ์การแบ่งส่วน โดยตัดสนามหญ้าเป็นรูปสามเหลี่ยม 4 รูป แล้วนำมาบวกกัน",
+                    "กลยุทธ์การหักออก โดยหาพื้นที่สนามหญ้าสี่เหลี่ยมผืนผ้า ($150\\text{ ตร.ม.}$) แล้วลบออกด้วยพื้นที่บ่อน้ำวงกลม ($4\\pi \\approx 12.56\\text{ ตร.ม.}$) เหลือพื้นที่หญ้าประมาณ $137.44\\text{ ตร.ม.}$",
+                    "กลยุทธ์การย้ายที่พื้นที่ โดยนำบ่อน้ำไปวางต่อด้านข้างสนามหญ้า",
+                    "ไม่สามารถหาพื้นที่ได้ เพราะบ่อน้ำเป็นรูปวงกลม"
+                ],
+                correct: 1,
+                explanation: "ควรใช้ <strong>กลยุทธ์การหักออก (Subtraction)</strong> เพราะบ่อน้ำเจาะอยู่ภายในสนามหญ้า คำนวณได้จาก $A_{\\text{หญ้า}} = (10 \\times 15) - \\pi(2)^2 = 150 - 4\\pi \\approx 150 - 12.56 = 137.44\\text{ ตร.ม.}$"
+            },
+            {
+                q: "3. รูปหกเหลี่ยมด้านเท่ามุมเท่า สามารถแบ่งออกเป็นรูปสามเหลี่ยมด้านเท่าที่เท่ากันทุกประการได้กี่รูป?",
+                options: [
+                    "3 รูป",
+                    "4 รูป",
+                    "6 รูป",
+                    "8 รูป"
+                ],
+                correct: 2,
+                explanation: "เมื่อลากเส้นทแยงมุมทั้ง 3 เส้นผ่านจุดศูนย์กลางของรูปหกเหลี่ยมด้านเท่ามุมเท่า จะแบ่งรูปออกเป็น <strong>รูปสามเหลี่ยมด้านเท่าที่เท่ากันทุกประการจำนวน 6 รูป</strong> (แต่ละมุมที่จุดศูนย์กลางมีขนาด $\\frac{360^\\circ}{6} = 60^\\circ$)"
+            },
+            {
+                q: "4. การขยับชิ้นส่วนที่เว้าแหว่งไปเติมในส่วนที่ยื่นออกมา (การย้ายที่พื้นที่) ส่งผลให้พื้นที่รวมของรูปเปลี่ยนแปลงหรือไม่?",
+                options: [
+                    "เปลี่ยนแปลง โดยพื้นที่รวมจะเพิ่มขึ้นเท่ากับส่วนที่ย้าย",
+                    "เปลี่ยนแปลง โดยพื้นที่รวมจะลดลงครึ่งหนึ่ง",
+                    "ไม่เปลี่ยนแปลง พื้นที่รวมยังคงเท่าเดิมทุกประการ เพราะเป็นการจัดเรียงชิ้นส่วนเดิมโดยไม่ได้เพิ่มหรือตัดเนื้อที่ทิ้ง",
+                    "เปลี่ยนแปลงเฉพาะเมื่อรูปนั้นมีมุมป้าน"
+                ],
+                correct: 2,
+                explanation: "<strong>ไม่เปลี่ยนแปลง</strong> หลักการย้ายที่พื้นที่ (Area Conservation / Dissection) เป็นการนำชิ้นส่วนที่ยื่นออกมาไปเติมเต็มส่วนที่เว้าแหว่งพอดี ทำให้แปลงเป็นรูปเรขาคณิตพื้นฐานที่คำนวณง่ายขึ้นโดยพื้นที่รวมคงเดิม"
+            },
+            {
+                q: "5. หากแบ่งรูปซับซ้อนผิดวิธี เช่น แบ่งเป็นรูปสี่เหลี่ยมคางหมูที่หาความสูงไม่ได้ ควรแก้ปัญหาอย่างไร?",
+                options: [
+                    "เดาค่าความสูงใกล้เคียงแล้วคำนวณต่อไป",
+                    "ยกเลิกเส้นแบ่งเดิม แล้วเปลี่ยนแนวการลากเส้นแบ่งใหม่ (เช่น ตัดตั้งฉากเป็นสี่เหลี่ยมผืนผ้าและสามเหลี่ยมมุมฉาก) หรือเปลี่ยนไปใช้กลยุทธ์เติมเต็มแล้วหักออกแทน",
+                    "ใช้ความยาวด้านเอียงแทนความสูงในการคำนวณ",
+                    "นำความยาวรอบรูปทั้งหมดมาคูณกับ 2"
+                ],
+                correct: 1,
+                explanation: "ควร <strong>ยกเลิกแนวการแบ่งเดิมแล้วลากเส้นแบ่งทิศทางใหม่</strong> ให้เกิดรูปพื้นฐานที่ทราบความยาวฐานและความสูงครบถ้วน หรือ <strong>เปลี่ยนไปใช้กลยุทธ์การเติมเต็มแล้วหักออก (Subtraction)</strong> แทน"
+            }
+        ];
+
+        function initSummaryQuiz() {
+            const container = document.getElementById('summaryQuizContainer');
+            container.innerHTML = summaryQuizData.map((item, qIdx) => `
+                <div class="p-5 rounded-2xl bg-slate-50/70 border border-slate-200" id="quizCard-${qIdx}">
+                    <h3 class="font-heading font-semibold text-base sm:text-lg text-slate-800 mb-3.5">${item.q}</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        ${item.options.map((opt, oIdx) => `
+                            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 cursor-pointer transition select-none" id="optLabel-${qIdx}-${oIdx}">
+                                <input type="radio" name="quizQ-${qIdx}" value="${oIdx}" class="mt-1 w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+                                <span class="text-sm sm:text-base text-slate-700 leading-snug">${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div id="quizFeedback-${qIdx}" class="hidden mt-4 p-4 rounded-xl text-sm sm:text-base leading-relaxed animate-pop"></div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('btnCheckQuiz').addEventListener('click', () => {
+            let score = 0;
+            summaryQuizData.forEach((item, qIdx) => {
+                const selected = document.querySelector(`input[name="quizQ-${qIdx}"]:checked`);
+                const feedbackEl = document.getElementById(`quizFeedback-${qIdx}`);
+                feedbackEl.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900', 'bg-amber-50', 'border-amber-200', 'text-amber-900');
+                feedbackEl.classList.add('border');
+
+                item.options.forEach((_, oIdx) => {
+                    const lbl = document.getElementById(`optLabel-${qIdx}-${oIdx}`);
+                    lbl.classList.remove('border-emerald-500', 'bg-emerald-50/50', 'border-rose-400', 'bg-rose-50/50');
+                });
+
+                if (!selected) {
+                    feedbackEl.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+                    feedbackEl.innerHTML = `<strong>ยังไม่ได้เลือกคำตอบ:</strong> ${item.explanation}`;
+                } else {
+                    const val = parseInt(selected.value, 10);
+                    const chosenLabel = document.getElementById(`optLabel-${qIdx}-${val}`);
+                    const correctLabel = document.getElementById(`optLabel-${qIdx}-${item.correct}`);
+
+                    if (val === item.correct) {
+                        score++;
+                        chosenLabel.classList.add('border-emerald-500', 'bg-emerald-50/50');
+                        feedbackEl.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+                        feedbackEl.innerHTML = `<span class="font-heading font-bold text-emerald-700">✓ ถูกต้อง!</span> ${item.explanation}`;
+                    } else {
+                        chosenLabel.classList.add('border-rose-400', 'bg-rose-50/50');
+                        correctLabel.classList.add('border-emerald-500', 'bg-emerald-50/50');
+                        feedbackEl.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+                        feedbackEl.innerHTML = `<span class="font-heading font-bold text-rose-700">✗ ยังไม่ถูกต้อง</span> — ${item.explanation}`;
+                    }
+                }
+                renderMathIn(feedbackEl);
+            });
+
+            const scoreBadge = document.getElementById('quizScoreBadge');
+            document.getElementById('quizScoreText').textContent = `${score} / ${summaryQuizData.length}`;
+            scoreBadge.classList.remove('hidden');
+            scoreBadge.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        document.getElementById('btnResetQuiz').addEventListener('click', () => {
+            document.getElementById('quizScoreBadge').classList.add('hidden');
+            initSummaryQuiz();
+            renderMathIn(document.getElementById('summaryQuizContainer'));
+        });
+
+        // =========================================================================
+        // INITIALIZATION
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            initPostLab();
+            initSummaryQuiz();
+            renderWorkspace();
+            renderMathIn(document.body);
+        });
+
+        window.addEventListener('load', () => {
+            renderMathIn(document.body);
+        });
+    </script>
+</body>
+</html>

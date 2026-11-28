@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 4: การคูณจำนวนเต็มและสมบัติการคูณ</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt, Sarabun & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- KaTeX for accurate mathematical notation -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 45%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+        }
+        /* Matrix Cell Animations */
+        @keyframes cellPop {
+            0% { transform: scale(0.88); }
+            55% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+        @keyframes cellShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        .cell-correct {
+            animation: cellPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .cell-wrong {
+            animation: cellShake 0.3s ease-in-out;
+        }
+        /* Remove number input spinners */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        /* Quadrant Subtle Background Guides */
+        .quad-q1 { background-color: rgba(240, 249, 255, 0.45); }
+        .quad-q2 { background-color: rgba(255, 241, 242, 0.45); }
+        .quad-q3 { background-color: rgba(240, 249, 255, 0.45); }
+        .quad-q4 { background-color: rgba(255, 241, 242, 0.45); }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Main Container with Fixed Max Width 1152px (max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8) -->
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- Header / Hero Banner -->
+        <header class="glass-card rounded-3xl p-6 sm:p-10 shadow-xl mb-8 relative overflow-hidden border-t-4 border-brand-600">
+            <div class="absolute -right-8 -bottom-8 opacity-10 text-brand-900 pointer-events-none select-none">
+                <i class="fa-solid fa-table-cells text-9xl"></i>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-brand-700 font-semibold mb-3 text-sm sm:text-base">
+                <span class="bg-brand-100 px-3.5 py-1 rounded-full text-brand-800 border border-brand-200 shadow-xs">
+                    แผนที่การเรียนรู้ที่ 4
+                </span>
+                <span class="text-slate-500">•</span>
+                <span class="flex items-center gap-1.5 text-brand-700">
+                    <i class="fa-solid fa-xmark"></i> การคูณจำนวนเต็มและสมบัติการคูณ
+                </span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 mb-3 tracking-tight">
+                การคูณจำนวนเต็มและสมบัติการคูณ
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-lg max-w-3xl leading-relaxed">
+                ค้นพบความลับของเครื่องหมายในการคูณจำนวนเต็มผ่านแบบรูปทางคณิตศาสตร์บนตาราง 4 จตุภาค พร้อมฝึกหาผลคูณและสรุปสมบัติพื้นฐานของการคูณด้วยตนเอง
+            </p>
+        </header>
+
+        <!-- 1. จุดประสงค์การเรียนรู้ (Learning Objectives) -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-5 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-md shrink-0">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                1. จุดประสงค์การเรียนรู้
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-brand-50/70 p-5 rounded-2xl border border-brand-100 flex items-start gap-4 transition hover:shadow-sm">
+                    <div class="w-9 h-9 rounded-full bg-brand-600 text-white flex items-center font-bold justify-center shrink-0 mt-0.5 shadow-xs">
+                        1
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base mb-1">การคำนวณผลคูณ</h3>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            หาผลคูณของจำนวนเต็มบวกและจำนวนเต็มลบได้อย่างถูกต้องและแม่นยำ
+                        </p>
+                    </div>
+                </div>
+                <div class="bg-brand-50/70 p-5 rounded-2xl border border-brand-100 flex items-start gap-4 transition hover:shadow-sm">
+                    <div class="w-9 h-9 rounded-full bg-brand-600 text-white flex items-center font-bold justify-center shrink-0 mt-0.5 shadow-xs">
+                        2
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base mb-1">การสรุปกฎเครื่องหมาย</h3>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            สรุปกฎของเครื่องหมายในการคูณจำนวนเต็ม (เครื่องหมายเหมือนกันคูณกันได้บวก เครื่องหมายต่างกันคูณกันได้ลบ) ได้
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. สรุปเนื้อหา (Concept Summary) -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                2. สรุปเนื้อหาสำคัญ
+            </h2>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Card 1: Meaning of Multiplication -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold mb-3">
+                            <i class="fa-solid fa-repeat"></i> แนวคิดพื้นฐาน
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg mb-2">ความหมายของการคูณ</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            การคูณจำนวนเต็มบวกด้วยจำนวนเต็มลบ คือ <strong>การบวกจำนวนเต็มลบนั้นซ้ำๆ กัน</strong> ตามจำนวนครั้งของตัวตั้ง
+                        </p>
+                    </div>
+                    <div class="bg-amber-50/70 p-4 rounded-xl border border-amber-200/80 text-center">
+                        <span class="text-xs text-amber-800 font-semibold block mb-1">ตัวอย่างการบวกซ้ำๆ 3 ครั้ง:</span>
+                        <div class="text-sm sm:text-base font-bold text-slate-900">
+                            \(3 \times (-4) = (-4) + (-4) + (-4) = -12\)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Sign Rules -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-brand-100 text-brand-800 text-xs font-bold mb-3">
+                            <i class="fa-solid fa-plus-minus"></i> หัวใจสำคัญ
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg mb-2">กฎเครื่องหมายของการคูณ</h3>
+                        <p class="text-slate-600 text-xs sm:text-sm mb-3">
+                            เครื่องหมาย<strong>เหมือนกัน</strong>คูณกันได้<span class="text-sky-600 font-bold">บวก (+)</span> • เครื่องหมาย<strong>ต่างกัน</strong>คูณกันได้<span class="text-rose-600 font-bold">ลบ (-)</span>
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 text-center font-semibold text-sm">
+                        <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900">
+                            \((+) \times (+) = (+)\)
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900">
+                            \((-) \times (-) = (+)\)
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900">
+                            \((+) \times (-) = (-)\)
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900">
+                            \((-) \times (+) = (-)\)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Basic Multiplication Properties -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold mb-3">
+                            <i class="fa-solid fa-shield-halved"></i> สมบัติพื้นฐาน
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg mb-2">สมบัติการคูณด้วย \(0\) และ \(1\)</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            ไม่ว่าจะเป็นจำนวนเต็มบวก ศูนย์ หรือจำนวนเต็มลบ ย่อมเป็นไปตามสมบัติพื้นฐานทั้งสองข้อเสมอ
+                        </p>
+                    </div>
+                    <div class="space-y-2.5">
+                        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between text-sm">
+                            <span class="text-slate-700 font-medium">คูณด้วย \(0\) ได้ \(0\) เสมอ</span>
+                            <span class="font-bold text-emerald-800">\(a \times 0 = 0\)</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between text-sm">
+                            <span class="text-slate-700 font-medium">คูณด้วย \(1\) ได้จำนวนเดิม</span>
+                            <span class="font-bold text-emerald-800">\(a \times 1 = a\)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. โมเดลอินเทอร์แรกทีฟ: "ตารางค้นพบแบบรูปการคูณ (Multiplication Pattern Matrix)" -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-xl mb-8 border-2 border-brand-500/30">
+            <!-- Header & Controls -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between mb-6 pb-4 border-b border-slate-200 gap-4">
+                <div>
+                    <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-1.5 inline-block">
+                        Interactive Pattern Matrix
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2.5">
+                        <i class="fa-solid fa-border-all text-brand-600"></i>
+                        ตารางค้นพบแบบรูปการคูณ (Multiplication Pattern Matrix)
+                    </h2>
+                    <p class="text-slate-600 text-xs sm:text-sm mt-1">
+                        สังเกตแบบรูปตัวเลขที่เปิดเผยไว้ แล้วคลิกเติมคำตอบลงในช่องว่าง (กด <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-xs font-mono">Enter</kbd> หรือคลิกนอกช่องเพื่อตรวจ)
+                    </p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="highlightNeg3Btn" onclick="toggleHighlightRow(-3)" class="text-xs sm:text-sm bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3.5 py-2 rounded-xl font-semibold transition flex items-center gap-1.5 shadow-xs">
+                        <i class="fa-solid fa-highlighter"></i> เน้นแถวแม่ \(-3\)
+                    </button>
+                    <button onclick="resetMatrixPuzzle()" class="text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3.5 py-2 rounded-xl font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-right"></i> รีเซ็ตแบบรูปเริ่มต้น
+                    </button>
+                    <button onclick="revealAllCells()" class="text-xs sm:text-sm bg-brand-600 hover:bg-brand-700 text-white px-3.5 py-2 rounded-xl font-semibold transition flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-eye"></i> เฉลยทั้ง 4 จตุภาค
+                    </button>
+                    <button id="soundToggleBtn" onclick="toggleSound()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 flex items-center justify-center transition" title="เปิด/ปิดเสียงเอฟเฟกต์">
+                        <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Legend & Progress Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
+                    <span class="font-bold text-slate-700">สัญลักษณ์สีผลลัพธ์:</span>
+                    <span class="inline-flex items-center gap-1.5 font-medium text-sky-800">
+                        <span class="w-4 h-4 rounded bg-sky-200 border border-sky-400 inline-block"></span> ผลลัพธ์เป็นบวก (+)
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 font-medium text-rose-800">
+                        <span class="w-4 h-4 rounded bg-rose-200 border border-rose-400 inline-block"></span> ผลลัพธ์เป็นลบ (-)
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 font-medium text-amber-800">
+                        <span class="w-4 h-4 rounded bg-amber-100 border border-amber-300 inline-block"></span> ศูนย์ (0)
+                    </span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-semibold text-slate-600">ความคืบหน้า:</span>
+                    <div class="w-28 sm:w-36 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="matrixProgressBar" class="h-full bg-brand-600 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <span id="matrixProgressText" class="text-xs font-bold text-brand-700 font-mono">0/81</span>
+                </div>
+            </div>
+
+            <!-- Main Interactive Area: Matrix + Live Pattern Sequence Visualizer -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+                
+                <!-- 4-Quadrant Multiplication Matrix (7 cols on xl) -->
+                <div class="xl:col-span-7 bg-white p-3 sm:p-5 rounded-2xl border border-slate-200 shadow-inner overflow-x-auto">
+                    <!-- Quadrant Top Labels -->
+                    <div class="min-w-[540px]">
+                        <div class="grid grid-cols-10 gap-1 mb-1 text-[11px] font-bold text-center">
+                            <div class="col-span-1"></div>
+                            <div class="col-span-4 bg-rose-50 text-rose-700 py-1 rounded-lg border border-rose-200">
+                                จตุภาคที่ 2 (ตัวตั้ง +, ตัวคูณ -)
+                            </div>
+                            <div class="col-span-1 text-slate-400 py-1">แกน 0</div>
+                            <div class="col-span-4 bg-sky-50 text-sky-700 py-1 rounded-lg border border-sky-200">
+                                จตุภาคที่ 1 (ตัวตั้ง +, ตัวคูณ +)
+                            </div>
+                        </div>
+
+                        <!-- Matrix Table -->
+                        <div id="matrixGrid" class="grid grid-cols-10 gap-1 select-none">
+                            <!-- Generated by JavaScript -->
+                        </div>
+
+                        <!-- Quadrant Bottom Labels -->
+                        <div class="grid grid-cols-10 gap-1 mt-1 text-[11px] font-bold text-center">
+                            <div class="col-span-1"></div>
+                            <div class="col-span-4 bg-sky-50 text-sky-700 py-1 rounded-lg border border-sky-200">
+                                จตุภาคที่ 3 (ตัวตั้ง -, ตัวคูณ -)
+                            </div>
+                            <div class="col-span-1 text-slate-400 py-1">แกน 0</div>
+                            <div class="col-span-4 bg-rose-50 text-rose-700 py-1 rounded-lg border border-rose-200">
+                                จตุภาคที่ 4 (ตัวตั้ง -, ตัวคูณ +)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Pattern & Step Connector Panel (5 cols on xl) -->
+                <div class="xl:col-span-5 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-5">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-700 bg-brand-50 px-3 py-1 rounded-lg border border-brand-200">
+                                <i class="fa-solid fa-diagram-project"></i> เส้นเชื่อมโยงแบบรูป (Pattern Connector)
+                            </span>
+                            <span id="selectedCellCoord" class="text-xs font-mono font-bold text-slate-500">แถว -3</span>
+                        </div>
+                        <h3 id="patternTitle" class="font-bold text-slate-900 text-base sm:text-lg mb-2">
+                            สำรวจแบบรูปการเปลี่ยนแปลงของแถวแม่ <span class="text-rose-600">-3</span>
+                        </h3>
+                        <p id="patternExplanation" class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+                            สังเกตว่าเมื่อตัวคูณลดลงทีละ \(1\) จาก \(+2 \rightarrow +1 \rightarrow 0 \rightarrow -1\) ผลลัพธ์จะ<strong>เพิ่มขึ้นทีละ \(+3\)</strong> อย่างสม่ำเสมอ ทำให้ \((-3) \times (-1)\) ต้องกลายเป็น \(+3\)!
+                        </p>
+
+                        <!-- Visual Step Sequence Cards -->
+                        <div id="patternStepsContainer" class="space-y-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <!-- Dynamically populated step chain -->
+                        </div>
+                    </div>
+
+                    <!-- Quick Interactive Numpad for Mobile/Tablet convenience -->
+                    <div class="pt-3 border-t border-slate-200">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-slate-500">
+                                <i class="fa-solid fa-keyboard mr-1"></i> แป้นตัวเลขด่วนสำหรับช่องที่เลือก:
+                            </span>
+                            <span id="activeInputLabel" class="text-xs font-bold text-brand-600">คลิกเลือกช่องว่างในตาราง</span>
+                        </div>
+                        <div class="grid grid-cols-6 gap-1.5">
+                            <button onclick="appendDigit('-')" class="py-2 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-sm transition">+/-</button>
+                            <button onclick="appendDigit('1')" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-sm transition">1</button>
+                            <button onclick="appendDigit('2')" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-sm transition">2</button>
+                            <button onclick="appendDigit('3')" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-sm transition">3</button>
+                            <button onclick="appendDigit('4')" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-sm transition">4</button>
+                            <button onclick="appendDigit('5')" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-sm transition">5</button>
+                            <button onclick="clearActiveCell()" class="py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs transition">ลบ</button>
+                            <button onclick="appendDigit('6')" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-sm transition">6</button>
+                            <button onclick="appendDigit('7')" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-sm transition">7</button>
+                            <button onclick="appendDigit('8')" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-sm transition">8</button>
+                            <button onclick="appendDigit('9')" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-sm transition">9</button>
+                            <button onclick="appendDigit('0')" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-sm transition">0</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. คำถามหลังการทดลอง (5 ข้อ) -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center shadow-md shrink-0">
+                    <i class="fa-solid fa-clipboard-question"></i>
+                </div>
+                4. คำถามหลังการทดลอง (5 ข้อ)
+            </h2>
+            <p class="text-slate-600 text-sm mb-6 pl-0 sm:pl-13">
+                ตอบคำถามจากการสังเกตแบบรูปและสีในตารางด้านบน แล้วกดปุ่มเพื่อตรวจสอบแนวคำตอบ
+            </p>
+
+            <div class="space-y-5">
+                <!-- Post-lab Q1 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 1</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5 leading-relaxed">
+                            ในแถวของแม่ \(-3\) เมื่อตัวคูณลดลงทีละ \(1\) (จาก \(3, 2, 1, 0\)) ผลลัพธ์มีการเปลี่ยนแปลงเพิ่มขึ้นหรือลดลงครั้งละเท่าใด
+                        </p>
+                    </div>
+                    <div class="pl-0 sm:pl-14">
+                        <button onclick="toggleAnswer('post1')" class="text-xs sm:text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3.5 py-2 rounded-xl font-semibold transition inline-flex items-center gap-2 border border-purple-200">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="post1" class="hidden mt-3 p-4 bg-purple-50/70 rounded-xl text-slate-700 text-sm border border-purple-100 leading-relaxed">
+                            <strong>แนวคำตอบ:</strong> ผลลัพธ์จะ<strong>เพิ่มขึ้นครั้งละ \(3\)</strong> (หรือ \(+3\)) สังเกตได้จาก \(-9 \rightarrow -6 \rightarrow -3 \rightarrow 0\) ซึ่งแต่ละขั้นมีค่าเพิ่มขึ้นทีละ \(3\) หน่วย
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Post-lab Q2 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 2</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5 leading-relaxed">
+                            จากแบบรูปในข้อ 1 เมื่อตัวคูณลดลงต่ำกว่า \(0\) เป็น \(-1\) และ \(-2\) ผลลัพธ์ที่ได้กลายเป็นจำนวนชนิดใด
+                        </p>
+                    </div>
+                    <div class="pl-0 sm:pl-14">
+                        <button onclick="toggleAnswer('post2')" class="text-xs sm:text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3.5 py-2 rounded-xl font-semibold transition inline-flex items-center gap-2 border border-purple-200">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="post2" class="hidden mt-3 p-4 bg-purple-50/70 rounded-xl text-slate-700 text-sm border border-purple-100 leading-relaxed">
+                            <strong>แนวคำตอบ:</strong> กลายเป็น<strong>จำนวนเต็มบวก</strong> ได้แก่ \(+3\) และ \(+6\) ตามลำดับ (เนื่องจาก \(0 + 3 = 3\) และ \(3 + 3 = 6\))
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Post-lab Q3 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 3</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5 leading-relaxed">
+                            เมื่อเติมตัวเลขครบทั้ง 4 จตุภาค จตุภาคใดบ้างที่ช่องตารางเปลี่ยนเป็นสีฟ้า (ผลลัพธ์เป็นบวก)
+                        </p>
+                    </div>
+                    <div class="pl-0 sm:pl-14">
+                        <button onclick="toggleAnswer('post3')" class="text-xs sm:text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3.5 py-2 rounded-xl font-semibold transition inline-flex items-center gap-2 border border-purple-200">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="post3" class="hidden mt-3 p-4 bg-purple-50/70 rounded-xl text-slate-700 text-sm border border-purple-100 leading-relaxed">
+                            <strong>แนวคำตอบ:</strong> <strong>จตุภาคที่ 1</strong> (จำนวนเต็มบวก \(\times\) จำนวนเต็มบวก) และ <strong>จตุภาคที่ 3</strong> (จำนวนเต็มลบ \(\times\) จำนวนเต็มลบ) เนื่องจากทั้งสองจตุภาคเป็นการคูณจำนวนที่มีเครื่องหมายเหมือนกัน
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Post-lab Q4 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 4</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5 leading-relaxed">
+                            หากเลือกช่องที่ตัวตั้งเป็นลบและตัวคูณเป็นบวก ตารางจะแสดงผลลัพธ์เป็นสีใดเสมอ
+                        </p>
+                    </div>
+                    <div class="pl-0 sm:pl-14">
+                        <button onclick="toggleAnswer('post4')" class="text-xs sm:text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3.5 py-2 rounded-xl font-semibold transition inline-flex items-center gap-2 border border-purple-200">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="post4" class="hidden mt-3 p-4 bg-purple-50/70 rounded-xl text-slate-700 text-sm border border-purple-100 leading-relaxed">
+                            <strong>แนวคำตอบ:</strong> แสดงผลลัพธ์เป็น<strong>สีแดง (ผลลัพธ์เป็นลบ)</strong> เสมอ (อยู่ในจตุภาคที่ 4) เพราะเป็นการคูณกันของจำนวนที่มีเครื่องหมายต่างกัน \((-) \times (+) = (-)\)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Post-lab Q5 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 5</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5 leading-relaxed">
+                            เกิดอะไรขึ้นในแถวและคอลัมน์ที่เป็นเลข \(0\) ทั้งหมด
+                        </p>
+                    </div>
+                    <div class="pl-0 sm:pl-14">
+                        <button onclick="toggleAnswer('post5')" class="text-xs sm:text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3.5 py-2 rounded-xl font-semibold transition inline-flex items-center gap-2 border border-purple-200">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="post5" class="hidden mt-3 p-4 bg-purple-50/70 rounded-xl text-slate-700 text-sm border border-purple-100 leading-relaxed">
+                            <strong>แนวคำตอบ:</strong> ช่องทั้งหมดในแถว \(0\) และคอลัมน์ \(0\) จะมีผลลัพธ์เป็น <strong>\(0\) ทั้งหมด</strong> ไม่ว่าจะคูณกับจำนวนเต็มบวกหรือจำนวนเต็มลบก็ตาม ตามสมบัติการคูณด้วยศูนย์ (\(a \times 0 = 0\) และ \(0 \times a = 0\))
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. คำถามสรุป (5 ข้อ) - Interactive Self-Check Quiz -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md shrink-0">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    5. คำถามสรุป (5 ข้อ)
+                </h2>
+                <button onclick="checkAllSummaryQuiz()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm">
+                    <i class="fa-solid fa-check-double"></i> ตรวจคำตอบข้อ 1 - 4
+                </button>
+            </div>
+
+            <div class="space-y-5">
+                <!-- Summary Q1 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 1</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">
+                                จงหาผลลัพธ์ของ \((-7) \times 6\)
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 pl-0 sm:pl-4">
+                            <input type="number" id="quiz1" placeholder="คำตอบ..." class="w-28 px-3 py-2 text-center font-bold border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <button onclick="toggleAnswer('sum1')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-semibold transition">เฉลย</button>
+                        </div>
+                    </div>
+                    <div id="quiz1Feedback" class="hidden mt-2 text-xs font-bold pl-0 sm:pl-14"></div>
+                    <div id="sum1" class="hidden mt-3 p-4 bg-emerald-50/70 rounded-xl text-slate-700 text-sm border border-emerald-100 ml-0 sm:ml-14">
+                        <strong>เฉลย:</strong> \((-7) \times 6 = -42\) (เครื่องหมายต่างกันคูณกันได้ลบ และ \(7 \times 6 = 42\))
+                    </div>
+                </div>
+
+                <!-- Summary Q2 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 2</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">
+                                จงหาผลลัพธ์ของ \((-9) \times (-8)\)
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 pl-0 sm:pl-4">
+                            <input type="number" id="quiz2" placeholder="คำตอบ..." class="w-28 px-3 py-2 text-center font-bold border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <button onclick="toggleAnswer('sum2')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-semibold transition">เฉลย</button>
+                        </div>
+                    </div>
+                    <div id="quiz2Feedback" class="hidden mt-2 text-xs font-bold pl-0 sm:pl-14"></div>
+                    <div id="sum2" class="hidden mt-3 p-4 bg-emerald-50/70 rounded-xl text-slate-700 text-sm border border-emerald-100 ml-0 sm:ml-14">
+                        <strong>เฉลย:</strong> \((-9) \times (-8) = 72\) (เครื่องหมายเหมือนกันคูณกันได้บวก และ \(9 \times 8 = 72\))
+                    </div>
+                </div>
+
+                <!-- Summary Q3 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 3</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">
+                                จงหาผลลัพธ์ของ \((-2) \times (-3) \times (-4)\)
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 pl-0 sm:pl-4">
+                            <input type="number" id="quiz3" placeholder="คำตอบ..." class="w-28 px-3 py-2 text-center font-bold border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <button onclick="toggleAnswer('sum3')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-semibold transition">เฉลย</button>
+                        </div>
+                    </div>
+                    <div id="quiz3Feedback" class="hidden mt-2 text-xs font-bold pl-0 sm:pl-14"></div>
+                    <div id="sum3" class="hidden mt-3 p-4 bg-emerald-50/70 rounded-xl text-slate-700 text-sm border border-emerald-100 ml-0 sm:ml-14">
+                        <strong>เฉลย:</strong> \((-2) \times (-3) \times (-4) = 6 \times (-4) = -24\) (คูณคู่แรกได้ \(+6\) แล้วนำ \(6\) ไปคูณกับ \(-4\) ได้ \(-24\))
+                    </div>
+                </div>
+
+                <!-- Summary Q4 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 4</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">
+                                ถ้า \((-5) \times \square = 45\) จำนวนในช่องว่างคือจำนวนใด
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 pl-0 sm:pl-4">
+                            <input type="number" id="quiz4" placeholder="คำตอบ..." class="w-28 px-3 py-2 text-center font-bold border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <button onclick="toggleAnswer('sum4')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-semibold transition">เฉลย</button>
+                        </div>
+                    </div>
+                    <div id="quiz4Feedback" class="hidden mt-2 text-xs font-bold pl-0 sm:pl-14"></div>
+                    <div id="sum4" class="hidden mt-3 p-4 bg-emerald-50/70 rounded-xl text-slate-700 text-sm border border-emerald-100 ml-0 sm:ml-14">
+                        <strong>เฉลย:</strong> จำนวนในช่องว่างคือ \(-9\) เพราะผลลัพธ์เป็นบวก (\(45\)) และตัวตั้งเป็นลบ (\(-5\)) ตัวคูณจึงต้องเป็นจำนวนลบที่มีค่าสัมบูรณ์เท่ากับ \(9\) นั่นคือ \((-5) \times (-9) = 45\)
+                    </div>
+                </div>
+
+                <!-- Summary Q5 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 5</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">
+                            จงสรุปกฎเครื่องหมายของการคูณจำนวนเต็มด้วยภาษาของนักเรียนเอง
+                        </p>
+                    </div>
+                    <div class="pl-0 sm:pl-14 space-y-3">
+                        <textarea rows="2" placeholder="พิมพ์สรุปความเข้าใจของนักเรียนที่นี่..." class="w-full p-3 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none bg-slate-50/50"></textarea>
+                        <div>
+                            <button onclick="toggleAnswer('sum5')" class="text-xs sm:text-sm bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-3.5 py-2 rounded-xl font-semibold transition inline-flex items-center gap-2 border border-emerald-200">
+                                <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบสรุป
+                            </button>
+                            <div id="sum5" class="hidden mt-3 p-4 bg-emerald-50/70 rounded-xl text-slate-700 text-sm border border-emerald-100 leading-relaxed">
+                                <strong>แนวคำตอบ:</strong> การคูณจำนวนเต็มสองจำนวน ให้นำค่าสัมบูรณ์มาคูณกันตามปกติ แล้วพิจารณาเครื่องหมายดังนี้:
+                                <ul class="list-disc list-inside mt-1.5 space-y-1">
+                                    <li>ถ้าเครื่องหมาย<strong>เหมือนกัน</strong> (บวกคูณบวก หรือ ลบคูณลบ) คำตอบจะเป็น<strong>จำนวนเต็มบวก</strong>เสมอ</li>
+                                    <li>ถ้าเครื่องหมาย<strong>ต่างกัน</strong> (บวกคูณลบ หรือ ลบคูณบวก) คำตอบจะเป็น<strong>จำนวนเต็มลบ</strong>เสมอ</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-slate-500 text-xs sm:text-sm py-6 border-t border-slate-200">
+            <p>สื่อการเรียนรู้อินเทอร์แอกทีฟ คณิตศาสตร์พื้นฐาน - แผนที่ 4: การคูณจำนวนเต็มและสมบัติการคูณ | ความกว้างสูงสุด 1,152px (max-w-6xl)</p>
+        </footer>
+
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Audio Synthesizer (Web Audio API - No external audio URLs) ---
+        let soundEnabled = true;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function playTone(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new AudioCtx();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(587.33, now); // D5
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.12); // A5
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'wrong') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(165, now + 0.18);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                }
+            } catch (e) {
+                // Ignore audio block errors on restricted browsers
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            icon.className = soundEnabled ? 'fa-solid fa-volume-high text-brand-600' : 'fa-solid fa-volume-xmark text-slate-400';
+        }
+
+        // --- Helper: Toggle Model Answer ---
+        function toggleAnswer(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('hidden');
+            if (!el.classList.contains('hidden') && window.renderMathInElement) {
+                renderMathInElement(el);
+            }
+        }
+
+        // --- Multiplication Pattern Matrix State ---
+        const nums = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+        // Pre-filled clue coordinates "r,c" to help students observe the pattern immediately
+        const defaultClues = new Set([
+            // Quadrant I clues (+ x +)
+            '1,1', '1,2', '1,3', '1,4',
+            '2,1', '2,2', '2,3',
+            '3,1', '3,2',
+            '4,1',
+            // Key -3 row pattern clues (-3 x 2 = -6, -3 x 1 = -3, -3 x 0 = 0)
+            '-3,2', '-3,1', '-3,0',
+            // Key 0 axis clues
+            '0,0', '0,2', '0,-2', '2,0', '-2,0',
+            // A couple of clues in Q2 & Q4
+            '2,-1', '2,-2', '-2,1', '-2,2'
+        ]);
+
+        let solvedCells = new Set();
+        let activeRow = -3;
+        let activeCol = -1;
+        let highlightNeg3 = false;
+
+        function initMatrix() {
+            const grid = document.getElementById('matrixGrid');
+            grid.innerHTML = '';
+            solvedCells = new Set(defaultClues);
+
+            // Top-left corner header (×)
+            const corner = document.createElement('div');
+            corner.className = 'h-10 sm:h-11 rounded-lg bg-brand-700 text-white font-bold flex items-center justify-center text-sm shadow-xs';
+            corner.innerHTML = '&times;';
+            grid.appendChild(corner);
+
+            // Column headers (-4 to 4)
+            nums.forEach(c => {
+                const th = document.createElement('div');
+                let colorCls = c > 0 ? 'bg-sky-100 text-sky-900 border-sky-300' : (c < 0 ? 'bg-rose-100 text-rose-900 border-rose-300' : 'bg-amber-100 text-amber-900 border-amber-300');
+                th.className = `h-10 sm:h-11 rounded-lg border font-bold flex items-center justify-center text-xs sm:text-sm ${colorCls}`;
+                th.innerText = c > 0 ? `+${c}` : `${c}`;
+                grid.appendChild(th);
+            });
+
+            // Rows (-4 to 4)
+            nums.forEach(r => {
+                // Row header
+                const rh = document.createElement('div');
+                let rColorCls = r > 0 ? 'bg-sky-100 text-sky-900 border-sky-300' : (r < 0 ? 'bg-rose-100 text-rose-900 border-rose-300' : 'bg-amber-100 text-amber-900 border-amber-300');
+                rh.className = `h-10 sm:h-11 rounded-lg border font-bold flex items-center justify-center text-xs sm:text-sm cursor-pointer hover:brightness-95 transition ${rColorCls}`;
+                rh.innerText = r > 0 ? `+${r}` : `${r}`;
+                rh.title = `คลิกเพื่อดูแบบรูปแถวแม่ ${r}`;
+                rh.onclick = () => selectPatternRow(r, activeCol);
+                grid.appendChild(rh);
+
+                // Cells
+                nums.forEach(c => {
+                    const key = `${r},${c}`;
+                    const product = r * c;
+                    const cellWrapper = document.createElement('div');
+                    cellWrapper.id = `cell-${r}-${c}`;
+
+                    // Determine Quadrant background guide
+                    let quadClass = '';
+                    if (r > 0 && c > 0) quadClass = 'quad-q1';
+                    else if (r > 0 && c < 0) quadClass = 'quad-q2';
+                    else if (r < 0 && c < 0) quadClass = 'quad-q3';
+                    else if (r < 0 && c > 0) quadClass = 'quad-q4';
+                    else quadClass = 'bg-amber-50/40';
+
+                    if (solvedCells.has(key)) {
+                        cellWrapper.className = `h-10 sm:h-11 rounded-lg border flex items-center justify-center font-bold text-xs sm:text-sm cursor-pointer transition ${getSolvedCellStyle(product)} ${r === -3 && highlightNeg3 ? 'ring-2 ring-amber-500' : ''}`;
+                        cellWrapper.innerText = product > 0 ? `+${product}` : `${product}`;
+                        cellWrapper.onclick = () => selectPatternRow(r, c);
+                    } else {
+                        cellWrapper.className = `h-10 sm:h-11 rounded-lg border border-slate-300 flex items-center justify-center transition ${quadClass} ${r === -3 && highlightNeg3 ? 'ring-2 ring-amber-500' : ''}`;
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.inputMode = 'numeric';
+                        input.id = `input-${r}-${c}`;
+                        input.placeholder = '?';
+                        input.className = 'w-full h-full text-center bg-transparent font-bold text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-brand-500 rounded-lg outline-none';
+                        
+                        input.onfocus = () => {
+                            activeRow = r;
+                            activeCol = c;
+                            document.getElementById('activeInputLabel').innerText = `ช่อง (${r}) × (${c})`;
+                            selectPatternRow(r, c);
+                        };
+                        input.onkeydown = (e) => {
+                            if (e.key === 'Enter') {
+                                validateCellInput(r, c);
+                            }
+                        };
+                        input.onblur = () => {
+                            if (input.value.trim() !== '') {
+                                validateCellInput(r, c);
+                            }
+                        };
+                        cellWrapper.appendChild(input);
+                    }
+
+                    grid.appendChild(cellWrapper);
+                });
+            });
+
+            updateProgress();
+            selectPatternRow(activeRow, activeCol);
+        }
+
+        function getSolvedCellStyle(val) {
+            if (val > 0) return 'bg-sky-100 border-sky-400 text-sky-900 shadow-2xs';
+            if (val < 0) return 'bg-rose-100 border-rose-400 text-rose-900 shadow-2xs';
+            return 'bg-amber-50 border-amber-300 text-amber-800';
+        }
+
+        function validateCellInput(r, c) {
+            const input = document.getElementById(`input-${r}-${c}`);
+            if (!input) return;
+
+            const raw = input.value.trim().replace('+', '');
+            if (raw === '' || raw === '-') return;
+
+            const val = parseInt(raw, 10);
+            const expected = r * c;
+            const wrapper = document.getElementById(`cell-${r}-${c}`);
+
+            if (val === expected) {
+                playTone('correct');
+                solvedCells.add(`${r},${c}`);
+                wrapper.className = `h-10 sm:h-11 rounded-lg border flex items-center justify-center font-bold text-xs sm:text-sm cursor-pointer cell-correct ${getSolvedCellStyle(expected)} ${r === -3 && highlightNeg3 ? 'ring-2 ring-amber-500' : ''}`;
+                wrapper.innerText = expected > 0 ? `+${expected}` : `${expected}`;
+                wrapper.onclick = () => selectPatternRow(r, c);
+                updateProgress();
+                selectPatternRow(r, c);
+            } else {
+                playTone('wrong');
+                wrapper.classList.remove('cell-wrong');
+                void wrapper.offsetWidth; // trigger reflow
+                wrapper.classList.add('cell-wrong', 'border-rose-500', 'bg-rose-50');
+                setTimeout(() => {
+                    wrapper.classList.remove('border-rose-500', 'bg-rose-50');
+                }, 700);
+            }
+        }
+
+        function updateProgress() {
+            const total = 81;
+            const count = solvedCells.size;
+            const pct = Math.round((count / total) * 100);
+            document.getElementById('matrixProgressBar').style.width = `${pct}%`;
+            document.getElementById('matrixProgressText').innerText = `${count}/${total}`;
+        }
+
+        function toggleHighlightRow(rowVal) {
+            highlightNeg3 = !highlightNeg3;
+            const btn = document.getElementById('highlightNeg3Btn');
+            if (highlightNeg3) {
+                btn.classList.add('ring-2', 'ring-amber-500', 'bg-amber-200');
+            } else {
+                btn.classList.remove('ring-2', 'ring-amber-500', 'bg-amber-200');
+            }
+            nums.forEach(c => {
+                const cell = document.getElementById(`cell-${rowVal}-${c}`);
+                if (cell) {
+                    if (highlightNeg3) cell.classList.add('ring-2', 'ring-amber-500');
+                    else cell.classList.remove('ring-2', 'ring-amber-500');
+                }
+            });
+            selectPatternRow(rowVal, -1);
+        }
+
+        function resetMatrixPuzzle() {
+            initMatrix();
+        }
+
+        function revealAllCells() {
+            playTone('correct');
+            nums.forEach(r => {
+                nums.forEach(c => {
+                    const key = `${r},${c}`;
+                    if (!solvedCells.has(key)) {
+                        solvedCells.add(key);
+                        const expected = r * c;
+                        const wrapper = document.getElementById(`cell-${r}-${c}`);
+                        if (wrapper) {
+                            wrapper.className = `h-10 sm:h-11 rounded-lg border flex items-center justify-center font-bold text-xs sm:text-sm cursor-pointer cell-correct ${getSolvedCellStyle(expected)}`;
+                            wrapper.innerText = expected > 0 ? `+${expected}` : `${expected}`;
+                            wrapper.onclick = () => selectPatternRow(r, c);
+                        }
+                    }
+                });
+            });
+            updateProgress();
+            selectPatternRow(activeRow, activeCol);
+        }
+
+        // --- Pattern Connector Panel Logic ---
+        function selectPatternRow(r, focusCol) {
+            activeRow = r;
+            if (focusCol !== undefined) activeCol = focusCol;
+
+            document.getElementById('selectedCellCoord').innerText = `แถวแม่ ${r > 0 ? '+' + r : r}`;
+            const titleEl = document.getElementById('patternTitle');
+            const expEl = document.getElementById('patternExplanation');
+            const stepsContainer = document.getElementById('patternStepsContainer');
+
+            const stepDiff = -r; // As multiplier decreases by 1 (from +2 -> +1 -> 0 -> -1), product changes by -r
+            const stepText = stepDiff > 0 ? `เพิ่มขึ้นทีละ +${stepDiff}` : (stepDiff < 0 ? `ลดลงทีละ ${stepDiff}` : 'คงที่เท่ากับ 0 เสมอ');
+
+            titleEl.innerHTML = `แบบรูปการคูณของแถวแม่ <span class="${r > 0 ? 'text-sky-600' : (r < 0 ? 'text-rose-600' : 'text-amber-600')}">${r > 0 ? '+' + r : r}</span>`;
+            
+            if (r < 0) {
+                expEl.innerHTML = `เมื่อตัวคูณลดลงทีละ 1 (จาก +2 &rarr; +1 &rarr; 0 &rarr; -1) ผลลัพธ์จะ<strong>${stepText}</strong> ทำให้การคูณด้วยจำนวนลบต้องข้ามฝั่งจาก 0 ไปเป็น<strong>จำนวนบวก (+)</strong>`;
+            } else if (r > 0) {
+                expEl.innerHTML = `เมื่อตัวคูณลดลงทีละ 1 (จาก +2 &rarr; +1 &rarr; 0 &rarr; -1) ผลลัพธ์จะ<strong>${stepText}</strong> ทำให้การคูณด้วยจำนวนลบข้ามฝั่งจาก 0 ไปเป็น<strong>จำนวนลบ (-)</strong>`;
+            } else {
+                expEl.innerHTML = `ไม่ว่าตัวคูณจะเปลี่ยนไปเป็นจำนวนบวกหรือจำนวนลบ ผลคูณของ 0 กับจำนวนใดๆ ย่อมได้ผลลัพธ์เป็น <strong>0</strong> เสมอ`;
+            }
+
+            // Build 4-step visual sequence: multiplier = 2, 1, 0, -1
+            const sampleMultipliers = [2, 1, 0, -1];
+            let stepsHtml = '';
+
+            sampleMultipliers.forEach((m, index) => {
+                const isSolved = solvedCells.has(`${r},${m}`);
+                const prod = r * m;
+                const prodStr = isSolved ? (prod > 0 ? `+${prod}` : `${prod}`) : '?';
+                const badgeColor = !isSolved
+                    ? 'bg-slate-200 text-slate-600 border-slate-300'
+                    : (prod > 0 ? 'bg-sky-100 text-sky-800 border-sky-300' : (prod < 0 ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-amber-100 text-amber-800 border-amber-300'));
+
+                const isHighlighted = (m === focusCol);
+
+                stepsHtml += `
+                    <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-white border ${isHighlighted ? 'border-brand-500 ring-1 ring-brand-400' : 'border-slate-200'} text-xs sm:text-sm">
+                        <span class="font-mono font-semibold text-slate-700">
+                            (${r}) &times; (${m >= 0 ? m : m})
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-slate-400">=</span>
+                            <span class="px-2.5 py-0.5 rounded-md border font-mono font-bold ${badgeColor}">
+                                ${prodStr}
+                            </span>
+                        </div>
+                    </div>
+                `;
+
+                if (index < sampleMultipliers.length - 1) {
+                    const arrowBadge = stepDiff > 0
+                        ? `<span class="text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full text-[11px] font-bold"><i class="fa-solid fa-arrow-down mr-1"></i>+${stepDiff}</span>`
+                        : (stepDiff < 0
+                            ? `<span class="text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full text-[11px] font-bold"><i class="fa-solid fa-arrow-down mr-1"></i>${stepDiff}</span>`
+                            : `<span class="text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full text-[11px] font-bold"><i class="fa-solid fa-arrow-down mr-1"></i>0</span>`);
+                    stepsHtml += `<div class="flex justify-end pr-3 -my-1 relative z-10">${arrowBadge}</div>`;
+                }
+            });
+
+            stepsContainer.innerHTML = stepsHtml;
+        }
+
+        // --- Mobile Numpad Helpers ---
+        function appendDigit(char) {
+            const input = document.getElementById(`input-${activeRow}-${activeCol}`);
+            if (!input) return;
+            if (char === '-') {
+                if (input.value.startsWith('-')) input.value = input.value.slice(1);
+                else input.value = '-' + input.value;
+            } else {
+                input.value += char;
+            }
+            validateCellInput(activeRow, activeCol);
+        }
+
+        function clearActiveCell() {
+            const input = document.getElementById(`input-${activeRow}-${activeCol}`);
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        // --- Summary Quiz Grading ---
+        function checkAllSummaryQuiz() {
+            const answers = {
+                quiz1: -42,
+                quiz2: 72,
+                quiz3: -24,
+                quiz4: -9
+            };
+            let anyCorrect = false;
+
+            Object.keys(answers).forEach(id => {
+                const input = document.getElementById(id);
+                const fb = document.getElementById(`${id}Feedback`);
+                const val = parseInt(input.value.trim(), 10);
+
+                fb.classList.remove('hidden');
+                if (isNaN(val)) {
+                    fb.className = 'mt-2 text-xs font-bold pl-0 sm:pl-14 text-amber-600';
+                    fb.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> กรุณากรอกตัวเลขคำตอบก่อนตรวจ';
+                } else if (val === answers[id]) {
+                    anyCorrect = true;
+                    input.classList.remove('border-rose-400', 'bg-rose-50');
+                    input.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+                    fb.className = 'mt-2 text-xs font-bold pl-0 sm:pl-14 text-emerald-600';
+                    fb.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> ถูกต้อง! เยี่ยมมาก';
+                } else {
+                    input.classList.remove('border-emerald-500', 'bg-emerald-50');
+                    input.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-800');
+                    fb.className = 'mt-2 text-xs font-bold pl-0 sm:pl-14 text-rose-600';
+                    fb.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i> ยังไม่ถูกต้อง ลองตรวจสอบเครื่องหมายและตัวเลขอีกครั้ง';
+                }
+            });
+
+            if (anyCorrect) playTone('correct');
+            else playTone('wrong');
+        }
+
+        // Initialize on Window Load
+        window.onload = function() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false},
+                        {left: '\\(', right: '\\)', display: false},
+                        {left: '\\[', right: '\\]', display: true}
+                    ]
+                });
+            }
+            initMatrix();
+        };
+    </script>
+</body>
+</html>

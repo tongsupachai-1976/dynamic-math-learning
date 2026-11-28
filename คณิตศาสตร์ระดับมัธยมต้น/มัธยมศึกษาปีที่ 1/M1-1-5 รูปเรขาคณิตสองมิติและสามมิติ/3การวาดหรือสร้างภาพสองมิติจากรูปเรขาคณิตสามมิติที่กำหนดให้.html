@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แผนที่ 3: การวาดหรือสร้างภาพสองมิติจากรูปเรขาคณิตสามมิติที่กำหนดให้</title>
+
+  <!-- Google Fonts: Sarabun & Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- MathJax 3 Configuration & CDN -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'],
+      },
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Prompt', sans-serif;
+    }
+    /* Custom scrollbar for smooth aesthetics */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Interactive Grid Line Hover Effects */
+    .edge-v {
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .edge-v:hover {
+      background-color: rgba(79, 70, 229, 0.35);
+    }
+    .edge-h {
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .edge-h:hover {
+      background-color: rgba(79, 70, 229, 0.35);
+    }
+    .accordion-content {
+      transition: max-height 0.3s ease-out, opacity 0.25s ease-out;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER SECTION (max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8) -->
+  <!-- ===================================================================== -->
+  <header class="bg-gradient-to-br from-indigo-900 via-indigo-800 to-slate-900 text-white shadow-md">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="space-y-2">
+          <div class="inline-flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-semibold tracking-wide bg-indigo-500/30 text-indigo-100 border border-indigo-400/30">
+              คณิตศาสตร์พื้นฐาน • มัธยมศึกษาตอนต้น
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold tracking-wide bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+              เรขาคณิตสามมิติและภาพฉายออร์โธกราฟิก
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+            แผนที่ 3: การวาดหรือสร้างภาพสองมิติจากรูปเรขาคณิตสามมิติที่กำหนดให้
+          </h1>
+          <p class="text-indigo-200 text-sm sm:text-base max-w-3xl">
+            เรียนรู้การมองภาพด้านหน้า (Front View) ภาพด้านข้าง (Side View) และภาพด้านบน (Top View) พร้อมระบุตัวเลขแสดงจำนวนลูกบาศก์ในแต่ละแถวผ่านแบบจำลอง 3 มิติแบบอินเทอร์แรกทีฟ
+          </p>
+        </div>
+
+        <!-- Isometric Mini Decorative Badge -->
+        <div class="hidden lg:flex items-center justify-center bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 shrink-0">
+          <svg width="84" height="84" viewBox="0 0 100 100" class="drop-shadow">
+            <!-- Top face -->
+            <polygon points="50,15 82,33 50,51 18,33" fill="#818cf8" stroke="#e0e7ff" stroke-width="2" />
+            <!-- Left face -->
+            <polygon points="18,33 50,51 50,87 18,69" fill="#4f46e5" stroke="#e0e7ff" stroke-width="2" />
+            <!-- Right face -->
+            <polygon points="50,51 82,33 82,69 50,87" fill="#3730a3" stroke="#e0e7ff" stroke-width="2" />
+            <!-- Inner grid hints -->
+            <line x1="34" y1="24" x2="66" y2="42" stroke="#c7d2fe" stroke-width="1.2" stroke-dasharray="3,2" />
+            <line x1="66" y1="24" x2="34" y2="42" stroke="#c7d2fe" stroke-width="1.2" stroke-dasharray="3,2" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: จุดประสงค์การเรียนรู้ -->
+    <!-- ===================================================================== -->
+    <section id="section-objectives" class="border-b border-slate-200/80 bg-white">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-gradient-to-r from-emerald-50 to-teal-50/70 border border-emerald-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-md">
+                ส่วนที่ 1
+              </span>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+            </div>
+            <p class="text-slate-700 text-base sm:text-lg leading-relaxed">
+              ผู้เรียนสามารถวาด<strong>ภาพด้านหน้า</strong> <strong>ภาพด้านข้าง</strong> และ<strong>ภาพด้านบน</strong> พร้อมระบุตัวเลขแสดงจำนวนลูกบาศก์ในแต่ละแถวจากรูปเรขาคณิตสามมิติที่กำหนดให้ได้ถูกต้อง
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: สรุปเนื้อหา -->
+    <!-- ===================================================================== -->
+    <section id="section-summary" class="border-b border-slate-200/80 bg-slate-50/70">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex items-center gap-2.5 mb-5">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-2.5 py-1 rounded-md">
+            ส่วนที่ 2
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหา: หลักการแปลงรูป 3 มิติ เป็นภาพ 2 มิติ</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Left Column: Step-by-step Cards -->
+          <div class="lg:col-span-7 flex flex-col justify-between space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <h3 class="text-base sm:text-lg font-bold text-indigo-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-sm flex items-center justify-center font-bold">1</span>
+                ขั้นตอนการวาดภาพ 2 มิติจากรูป 3 มิติที่ประกอบจากลูกบาศก์
+              </h3>
+
+              <div class="space-y-3 pl-1">
+                <div class="flex items-start gap-3">
+                  <div class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</div>
+                  <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                    <strong>กำหนดทิศทาง:</strong> ระบุทิศทาง<strong>ด้านหน้า (Front View)</strong> <strong>ด้านข้าง (Side View - ด้านขวา)</strong> และ<strong>ด้านบน (Top View)</strong> ให้ชัดเจนก่อนเริ่มวาด
+                  </p>
+                </div>
+
+                <div class="flex items-start gap-3">
+                  <div class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</div>
+                  <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                    <strong>นับจำนวนช่อง กว้าง $\times$ สูง:</strong> พิจารณาขนาดมิติในแต่ละมุมมองเพื่อร่างกรอบตาราง เช่น ฐานขนาด $3 \times 3$ หน่วย สูงไม่เกิน $3$ ชั้น จะใช้กรอบตารางขนาด $3 \times 3$ ช่อง
+                  </p>
+                </div>
+
+                <div class="flex items-start gap-3">
+                  <div class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</div>
+                  <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                    <strong>วาดเส้นขอบนอกและเส้นแบ่งระดับความสูง/ความลึก:</strong> ระบายพื้นที่สี่เหลี่ยมจัตุรัสที่มองเห็น และลาก<strong>เส้นทึบ</strong>คั่นระหว่างช่องที่มี<strong>ระดับความลึกหรือความสูงต่างกัน</strong> (หากอยู่ระนาบเดียวกันต่อเนื่องกัน จะไม่มีเส้นแบ่งระดับคั่นกลาง)
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Number Labeling Card -->
+            <div class="bg-amber-50/90 rounded-2xl border border-amber-200 p-5 shadow-sm">
+              <h3 class="text-base sm:text-lg font-bold text-amber-900 flex items-center gap-2 mb-2">
+                <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-sm flex items-center justify-center font-bold">2</span>
+                การเขียนตัวเลขกำกับในภาพด้านบน (Top View)
+              </h3>
+              <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                ในภาพด้านบน เราสามารถเขียน<strong>ตัวเลขแสดงจำนวนลูกบาศก์ที่ซ้อนกันในแนวดิ่ง</strong> (เช่น $1, 2, 3$) ลงในแต่ละช่องตารางที่มองเห็น ซึ่งช่วยให้สามารถสร้างรูปเรขาคณิตสามมิติกลับคืนมาได้อย่างแม่นยำโดยไม่สับสนเรื่องความสูงของแต่ละแถว
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Column: Visual Diagram of Viewing Directions -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+            <div>
+              <h4 class="text-sm font-bold text-slate-800 mb-1">แผนภาพแสดงทิศทางการมองภาพฉาย 3 ด้าน</h4>
+              <p class="text-xs text-slate-500 mb-3">สังเกตตำแหน่งซ้าย-ขวา เมื่อมองจากด้านหน้าและด้านข้างขวา</p>
+            </div>
+
+            <div class="w-full flex items-center justify-center bg-slate-50 rounded-xl border border-slate-200/80 p-3">
+              <svg viewBox="0 0 360 250" class="w-full max-w-[340px] h-auto">
+                <defs>
+                  <marker id="arrowIndigo" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
+                  </marker>
+                  <marker id="arrowEmerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+                  </marker>
+                  <marker id="arrowAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+                  </marker>
+                </defs>
+
+                <!-- Base shadow -->
+                <polygon points="180,195 255,155 180,115 105,155" fill="#e2e8f0" />
+
+                <!-- Back-Left Tall Column (Height 2) -->
+                <!-- Left face -->
+                <polygon points="105,155 142,175 142,105 105,85" fill="#94a3b8" stroke="#334155" stroke-width="1.5" />
+                <!-- Right face -->
+                <polygon points="142,175 180,155 180,85 142,105" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+                <!-- Top face -->
+                <polygon points="142,65 180,85 142,105 105,85" fill="#f8fafc" stroke="#334155" stroke-width="1.5" />
+                <text x="142" y="89" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">2</text>
+
+                <!-- Front-Left Cube (Height 1) -->
+                <polygon points="142,175 180,195 180,160 142,140" fill="#94a3b8" stroke="#334155" stroke-width="1.5" />
+                <polygon points="180,195 217,175 217,140 180,160" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+                <polygon points="180,120 217,140 180,160 142,140" fill="#f8fafc" stroke="#334155" stroke-width="1.5" />
+                <text x="180" y="144" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">1</text>
+
+                <!-- Back-Right Cube (Height 1) -->
+                <polygon points="180,155 217,175 217,140 180,120" fill="#94a3b8" stroke="#334155" stroke-width="1.5" />
+                <polygon points="217,175 255,155 255,120 217,140" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+                <polygon points="217,100 255,120 217,140 180,120" fill="#f8fafc" stroke="#334155" stroke-width="1.5" />
+                <text x="217" y="124" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">1</text>
+
+                <!-- Top View Arrow -->
+                <line x1="180" y1="18" x2="180" y2="52" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)" />
+                <rect x="122" y="2" width="116" height="20" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1" />
+                <text x="180" y="16" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400e">ด้านบน (Top View)</text>
+
+                <!-- Front View Arrow (Bottom-Left) -->
+                <line x1="72" y1="212" x2="122" y2="184" stroke="#4f46e5" stroke-width="2.5" marker-end="url(#arrowIndigo)" />
+                <rect x="8" y="216" width="128" height="22" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1" />
+                <text x="72" y="231" text-anchor="middle" font-size="11" font-weight="bold" fill="#3730a3">ด้านหน้า (Front View)</text>
+
+                <!-- Right Side View Arrow (Bottom-Right) -->
+                <line x1="288" y1="212" x2="238" y2="184" stroke="#059669" stroke-width="2.5" marker-end="url(#arrowEmerald)" />
+                <rect x="216" y="216" width="136" height="22" rx="6" fill="#d1fae5" stroke="#10b981" stroke-width="1" />
+                <text x="284" y="231" text-anchor="middle" font-size="11" font-weight="bold" fill="#065f46">ด้านข้างขวา (Side View)</text>
+              </svg>
+            </div>
+
+            <div class="mt-3 text-xs text-slate-600 bg-slate-100 rounded-lg p-2.5 leading-relaxed">
+              <strong>ข้อสังเกตสำคัญ:</strong> เมื่อมองจาก<strong>ด้านข้างขวา</strong> ส่วนที่อยู่ฝั่งซ้ายของภาพวาดคือแถวที่อยู่<strong>ใกล้สายตาผู้มองด้านหน้า</strong> ส่วนฝั่งขวาคือแถวที่อยู่<strong>ไกลออกไปด้านหลัง</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: โมเดลอินเทอร์แรกทีฟ (Interactive Model) -->
+    <!-- ===================================================================== -->
+    <section id="section-interactive" class="border-b border-slate-200/80 bg-white">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <!-- Section Title & Controls -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-md">
+                ส่วนที่ 3 • โมเดลอินเทอร์แรกทีฟ
+              </span>
+              <span class="text-xs font-semibold text-slate-500">ฐานขนาด $3 \times 3$ สูงไม่เกิน $3$ ชั้น</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+              Voxel Builder &amp; Grid Drawer
+            </h2>
+          </div>
+
+          <!-- Preset Selector Buttons -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-500 mr-1">เลือกโจทย์ต้นแบบ:</span>
+            <button type="button" onclick="loadPreset(0)" id="preset-btn-0" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition border bg-indigo-600 text-white border-indigo-600 shadow-sm">
+              โจทย์ที่ 1
+            </button>
+            <button type="button" onclick="loadPreset(1)" id="preset-btn-1" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition border bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+              โจทย์ที่ 2
+            </button>
+            <button type="button" onclick="loadPreset(2)" id="preset-btn-2" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition border bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+              โจทย์ที่ 3
+            </button>
+            <button type="button" onclick="loadPreset(3)" id="preset-btn-3" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition border bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+              โจทย์ที่ 4
+            </button>
+            <button type="button" onclick="generateRandomPreset()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition border bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100 flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              สุ่มโจทย์
+            </button>
+          </div>
+        </div>
+
+        <!-- Main 2-Column Interactive Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          
+          <!-- =============================================================== -->
+          <!-- LEFT PANE: 3D Isometric Model Viewer & Overlay Comparison -->
+          <!-- =============================================================== -->
+          <div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl border border-slate-800 shadow-lg overflow-hidden flex flex-col">
+            <!-- Top View Mode Bar -->
+            <div class="p-3.5 bg-slate-800/90 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-xs sm:text-sm font-bold tracking-wide text-slate-100" id="viewer-title">
+                  แบบจำลอง 3 มิติต้นแบบ
+                </span>
+              </div>
+
+              <!-- View Mode Switcher -->
+              <div class="inline-flex rounded-lg bg-slate-950/70 p-1 border border-slate-700/70">
+                <button type="button" onclick="setRenderMode('target')" id="mode-btn-target" class="px-2.5 py-1 rounded-md text-xs font-semibold transition bg-indigo-600 text-white">
+                  ต้นแบบ
+                </button>
+                <button type="button" onclick="setRenderMode('user')" id="mode-btn-user" class="px-2.5 py-1 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white">
+                  ของคุณ
+                </button>
+                <button type="button" onclick="setRenderMode('compare')" id="mode-btn-compare" class="px-2.5 py-1 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white">
+                  ซ้อนทับ
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive 3D SVG Canvas Area -->
+            <div class="relative w-full aspect-square max-h-[380px] mx-auto flex items-center justify-center bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 select-none p-2">
+              <svg id="iso-svg" viewBox="0 0 400 360" class="w-full h-full max-w-[380px] drop-shadow-xl">
+                <!-- Base Grid & Isometric Cubes rendered dynamically by JS -->
+              </svg>
+
+              <!-- Rotation / Angle Helper -->
+              <div class="absolute top-3 right-3 flex flex-col gap-1.5">
+                <button type="button" onclick="toggleGridNumbersOn3D()" id="toggle-3d-nums" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs text-slate-200 border border-slate-600/70 backdrop-blur-sm transition">
+                  ซ่อนตัวเลขบน 3D
+                </button>
+              </div>
+            </div>
+
+            <!-- Legend & Cube Count Status -->
+            <div class="p-4 bg-slate-800/60 border-t border-slate-700/80 space-y-2.5 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-slate-300">
+                <span>จำนวนลูกบาศก์ต้นแบบ: <strong id="target-cube-count" class="text-white text-sm">0</strong> ลูก</span>
+                <span>จากภาพวาดของคุณ: <strong id="user-cube-count" class="text-indigo-300 text-sm">0</strong> ลูก</span>
+              </div>
+
+              <!-- Overlay Legend -->
+              <div id="compare-legend" class="hidden pt-2 border-t border-slate-700/70 flex flex-wrap items-center gap-3 text-xs">
+                <span class="inline-flex items-center gap-1.5 text-emerald-300">
+                  <span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> ถูกต้องตรงกัน
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-rose-300">
+                  <span class="w-3 h-3 rounded-sm bg-rose-500/80 border border-rose-300 inline-block"></span> เกินมาจากต้นแบบ
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-amber-300">
+                  <span class="w-3 h-3 rounded-sm border-2 border-dashed border-amber-400 inline-block"></span> ขาดหายไป
+                </span>
+              </div>
+
+              <p class="text-slate-400 text-[11px] leading-relaxed">
+                * ทิศทางมาตรฐาน: ลูกศรสีน้ำเงินชี้เข้าหา<strong>ด้านหน้า (Front)</strong> และลูกศรสีเขียวชี้เข้าหา<strong>ด้านข้างขวา (Right Side)</strong>
+              </p>
+            </div>
+          </div>
+
+          <!-- =============================================================== -->
+          <!-- RIGHT PANE: 2D Orthographic Grid Drawer (Front, Side, Top) -->
+          <!-- =============================================================== -->
+          <div class="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-5">
+            <!-- Instructions Banner -->
+            <div class="bg-white rounded-xl border border-indigo-100 p-3.5 text-xs sm:text-sm text-slate-700 flex items-start gap-2.5 shadow-xs">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <div class="space-y-1">
+                <p class="font-semibold text-slate-900">วิธีใช้งานกระดานวาดภาพ 2 มิติ (3 มุมมอง):</p>
+                <ul class="list-disc list-inside text-slate-600 space-y-0.5 text-xs">
+                  <li><strong>ภาพด้านหน้า &amp; ด้านข้าง:</strong> คลิกในช่องเพื่อ<strong>ระบายสี</strong> และคลิกที่<strong>เส้นแบ่งระหว่างช่องที่ระบายสี</strong>เพื่อเปิด/ปิด <em>เส้นแบ่งความต่างระดับ</em></li>
+                  <li><strong>ภาพด้านบน:</strong> คลิกช่องเพื่อเพิ่มจำนวนชั้น ($0 \rightarrow 1 \rightarrow 2 \rightarrow 3$) หรือพิมพ์ตัวเลข $0$–$3$ ได้โดยตรง</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- 3 Grids Container -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              
+              <!-- 1. FRONT VIEW GRID -->
+              <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs flex flex-col items-center">
+                <div class="w-full flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">1. ภาพด้านหน้า</span>
+                  <span class="text-[11px] text-slate-400 font-medium">Front</span>
+                </div>
+
+                <!-- Interactive Grid Wrapper -->
+                <div id="grid-front-container" class="my-1"></div>
+
+                <div class="w-full flex justify-between text-[11px] text-slate-500 mt-2 px-1">
+                  <span>ซ้าย</span>
+                  <span>ขวา</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1 text-center">คลิกเส้นระหว่างช่องเพื่อขีดเส้นแบ่งระดับ</p>
+              </div>
+
+              <!-- 2. RIGHT SIDE VIEW GRID -->
+              <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs flex flex-col items-center">
+                <div class="w-full flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">2. ภาพด้านข้าง</span>
+                  <span class="text-[11px] text-slate-400 font-medium">Right Side</span>
+                </div>
+
+                <!-- Interactive Grid Wrapper -->
+                <div id="grid-side-container" class="my-1"></div>
+
+                <div class="w-full flex justify-between text-[11px] text-slate-500 mt-2 px-1">
+                  <span class="text-indigo-600 font-semibold">ใกล้หน้า</span>
+                  <span>ไกลหน้า</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1 text-center">คลิกเส้นระหว่างช่องเพื่อขีดเส้นแบ่งระดับ</p>
+              </div>
+
+              <!-- 3. TOP VIEW GRID (WITH NUMBERS) -->
+              <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs flex flex-col items-center">
+                <div class="w-full flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">3. ภาพด้านบน</span>
+                  <span class="text-[11px] text-slate-400 font-medium">Top + ตัวเลข</span>
+                </div>
+
+                <!-- Interactive Top Grid Wrapper -->
+                <div id="grid-top-container" class="my-1"></div>
+
+                <div class="w-full flex justify-between text-[11px] text-slate-500 mt-2 px-1">
+                  <span>ซ้าย</span>
+                  <span class="text-indigo-600 font-semibold">▼ ด้านหน้าอยู่ล่าง</span>
+                  <span>ขวา</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1 text-center">คลิกหรือพิมพ์ตัวเลข $0$–$3$ ในแต่ละช่อง</p>
+              </div>
+
+            </div>
+
+            <!-- Action Buttons Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="verifyUserWork()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  ตรวจสอบ (Verify)
+                </button>
+
+                <button type="button" onclick="resetUserWork()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-sm transition flex items-center gap-1.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                  ล้างกระดาน
+                </button>
+              </div>
+
+              <button type="button" onclick="applySolution()" class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold text-sm transition flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                </svg>
+                ดูเฉลยบนตาราง
+              </button>
+            </div>
+
+            <!-- Feedback Result Box (Hidden until Verify is clicked) -->
+            <div id="verification-feedback" class="hidden rounded-xl border p-4 text-sm transition-all">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: คำถามหลังการทดลอง (5 ข้อ) -->
+    <!-- ===================================================================== -->
+    <section id="section-post-lab" class="border-b border-slate-200/80 bg-slate-50/70">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-1 rounded-md">
+              ส่วนที่ 4
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+          </div>
+          <button type="button" onclick="toggleAllAnswers('postlab')" class="self-start sm:self-auto text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">
+            เปิด/ปิด แนวคำตอบทั้งหมด
+          </button>
+        </div>
+
+        <div class="space-y-3.5" id="postlab-questions-container">
+          <!-- Rendered by JS for clean structure and MathJax typesetting -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: คำถามสรุป (5 ข้อ) -->
+    <!-- ===================================================================== -->
+    <section id="section-summary-questions" class="bg-white">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-md">
+              ส่วนที่ 5
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุปความเข้าใจ (5 ข้อ)</h2>
+          </div>
+          <button type="button" onclick="toggleAllAnswers('summary')" class="self-start sm:self-auto text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">
+            เปิด/ปิด เฉลยคำถามสรุปทั้งหมด
+          </button>
+        </div>
+
+        <div class="space-y-3.5" id="summary-questions-container">
+          <!-- Rendered by JS for clean structure and MathJax typesetting -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER SECTION (max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8) -->
+  <!-- ===================================================================== -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+      <div class="text-center sm:text-left">
+        <p class="font-semibold text-slate-200">แผนที่ 3: การวาดหรือสร้างภาพสองมิติจากรูปเรขาคณิตสามมิติที่กำหนดให้</p>
+        <p class="text-slate-400 mt-0.5">สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ (Interactive Orthographic Projection &amp; Voxel Lab)</p>
+      </div>
+      <div class="text-slate-500 text-xs">
+        เรนเดอร์สมการคณิตศาสตร์ด้วย MathJax 3 • ออกแบบเพื่อการเรียนรู้เชิงรุก
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC: 3D Isometric Engine, 2D Grid Edge Verification, UI -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * Coordinate System Convention (3x3 Base, Max Height 3):
+     * - Grid coordinates (r, c) on Top View:
+     *   r = 0 (Back row, farthest from Front viewer)
+     *   r = 1 (Middle row)
+     *   r = 2 (Front row, closest to Front viewer)
+     *   c = 0 (Left column from Front view)
+     *   c = 1 (Center column)
+     *   c = 2 (Right column from Front view)
+     * - Height h = targetHeights[r][c] in {0, 1, 2, 3}
+     */
+
+    const PRESETS = [
+      // Preset 1: Classic Staircase & L-shape
+      [
+        [3, 1, 0],
+        [2, 1, 0],
+        [1, 1, 1],
+      ],
+      // Preset 2: Depth Step Challenge (Requires internal edge lines!)
+      [
+        [2, 2, 1],
+        [0, 2, 1],
+        [2, 0, 1],
+      ],
+      // Preset 3: Pyramid / Corner Tower
+      [
+        [1, 2, 3],
+        [1, 2, 2],
+        [1, 1, 1],
+      ],
+      // Preset 4: Bridge / U-shape
+      [
+        [2, 2, 2],
+        [1, 0, 1],
+        [2, 0, 2],
+      ],
+    ];
+
+    // State Management
+    let currentPresetIndex = 0;
+    let targetHeights = cloneMatrix(PRESETS[0]);
+    let renderMode = 'target'; // 'target' | 'user' | 'compare'
+    let show3DNumbers = true;
+
+    // User Drawing State
+    // Front View: 3 rows (top y=0 to bottom y=2), 3 cols (x=0..2)
+    // Side View (Right Side): 3 rows (y=0..2), 3 cols (x=0 is frontmost r=2, x=2 is backmost r=0)
+    // Top View: 3 rows (r=0..2), 3 cols (c=0..2) storing height 0..3
+    let userState = {
+      frontCells: createBoolMatrix(3, 3, false),
+      frontVEdges: createBoolMatrix(3, 2, false), // vertical edges between (y,x) and (y,x+1)
+      frontHEdges: createBoolMatrix(2, 3, false), // horizontal edges between (y,x) and (y+1,x)
+
+      sideCells: createBoolMatrix(3, 3, false),
+      sideVEdges: createBoolMatrix(3, 2, false),
+      sideHEdges: createBoolMatrix(2, 3, false),
+
+      topHeights: createNumMatrix(3, 3, 0),
+    };
+
+    // Helper matrix builders
+    function createBoolMatrix(rows, cols, val) {
+      return Array.from({ length: rows }, () => Array(cols).fill(val));
+    }
+    function createNumMatrix(rows, cols, val) {
+      return Array.from({ length: rows }, () => Array(cols).fill(val));
+    }
+    function cloneMatrix(m) {
+      return m.map((row) => [...row]);
+    }
+
+    /**
+     * Compute Ground-Truth 2D Orthographic Projections & Depth Edge Lines
+     * from a 3x3 height matrix H[r][c]
+     */
+    function computeGroundTruth2D(H) {
+      // 1. FRONT VIEW (looking from r = 2 towards r = 0)
+      // Column x corresponds to c = x (0..2).
+      // Row y corresponds to vertical height level: y=0 -> level 3, y=1 -> level 2, y=2 -> level 1.
+      const frontCells = createBoolMatrix(3, 3, false);
+      const frontDepth = createNumMatrix(3, 3, Infinity); // Frontmost row r visible at (y, x)
+
+      for (let x = 0; x < 3; x++) {
+        for (let y = 0; y < 3; y++) {
+          const level = 3 - y; // 3, 2, 1
+          // Find frontmost r (largest r from 2 down to 0) with H[r][x] >= level
+          for (let r = 2; r >= 0; r--) {
+            if (H[r][x] >= level) {
+              frontCells[y][x] = true;
+              // Distance from front viewer (r=2 is distance 0, r=1 is 1, r=0 is 2)
+              frontDepth[y][x] = 2 - r;
+              break;
+            }
+          }
+        }
+      }
+
+      // Compute required internal depth edge lines for Front View
+      const frontVEdges = createBoolMatrix(3, 2, false);
+      const frontHEdges = createBoolMatrix(2, 3, false);
+      for (let y = 0; y < 3; y++) {
+        for (let x = 0; x < 2; x++) {
+          if (frontCells[y][x] && frontCells[y][x + 1]) {
+            if (frontDepth[y][x] !== frontDepth[y][x + 1]) {
+              frontVEdges[y][x] = true;
+            }
+          }
+        }
+      }
+      for (let y = 0; y < 2; y++) {
+        for (let x = 0; x < 3; x++) {
+          if (frontCells[y][x] && frontCells[y + 1][x]) {
+            if (frontDepth[y][x] !== frontDepth[y + 1][x]) {
+              frontHEdges[y][x] = true;
+            }
+          }
+        }
+      }
+
+      // 2. RIGHT SIDE VIEW (looking from c = 2 towards c = 0)
+      // Leftmost column x=0 corresponds to frontmost row r=2; x=1 -> r=1; x=2 -> r=0.
+      const sideCells = createBoolMatrix(3, 3, false);
+      const sideDepth = createNumMatrix(3, 3, Infinity);
+
+      for (let x = 0; x < 3; x++) {
+        const r = 2 - x; // x=0 -> r=2 (ใกล้หน้า), x=2 -> r=0 (ไกลหน้า)
+        for (let y = 0; y < 3; y++) {
+          const level = 3 - y;
+          // Find rightmost c (largest c from 2 down to 0) with H[r][c] >= level
+          for (let c = 2; c >= 0; c--) {
+            if (H[r][c] >= level) {
+              sideCells[y][x] = true;
+              sideDepth[y][x] = 2 - c;
+              break;
+            }
+          }
+        }
+      }
+
+      const sideVEdges = createBoolMatrix(3, 2, false);
+      const sideHEdges = createBoolMatrix(2, 3, false);
+      for (let y = 0; y < 3; y++) {
+        for (let x = 0; x < 2; x++) {
+          if (sideCells[y][x] && sideCells[y][x + 1]) {
+            if (sideDepth[y][x] !== sideDepth[y][x + 1]) {
+              sideVEdges[y][x] = true;
+            }
+          }
+        }
+      }
+      for (let y = 0; y < 2; y++) {
+        for (let x = 0; x < 3; x++) {
+          if (sideCells[y][x] && sideCells[y + 1][x]) {
+            if (sideDepth[y][x] !== sideDepth[y + 1][x]) {
+              sideHEdges[y][x] = true;
+            }
+          }
+        }
+      }
+
+      return {
+        frontCells,
+        frontVEdges,
+        frontHEdges,
+        sideCells,
+        sideVEdges,
+        sideHEdges,
+        topHeights: cloneMatrix(H),
+      };
+    }
+
+    /**
+     * Render Interactive 2D Grids (Front, Side, Top)
+     */
+    function renderAllGrids() {
+      renderOrthoGrid('front', 'grid-front-container', userState.frontCells, userState.frontVEdges, userState.frontHEdges);
+      renderOrthoGrid('side', 'grid-side-container', userState.sideCells, userState.sideVEdges, userState.sideHEdges);
+      renderTopGrid('grid-top-container', userState.topHeights);
+      updateCubeCounts();
+    }
+
+    function renderOrthoGrid(type, containerId, cells, vEdges, hEdges) {
+      const container = document.getElementById(containerId);
+      const cellSize = 46; // px
+      const gap = 6; // px clickable edge thickness
+      const totalSize = cellSize * 3 + gap * 2;
+
+      let html = `<div class="relative select-none bg-slate-100 p-1.5 rounded-xl border-2 border-slate-300" style="width:${totalSize + 16}px; height:${totalSize + 16}px;">`;
+      html += `<div class="relative" style="width:${totalSize}px; height:${totalSize}px;">`;
+
+      // Render 3x3 Cells
+      for (let y = 0; y < 3; y++) {
+        for (let x = 0; x < 3; x++) {
+          const left = x * (cellSize + gap);
+          const top = y * (cellSize + gap);
+          const active = cells[y][x];
+          const bgClass = active
+            ? type === 'front'
+              ? 'bg-indigo-500 border-indigo-600 shadow-inner'
+              : 'bg-emerald-500 border-emerald-600 shadow-inner'
+            : 'bg-white border-slate-200 hover:bg-slate-50';
+
+          html += `
+            <button type="button"
+              onclick="toggleOrthoCell('${type}', ${y}, ${x})"
+              title="คลิกเพื่อระบายสี / ลบสีช่อง (${y + 1}, ${x + 1})"
+              class="absolute rounded-md border transition-colors ${bgClass}"
+              style="left:${left}px; top:${top}px; width:${cellSize}px; height:${cellSize}px;">
+            </button>
+          `;
+        }
+      }
+
+      // Render Vertical Edge Toggles (between columns x and x+1)
+      for (let y = 0; y < 3; y++) {
+        for (let x = 0; x < 2; x++) {
+          const left = x * (cellSize + gap) + cellSize;
+          const top = y * (cellSize + gap);
+          const hasEdge = vEdges[y][x];
+          const bothFilled = cells[y][x] && cells[y][x + 1];
+
+          let lineStyle = 'bg-slate-200/70';
+          if (hasEdge) {
+            lineStyle = 'bg-slate-900 ring-1 ring-slate-900';
+          } else if (bothFilled) {
+            lineStyle = 'bg-indigo-200/60';
+          }
+
+          html += `
+            <div onclick="toggleOrthoEdge('${type}', 'v', ${y}, ${x})"
+              title="คลิกเพื่อขีด/ลบเส้นแบ่งระดับแนวตั้ง"
+              class="edge-v absolute rounded-full flex items-center justify-center ${lineStyle}"
+              style="left:${left}px; top:${top}px; width:${gap}px; height:${cellSize}px;">
+            </div>
+          `;
+        }
+      }
+
+      // Render Horizontal Edge Toggles (between rows y and y+1)
+      for (let y = 0; y < 2; y++) {
+        for (let x = 0; x < 3; x++) {
+          const left = x * (cellSize + gap);
+          const top = y * (cellSize + gap) + cellSize;
+          const hasEdge = hEdges[y][x];
+          const bothFilled = cells[y][x] && cells[y + 1][x];
+
+          let lineStyle = 'bg-slate-200/70';
+          if (hasEdge) {
+            lineStyle = 'bg-slate-900 ring-1 ring-slate-900';
+          } else if (bothFilled) {
+            lineStyle = 'bg-indigo-200/60';
+          }
+
+          html += `
+            <div onclick="toggleOrthoEdge('${type}', 'h', ${y}, ${x})"
+              title="คลิกเพื่อขีด/ลบเส้นแบ่งระดับแนวนอน"
+              class="edge-h absolute rounded-full flex items-center justify-center ${lineStyle}"
+              style="left:${left}px; top:${top}px; width:${cellSize}px; height:${gap}px;">
+            </div>
+          `;
+        }
+      }
+
+      html += `</div></div>`;
+      container.innerHTML = html;
+    }
+
+    function renderTopGrid(containerId, topHeights) {
+      const container = document.getElementById(containerId);
+      const cellSize = 46;
+      const gap = 6;
+      const totalSize = cellSize * 3 + gap * 2;
+
+      let html = `<div class="relative select-none bg-amber-50/70 p-1.5 rounded-xl border-2 border-amber-300" style="width:${totalSize + 16}px; height:${totalSize + 16}px;">`;
+      html += `<div class="grid grid-cols-3" style="gap:${gap}px; width:${totalSize}px; height:${totalSize}px;">`;
+
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const val = topHeights[r][c];
+          const activeClass =
+            val === 0
+              ? 'bg-white text-slate-400 border-slate-200'
+              : val === 1
+              ? 'bg-amber-200 text-amber-950 border-amber-400 font-bold'
+              : val === 2
+              ? 'bg-amber-400 text-amber-950 border-amber-500 font-bold'
+              : 'bg-amber-600 text-white border-amber-700 font-bold';
+
+          html += `
+            <div class="relative rounded-md border flex items-center justify-center transition-colors ${activeClass}" style="width:${cellSize}px; height:${cellSize}px;">
+              <input
+                type="number"
+                min="0"
+                max="3"
+                value="${val}"
+                aria-label="จำนวนชั้นแถวที่ ${r + 1} หลักที่ ${c + 1}"
+                onchange="setTopCellValue(${r}, ${c}, this.value)"
+                onclick="cycleTopCellValue(event, ${r}, ${c})"
+                class="w-full h-full text-center bg-transparent text-base font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-md cursor-pointer"
+              />
+            </div>
+          `;
+        }
+      }
+
+      html += `</div></div>`;
+      container.innerHTML = html;
+    }
+
+    // Grid Interaction Handlers
+    function toggleOrthoCell(type, y, x) {
+      if (type === 'front') {
+        userState.frontCells[y][x] = !userState.frontCells[y][x];
+        // Clean up edges attached to uncolored cells
+        if (!userState.frontCells[y][x]) {
+          if (x > 0) userState.frontVEdges[y][x - 1] = false;
+          if (x < 2) userState.frontVEdges[y][x] = false;
+          if (y > 0) userState.frontHEdges[y - 1][x] = false;
+          if (y < 2) userState.frontHEdges[y][x] = false;
+        }
+      } else {
+        userState.sideCells[y][x] = !userState.sideCells[y][x];
+        if (!userState.sideCells[y][x]) {
+          if (x > 0) userState.sideVEdges[y][x - 1] = false;
+          if (x < 2) userState.sideVEdges[y][x] = false;
+          if (y > 0) userState.sideHEdges[y - 1][x] = false;
+          if (y < 2) userState.sideHEdges[y][x] = false;
+        }
+      }
+      renderAllGrids();
+    }
+
+    function toggleOrthoEdge(type, orientation, y, x) {
+      if (type === 'front') {
+        if (orientation === 'v') {
+          userState.frontVEdges[y][x] = !userState.frontVEdges[y][x];
+        } else {
+          userState.frontHEdges[y][x] = !userState.frontHEdges[y][x];
+        }
+      } else {
+        if (orientation === 'v') {
+          userState.sideVEdges[y][x] = !userState.sideVEdges[y][x];
+        } else {
+          userState.sideHEdges[y][x] = !userState.sideHEdges[y][x];
+        }
+      }
+      renderAllGrids();
+    }
+
+    function cycleTopCellValue(event, r, c) {
+      // Increment 0 -> 1 -> 2 -> 3 -> 0 on normal click
+      const nextVal = (userState.topHeights[r][c] + 1) % 4;
+      userState.topHeights[r][c] = nextVal;
+      renderAllGrids();
+      if (renderMode !== 'target') {
+        renderIsoScene();
+      }
+    }
+
+    function setTopCellValue(r, c, rawVal) {
+      let parsed = parseInt(rawVal, 10);
+      if (isNaN(parsed) || parsed < 0) parsed = 0;
+      if (parsed > 3) parsed = 3;
+      userState.topHeights[r][c] = parsed;
+      renderAllGrids();
+      if (renderMode !== 'target') {
+        renderIsoScene();
+      }
+    }
+
+    function sumMatrix(M) {
+      return M.reduce((acc, row) => acc + row.reduce((s, v) => s + v, 0), 0);
+    }
+
+    function updateCubeCounts() {
+      document.getElementById('target-cube-count').textContent = sumMatrix(targetHeights);
+      document.getElementById('user-cube-count').textContent = sumMatrix(userState.topHeights);
+    }
+
+    /**
+     * 3D Isometric SVG Renderer
+     * Renders 3x3 base grid, direction arrows (Front & Right Side),
+     * and Voxel stacks in 'target', 'user', or 'compare' overlay mode.
+     */
+    function renderIsoScene() {
+      const svg = document.getElementById('iso-svg');
+      const originX = 200;
+      const originY = 128;
+      const tileW = 42; // half-width of isometric diamond
+      const tileH = 22; // half-height of isometric diamond
+      const cubeH = 34; // vertical height of 1 voxel
+
+      // Project (r, c, z) to 2D SVG coordinates
+      // r in [0..3] (0 is back-left, 3 is front-right edge)
+      // c in [0..3] (0 is back-right? Let's align standard Front = bottom-left, Right Side = bottom-right)
+      // Specifically:
+      // Increasing r (0 -> 3, moving towards Front viewer) goes down-left: dx = -tileW, dy = +tileH
+      // Increasing c (0 -> 3, moving Left -> Right from Front viewer) goes down-right: dx = +tileW, dy = +tileH
+      function isoPt(r, c, z) {
+        const x = originX + (c - r) * tileW;
+        const y = originY + (c + r) * tileH - z * cubeH;
+        return [x, y];
+      }
+
+      let svgContent = `
+        <defs>
+          <marker id="isoArrowFront" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#818cf8" />
+          </marker>
+          <marker id="isoArrowSide" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+          </marker>
+        </defs>
+      `;
+
+      // 1. Draw 3x3 Base Grid Floor (z = 0)
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const p0 = isoPt(r, c, 0);
+          const p1 = isoPt(r, c + 1, 0);
+          const p2 = isoPt(r + 1, c + 1, 0);
+          const p3 = isoPt(r + 1, c, 0);
+          svgContent += `
+            <polygon points="${p0} ${p1} ${p2} ${p3}"
+              fill="rgba(30, 41, 59, 0.7)"
+              stroke="#475569"
+              stroke-width="1.2" />
+          `;
+        }
+      }
+
+      // 2. Helper to draw a single voxel cube at (r, c, z) with style theme
+      function drawVoxel(r, c, z, theme) {
+        const t0 = isoPt(r, c, z + 1);
+        const t1 = isoPt(r, c + 1, z + 1);
+        const t2 = isoPt(r + 1, c + 1, z + 1);
+        const t3 = isoPt(r + 1, c, z + 1);
+
+        const b1 = isoPt(r, c + 1, z);
+        const b2 = isoPt(r + 1, c + 1, z);
+        const b3 = isoPt(r + 1, c, z);
+
+        let topFill, leftFill, rightFill, strokeColor, dashAttr = '', opacityAttr = '';
+
+        if (theme === 'target') {
+          topFill = '#e0e7ff';
+          leftFill = '#6366f1';  // Front-facing left side
+          rightFill = '#4338ca'; // Right-facing side
+          strokeColor = '#1e1b4b';
+        } else if (theme === 'user') {
+          topFill = '#fef3c7';
+          leftFill = '#f59e0b';
+          rightFill = '#d97706';
+          strokeColor = '#451a03';
+        } else if (theme === 'match') {
+          topFill = '#6ee7b7';
+          leftFill = '#10b981';
+          rightFill = '#047857';
+          strokeColor = '#064e3b';
+        } else if (theme === 'extra') {
+          topFill = '#fda4af';
+          leftFill = '#f43f5e';
+          rightFill = '#be123c';
+          strokeColor = '#ffe4e6';
+          opacityAttr = 'opacity="0.82"';
+        } else if (theme === 'missing') {
+          topFill = 'rgba(251, 191, 36, 0.14)';
+          leftFill = 'rgba(251, 191, 36, 0.10)';
+          rightFill = 'rgba(251, 191, 36, 0.08)';
+          strokeColor = '#fbbf24';
+          dashAttr = 'stroke-dasharray="4,3"';
+        }
+
+        return `
+          <g ${opacityAttr}>
+            <!-- Left-Front Face (along r+1 edge) -->
+            <polygon points="${t3} ${t2} ${b2} ${b3}" fill="${leftFill}" stroke="${strokeColor}" stroke-width="1.3" ${dashAttr} stroke-linejoin="round" />
+            <!-- Right-Side Face (along c+1 edge) -->
+            <polygon points="${t2} ${t1} ${b1} ${b2}" fill="${rightFill}" stroke="${strokeColor}" stroke-width="1.3" ${dashAttr} stroke-linejoin="round" />
+            <!-- Top Face -->
+            <polygon points="${t0} ${t1} ${t2} ${t3}" fill="${topFill}" stroke="${strokeColor}" stroke-width="1.3" ${dashAttr} stroke-linejoin="round" />
+          </g>
+        `;
+      }
+
+      // 3. Painter's Algorithm: Back-to-Front (r = 0..2, c = 0..2), Bottom-to-Top (z = 0..2)
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const tH = targetHeights[r][c];
+          const uH = userState.topHeights[r][c];
+          const maxZ = renderMode === 'target' ? tH : renderMode === 'user' ? uH : Math.max(tH, uH);
+
+          for (let z = 0; z < maxZ; z++) {
+            if (renderMode === 'target') {
+              svgContent += drawVoxel(r, c, z, 'target');
+            } else if (renderMode === 'user') {
+              svgContent += drawVoxel(r, c, z, 'user');
+            } else {
+              // Compare overlay mode
+              if (z < tH && z < uH) {
+                svgContent += drawVoxel(r, c, z, 'match');
+              } else if (z >= tH && z < uH) {
+                svgContent += drawVoxel(r, c, z, 'extra');
+              } else if (z < tH && z >= uH) {
+                svgContent += drawVoxel(r, c, z, 'missing');
+              }
+            }
+          }
+
+          // Optional height number label on top of stack
+          if (show3DNumbers) {
+            const labelH = renderMode === 'user' ? uH : tH;
+            if (labelH > 0) {
+              const centerTop = isoPt(r + 0.5, c + 0.5, labelH);
+              svgContent += `
+                <text x="${centerTop[0]}" y="${centerTop[1] + 4}"
+                  text-anchor="middle"
+                  font-size="12"
+                  font-weight="bold"
+                  fill="#0f172a"
+                  style="pointer-events:none;">
+                  ${labelH}
+                </text>
+              `;
+            }
+          }
+        }
+      }
+
+      // 4. Direction Arrows (Front View & Right Side View)
+      // Front View Arrow points toward bottom-left face (r=3 edge)
+      const fStart = isoPt(3.9, 1.5, 0);
+      const fEnd = isoPt(3.15, 1.5, 0);
+      svgContent += `
+        <line x1="${fStart[0]}" y1="${fStart[1]}" x2="${fEnd[0]}" y2="${fEnd[1]}"
+          stroke="#818cf8" stroke-width="3" marker-end="url(#isoArrowFront)" />
+        <rect x="${fStart[0] - 58}" y="${fStart[1] + 5}" width="96" height="22" rx="6" fill="#312e81" stroke="#6366f1" stroke-width="1" />
+        <text x="${fStart[0] - 10}" y="${fStart[1] + 20}" text-anchor="middle" font-size="11" font-weight="bold" fill="#e0e7ff">
+          ด้านหน้า (Front)
+        </text>
+      `;
+
+      // Right Side View Arrow points toward bottom-right face (c=3 edge)
+      const sStart = isoPt(1.5, 3.9, 0);
+      const sEnd = isoPt(1.5, 3.15, 0);
+      svgContent += `
+        <line x1="${sStart[0]}" y1="${sStart[1]}" x2="${sEnd[0]}" y2="${sEnd[1]}"
+          stroke="#34d399" stroke-width="3" marker-end="url(#isoArrowSide)" />
+        <rect x="${sStart[0] - 38}" y="${sStart[1] + 5}" width="106" height="22" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1" />
+        <text x="${sStart[0] + 15}" y="${sStart[1] + 20}" text-anchor="middle" font-size="11" font-weight="bold" fill="#d1fae5">
+          ด้านข้าง (Side)
+        </text>
+      `;
+
+      svg.innerHTML = svgContent;
+    }
+
+    function setRenderMode(mode) {
+      renderMode = mode;
+      const modes = ['target', 'user', 'compare'];
+      const titles = {
+        target: 'แบบจำลอง 3 มิติต้นแบบ',
+        user: 'แบบจำลอง 3 มิติจากภาพวาดของคุณ',
+        compare: 'เปรียบเทียบซ้อนทับ (Overlay Compare)',
+      };
+      document.getElementById('viewer-title').textContent = titles[mode];
+
+      modes.forEach((m) => {
+        const btn = document.getElementById(`mode-btn-${m}`);
+        if (m === mode) {
+          btn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold transition bg-indigo-600 text-white';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white';
+        }
+      });
+
+      const legend = document.getElementById('compare-legend');
+      if (mode === 'compare') {
+        legend.classList.remove('hidden');
+      } else {
+        legend.classList.add('hidden');
+      }
+
+      renderIsoScene();
+    }
+
+    function toggleGridNumbersOn3D() {
+      show3DNumbers = !show3DNumbers;
+      document.getElementById('toggle-3d-nums').textContent = show3DNumbers ? 'ซ่อนตัวเลขบน 3D' : 'แสดงตัวเลขบน 3D';
+      renderIsoScene();
+    }
+
+    // Preset Management
+    function loadPreset(index) {
+      currentPresetIndex = index;
+      targetHeights = cloneMatrix(PRESETS[index]);
+
+      document.querySelectorAll('.preset-btn').forEach((btn, idx) => {
+        if (idx === index) {
+          btn.className = 'preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition border bg-indigo-600 text-white border-indigo-600 shadow-sm';
+        } else {
+          btn.className = 'preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition border bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+        }
+      });
+
+      resetUserWork();
+      setRenderMode('target');
+    }
+
+    function generateRandomPreset() {
+      // Generate a connected, non-empty 3x3 voxel sculpture
+      const mat = createNumMatrix(3, 3, 0);
+      let hasBlock = false;
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const val = Math.random() < 0.28 ? 0 : Math.floor(Math.random() * 3) + 1;
+          mat[r][c] = val;
+          if (val > 0) hasBlock = true;
+        }
+      }
+      if (!hasBlock) mat[1][1] = 2;
+
+      targetHeights = mat;
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.className = 'preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition border bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+      });
+
+      resetUserWork();
+      setRenderMode('target');
+    }
+
+    function resetUserWork() {
+      userState = {
+        frontCells: createBoolMatrix(3, 3, false),
+        frontVEdges: createBoolMatrix(3, 2, false),
+        frontHEdges: createBoolMatrix(2, 3, false),
+        sideCells: createBoolMatrix(3, 3, false),
+        sideVEdges: createBoolMatrix(3, 2, false),
+        sideHEdges: createBoolMatrix(2, 3, false),
+        topHeights: createNumMatrix(3, 3, 0),
+      };
+      document.getElementById('verification-feedback').classList.add('hidden');
+      renderAllGrids();
+      renderIsoScene();
+    }
+
+    function applySolution() {
+      const truth = computeGroundTruth2D(targetHeights);
+      userState = {
+        frontCells: truth.frontCells,
+        frontVEdges: truth.frontVEdges,
+        frontHEdges: truth.frontHEdges,
+        sideCells: truth.sideCells,
+        sideVEdges: truth.sideVEdges,
+        sideHEdges: truth.sideHEdges,
+        topHeights: truth.topHeights,
+      };
+      renderAllGrids();
+      verifyUserWork();
+    }
+
+    /**
+     * Verification Engine
+     * Compares user's Front, Side, Top grids + internal depth edges against ground truth
+     * and switches 3D viewer to Overlay Compare mode.
+     */
+    function matricesEqual(A, B) {
+      for (let i = 0; i < A.length; i++) {
+        for (let j = 0; j < A[0].length; j++) {
+          if (A[i][j] !== B[i][j]) return false;
+        }
+      }
+      return true;
+    }
+
+    function verifyUserWork() {
+      const truth = computeGroundTruth2D(targetHeights);
+
+      const frontShapeOk = matricesEqual(userState.frontCells, truth.frontCells);
+      const frontEdgesOk =
+        matricesEqual(userState.frontVEdges, truth.frontVEdges) &&
+        matricesEqual(userState.frontHEdges, truth.frontHEdges);
+
+      const sideShapeOk = matricesEqual(userState.sideCells, truth.sideCells);
+      const sideEdgesOk =
+        matricesEqual(userState.sideVEdges, truth.sideVEdges) &&
+        matricesEqual(userState.sideHEdges, truth.sideHEdges);
+
+      const topNumbersOk = matricesEqual(userState.topHeights, truth.topHeights);
+
+      const allPerfect = frontShapeOk && frontEdgesOk && sideShapeOk && sideEdgesOk && topNumbersOk;
+
+      // Switch 3D canvas to Overlay Comparison mode
+      setRenderMode('compare');
+
+      const box = document.getElementById('verification-feedback');
+      box.classList.remove('hidden');
+
+      if (allPerfect) {
+        box.className = 'rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-950 space-y-2';
+        box.innerHTML = `
+          <div class="flex items-center gap-2 font-bold text-emerald-800 text-base">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            ยอดเยี่ยมมาก! ภาพวาดทั้ง 3 ด้านและโมเดล 3 มิติตรงกับต้นแบบ 100%
+          </div>
+          <p class="text-emerald-800 text-xs sm:text-sm">
+            คุณระบายสีรูปทรง เส้นแบ่งระดับความลึก และระบุตัวเลขจำนวนลูกบาศก์ในภาพด้านบนได้ครบถ้วนสมบูรณ์ (สังเกตโมเดลสีเขียวบนฝั่งซ้ายที่ซ้อนทับพอดีทุกก้อน)
+          </p>
+        `;
+      } else {
+        box.className = 'rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 space-y-2';
+        box.innerHTML = `
+          <div class="flex items-center gap-2 font-bold text-amber-900 text-base">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            ผลการตรวจสอบ: ยังมีจุดที่คลาดเคลื่อน (ดูภาพซ้อนทับ 3 มิติฝั่งซ้ายประกอบ)
+          </div>
+          <ul class="space-y-1 text-xs sm:text-sm pl-1">
+            <li>${frontShapeOk ? '✅' : '❌'} <strong>ภาพด้านหน้า (พื้นที่ระบายสี):</strong> ${frontShapeOk ? 'ถูกต้อง' : 'ช่องที่ระบายยังไม่ตรงกับเงาด้านหน้า'}</li>
+            <li>${frontEdgesOk ? '✅' : '⚠️'} <strong>ภาพด้านหน้า (เส้นแบ่งระดับความลึก):</strong> ${frontEdgesOk ? 'ถูกต้อง' : 'ตรวจสอบเส้นทึบคั่นระหว่างช่องที่อยู่ลึกไม่เท่ากัน'}</li>
+            <li>${sideShapeOk ? '✅' : '❌'} <strong>ภาพด้านข้างขวา (พื้นที่ระบายสี):</strong> ${sideShapeOk ? 'ถูกต้อง' : 'ช่องที่ระบายยังไม่ตรงกับเงาด้านข้างขวา (อย่าลืม: ฝั่งซ้าย=ใกล้หน้า)'}</li>
+            <li>${sideEdgesOk ? '✅' : '⚠️'} <strong>ภาพด้านข้างขวา (เส้นแบ่งระดับความลึก):</strong> ${sideEdgesOk ? 'ถูกต้อง' : 'ตรวจสอบเส้นทึบคั่นระหว่างช่องที่มีความลึกต่างกัน'}</li>
+            <li>${topNumbersOk ? '✅' : '❌'} <strong>ภาพด้านบนและตัวเลขจำนวนชั้น:</strong> ${topNumbersOk ? 'ถูกต้องตรงทุกช่อง' : 'ตัวเลขแสดงจำนวนลูกบาศก์บางช่องยังไม่ตรงกับต้นแบบ'}</li>
+          </ul>
+        `;
+      }
+    }
+
+    /**
+     * Section 4 & Section 5 Questions Data & Accordion Renderer
+     */
+    const POST_LAB_QUESTIONS = [
+      {
+        q: 'เมื่อคุณระบายสีช่องตารางครบแล้ว แต่ลืมใส่เส้นแบ่งความต่างระดับ ระบบสร้างรูป 3 มิติออกมาผิดพลาดอย่างไร?',
+        a: 'หากขาด<strong>เส้นแบ่งความต่างระดับ</strong> ภาพฉาย 2 มิติจะสื่อความหมายว่าพื้นผิวที่อยู่ติดกันนั้นอยู่บน<strong>ระนาบเดียวกัน (เรียบเสมอกัน)</strong> ไม่มีการยื่นออกมาหรือยุบตัวเข้าไป ซึ่งทำให้ไม่สามารถแยกแยะความลึกที่แตกต่างกันของแต่ละแถวได้ ส่งผลให้การตีความโครงสร้าง 3 มิติคลาดเคลื่อนจากความเป็นจริง',
+      },
+      {
+        q: 'การระบุตัวเลขจำนวนชั้นลงในภาพด้านบน ช่วยให้ระบบสร้างโมเดล 3 มิติได้สมบูรณ์โดยไม่ต้องดูภาพด้านอื่นเลยหรือไม่ เพราะเหตุใด?',
+        a: '<strong>ได้สมบูรณ์</strong> สำหรับรูปเรขาคณิตสามมิติที่ประกอบจากลูกบาศก์วางซ้อนกันบนฐาน (ไม่มีช่องว่างลอยอยู่กลางอากาศหรือโพรงใต้ฐาน) เพราะภาพด้านบนระบุตำแหน่ง $(r, c)$ บนพื้นราบครบทุกช่อง และตัวเลขในแต่ละช่องระบุความสูง $h$ ในแนวดิ่งได้อย่างเจาะจง ทำให้สร้างลูกบาศก์ทีละตั้งขึ้นมาได้ครบถ้วนโดยไม่กำกวม',
+      },
+      {
+        q: 'หากต้องใช้ลูกบาศก์ให้น้อยที่สุดแต่ยังคงภาพด้านหน้า ด้านข้าง และด้านบนเหมือนเดิม จะต้องปรับลดลูกบาศก์ตรงตำแหน่งใด?',
+        a: 'ต้องปรับลดลูกบาศก์ในตำแหน่งที่<strong>ถูกบดบังจากทั้งด้านหน้าและด้านข้าง</strong> (ไม่ได้เป็นจุดสูงสุดของแถวในแนวด้านหน้าและไม่ได้เป็นจุดสูงสุดของแถวในแนวด้านข้าง) โดยลดความสูงลงให้เหลืออย่างน้อย <strong>$1$ ลูก</strong> เพื่อรักษาภาพด้านบนให้ยังคงมีช่องตารางนั้นอยู่ครบถ้วน',
+      },
+      {
+        q: 'ในการวาดภาพด้านข้างขวา ช่องตารางฝั่งซ้ายสุดของภาพวาด คือส่วนที่อยู่ใกล้หรือไกลจากสายตาผู้มองด้านหน้า?',
+        a: 'คือส่วนที่อยู่<strong>ใกล้สายตาผู้มองด้านหน้ามากที่สุด</strong> เพราะเมื่อผู้สังเกตเดินอ้อมไปยืนมองทางด้านขวามือของวัตถุ แถวหน้าสุด (Front) จะอยู่ทางซ้ายมือของผู้สังเกต ส่วนแถวหลังสุด (Back) จะอยู่ทางขวามือของผู้สังเกต',
+      },
+      {
+        q: 'เมื่อกดตรวจสอบแล้วพบว่าภาพวาดไม่ตรงกับต้นแบบ จุดใดที่มักเกิดความสับสนมากที่สุดระหว่างการมองเฉียง 3 มิติ กับการมองตรง 2 มิติ?',
+        a: 'จุดที่สับสนบ่อยที่สุดมี 2 ประการ คือ: (1) <strong>การสับสนทิศซ้าย-ขวาในภาพด้านข้างขวา</strong> (มักเผลอเอาแถวหลังมาไว้ฝั่งซ้าย) และ (2) <strong>การลืมเส้นแบ่งความต่างระดับ</strong> หรือ<strong>สับสนความสูงของเสาด้านหลัง</strong>ที่ถูกเสาด้านหน้าบังอยู่บางส่วน',
+      },
+    ];
+
+    const SUMMARY_QUESTIONS = [
+      {
+        q: 'ขั้นตอนแรกสุดก่อนลงมือวาดภาพด้านหน้า ด้านข้าง และด้านบน คืออะไร?',
+        a: '<strong>กำหนดทิศทางของด้านหน้า (Front View) ด้านข้าง (Side View) และด้านบน (Top View) ให้ชัดเจน</strong> เพื่อเป็นจุดอ้างอิงหลักในการมองและจัดวางตำแหน่งซ้าย-ขวาของแต่ละมุมมองให้ถูกต้องสัมพันธ์กัน',
+      },
+      {
+        q: 'หากภาพด้านบนมีตาราง $3 \\times 3$ ช่อง และระบุตัวเลข "2" ในทุกช่อง รูปทรงนี้ประกอบด้วยลูกบาศก์ทั้งหมดกี่ลูก?',
+        a: 'ประกอบด้วยลูกบาศก์ทั้งหมด <strong>$18$ ลูก</strong> คำนวณจากจำนวนช่องบนฐาน $3 \\times 3 = 9$ ช่อง คูณกับความสูงช่องละ $2$ ลูก จะได้ $9 \\times 2 = 18$ ลูก (เกิดเป็นทรงสี่เหลี่ยมมุมฉากขนาด $3 \\times 3 \\times 2$)',
+      },
+      {
+        q: 'เป็นไปได้หรือไม่ที่รูปทรง 3 มิติ 2 รูปที่มีจำนวนลูกบาศก์ต่างกัน จะมีภาพด้านหน้าและภาพด้านข้างเหมือนกันทุกประการ? จงอธิบาย',
+        a: '<strong>เป็นไปได้</strong> เพราะภาพด้านหน้าและภาพด้านข้างแสดงเพียงความสูงสูงสุดในแต่ละแนวแถวและแนวหลักเท่านั้น หากมีลูกบาศก์ซ่อนอยู่ด้านหลังแถวที่สูงกว่า (จุดอับสายตา) การเพิ่มหรือลดลูกบาศก์ในตำแหน่งที่ถูกบังนั้นจะไม่ทำให้เงาของภาพด้านหน้าและภาพด้านข้างเปลี่ยนไปเลย',
+      },
+      {
+        q: 'การเขียนตัวเลขแสดงจำนวนลูกบาศก์นิยมเขียนลงในภาพด้านใดมากที่สุด เพราะเหตุใด?',
+        a: 'นิยมเขียนลงใน<strong>ภาพด้านบน (Top View)</strong> มากที่สุด เพราะลูกบาศก์วางซ้อนกันในแนวดิ่งตามแรงโน้มถ่วง ภาพด้านบนจึงแสดงผังฐานทั้งหมดได้ครบทุกตำแหน่ง $(r, c)$ โดยไม่ซ้อนทับกันในแนวตั้ง ทำให้ตัวเลขเพียงตัวเดียวในแต่ละช่องสามารถบอกจำนวนลูกบาศก์ทั้งหมดในตั้งนั้นได้ทันที',
+      },
+      {
+        q: 'ทักษะการแปลงภาพ 3 มิติเป็น 2 มิติ มีประโยชน์ต่ออาชีพใดบ้าง?',
+        a: 'มีประโยชน์อย่างยิ่งต่ออาชีพด้านการออกแบบและวิศวกรรม เช่น <strong>สถาปนิก</strong> (เขียนแบบแปลนบ้านและอาคาร), <strong>วิศวกรเครื่องกลและวิศวกรโยธา</strong> (เขียนแบบสั่งผลิตชิ้นส่วนและโครงสร้าง), <strong>นักออกแบบผลิตภัณฑ์อุตสาหกรรม</strong> และ<strong>นักพัฒนาเกม/แอนิเมชัน 3 มิติ (3D Modeler)</strong>',
+      },
+    ];
+
+    function renderQuestionsList(questions, containerId, prefix) {
+      const container = document.getElementById(containerId);
+      let html = '';
+
+      questions.forEach((item, idx) => {
+        const answerId = `${prefix}-ans-${idx}`;
+        const iconId = `${prefix}-icon-${idx}`;
+        html += `
+          <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+            <button type="button"
+              onclick="toggleSingleAnswer('${answerId}', '${iconId}')"
+              class="w-full text-left p-4 sm:p-5 flex items-start justify-between gap-4 hover:bg-slate-50/80 transition">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                  ${idx + 1}
+                </span>
+                <span class="font-semibold text-slate-900 text-sm sm:text-base leading-relaxed">
+                  ${item.q}
+                </span>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold shrink-0 mt-0.5">
+                แนวคำตอบ
+                <svg id="${iconId}" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </span>
+            </button>
+            <div id="${answerId}" class="hidden px-4 sm:px-5 pb-4 sm:pb-5 pt-0">
+              <div class="ml-0 sm:ml-10 p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-slate-700 text-sm leading-relaxed">
+                <span class="font-bold text-indigo-800">แนวคำตอบ: </span>${item.a}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function toggleSingleAnswer(answerId, iconId) {
+      const el = document.getElementById(answerId);
+      const icon = document.getElementById(iconId);
+      const isHidden = el.classList.contains('hidden');
+      if (isHidden) {
+        el.classList.remove('hidden');
+        icon.classList.add('rotate-180');
+      } else {
+        el.classList.add('hidden');
+        icon.classList.remove('rotate-180');
+      }
+    }
+
+    const allOpenState = { postlab: false, summary: false };
+    function toggleAllAnswers(prefix) {
+      allOpenState[prefix] = !allOpenState[prefix];
+      const shouldOpen = allOpenState[prefix];
+      for (let i = 0; i < 5; i++) {
+        const el = document.getElementById(`${prefix}-ans-${i}`);
+        const icon = document.getElementById(`${prefix}-icon-${i}`);
+        if (shouldOpen) {
+          el.classList.remove('hidden');
+          icon.classList.add('rotate-180');
+        } else {
+          el.classList.add('hidden');
+          icon.classList.remove('rotate-180');
+        }
+      }
+    }
+
+    // Initialize Page on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAllGrids();
+      renderIsoScene();
+      renderQuestionsList(POST_LAB_QUESTIONS, 'postlab-questions-container', 'postlab');
+      renderQuestionsList(SUMMARY_QUESTIONS, 'summary-questions-container', 'summary');
+
+      // Ensure MathJax typesets dynamic content
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise();
+      }
+    });
+  </script>
+</body>
+</html>

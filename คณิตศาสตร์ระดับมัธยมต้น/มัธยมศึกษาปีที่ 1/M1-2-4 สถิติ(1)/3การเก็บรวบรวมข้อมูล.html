@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เรื่องที่ 3 การเก็บรวบรวมข้อมูล - สถิติน่ารู้</title>
+  
+  <!-- Google Fonts: Sarabun & Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+            },
+            tealAccent: {
+              500: '#14b8a6',
+              600: '#0d9488',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+    /* Smooth transitions */
+    .tab-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 flex flex-col justify-between">
+
+  <!-- Header Section with Container Constraint -->
+  <header class="bg-gradient-to-r from-blue-700 via-indigo-600 to-sky-600 text-white shadow-lg">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-semibold uppercase tracking-wider backdrop-blur-sm mb-2">
+            <i class="fa-solid fa-chart-pie"></i> กลุ่มสาระการเรียนรู้คณิตศาสตร์และสถิติ
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight">
+            เรื่องที่ 3 : การเก็บรวบรวมข้อมูล
+          </h1>
+          <p class="text-blue-100 text-sm sm:text-base mt-1 font-light">
+            เรียนรู้หลักการ สำรวจวิธีจัดเก็บ ออกแบบแบบสอบถาม และทดลองเก็บข้อมูลจริงผ่านระบบจำลอง
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/20 text-center px-4">
+            <span class="block text-2xl font-bold font-display text-white" id="stat-sample-count">40</span>
+            <span class="text-xs text-blue-200">ตัวอย่างจำลอง</span>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/20 text-center px-4">
+            <span class="block text-2xl font-bold font-display text-emerald-300" id="quiz-score-pill">0/6</span>
+            <span class="text-xs text-blue-200">คะแนนแบบฝึกหัด</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="mt-6 sm:mt-8 flex flex-wrap gap-2 sm:gap-3 bg-black/15 p-1.5 rounded-2xl backdrop-blur-sm">
+        <button onclick="switchTab('tab-content')" id="btn-tab-content" class="tab-btn active flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm sm:text-base transition-all duration-200">
+          <i class="fa-solid fa-book-open"></i> <span>1. บทเรียนและตัวอย่าง</span>
+        </button>
+        <button onclick="switchTab('tab-simulator')" id="btn-tab-simulator" class="tab-btn bg-white/10 hover:bg-white/20 text-white flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm sm:text-base transition-all duration-200">
+          <i class="fa-solid fa-flask-vial"></i> <span>2. แบบจำลองโต้ตอบ (Lab)</span>
+        </button>
+        <button onclick="switchTab('tab-discovery')" id="btn-tab-discovery" class="tab-btn bg-white/10 hover:bg-white/20 text-white flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm sm:text-base transition-all duration-200">
+          <i class="fa-solid fa-lightbulb"></i> <span>3. คำถามนำเพื่อค้นพบ</span>
+        </button>
+        <button onclick="switchTab('tab-exercises')" id="btn-tab-exercises" class="tab-btn bg-white/10 hover:bg-white/20 text-white flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm sm:text-base transition-all duration-200">
+          <i class="fa-solid fa-pen-ruler"></i> <span>4. แบบฝึกหัดทดสอบ</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container with strict maximum width constraint -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-grow">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: วัตถุประสงค์และเนื้อหาหลัก + ตัวอย่าง -->
+    <!-- ========================================== -->
+    <section id="tab-content" class="tab-pane space-y-8">
+      
+      <!-- วัตถุประสงค์การเรียนรู้ -->
+      <div class="bg-gradient-to-br from-blue-50 via-sky-50 to-indigo-50 border border-blue-200 rounded-3xl p-5 sm:p-7 shadow-sm">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg font-bold shadow-md shadow-blue-500/20">
+            <i class="fa-solid fa-bullseye"></i>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-800">วัตถุประสงค์การเรียนรู้</h2>
+        </div>
+        <p class="text-slate-600 mb-4 text-sm sm:text-base">เมื่อศึกษาและทำกิจกรรมในหน่วยการเรียนรู้นี้แล้ว นักเรียนสามารถ:</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border border-blue-100 shadow-sm">
+            <div class="mt-0.5 text-blue-600 font-bold"><i class="fa-solid fa-circle-check"></i></div>
+            <span class="text-slate-700 text-sm">อธิบายความหมายของการเก็บรวบรวมข้อมูลได้</span>
+          </div>
+          <div class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border border-blue-100 shadow-sm">
+            <div class="mt-0.5 text-blue-600 font-bold"><i class="fa-solid fa-circle-check"></i></div>
+            <span class="text-slate-700 text-sm">ระบุวิธีการเก็บรวบรวมข้อมูลแต่ละประเภทได้</span>
+          </div>
+          <div class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border border-blue-100 shadow-sm">
+            <div class="mt-0.5 text-blue-600 font-bold"><i class="fa-solid fa-circle-check"></i></div>
+            <span class="text-slate-700 text-sm">เลือกวิธีเก็บรวบรวมข้อมูลให้เหมาะสมกับคำถามทางสถิติ</span>
+          </div>
+          <div class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border border-blue-100 shadow-sm">
+            <div class="mt-0.5 text-blue-600 font-bold"><i class="fa-solid fa-circle-check"></i></div>
+            <span class="text-slate-700 text-sm">ออกแบบแบบสอบถามอย่างง่ายได้ถูกต้องและชัดเจน</span>
+          </div>
+          <div class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border border-blue-100 shadow-sm md:col-span-2 lg:col-span-2">
+            <div class="mt-0.5 text-blue-600 font-bold"><i class="fa-solid fa-circle-check"></i></div>
+            <span class="text-slate-700 text-sm">รวบรวม ตรวจสอบ และจัดเตรียมข้อมูลสำหรับการนำเสนอได้อย่างมีระเบียบ</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- เนื้อหาหลัก -->
+      <div class="space-y-6">
+        <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-layer-group text-blue-600"></i> เนื้อหาหลักทางสถิติ
+          </h2>
+          <span class="text-xs sm:text-sm text-slate-500">บทที่ 3 การเก็บรวบรวมข้อมูล</span>
+        </div>
+
+        <!-- 1. ความหมายของการเก็บรวบรวมข้อมูล -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+          <h3 class="text-lg font-bold text-blue-900 mb-2 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-bold">1</span>
+            ความหมายของการเก็บรวบรวมข้อมูล (Data Collection)
+          </h3>
+          <p class="text-slate-600 leading-relaxed text-sm sm:text-base">
+            <strong>การเก็บรวบรวมข้อมูล</strong> คือ กระบวนการเพื่อให้ได้มาซึ่งข้อเท็จจริง ตัวเลข หรือรายละเอียดเกี่ยวกับเรื่องใดเรื่องหนึ่งตามวัตถุประสงค์ที่กำหนดไว้ โดยข้อมูลที่ได้จะนำไปประมวลผล วิเคราะห์ และแปลความหมายเพื่อใช้ประกอบการตัดสินใจหรือตอบคำถามทางสถิติ
+          </p>
+        </div>
+
+        <!-- 2. วิธีการเก็บรวบรวมข้อมูล -->
+        <div>
+          <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-bold">2</span>
+            5 วิธีการหลักในการเก็บรวบรวมข้อมูล
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- สอบถาม -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-400 transition-colors">
+              <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg mb-3">
+                <i class="fa-solid fa-clipboard-question"></i>
+              </div>
+              <h4 class="font-bold text-slate-800 mb-1">การสอบถาม (Questionnaire)</h4>
+              <p class="text-xs text-slate-500 mb-2">ใช้แบบสอบถามกระดาษหรือออนไลน์</p>
+              <p class="text-sm text-slate-600 leading-relaxed">เหมาะกับกลุ่มเป้าหมายขนาดใหญ่ ใช้เวลาสั้น ประหยัดค่าใช้จ่าย เช่น สำรวจความพึงพอใจของโรงอาหาร</p>
+            </div>
+
+            <!-- สัมภาษณ์ -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-400 transition-colors">
+              <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-lg mb-3">
+                <i class="fa-solid fa-comments"></i>
+              </div>
+              <h4 class="font-bold text-slate-800 mb-1">การสัมภาษณ์ (Interview)</h4>
+              <p class="text-xs text-slate-500 mb-2">สนทนาแบบตัวต่อตัวหรือออนไลน์</p>
+              <p class="text-sm text-slate-600 leading-relaxed">ได้ข้อมูลเชิงลึก ซักถามข้อสงสัยได้ทันที เหมาะกับกลุ่มตัวอย่างจำนวนไม่มาก เช่น สอบถามความรู้สึกของผู้รับบริการ</p>
+            </div>
+
+            <!-- สังเกต -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-400 transition-colors">
+              <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg mb-3">
+                <i class="fa-solid fa-eye"></i>
+              </div>
+              <h4 class="font-bold text-slate-800 mb-1">การสังเกต (Observation)</h4>
+              <p class="text-xs text-slate-500 mb-2">เฝ้าดูและจดบันทึกพฤติกรรมจริง</p>
+              <p class="text-sm text-slate-600 leading-relaxed">เหมาะกับข้อมูลที่ไม่สามารถถามได้โดยตรง หรือต้องการเห็นพฤติกรรมแท้จริง เช่น นับจำนวนรถที่สัญจรผ่านหน้าโรงเรียน</p>
+            </div>
+
+            <!-- ทดลอง -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-400 transition-colors">
+              <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg mb-3">
+                <i class="fa-solid fa-flask"></i>
+              </div>
+              <h4 class="font-bold text-slate-800 mb-1">การทดลอง (Experimentation)</h4>
+              <p class="text-xs text-slate-500 mb-2">ควบคุมตัวแปรและวัดผลลัพธ์</p>
+              <p class="text-sm text-slate-600 leading-relaxed">มักใช้ในทางวิทยาศาสตร์ มีการควบคุมสภาวะเพื่อเปรียบเทียบผล เช่น การวัดอัตราการงอกของถั่วงอกในแสงแดดต่างกัน</p>
+            </div>
+
+            <!-- ทุติยภูมิ -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-400 transition-colors md:col-span-2 lg:col-span-2">
+              <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg mb-3">
+                <i class="fa-solid fa-database"></i>
+              </div>
+              <h4 class="font-bold text-slate-800 mb-1">การใช้ข้อมูลที่มีการรวบรวมไว้แล้ว (Secondary Data)</h4>
+              <p class="text-xs text-slate-500 mb-2">ใช้ข้อมูลจากแหล่งอื่น เช่น รายงานภาครัฐ สถิติโรงเรียน</p>
+              <p class="text-sm text-slate-600 leading-relaxed">ประหยัดแรงและเวลา แต่ต้องตรวจสอบความน่าเชื่อถือและความทันสมัย เช่น สถิติประชากรจากทะเบียนราษฎร์ รายงานสถิติผลสอบ O-NET</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. การออกแบบและกระบวนการจัดการข้อมูล -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- การออกแบบแบบสอบถาม + กลุ่มเป้าหมาย -->
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 text-base mb-3 flex items-center gap-2 text-indigo-900">
+              <i class="fa-solid fa-pen-nib text-indigo-500"></i> การออกแบบแบบสอบถามและกลุ่มเป้าหมาย
+            </h3>
+            <ul class="space-y-3 text-sm text-slate-600">
+              <li class="flex items-start gap-2">
+                <i class="fa-solid fa-check text-emerald-500 mt-1"></i>
+                <span><strong>คำถามชัดเจน ตรงประเด็น:</strong> ไม่ใช้คำกำกวม และหลีกเลี่ยงคำศัพท์ที่เข้าใจยาก</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i class="fa-solid fa-check text-emerald-500 mt-1"></i>
+                <span><strong>ไม่ชี้นำคำตอบ (Neutral):</strong> ไม่ถามในลักษณะจูงใจให้ผู้ตอบเลือกทิศทางใดทิศทางหนึ่ง</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i class="fa-solid fa-check text-emerald-500 mt-1"></i>
+                <span><strong>กลุ่มเป้าหมาย (Target Group):</strong> กำหนดประชากรและกลุ่มตัวอย่างที่มีลักษณะสอดคล้องกับเรื่องที่ศึกษา</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- การตรวจสอบและจัดระเบียบข้อมูล -->
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 text-base mb-3 flex items-center gap-2 text-indigo-900">
+              <i class="fa-solid fa-filter text-indigo-500"></i> การตรวจสอบและจัดระเบียบข้อมูล
+            </h3>
+            <ul class="space-y-3 text-sm text-slate-600">
+              <li class="flex items-start gap-2">
+                <i class="fa-solid fa-shield-halved text-blue-500 mt-1"></i>
+                <span><strong>ตรวจสอบความถูกต้อง:</strong> ตัดข้อมูลที่กรอกซ้ำ (Duplicate) หรือข้อมูลที่ไม่ครบถ้วนออก</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i class="fa-solid fa-table-list text-blue-500 mt-1"></i>
+                <span><strong>การจัดระเบียบ (Organization):</strong> รวบรวมข้อมูลดิบมานับความถี่ (Tally) ลงในตารางแจกแจงความถี่</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i class="fa-solid fa-chart-column text-blue-500 mt-1"></i>
+                <span><strong>การนำเสนอข้อมูล:</strong> แปลงตารางเป็นแผนภูมิแท่ง แผนภูมิรูปภาพ หรือแผนภูมิวงกลมเพื่อให้อ่านง่าย</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- กล่องตัวอย่างตามโจทย์กำหนด -->
+        <div class="bg-gradient-to-br from-indigo-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl">
+          <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between pb-6 border-b border-indigo-700/50 gap-4">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-indigo-500/30 text-indigo-200 text-xs font-semibold uppercase tracking-wider mb-2">กรณีศึกษาตัวอย่าง</span>
+              <h3 class="text-xl sm:text-2xl font-bold">วิธีการเดินทางมาโรงเรียนของนักเรียนชั้น ม.1</h3>
+              <p class="text-indigo-200 text-sm mt-1">สำรวจนักเรียนโดยใช้แบบสอบถาม รวมทั้งสิ้น 40 คน</p>
+            </div>
+            <div class="px-4 py-2 bg-white/10 rounded-xl text-xs sm:text-sm text-indigo-100 flex items-center gap-2">
+              <i class="fa-solid fa-circle-info text-amber-300"></i> นำเสนอด้วยตารางความถี่และแผนภูมิ
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-6">
+            <!-- ตารางข้อมูล -->
+            <div class="lg:col-span-5 bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/10">
+              <h4 class="text-sm font-semibold text-indigo-200 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-table"></i> ตารางแจกแจงความถี่
+              </h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                  <thead>
+                    <tr class="border-b border-white/20 text-indigo-200">
+                      <th class="py-2.5 px-3">วิธีเดินทาง</th>
+                      <th class="py-2.5 px-3 text-right">จำนวนผู้ตอบ (คน)</th>
+                      <th class="py-2.5 px-3 text-right">ร้อยละ (%)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-white/10 text-white font-light">
+                    <tr>
+                      <td class="py-2.5 px-3 flex items-center gap-2"><i class="fa-solid fa-person-walking text-blue-300"></i> เดิน</td>
+                      <td class="py-2.5 px-3 text-right font-semibold">5</td>
+                      <td class="py-2.5 px-3 text-right text-indigo-200">12.5%</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 px-3 flex items-center gap-2"><i class="fa-solid fa-bicycle text-emerald-300"></i> จักรยาน</td>
+                      <td class="py-2.5 px-3 text-right font-semibold">8</td>
+                      <td class="py-2.5 px-3 text-right text-indigo-200">20.0%</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 px-3 flex items-center gap-2"><i class="fa-solid fa-motorcycle text-amber-300"></i> รถจักรยานยนต์</td>
+                      <td class="py-2.5 px-3 text-right font-semibold">15</td>
+                      <td class="py-2.5 px-3 text-right text-indigo-200">37.5%</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 px-3 flex items-center gap-2"><i class="fa-solid fa-car text-rose-300"></i> รถยนต์</td>
+                      <td class="py-2.5 px-3 text-right font-semibold">12</td>
+                      <td class="py-2.5 px-3 text-right text-indigo-200">30.0%</td>
+                    </tr>
+                    <tr class="font-bold bg-white/10 text-indigo-100 rounded-lg">
+                      <td class="py-2.5 px-3 font-semibold">รวมทั้งหมด</td>
+                      <td class="py-2.5 px-3 text-right font-bold text-amber-300">40 คน</td>
+                      <td class="py-2.5 px-3 text-right font-bold text-amber-300">100.0%</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- กราฟจำลอง Chart.js -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 text-slate-800 shadow-lg">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">ตัวอย่างการแสดงผลด้วยกราฟ</span>
+                <div class="inline-flex rounded-lg bg-slate-100 p-1 text-xs">
+                  <button id="toggle-ex-bar" onclick="toggleExampleChart('bar')" class="px-2.5 py-1 rounded bg-white font-medium text-slate-700 shadow-sm">แผนภูมิแท่ง</button>
+                  <button id="toggle-ex-pie" onclick="toggleExampleChart('pie')" class="px-2.5 py-1 rounded text-slate-500 hover:text-slate-800">แผนภูมิวงกลม</button>
+                </div>
+              </div>
+              <div class="relative h-56 sm:h-64 w-full">
+                <canvas id="exampleChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: แบบจำลองโต้ตอบ (SIMULATOR LAB) -->
+    <!-- ========================================== -->
+    <section id="tab-simulator" class="tab-pane hidden space-y-6">
+      
+      <!-- Intro Simulator Banner -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-semibold mb-2">
+            <i class="fa-solid fa-sliders"></i> เครื่องมือจำลองการเก็บข้อมูล (Simulation Lab)
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-800">ห้องปฏิบัติการจำลองการสำรวจข้อมูล</h2>
+          <p class="text-slate-600 text-sm mt-1">ทดลองกำหนดหัวข้อ ป้อนคำตอบจากผู้ตอบจำลอง จัดระเบียบ คลีนข้อมูล และสร้างกราฟสรุปผลอัตโนมัติ</p>
+        </div>
+        <button onclick="resetSimulation()" class="text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 transition flex items-center gap-2">
+          <i class="fa-solid fa-rotate-right"></i> รีเซ็ตค่าเริ่มต้น
+        </button>
+      </div>
+
+      <!-- Controls Panel -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Step 1 & 2: กำหนดหัวข้อและกลุ่มเป้าหมาย -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2 pb-2 border-b border-slate-100">
+            <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center">1</span>
+            เลือกหัวข้อ & กลุ่มเป้าหมาย
+          </h3>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">หัวข้อการศึกษา</label>
+            <select id="sim-topic-select" onchange="onTopicChange()" class="w-full text-sm rounded-xl border-slate-200 border p-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+              <option value="commute">1. วิธีการเดินทางมาโรงเรียนของนักเรียน</option>
+              <option value="snack">2. ขนมหรือเครื่องดื่มยอดนิยมในโรงอาหาร</option>
+              <option value="reading">3. จำนวนชั่วโมงอ่านหนังสือทบทวนต่อสัปดาห์</option>
+              <option value="sports">4. ชนิดกีฬาที่ชื่นชอบหลังเลิกเรียน</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">กลุ่มเป้าหมายที่กำหนด</label>
+            <input type="text" id="sim-target-group" value="นักเรียนชั้น ม.1/1 โรงเรียนสาธิตศึกษา" class="w-full text-sm rounded-xl border-slate-200 border p-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">คำถามในแบบสอบถาม</label>
+            <input type="text" id="sim-question-text" value="ปกติท่านเดินทางมาโรงเรียนด้วยวิธีใดบ่อยที่สุด?" class="w-full text-sm rounded-xl border-slate-200 border p-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ตัวเลือกคำตอบที่กำหนด (คั่นด้วยจุลภาค , )</label>
+            <input type="text" id="sim-options-input" onchange="updateOptionsFromInput()" value="เดิน, จักรยาน, มอเตอร์ไซค์, รถยนต์" class="w-full text-sm rounded-xl border-slate-200 border p-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+            <span class="text-[11px] text-slate-400 mt-1 block">ตัวอย่าง: เดิน, จักรยาน, มอเตอร์ไซค์, รถยนต์</span>
+          </div>
+        </div>
+
+        <!-- Step 3: การรวบรวมและป้อนข้อมูล -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5 lg:col-span-2">
+          <h3 class="text-base font-bold text-slate-800 flex items-center justify-between pb-2 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center">2</span>
+              การป้อนข้อมูลและการจำลองตอบแบบสอบถาม
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold" id="sim-total-count">รวบรวมแล้ว: 20 รายการ</span>
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- ป้อนทีละคน -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">ป้อนข้อมูลทีละคน (Manual Entry)</h4>
+              <div class="flex gap-2">
+                <select id="sim-manual-choice" class="flex-grow text-sm rounded-xl border-slate-200 border p-2 bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                  <!-- dynamically filled -->
+                </select>
+                <button onclick="addManualResponse()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition whitespace-nowrap">
+                  <i class="fa-solid fa-plus"></i> บันทึก
+                </button>
+              </div>
+            </div>
+
+            <!-- สุ่มข้อมูลจำลองอัตโนมัติ -->
+            <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+              <h4 class="text-xs font-bold uppercase text-indigo-700 mb-2">จำลองผู้ตอบแบบสอบถามสุ่ม (Auto Simulate)</h4>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="generateRandomResponses(5)" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition">
+                  + 5 คน
+                </button>
+                <button onclick="generateRandomResponses(15)" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition">
+                  + 15 คน
+                </button>
+                <button onclick="injectDirtyData()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium transition" title="แทรกข้อมูลที่ไม่สมบูรณ์หรือซ้ำเพื่อฝึกทำความสะอาดข้อมูล">
+                  <i class="fa-solid fa-triangle-exclamation"></i> แทรกข้อมูลมีปัญหา
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- เครื่องมือ Data Validation & Cleaning -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <div class="flex items-center gap-2">
+              <button onclick="cleanSimulationData()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition flex items-center gap-2 shadow-sm">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> ตรวจสอบและตัดข้อมูลซ้ำ/ไม่สมบูรณ์ (Clean Data)
+              </button>
+              <button onclick="clearAllResponses()" class="px-3 py-2 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs sm:text-sm font-medium transition">
+                <i class="fa-regular fa-trash-can"></i> ล้างข้อมูล
+              </button>
+            </div>
+            <div id="clean-status-badge" class="text-xs text-slate-500 font-medium">
+              สถานะ: รอการตรวจสอบข้อมูล
+            </div>
+          </div>
+
+          <!-- ตารางแสดงข้อมูลดิบ (Raw Data Log) -->
+          <div>
+            <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+              <span>รายการข้อมูลดิบที่บันทึกได้ (Raw Data):</span>
+              <span id="invalid-counter" class="text-amber-600 font-medium"></span>
+            </div>
+            <div class="max-h-48 overflow-y-auto border border-slate-200 rounded-2xl bg-white custom-scroll">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-slate-100 text-slate-600 sticky top-0">
+                  <tr>
+                    <th class="py-2 px-3">ลำดับ</th>
+                    <th class="py-2 px-3">รหัสผู้ตอบ</th>
+                    <th class="py-2 px-3">คำตอบที่บันทึก</th>
+                    <th class="py-2 px-3">สถานะความสมบูรณ์</th>
+                    <th class="py-2 px-3 text-right">การจัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="sim-raw-tbody" class="divide-y divide-slate-100">
+                  <!-- Injected via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: ผลลัพธ์การจัดกลุ่มข้อมูล และ กราฟสรุปผล -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div>
+            <span class="w-6 h-6 inline-flex rounded-full bg-blue-600 text-white text-xs items-center justify-center mr-2">3</span>
+            <span class="text-base font-bold text-slate-800">การจัดกลุ่มความถี่และการนำเสนอด้วยแผนภูมิ</span>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="changeSimChartType('bar')" id="btn-chart-bar" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-medium">แผนภูมิแท่ง</button>
+            <button onclick="changeSimChartType('pie')" id="btn-chart-pie" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-medium">แผนภูมิวงกลม</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- ตารางแจกแจงความถี่ -->
+          <div class="lg:col-span-5 overflow-x-auto">
+            <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">ตารางแจกแจงความถี่ (Frequency Table)</h4>
+            <table class="w-full text-left text-sm border border-slate-200 rounded-xl overflow-hidden">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="p-2.5">คำตอบ</th>
+                  <th class="p-2.5 text-center">รอยขีด (Tally)</th>
+                  <th class="p-2.5 text-right">ความถี่ (คน)</th>
+                  <th class="p-2.5 text-right">ร้อยละ (%)</th>
+                </tr>
+              </thead>
+              <tbody id="sim-frequency-tbody" class="divide-y divide-slate-100">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- กราฟแบบไดนามิก -->
+          <div class="lg:col-span-7 bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col items-center">
+            <h4 id="sim-chart-title" class="text-sm font-bold text-slate-700 mb-2">แผนภูมิแสดงผลการสำรวจ</h4>
+            <div class="relative w-full h-64 sm:h-72">
+              <canvas id="simChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: คำถามนำเพื่อค้นพบ (GUIDED DISCOVERY) -->
+    <!-- ========================================== -->
+    <section id="tab-discovery" class="tab-pane hidden space-y-6">
+      
+      <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-3xl p-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-lg shadow-sm">
+            <i class="fa-solid fa-brain"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-amber-950">คำถามนำเพื่อค้นพบ (Guided Discovery Questions)</h2>
+            <p class="text-amber-800 text-sm mt-0.5">ชวนคิด ท้าทายกระบวนการสืบเสาะ เพื่อความเข้าใจเชิงลึกในศาสตร์ของสถิติ</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Discovery Accordions -->
+      <div class="space-y-4" id="discovery-accordion-group">
+
+        <!-- Question 1 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <button onclick="toggleDiscovery(1)" class="w-full text-left p-5 flex items-center justify-between hover:bg-slate-50 transition">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center">1</span>
+              <span class="font-bold text-slate-800 text-base sm:text-lg">การเก็บข้อมูลด้วยการสอบถามแตกต่างจากการสังเกตอย่างไร?</span>
+            </div>
+            <i id="disc-icon-1" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="disc-content-1" class="hidden px-6 pb-6 pt-2 border-t border-slate-100 bg-slate-50/50">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 text-sm sm:text-base leading-relaxed space-y-2">
+              <p><strong>💡 แนวคิดการเปรียบเทียบ:</strong></p>
+              <ul class="list-disc list-inside space-y-1.5 text-slate-600 pl-2">
+                <li><strong class="text-blue-700">การสอบถาม (Questionnaire/Inquiry):</strong> เป็นการถามเพื่อให้ผู้ตอบรายงานตนเอง (Self-reported) เช่น ความคิดเห็น ความรู้สึก หรือข้อเท็จจริงในอดีต เหมาะกับการเก็บข้อมูลจากคนจำนวนมาก แต่มีข้อจำกัดเรื่องผู้ตอบอาจตอบไม่ตรงความจริงหรือลืม</li>
+                <li><strong class="text-amber-700">การสังเกต (Observation):</strong> ผู้เก็บข้อมูลเฝ้าดูและบันทึกพฤติกรรมหรือปรากฏการณ์จริงที่เกิดขึ้นในขณะนั้น โดยที่ผู้ถูกสังเกตอาจไม่รู้ตัว ทำให้ได้พฤติกรรมที่แท้จริง เหมาะกับสิ่งที่ไม่สามารถถามได้ เช่น พฤติกรรมการทิ้งขยะ หรือจำนวนรถยนต์ที่แล่นผ่าน</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <button onclick="toggleDiscovery(2)" class="w-full text-left p-5 flex items-center justify-between hover:bg-slate-50 transition">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center">2</span>
+              <span class="font-bold text-slate-800 text-base sm:text-lg">เราควรเลือกวิธีเก็บข้อมูลจากปัจจัยใด?</span>
+            </div>
+            <i id="disc-icon-2" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="disc-content-2" class="hidden px-6 pb-6 pt-2 border-t border-slate-100 bg-slate-50/50">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 text-sm sm:text-base leading-relaxed space-y-2">
+              <p><strong>💡 แนวคิดสำคัญ:</strong> การเลือกวิธีเก็บข้อมูลไม่มีสูตรสำเร็จตายตัว แต่ต้องพิจารณาจากปัจจัย 5 ด้าน ได้แก่:</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm pt-1">
+                <div class="p-2.5 bg-blue-50 rounded-lg"><strong>1. วัตถุประสงค์และคำถามวิจัย:</strong> ข้อมูลเชิงปริมาณหรือความคิดเห็นเชิงลึก</div>
+                <div class="p-2.5 bg-blue-50 rounded-lg"><strong>2. ธรรมชาติของข้อมูล:</strong> เป็นพฤติกรรม ข้อเท็จจริง หรือผลการทดลอง</div>
+                <div class="p-2.5 bg-blue-50 rounded-lg"><strong>3. ขนาดและลักษณะกลุ่มเป้าหมาย:</strong> ประชากรมากหรือน้อย อยู่กระจัดกระจายหรือไม่</div>
+                <div class="p-2.5 bg-blue-50 rounded-lg"><strong>4. เวลาและงบประมาณ:</strong> มีเวลามากน้อยเพียงใด และมีงบจำกัดหรือไม่</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <button onclick="toggleDiscovery(3)" class="w-full text-left p-5 flex items-center justify-between hover:bg-slate-50 transition">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center">3</span>
+              <span class="font-bold text-slate-800 text-base sm:text-lg">หากคำถามในแบบสอบถามไม่ชัดเจนจะเกิดผลอย่างไร?</span>
+            </div>
+            <i id="disc-icon-3" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="disc-content-3" class="hidden px-6 pb-6 pt-2 border-t border-slate-100 bg-slate-50/50">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 text-sm sm:text-base leading-relaxed space-y-2">
+              <p><strong>💡 ผลกระทบเมื่อคำถามไม่ชัดเจนหรือกำกวม:</strong></p>
+              <ul class="list-disc list-inside space-y-1.5 text-slate-600 pl-2">
+                <li><strong class="text-rose-600">ความคลาดเคลื่อนของการตีความ (Misinterpretation):</strong> ผู้ตอบแต่ละคนอาจเข้าใจคำถามคนละความหมาย ทำให้ตอบข้อมูลคนละเรื่อง เช่น ถามว่า "ท่านออกกำลังกายบ่อยไหม" คำว่า "บ่อย" แต่ละคนนิยามไม่เท่ากัน</li>
+                <li><strong class="text-rose-600">ข้อมูลสูญเปล่าหรือไม่ตรงความจริง (Data Invalidation):</strong> ผลลัพธ์ที่ได้จะไม่สามารถนำมาสรุปผลได้อย่างน่าเชื่อถือ เกิดความคลาดเคลื่อน (Bias) ทางสถิติ</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <button onclick="toggleDiscovery(4)" class="w-full text-left p-5 flex items-center justify-between hover:bg-slate-50 transition">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center">4</span>
+              <span class="font-bold text-slate-800 text-base sm:text-lg">เหตุใดจึงต้องตรวจสอบข้อมูลก่อนนำไปวิเคราะห์?</span>
+            </div>
+            <i id="disc-icon-4" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="disc-content-4" class="hidden px-6 pb-6 pt-2 border-t border-slate-100 bg-slate-50/50">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 text-sm sm:text-base leading-relaxed space-y-2">
+              <p><strong>💡 หลักการ "Garbage In, Garbage Out":</strong></p>
+              <p>หากเรานำข้อมูลที่มีข้อผิดพลาด เช่น มีข้อมูลที่กรอกซ้ำสองครั้ง (Duplicate), มีช่องว่างเว้นไว้ (Missing Value), หรือมีค่าที่เป็นไปไม่ได้ (เช่น อายุ 300 ปี หรือตัวเลขติดลบ) เข้าสู่กระบวนการวิเคราะห์ จะทำให้ค่าเฉลี่ยและการแจกแจงความถี่บิดเบือนไปทั้งหมด การทำความสะอาดข้อมูล (Data Cleaning) จึงเป็นขั้นตอนสำคัญที่สุดก่อนนำเสนอข้อมูล</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 5 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <button onclick="toggleDiscovery(5)" class="w-full text-left p-5 flex items-center justify-between hover:bg-slate-50 transition">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center">5</span>
+              <span class="font-bold text-slate-800 text-base sm:text-lg">การเก็บข้อมูลจากกลุ่มเป้าหมายที่เหมาะสมมีความสำคัญอย่างไร?</span>
+            </div>
+            <i id="disc-icon-5" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="disc-content-5" class="hidden px-6 pb-6 pt-2 border-t border-slate-100 bg-slate-50/50">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 text-sm sm:text-base leading-relaxed space-y-2">
+              <p><strong>💡 ตัวแทนที่ดีของประชากร (Representative Sample):</strong></p>
+              <p>หากเลือกกลุ่มเป้าหมายผิด ผลการศึกษาจะไม่สามารถเป็นตัวแทนของสิ่งที่เราต้องการศึกษาได้ เช่น หากต้องการศึกษา "ความพึงพอใจต่ออาหารกลางวันของนักเรียนชั้น ม.1" แต่ไปเก็บแบบสอบถามจากนักเรียนชั้น ม.6 หรือครู จะได้ข้อสรุปที่ไม่ตรงกับความเป็นจริงของนักเรียน ม.1 ดังนั้นกลุ่มตัวอย่างต้องสอดคล้องกับขอบเขตการศึกษาอย่างเคร่งครัด</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: แบบฝึกหัดสำหรับนักเรียน (QUIZ & EXERCISES) -->
+    <!-- ========================================== -->
+    <section id="tab-exercises" class="tab-pane hidden space-y-6">
+      
+      <!-- Quiz Header -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold mb-2">
+            <i class="fa-solid fa-circle-check"></i> วัดความรู้ความเข้าใจ
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-800">แบบฝึกหัดสำหรับนักเรียน (6 ข้อ)</h2>
+          <p class="text-slate-600 text-sm mt-0.5">ทดสอบความเข้าใจเรื่องการเลือกวิธีเก็บข้อมูล ออกแบบคำถาม กลุ่มเป้าหมาย และการคลีนข้อมูล</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <span class="text-xs text-slate-500 block">คะแนนสะสม</span>
+            <span class="text-2xl font-bold text-blue-600 font-display" id="quiz-score-display">0 / 6</span>
+          </div>
+          <button onclick="resetQuiz()" class="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 transition" title="ทำแบบทดสอบใหม่">
+            <i class="fa-solid fa-arrows-rotate"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quiz Questions Grid -->
+      <div class="space-y-5" id="quiz-container">
+
+        <!-- ข้อ 1: เลือกวิธีเก็บรวบรวมข้อมูลจากสถานการณ์ -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="q-card-1">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-bold text-slate-800 text-base">
+              <span class="text-blue-600 mr-1.5">ข้อ 1.</span> หากโรงเรียนต้องการทราบ "พฤติกรรมการทิ้งขยะไม่ลงถังของนักเรียนในบริเวณโรงอาหาร" วิธีการเก็บข้อมูลใดเหมาะสมและสะท้อนความจริงที่สุด?
+            </h3>
+            <span id="badge-q1" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hidden"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm" id="options-q1">
+            <button onclick="answerQuiz(1, 'A')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ก. การส่งแบบสอบถามให้นักเรียนตอบด้วยตนเอง
+            </button>
+            <button onclick="answerQuiz(1, 'B')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ข. การสังเกตและบันทึกพฤติกรรมโดยไม่ให้รู้ตัว
+            </button>
+            <button onclick="answerQuiz(1, 'C')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ค. การเรียกนักเรียนมาสัมภาษณ์รายบุคคล
+            </button>
+            <button onclick="answerQuiz(1, 'D')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ง. การค้นหาข้อมูลสถิติประชากรจากเทศบาล
+            </button>
+          </div>
+          <div id="feedback-q1" class="mt-3 p-3.5 rounded-xl text-xs sm:text-sm hidden leading-relaxed"></div>
+        </div>
+
+        <!-- ข้อ 2: ออกแบบแบบสอบถาม -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="q-card-2">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-bold text-slate-800 text-base">
+              <span class="text-blue-600 mr-1.5">ข้อ 2.</span> ข้อใดเป็นคำถามในแบบสอบถามที่ "ดีและไม่ชี้นำ" คำตอบของผู้ตอบ?
+            </h3>
+            <span id="badge-q2" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hidden"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm" id="options-q2">
+            <button onclick="answerQuiz(2, 'A')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ก. คุณเห็นด้วยหรือไม่ว่าอาหารโรงอาหารอร่อยมากและราคาถูก?
+            </button>
+            <button onclick="answerQuiz(2, 'B')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ข. ท่านมีความพึงพอใจต่อรสชาติของอาหารในโรงอาหารในระดับใด?
+            </button>
+            <button onclick="answerQuiz(2, 'C')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ค. ใครๆ ก็ชอบเล่นฟุตบอล คุณเองก็ชอบเล่นใช่ไหม?
+            </button>
+            <button onclick="answerQuiz(2, 'D')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ง. การบ้านวิชาคณิตศาสตร์ยากและเยอะเกินไปใช่หรือไม่?
+            </button>
+          </div>
+          <div id="feedback-q2" class="mt-3 p-3.5 rounded-xl text-xs sm:text-sm hidden leading-relaxed"></div>
+        </div>
+
+        <!-- ข้อ 3: กำหนดกลุ่มเป้าหมาย -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="q-card-3">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-bold text-slate-800 text-base">
+              <span class="text-blue-600 mr-1.5">ข้อ 3.</span> ต้องการสำรวจความคิดเห็นเรื่อง "การจัดค่ายวิชาการปรับพื้นฐานสำหรับนักเรียนเข้าใหม่ระดับ ม.1" กลุ่มเป้าหมายที่เหมาะสมที่สุดคือกลุ่มใด?
+            </h3>
+            <span id="badge-q3" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hidden"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm" id="options-q3">
+            <button onclick="answerQuiz(3, 'A')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ก. นักเรียนชั้น ม.6 ที่กำลังจะจบการศึกษา
+            </button>
+            <button onclick="answerQuiz(3, 'B')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ข. นักเรียนชั้น ม.1 และผู้ปกครองของนักเรียน ม.1
+            </button>
+            <button onclick="answerQuiz(3, 'C')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ค. เจ้าหน้าที่และคนขับรถรับส่งนักเรียน
+            </button>
+            <button onclick="answerQuiz(3, 'D')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ง. นักเรียนชั้น ม.3 ทุกคนในโรงเรียน
+            </button>
+          </div>
+          <div id="feedback-q3" class="mt-3 p-3.5 rounded-xl text-xs sm:text-sm hidden leading-relaxed"></div>
+        </div>
+
+        <!-- ข้อ 4: รวบรวมข้อมูลจากสถานการณ์จำลอง -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="q-card-4">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-bold text-slate-800 text-base">
+              <span class="text-blue-600 mr-1.5">ข้อ 4.</span> สังเกตและบันทึกพาหนะที่นักเรียนใช้ผ่านหน้าประตูโรงเรียนในเวลา 07.00 - 07.30 น. วิธีเก็บข้อมูลดังกล่าวจัดเป็นข้อมูลประเภทใด และใช้วิธีการใด?
+            </h3>
+            <span id="badge-q4" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hidden"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm" id="options-q4">
+            <button onclick="answerQuiz(4, 'A')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ก. ข้อมูลปฐมภูมิ โดยวิธีการสังเกตและนับความถี่จริง
+            </button>
+            <button onclick="answerQuiz(4, 'B')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ข. ข้อมูลทุติยภูมิ โดยการสัมภาษณ์ผู้ขับขี่
+            </button>
+            <button onclick="answerQuiz(4, 'C')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ค. ข้อมูลทุติยภูมิ โดยการค้นจากทะเบียนรถยนต์
+            </button>
+            <button onclick="answerQuiz(4, 'D')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ง. ข้อมูลเชิงทดลอง โดยการควบคุมสภาพจราจร
+            </button>
+          </div>
+          <div id="feedback-q4" class="mt-3 p-3.5 rounded-xl text-xs sm:text-sm hidden leading-relaxed"></div>
+        </div>
+
+        <!-- ข้อ 5: ตรวจสอบและจัดระเบียบข้อมูล -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="q-card-5">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-bold text-slate-800 text-base">
+              <span class="text-blue-600 mr-1.5">ข้อ 5.</span> ในการตรวจข้อมูลอายุของนักเรียน ม.1 จำนวน 50 คน พบว่ามีข้อมูลหนึ่งบันทึกอายุเป็น "135 ปี" นักเรียนควรปฏิบัติอย่างไรในการจัดระเบียบข้อมูล?
+            </h3>
+            <span id="badge-q5" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hidden"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm" id="options-q5">
+            <button onclick="answerQuiz(5, 'A')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ก. นำไปคำนวณหาค่าเฉลี่ยทันทีเพราะต้องซื่อสัตย์ต่อข้อมูลดิบ
+            </button>
+            <button onclick="answerQuiz(5, 'B')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ข. ตรวจสอบกับผู้ตอบหรือแบบสอบถามต้นฉบับ หากพิมพ์ผิด (เช่น 13 ปี) ให้แก้ไข หรือตัดทิ้งถ้าไม่สามารถยืนยันได้
+            </button>
+            <button onclick="answerQuiz(5, 'C')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ค. เปลี่ยนเป็นเลข 0 ทันทีโดยไม่ต้องตรวจสอบ
+            </button>
+            <button onclick="answerQuiz(5, 'D')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ง. ลบข้อมูลของนักเรียนทุกคนทิ้งแล้วเริ่มสำรวจใหม่ทั้งหมด
+            </button>
+          </div>
+          <div id="feedback-q5" class="mt-3 p-3.5 rounded-xl text-xs sm:text-sm hidden leading-relaxed"></div>
+        </div>
+
+        <!-- ข้อ 6: สร้างชุดข้อมูลจากการสำรวจอย่างง่าย -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm" id="q-card-6">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-bold text-slate-800 text-base">
+              <span class="text-blue-600 mr-1.5">ข้อ 6.</span> จากการสำรวจเครื่องดื่มที่นักเรียน 20 คนชื่นชอบ ได้แก่ ชานม 8 คน, น้ำส้ม 5 คน, นมสด 4 คน, น้ำเปล่า 3 คน หากต้องการนำเสนอด้วยแผนภูมิแท่ง แกนตั้งและแกนนอนควรแสดงข้อมูลใด?
+            </h3>
+            <span id="badge-q6" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hidden"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm" id="options-q6">
+            <button onclick="answerQuiz(6, 'A')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ก. แกนนอนแสดงชนิดเครื่องดื่ม และแกนตั้งแสดงจำนวนนักเรียน (ความถี่)
+            </button>
+            <button onclick="answerQuiz(6, 'B')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ข. แกนนอนแสดงชื่อผู้ตอบ และแกนตั้งแสดงราคาสินค้า
+            </button>
+            <button onclick="answerQuiz(6, 'C')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ค. แกนนอนแสดงวันเวลา และแกนตั้งแสดงสถานที่
+            </button>
+            <button onclick="answerQuiz(6, 'D')" class="opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition">
+              ง. แกนนอนและแกนตั้งแสดงชื่อเครื่องดื่มทั้งสองแกน
+            </button>
+          </div>
+          <div id="feedback-q6" class="mt-3 p-3.5 rounded-xl text-xs sm:text-sm hidden leading-relaxed"></div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer with matching constraint -->
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between text-slate-500 text-xs sm:text-sm gap-4">
+      <div>
+        <p class="font-medium text-slate-700">สื่อการเรียนรู้คณิตศาสตร์ เรื่องที่ 3 : การเก็บรวบรวมข้อมูล</p>
+        <p class="text-slate-400 text-xs mt-0.5">ครอบคลุมการออกแบบแบบสอบถาม วิธีรวบรวม การตรวจสอบ และการนำเสนอข้อมูล</p>
+      </div>
+      <div class="flex items-center gap-4 text-slate-400">
+        <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-code text-blue-500"></i> สื่อเชิงปฏิสัมพันธ์ HTML5 + Tailwind + Chart.js</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application Logic Scripts -->
+  <script>
+    /* ==========================================================
+       TAB NAVIGATION
+       ========================================================== */
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active', 'bg-blue-600', 'text-white');
+        btn.classList.add('bg-white/10', 'text-white');
+      });
+
+      const activeBtn = document.getElementById('btn-' + tabId);
+      if (activeBtn) {
+        activeBtn.classList.add('active');
+        activeBtn.classList.remove('bg-white/10');
+      }
+
+      // Resize or render charts if simulator tab is chosen
+      if (tabId === 'tab-simulator' && simChartInstance) {
+        setTimeout(() => { simChartInstance.resize(); }, 100);
+      }
+    }
+
+    /* ==========================================================
+       SECTION 1: EXAMPLE CHART (ม.1 เดินทางมาโรงเรียน)
+       ========================================================== */
+    let exampleChartInstance = null;
+    let currentExampleType = 'bar';
+
+    const exampleData = {
+      labels: ['เดิน', 'จักรยาน', 'รถจักรยานยนต์', 'รถยนต์'],
+      counts: [5, 8, 15, 12],
+      colors: ['#60a5fa', '#34d399', '#fbbf24', '#f87171']
+    };
+
+    function initExampleChart() {
+      const ctx = document.getElementById('exampleChart').getContext('2d');
+      exampleChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: exampleData.labels,
+          datasets: [{
+            label: 'จำนวนนักเรียน (คน)',
+            data: exampleData.counts,
+            backgroundColor: exampleData.colors,
+            borderRadius: 8,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const val = context.raw;
+                  const pct = ((val / 40) * 100).toFixed(1);
+                  return `จำนวน: ${val} คน (${pct}%)`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { stepSize: 5 }
+            }
+          }
+        }
+      });
+    }
+
+    function toggleExampleChart(type) {
+      currentExampleType = type;
+      const btnBar = document.getElementById('toggle-ex-bar');
+      const btnPie = document.getElementById('toggle-ex-pie');
+
+      if (type === 'bar') {
+        btnBar.className = "px-2.5 py-1 rounded bg-white font-medium text-slate-700 shadow-sm";
+        btnPie.className = "px-2.5 py-1 rounded text-slate-500 hover:text-slate-800";
+        exampleChartInstance.config.type = 'bar';
+        exampleChartInstance.config.options.scales = {
+          y: { beginAtZero: true, ticks: { stepSize: 5 } }
+        };
+        exampleChartInstance.config.options.plugins.legend.display = false;
+      } else {
+        btnPie.className = "px-2.5 py-1 rounded bg-white font-medium text-slate-700 shadow-sm";
+        btnBar.className = "px-2.5 py-1 rounded text-slate-500 hover:text-slate-800";
+        exampleChartInstance.config.type = 'pie';
+        delete exampleChartInstance.config.options.scales;
+        exampleChartInstance.config.options.plugins.legend.display = true;
+      }
+      exampleChartInstance.update();
+    }
+
+    /* ==========================================================
+       SECTION 2: SIMULATOR LAB LOGIC
+       ========================================================== */
+    const topicPresets = {
+      commute: {
+        target: 'นักเรียนชั้น ม.1/1 โรงเรียนสาธิตศึกษา',
+        question: 'ปกติท่านเดินทางมาโรงเรียนด้วยวิธีใดบ่อยที่สุด?',
+        options: ['เดิน', 'จักรยาน', 'มอเตอร์ไซค์', 'รถยนต์'],
+        samplePrefix: 'STU'
+      },
+      snack: {
+        target: 'นักเรียนชั้น ม.1 ทุกห้องเรียน',
+        question: 'ขนมหรือของว่างที่ท่านโปรดปรานที่สุดในโรงอาหารคืออะไร?',
+        options: ['ลูกชิ้นทอด', 'ไอศกรีม', 'ผลไม้สด', 'ขนมปังปิ้ง', 'วาฟเฟิล'],
+        samplePrefix: 'FD'
+      },
+      reading: {
+        target: 'กลุ่มตัวอย่างนักเรียนโครงการห้องเรียนพิเศษ',
+        question: 'ท่านใช้เวลาอ่านหนังสือทบทวนต่อสัปดาห์ประมาณกี่ชั่วโมง?',
+        options: ['น้อยกว่า 2 ชม.', '2 - 4 ชม.', '5 - 7 ชม.', 'มากกว่า 7 ชม.'],
+        samplePrefix: 'RD'
+      },
+      sports: {
+        target: 'นักเรียนระดับมัธยมศึกษาตอนต้น',
+        question: 'ชนิดกีฬาที่ท่านชื่นชอบเล่นหลังเลิกเรียนมากที่สุด?',
+        options: ['ฟุตบอล', 'แบดมินตัน', 'บาสเกตบอล', 'วิ่ง/เดิน', 'วอลเลย์บอล'],
+        samplePrefix: 'SP'
+      }
+    };
+
+    let simulationState = {
+      topic: 'commute',
+      options: ['เดิน', 'จักรยาน', 'มอเตอร์ไซค์', 'รถยนต์'],
+      responses: [],
+      chartType: 'bar',
+      isCleaned: false
+    };
+
+    let simChartInstance = null;
+
+    function initSimulator() {
+      // populate manual select
+      refreshManualSelectOptions();
+      // generate default sample data (20 responses)
+      generateRandomResponses(20, false);
+      initSimChart();
+    }
+
+    function onTopicChange() {
+      const select = document.getElementById('sim-topic-select');
+      const val = select.value;
+      const preset = topicPresets[val];
+      if (preset) {
+        document.getElementById('sim-target-group').value = preset.target;
+        document.getElementById('sim-question-text').value = preset.question;
+        document.getElementById('sim-options-input').value = preset.options.join(', ');
+        simulationState.topic = val;
+        simulationState.options = [...preset.options];
+        simulationState.responses = [];
+        simulationState.isCleaned = false;
+        refreshManualSelectOptions();
+        generateRandomResponses(15, false);
+      }
+    }
+
+    function updateOptionsFromInput() {
+      const raw = document.getElementById('sim-options-input').value;
+      const opts = raw.split(',').map(s => s.trim()).filter(s => s.length > 0);
+      if (opts.length >= 2) {
+        simulationState.options = opts;
+        refreshManualSelectOptions();
+        recalculateAndRender();
+      }
+    }
+
+    function refreshManualSelectOptions() {
+      const select = document.getElementById('sim-manual-choice');
+      select.innerHTML = '';
+      simulationState.options.forEach(opt => {
+        const op = document.createElement('option');
+        op.value = opt;
+        op.textContent = opt;
+        select.appendChild(op);
+      });
+    }
+
+    function addManualResponse() {
+      const select = document.getElementById('sim-manual-choice');
+      const choice = select.value;
+      const idNum = simulationState.responses.length + 1;
+      const prefix = topicPresets[simulationState.topic]?.samplePrefix || 'RES';
+      const idCode = `${prefix}-${String(idNum).padStart(3, '0')}`;
+
+      simulationState.responses.push({
+        id: idCode,
+        response: choice,
+        isValid: true,
+        reason: 'ปกติ'
+      });
+      simulationState.isCleaned = false;
+      updateCleanStatusBadge();
+      recalculateAndRender();
+    }
+
+    function generateRandomResponses(count, append = true) {
+      if (!append) simulationState.responses = [];
+      const opts = simulationState.options;
+      const prefix = topicPresets[simulationState.topic]?.samplePrefix || 'RES';
+      const currentLen = simulationState.responses.length;
+
+      for (let i = 0; i < count; i++) {
+        const idCode = `${prefix}-${String(currentLen + i + 1).padStart(3, '0')}`;
+        const randomOpt = opts[Math.floor(Math.random() * opts.length)];
+        simulationState.responses.push({
+          id: idCode,
+          response: randomOpt,
+          isValid: true,
+          reason: 'ปกติ'
+        });
+      }
+      simulationState.isCleaned = false;
+      updateCleanStatusBadge();
+      recalculateAndRender();
+    }
+
+    function injectDirtyData() {
+      const prefix = topicPresets[simulationState.topic]?.samplePrefix || 'RES';
+      const nextIdx = simulationState.responses.length + 1;
+
+      // Duplicate entry
+      simulationState.responses.push({
+        id: `${prefix}-DUP`,
+        response: simulationState.options[0],
+        isValid: false,
+        reason: 'ข้อมูลซ้ำซ้อน (Duplicate)'
+      });
+
+      // Blank or Missing value
+      simulationState.responses.push({
+        id: `${prefix}-${String(nextIdx + 1).padStart(3, '0')}`,
+        response: '— (ไม่ระบุคำตอบ)',
+        isValid: false,
+        reason: 'ข้อมูลไม่ครบถ้วน (Missing)'
+      });
+
+      simulationState.isCleaned = false;
+      updateCleanStatusBadge();
+      recalculateAndRender();
+    }
+
+    function cleanSimulationData() {
+      const initialCount = simulationState.responses.length;
+      // Filter out invalid items
+      simulationState.responses = simulationState.responses.filter(item => {
+        return item.isValid && item.response !== '— (ไม่ระบุคำตอบ)' && !item.id.includes('DUP');
+      });
+
+      // Ensure IDs are strictly unique
+      const seenIds = new Set();
+      simulationState.responses = simulationState.responses.filter(item => {
+        if (seenIds.has(item.id)) return false;
+        seenIds.add(item.id);
+        return true;
+      });
+
+      simulationState.isCleaned = true;
+      const cleanedDiff = initialCount - simulationState.responses.length;
+      updateCleanStatusBadge(cleanedDiff);
+      recalculateAndRender();
+    }
+
+    function removeSingleResponse(index) {
+      simulationState.responses.splice(index, 1);
+      recalculateAndRender();
+    }
+
+    function clearAllResponses() {
+      simulationState.responses = [];
+      simulationState.isCleaned = false;
+      updateCleanStatusBadge();
+      recalculateAndRender();
+    }
+
+    function updateCleanStatusBadge(cleanedCount = 0) {
+      const badge = document.getElementById('clean-status-badge');
+      if (simulationState.isCleaned) {
+        badge.innerHTML = `<span class="text-emerald-600 font-semibold"><i class="fa-solid fa-circle-check"></i> ข้อมูลผ่านการทำความสะอาดแล้ว (ตัดรายการผิดปกติ ${cleanedCount} รายการ)</span>`;
+      } else {
+        const hasInvalid = simulationState.responses.some(r => !r.isValid);
+        if (hasInvalid) {
+          badge.innerHTML = `<span class="text-rose-600 font-semibold"><i class="fa-solid fa-circle-exclamation"></i> พบข้อมูลไม่สมบูรณ์! แนะนำให้คลิกทำความสะอาด</span>`;
+        } else {
+          badge.innerHTML = `<span class="text-slate-500">สถานะ: ข้อมูลอยู่ในเกณฑ์ปกติ</span>`;
+        }
+      }
+    }
+
+    function recalculateAndRender() {
+      // 1. Update Counter Badge
+      document.getElementById('sim-total-count').textContent = `รวบรวมแล้ว: ${simulationState.responses.length} รายการ`;
+      document.getElementById('stat-sample-count').textContent = simulationState.responses.length;
+
+      // 2. Render Raw Data Table
+      const rawTbody = document.getElementById('sim-raw-tbody');
+      rawTbody.innerHTML = '';
+      let invalidCount = 0;
+
+      simulationState.responses.forEach((item, idx) => {
+        const tr = document.createElement('tr');
+        const isBad = !item.isValid || item.response.includes('ไม่ระบุ');
+        if (isBad) invalidCount++;
+
+        tr.className = isBad ? 'bg-rose-50/70 text-rose-800' : 'hover:bg-slate-50';
+        tr.innerHTML = `
+          <td class="py-2 px-3">${idx + 1}</td>
+          <td class="py-2 px-3 font-mono font-medium">${item.id}</td>
+          <td class="py-2 px-3 font-medium">${item.response}</td>
+          <td class="py-2 px-3">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold ${isBad ? 'bg-rose-200 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
+              <i class="fa-solid ${isBad ? 'fa-triangle-exclamation' : 'fa-check'}"></i> ${item.reason || (isBad ? 'ผิดปกติ' : 'สมบูรณ์')}
+            </span>
+          </td>
+          <td class="py-2 px-3 text-right">
+            <button onclick="removeSingleResponse(${idx})" class="text-slate-400 hover:text-rose-600 transition" title="ลบรายการนี้">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </td>
+        `;
+        rawTbody.appendChild(tr);
+      });
+
+      const invalidCounterEl = document.getElementById('invalid-counter');
+      if (invalidCount > 0) {
+        invalidCounterEl.textContent = `(พบข้อมูลมีปัญหา ${invalidCount} รายการ)`;
+      } else {
+        invalidCounterEl.textContent = '';
+      }
+
+      // 3. Frequency Table
+      const freqTbody = document.getElementById('sim-frequency-tbody');
+      freqTbody.innerHTML = '';
+
+      const counts = {};
+      simulationState.options.forEach(opt => counts[opt] = 0);
+      let validTotal = 0;
+
+      simulationState.responses.forEach(item => {
+        if (counts.hasOwnProperty(item.response)) {
+          counts[item.response]++;
+          validTotal++;
+        }
+      });
+
+      simulationState.options.forEach(opt => {
+        const count = counts[opt] || 0;
+        const pct = validTotal > 0 ? ((count / validTotal) * 100).toFixed(1) : '0.0';
+        
+        // create tally bars
+        const tallyCount = Math.min(count, 30);
+        let tallyStr = '';
+        for (let i = 1; i <= tallyCount; i++) {
+          tallyStr += (i % 5 === 0) ? '| ' : '|';
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        tr.innerHTML = `
+          <td class="p-2.5 font-medium text-slate-800">${opt}</td>
+          <td class="p-2.5 text-center font-mono text-blue-600 tracking-widest text-xs">${tallyStr || '-'}</td>
+          <td class="p-2.5 text-right font-bold text-slate-700">${count}</td>
+          <td class="p-2.5 text-right text-slate-500 font-medium">${pct}%</td>
+        `;
+        freqTbody.appendChild(tr);
+      });
+
+      // Total row
+      const trTotal = document.createElement('tr');
+      trTotal.className = 'bg-slate-100/80 font-bold text-slate-900';
+      trTotal.innerHTML = `
+        <td class="p-2.5">รวมที่สมบูรณ์</td>
+        <td class="p-2.5 text-center">-</td>
+        <td class="p-2.5 text-right text-blue-700">${validTotal}</td>
+        <td class="p-2.5 text-right text-blue-700">${validTotal > 0 ? '100.0%' : '0%'}</td>
+      `;
+      freqTbody.appendChild(trTotal);
+
+      // 4. Update Dynamic Chart
+      updateSimChart(counts, validTotal);
+    }
+
+    function initSimChart() {
+      const ctx = document.getElementById('simChart').getContext('2d');
+      const palette = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4', '#f97316'];
+
+      simChartInstance = new Chart(ctx, {
+        type: simulationState.chartType,
+        data: {
+          labels: simulationState.options,
+          datasets: [{
+            label: 'ความถี่ (คน)',
+            data: simulationState.options.map(() => 0),
+            backgroundColor: palette.slice(0, simulationState.options.length),
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: simulationState.chartType === 'pie'
+            }
+          },
+          scales: simulationState.chartType === 'bar' ? {
+            y: { beginAtZero: true, ticks: { stepSize: 2 } }
+          } : {}
+        }
+      });
+    }
+
+    function updateSimChart(countsMap, total) {
+      if (!simChartInstance) return;
+      const palette = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4', '#f97316'];
+      
+      simChartInstance.data.labels = simulationState.options;
+      simChartInstance.data.datasets[0].data = simulationState.options.map(opt => countsMap[opt] || 0);
+      simChartInstance.data.datasets[0].backgroundColor = palette.slice(0, simulationState.options.length);
+
+      const qText = document.getElementById('sim-question-text').value;
+      document.getElementById('sim-chart-title').textContent = qText || 'แผนภูมิแสดงผลการสำรวจ';
+
+      simChartInstance.update();
+    }
+
+    function changeSimChartType(type) {
+      simulationState.chartType = type;
+      const btnBar = document.getElementById('btn-chart-bar');
+      const btnPie = document.getElementById('btn-chart-pie');
+
+      if (type === 'bar') {
+        btnBar.className = "px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-medium";
+        btnPie.className = "px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-medium";
+        simChartInstance.config.type = 'bar';
+        simChartInstance.config.options.scales = {
+          y: { beginAtZero: true, ticks: { stepSize: 2 } }
+        };
+        simChartInstance.config.options.plugins.legend.display = false;
+      } else {
+        btnPie.className = "px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-medium";
+        btnBar.className = "px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-medium";
+        simChartInstance.config.type = 'pie';
+        delete simChartInstance.config.options.scales;
+        simChartInstance.config.options.plugins.legend.display = true;
+      }
+      simChartInstance.update();
+    }
+
+    function resetSimulation() {
+      document.getElementById('sim-topic-select').value = 'commute';
+      onTopicChange();
+    }
+
+    /* ==========================================================
+       SECTION 3: DISCOVERY ACCORDIONS
+       ========================================================== */
+    function toggleDiscovery(index) {
+      const content = document.getElementById(`disc-content-${index}`);
+      const icon = document.getElementById(`disc-icon-${index}`);
+
+      if (content.classList.contains('hidden')) {
+        content.classList.remove('hidden');
+        icon.classList.add('rotate-180');
+      } else {
+        content.classList.add('hidden');
+        icon.classList.remove('rotate-180');
+      }
+    }
+
+    /* ==========================================================
+       SECTION 4: INTERACTIVE QUIZ SYSTEM
+       ========================================================== */
+    const quizAnswers = {
+      1: { correct: 'B', reason: 'การสังเกตพฤติกรรมโดยตรงจะสะท้อนการกระทำจริงได้ดีที่สุด เพราะหากใช้แบบสอบถามหรือการสัมภาษณ์ นักเรียนอาจตอบตามค่านิยมที่ดีจนไม่ตรงกับพฤติกรรมจริง' },
+      2: { correct: 'B', reason: 'เป็นคำถามที่เป็นกลาง (Neutral) ไม่ชี้นำความรู้สึก มีสเกลระดับความพึงพอใจชัดเจน แตกต่างจากตัวเลือกอื่นที่มีการใส่คำคุณศัพท์ชี้นำ เช่น "อร่อยมากและราคาถูก"' },
+      3: { correct: 'B', reason: 'กลุ่มเป้าหมายต้องเป็นผู้มีส่วนได้ส่วนเสียโดยตรงในกิจกรรม ซึ่งก็คือนักเรียน ม.1 ที่ต้องเข้าร่วมค่ายและผู้ปกครองที่ต้องสนับสนุน' },
+      4: { correct: 'A', reason: 'การไปยืนสังเกตและจดบันทึกจำนวนรถด้วยตนเองในสถานที่จริง จัดเป็น "ข้อมูลปฐมภูมิ" (Primary Data) ที่รวบรวมขึ้นใหม่โดยใช้วิธีการสังเกต' },
+      5: { correct: 'B', reason: 'อายุ 135 ปี เป็นค่าผิดปกติอย่างชัดเจน (Outlier/Typo) ต้องตรวจสอบย้อนกลับไปยังต้นฉบับ หากพบว่าเป็น 13 ปีให้แก้ไข แต่หากไม่แน่ชัดต้องตัดทิ้ง เพื่อไม่ให้ค่าสถิติผิดเพี้ยน' },
+      6: { correct: 'A', reason: 'ตามมาตรฐานการสร้างแผนภูมิแท่งของข้อมูลเชิงคุณภาพ แกนนอนมักแสดงรายการของตัวแปร (ชนิดเครื่องดื่ม) และแกนตั้งแสดงความถี่หรือจำนวนนักเรียน' }
+    };
+
+    let userQuizState = { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null };
+
+    function answerQuiz(qNum, selectedOption) {
+      userQuizState[qNum] = selectedOption;
+      const info = quizAnswers[qNum];
+      const isCorrect = selectedOption === info.correct;
+
+      // Update button visual styles
+      const optionsContainer = document.getElementById(`options-q${qNum}`);
+      const buttons = optionsContainer.querySelectorAll('.opt-btn');
+      
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-blue-50/40', 'hover:border-blue-400');
+        
+        // Highlight based on correctness
+        if (btn.innerText.startsWith(info.correct + '.')) {
+          btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'font-semibold');
+        } else if (btn.innerText.startsWith(selectedOption + '.') && !isCorrect) {
+          btn.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-900');
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      // Show Feedback Box
+      const fbBox = document.getElementById(`feedback-q${qNum}`);
+      fbBox.classList.remove('hidden');
+      if (isCorrect) {
+        fbBox.className = "mt-3 p-3.5 rounded-xl text-xs sm:text-sm bg-emerald-50 text-emerald-900 border border-emerald-200";
+        fbBox.innerHTML = `<strong><i class="fa-solid fa-circle-check text-emerald-600"></i> ถูกต้อง!</strong> ${info.reason}`;
+      } else {
+        fbBox.className = "mt-3 p-3.5 rounded-xl text-xs sm:text-sm bg-rose-50 text-rose-900 border border-rose-200";
+        fbBox.innerHTML = `<strong><i class="fa-solid fa-circle-xmark text-rose-600"></i> ยังไม่ถูกต้อง</strong> (คำตอบที่ถูกคือข้อ ${info.correct})<br>${info.reason}`;
+      }
+
+      // Update Badge
+      const badge = document.getElementById(`badge-q${qNum}`);
+      badge.classList.remove('hidden');
+      badge.className = isCorrect ? 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800' : 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800';
+      badge.textContent = isCorrect ? 'ถูกต้อง' : 'ไม่ถูกต้อง';
+
+      updateTotalQuizScore();
+    }
+
+    function updateTotalQuizScore() {
+      let score = 0;
+      for (let i = 1; i <= 6; i++) {
+        if (userQuizState[i] === quizAnswers[i].correct) {
+          score++;
+        }
+      }
+      document.getElementById('quiz-score-display').textContent = `${score} / 6`;
+      document.getElementById('quiz-score-pill').textContent = `${score}/6`;
+    }
+
+    function resetQuiz() {
+      userQuizState = { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null };
+      for (let i = 1; i <= 6; i++) {
+        const optionsContainer = document.getElementById(`options-q${i}`);
+        const buttons = optionsContainer.querySelectorAll('.opt-btn');
+        buttons.forEach(btn => {
+          btn.disabled = false;
+          btn.className = "opt-btn text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition";
+        });
+        const fb = document.getElementById(`feedback-q${i}`);
+        fb.classList.add('hidden');
+        const badge = document.getElementById(`badge-q${i}`);
+        badge.classList.add('hidden');
+      }
+      updateTotalQuizScore();
+    }
+
+    /* ==========================================================
+       ONLOAD INITIALIZATION
+       ========================================================== */
+    window.onload = function() {
+      initExampleChart();
+      initSimulator();
+    };
+  </script>
+</body>
+</html>

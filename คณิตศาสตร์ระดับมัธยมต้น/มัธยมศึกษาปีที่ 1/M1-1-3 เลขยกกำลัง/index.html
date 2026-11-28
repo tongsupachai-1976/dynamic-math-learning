@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บทเรียนเรื่อง เลขยกกำลัง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #f4f6f9;
+        }
+
+        /* ส่วนหัวด้านบน */
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: #ffffff;
+            padding: 12px 20px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+        }
+
+        /* แถบเมนูแนวนอนพร้อม Scrollbar */
+        nav.menu-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #ffffff;
+            padding: 10px 16px;
+            overflow-x: auto;
+            white-space: nowrap;
+            border-bottom: 1px solid #cbd5e1;
+            flex-shrink: 0;
+        }
+
+        /* ตกแต่งแถบเลื่อน (Scrollbar) */
+        nav.menu-bar::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        nav.menu-bar::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 4px;
+        }
+
+        nav.menu-bar::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+
+        nav.menu-bar::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* ปุ่มเมนูแต่ละเรื่อง */
+        .menu-btn {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .menu-btn:hover {
+            background-color: #e0e7ff;
+            border-color: #6366f1;
+            color: #1d4ed8;
+        }
+
+        .menu-btn.active {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+        }
+
+        /* พื้นที่แสดงเนื้อหา iframe ด้านล่าง */
+        main.content-area {
+            flex-grow: 1;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+    </style>
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbziyI-6qIQzCU0_c0IiCg42xdq24LKDUzKwvqvA4wfwW124Uja3lQEiJtrRacdLF3j05g/exec";
+  const token = localStorage.getItem("dms_m1_token");
+  const userEmail = localStorage.getItem("dms_m1_user_email");
+
+  // 1. ถ้าไม่มี Token หรืออีเมลในเครื่อง ดีดกลับทันที
+  if (!token || token === "undefined" || !userEmail) {
+    window.location.replace("../login.html");
+  } else {
+    // 2. ส่งไปเช็กกับ Google Sheet ว่า Token ตรงกับคอลัมน์ Q หรือไม่
+    const cb = "verify_cb_" + Math.round(100000 * Math.random());
+    const script = document.createElement("script");
+
+    window[cb] = (res) => {
+      delete window[cb];
+      if (script.parentNode) script.parentNode.removeChild(script);
+
+      // ถ้า Token ปลอม หรือโดนล็อกอินซ้อนจากเครื่องอื่น ให้ล้างค่าและดีดออก
+      if (!res || res.status !== "valid") {
+        localStorage.removeItem("dms_m1_token");
+        localStorage.removeItem("dms_m1_user_email");
+        localStorage.removeItem("dms_m1_user_name");
+        localStorage.removeItem("dms_m1_user_role");
+        localStorage.removeItem("dms_m1_expire_date");
+        window.location.replace("login.html");
+      }
+    };
+
+    script.src = `${SCRIPT_URL}?action=verify&email=${encodeURIComponent(userEmail)}&token=${encodeURIComponent(token)}&callback=${cb}`;
+    document.head.appendChild(script);
+  }
+</script>
+
+</head>
+<body>
+
+    <header>
+        บทเรียนคณิตศาสตร์: เรื่อง เลขยกกำลัง
+    </header>
+
+    <nav class="menu-bar" id="menuBar">
+        <button class="menu-btn active" onclick="loadPage(this, '1ความหมายและความสำคัญของเลขยกกำลังที่มีเลขชี้กำลังเป็นจำนวนเต็มบวก.html')">
+            1. ความหมายและความสำคัญของเลขยกกำลังที่มีเลขชี้กำลังเป็นจำนวนเต็มบวก
+        </button>
+        <button class="menu-btn" onclick="loadPage(this, '2การอ่านและการเขียนเลขยกกำลัง.html')">
+            2. การอ่านและการเขียนเลขยกกำลัง
+        </button>
+        <button class="menu-btn" onclick="loadPage(this, '3การคูณเลขยกกำลังเมื่อฐานเป็นจำนวนเดียวกัน.html')">
+            3. การคูณเลขยกกำลังเมื่อฐานเป็นจำนวนเดียวกัน
+        </button>
+        <button class="menu-btn" onclick="loadPage(this, '4การหารเลขยกกำลังเมื่อฐานเป็นจำนวนเดียวกัน.html')">
+            4. การหารเลขยกกำลังเมื่อฐานเป็นจำนวนเดียวกัน
+        </button>
+        <button class="menu-btn" onclick="loadPage(this, '5สมบัติอื่นๆ ของเลขยกกำลัง.html')">
+            5. สมบัติอื่นๆ ของเลขยกกำลัง
+        </button>
+        <button class="menu-btn" onclick="loadPage(this, '6สัญกรณ์วิทยาศาสตร์ (Scientific Notation).html')">
+            6. สัญกรณ์วิทยาศาสตร์ (Scientific Notation)
+        </button>
+        <button class="menu-btn" onclick="loadPage(this, '7สัญกรณ์วิทยาศาสตร์สำหรับการคำนวณจำนวนที่มีค่าน้อยๆ.html')">
+            7. สัญกรณ์วิทยาศาสตร์สำหรับการคำนวณจำนวนที่มีค่าน้อยๆ
+        </button>
+        <button class="menu-btn" onclick="loadPage(this, '8การประยุกต์ใช้เลขยกกำลังในโจทย์ปัญหาจริง.html')">
+            8. การประยุกต์ใช้เลขยกกำลังในโจทย์ปัญหาจริง
+        </button>
+        <button class="menu-btn" onclick="loadPage(this, 'แบบทดสอบ.html')">
+            แบบทดสอบ
+        </button>
+    </nav>
+
+    <main class="content-area">
+        <iframe id="contentFrame" src="1ความหมายและความสำคัญของเลขยกกำลังที่มีเลขชี้กำลังเป็นจำนวนเต็มบวก.html" title="เนื้อหาบทเรียน"></iframe>
+    </main>
+
+    <script>
+        function loadPage(buttonElement, fileName) {
+            // เปลี่ยนไฟล์ที่แสดงใน iframe
+            document.getElementById('contentFrame').src = fileName;
+
+            // อัปเดตสถานะปุ่มที่กำลังเลือก (Active)
+            const buttons = document.querySelectorAll('.menu-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            buttonElement.classList.add('active');
+        }
+    </script>
+
+</body>
+</html>

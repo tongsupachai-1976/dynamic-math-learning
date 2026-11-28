@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 2: การบวกจำนวนเต็มบวกและจำนวนเต็มลบ</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- KaTeX for mathematical notation -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        plus: {
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                        },
+                        minus: {
+                            500: '#ef4444',
+                            600: '#dc2626',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .coin-pop {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .coin-vanish {
+            animation: vanishOut 0.4s ease-out forwards;
+        }
+        @keyframes vanishOut {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3) rotate(15deg); filter: brightness(1.5); }
+            100% { transform: scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Main Container with Fixed Max Width 1152px -->
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- Header / Banner -->
+        <header class="glass-card rounded-3xl p-6 sm:p-10 shadow-xl mb-8 relative overflow-hidden border-t-4 border-brand-600">
+            <div class="absolute -right-10 -bottom-10 opacity-10 text-brand-900 pointer-events-none">
+                <i class="fa-solid fa-atom text-9xl"></i>
+            </div>
+            <div class="flex items-center gap-3 text-brand-700 font-semibold mb-2 text-sm sm:text-base">
+                <span class="bg-brand-100 px-3 py-1 rounded-full text-brand-800">แผนที่การเรียนรู้ที่ 2</span>
+                <span><i class="fa-solid fa-calculator mr-1"></i> การบวกจำนวนเต็ม</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 mb-3 tracking-tight">
+                การบวกจำนวนเต็มบวกและจำนวนเต็มลบ
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-lg max-w-3xl">
+                เรียนรู้กฎการบวกจำนวนเต็มทั้งกรณีชนิดเดียวกันและต่างชนิด พร้อมทำความเข้าใจหลักการหักล้างประจุบวกและประจุลบ (Zero Pair) ผ่านเครื่องจำลองอินเทอร์แอกทีฟ
+            </p>
+        </header>
+
+        <!-- 1. Learning Objectives -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-4 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-500 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                1. จุดประสงค์การเรียนรู้
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-brand-50/50 p-5 rounded-xl border border-brand-100 flex items-start gap-4">
+                    <div class="w-8 h-8 rounded-full bg-brand-200 text-brand-800 flex items-center font-bold justify-center flex-shrink-0 mt-0.5">1</div>
+                    <p class="text-slate-700 text-sm sm:text-base">หาผลบวกของจำนวนเต็มชนิดเดียวกันและจำนวนเต็มต่างชนิดกันได้อย่างถูกต้องแม่นยำ</p>
+                </div>
+                <div class="bg-brand-50/50 p-5 rounded-xl border border-brand-100 flex items-start gap-4">
+                    <div class="w-8 h-8 rounded-full bg-brand-200 text-brand-800 flex items-center font-bold justify-center flex-shrink-0 mt-0.5">2</div>
+                    <p class="text-slate-700 text-sm sm:text-base">อธิบายหลักการหักล้างกันของประจุบวกและประจุลบ (Zero Pair) เมื่อนำมารวมกันได้</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Content Summary -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                </div>
+                2. สรุปเนื้อหาสำคัญ
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-900 mb-2 flex items-center gap-2 text-base text-brand-700">
+                            <i class="fa-solid fa-plus-minus"></i> การบวกจำนวนเต็มชนิดเดียวกัน
+                        </h3>
+                        <p class="text-slate-600 text-sm">ให้นำค่าสัมบูรณ์มาบวกกัน แล้วตอบเป็นจำนวนเต็มชนิดเดิม เช่น (บวก + บวก ได้บวก) หรือ (ลบ + ลบ ได้ลบ)</p>
+                    </div>
+                    <div class="mt-4 p-3 bg-slate-50 rounded-lg text-xs font-mono text-slate-700 border border-slate-200">
+                        ตัวอย่าง: \((-5) + (-3) = -8\)
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-900 mb-2 flex items-center gap-2 text-base text-amber-600">
+                            <i class="fa-solid fa-scale-balanced"></i> การบวกจำนวนเต็มต่างชนิดกัน
+                        </h3>
+                        <p class="text-slate-600 text-sm">ให้นำค่าสัมบูรณ์ที่มากกว่าลบด้วยค่าสัมบูรณ์ที่น้อยกว่า แล้วตอบตามเครื่องหมายของจำนวนที่มีค่าสัมบูรณ์มากกว่า</p>
+                    </div>
+                    <div class="mt-4 p-3 bg-slate-50 rounded-lg text-xs font-mono text-slate-700 border border-slate-200">
+                        ตัวอย่าง: \(12 + (-7) = 5\)
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-900 mb-2 flex items-center gap-2 text-base text-sky-600">
+                            <i class="fa-solid fa-circle-half-stroke"></i> คู่ศูนย์ (Zero Pair)
+                        </h3>
+                        <p class="text-slate-600 text-sm">จำนวนตรงข้ามบวกกันได้ \(0\) เสมอ เมื่อเหรียญบวกและเหรียญลบมาเจอกันจะหักล้างกันหมดไปเป็นศูนย์</p>
+                    </div>
+                    <div class="mt-4 p-3 bg-slate-50 rounded-lg text-xs font-mono text-slate-700 border border-slate-200">
+                        ตัวอย่าง: \(1 + (-1) = 0\)
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Interactive Model: Zero-Pair Reactor -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-xl mb-8 border-2 border-brand-500/30">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 pb-4 border-b border-slate-200 gap-4">
+                <div>
+                    <span class="bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-1 inline-block">Interactive Simulation</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-3">
+                        <i class="fa-solid fa-flask-vial text-brand-600"></i> เครื่องปฏิกรณ์คู่ศูนย์ (Zero-Pair Reactor)
+                    </h2>
+                </div>
+                <!-- Preset Buttons -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="loadPreset(5, -3)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-medium transition border border-slate-300">โจทย์: \(5 + (-3)\)</button>
+                    <button onclick="loadPreset(-4, -3)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-medium transition border border-slate-300">โจทย์: \((-4) + (-3)\)</button>
+                    <button onclick="loadPreset(6, -8)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-medium transition border border-slate-300">โจทย์: \(6 + (-8)\)</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Controls & Stats Panel -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                    <div>
+                        <h3 class="font-bold text-slate-900 mb-3 flex items-center gap-2 text-sm uppercase tracking-wider text-slate-500">
+                            <i class="fa-solid fa-gamepad"></i> แผงควบคุมเหรียญ
+                        </h3>
+                        <div class="space-y-3">
+                            <!-- Plus Controls -->
+                            <div class="flex items-center justify-between bg-sky-50 p-3 rounded-xl border border-sky-100">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-8 h-8 rounded-full bg-plus-500 text-white font-bold flex items-center justify-center shadow-sm">+1</div>
+                                    <span class="text-sm font-semibold text-sky-900">เหรียญบวก (ฟ้า)</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button onclick="addCoin(1, 1)" class="w-8 h-8 bg-white border border-sky-300 rounded-lg hover:bg-sky-100 font-bold text-sky-700 shadow-sm">+</button>
+                                    <button onclick="removeCoin(1)" class="w-8 h-8 bg-white border border-sky-300 rounded-lg hover:bg-sky-100 font-bold text-sky-700 shadow-sm">-</button>
+                                </div>
+                            </div>
+                            <!-- Minus Controls -->
+                            <div class="flex items-center justify-between bg-red-50 p-3 rounded-xl border border-red-100">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-8 h-8 rounded-full bg-minus-500 text-white font-bold flex items-center justify-center shadow-sm">-1</div>
+                                    <span class="text-sm font-semibold text-red-900">เหรียญลบ (แดง)</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button onclick="addCoin(-1, 1)" class="w-8 h-8 bg-white border border-red-300 rounded-lg hover:bg-red-100 font-bold text-red-700 shadow-sm">+</button>
+                                    <button onclick="removeCoin(-1)" class="w-8 h-8 bg-white border border-red-300 rounded-lg hover:bg-red-100 font-bold text-red-700 shadow-sm">-</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="space-y-2">
+                        <button onclick="triggerZeroPairReaction()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> สลายคู่ศูนย์ (Zero Pair)
+                        </button>
+                        <button onclick="resetReactor()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2.5 px-4 rounded-xl transition">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> รีเซ็ตเครื่องปฏิกรณ์
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Reactor Box & Live Calculation -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-inner flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                                <i class="fa-solid fa-box-open text-brand-600"></i> กล่องผสมประจุภายในเครื่องปฏิกรณ์
+                            </h3>
+                            <div class="text-xs font-semibold px-3 py-1 bg-slate-100 rounded-lg text-slate-600">
+                                จำนวนเหรียญทั้งหมด: <span id="totalCoinCount">0</span> เหรียญ
+                            </div>
+                        </div>
+
+                        <!-- Coin Drop Zone -->
+                        <div id="coinContainer" class="min-h-[220px] max-h-[280px] overflow-y-auto bg-slate-50/80 border-2 border-dashed border-slate-300 rounded-xl p-4 flex flex-wrap gap-2.5 items-center justify-center content-start">
+                            <!-- Coins rendered dynamically -->
+                            <div id="emptyReactorText" class="text-slate-400 text-sm py-16 flex flex-col items-center gap-2">
+                                <i class="fa-solid fa-coins text-3xl text-slate-300"></i>
+                                <span>เครื่องปฏิกรณ์ว่างเปล่า กดเพิ่มเหรียญจากแผงควบคุมด้านข้าง</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Result Status Bar -->
+                    <div class="mt-6 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4 bg-slate-50 p-4 rounded-xl">
+                        <div>
+                            <span class="text-xs text-slate-500 block">สมการการบวกปัจจุบัน:</span>
+                            <span id="equationDisplay" class="font-bold text-slate-800 text-lg">0 + 0 = 0</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs text-slate-500 block">ผลลัพธ์สุดท้าย:</span>
+                            <span id="finalResultBadge" class="inline-block px-4 py-1.5 rounded-xl font-bold text-lg bg-brand-100 text-brand-800 shadow-sm">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Post-Lab Questions (5 items) -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-clipboard-question"></i>
+                </div>
+                4. คำถามหลังการทดลอง (5 ข้อ)
+            </h2>
+            <div class="space-y-6">
+                <!-- Question 1 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 1</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">เมื่อใส่เหรียญลบ \(4\) เหรียญ และเพิ่มเหรียญลบเข้าไปอีก \(3\) เหรียญ เกิดการจับคู่สลายตัวหรือไม่ และเหลือเหรียญอะไรกี่เหรียญ</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('ans1')" class="text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="ans1" class="hidden mt-3 p-4 bg-purple-50/60 rounded-xl text-slate-700 text-sm border border-purple-100">
+                            <strong>แนวคำตอบ:</strong> ไม่เกิดการจับคู่สลายตัว (Zero Pair) เนื่องจากเหรียญทั้งสองชุดเป็นประจุลบทั้งหมด (ชนิดเดียวกัน) ผลลัพธ์จึงเหลือ<strong>เหรียญลบสีแดงจำนวน \(7\) เหรียญ</strong> (\((-4) + (-3) = -7\))
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 2</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">หากใส่เหรียญบวก \(6\) เหรียญ และเหรียญลบ \(4\) เหรียญ จะเกิดคู่ศูนย์ขึ้นทั้งหมดกี่คู่ และเหลือเหรียญใดอยู่</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('ans2')" class="text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="ans2" class="hidden mt-3 p-4 bg-purple-50/60 rounded-xl text-slate-700 text-sm border border-purple-100">
+                            <strong>แนวคำตอบ:</strong> เกิดคู่ศูนย์ขึ้นทั้งหมด \(4\) คู่ (เพราะเหรียญลบ \(4\) เหรียญจะจับคู่กับเหรียญบวก \(4\) เหรียญแล้วหมดไป) และจะเหลือ<strong>เหรียญบวกสีฟ้าจำนวน \(2\) เหรียญ</strong> (\(6 + (-4) = 2\))
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 3</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">จากข้อ 2 ถ้านำจำนวนเหรียญเริ่มต้นมาลบกันโดยไม่สนเครื่องหมาย (\(6 - 4\)) ผลลัพธ์ตรงกับจำนวนเหรียญที่เหลืออยู่หรือไม่</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('ans3')" class="text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="ans3" class="hidden mt-3 p-4 bg-purple-50/60 rounded-xl text-slate-700 text-sm border border-purple-100">
+                            <strong>แนวคำตอบ:</strong> <strong>ตรงกัน</strong> เนื่องจากค่าสัมบูรณ์ที่มากกว่า (\(6\)) หักลบด้วยค่าสัมบูรณ์ที่น้อยกว่า (\(4\)) จะได้ตัวเลขเท่ากับจำนวนเหรียญที่เหลือ และตอบตามเครื่องหมายของเหรียญที่มีจำนวนมากกว่า
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 4</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">ต้องใส่เหรียญชนิดใดและกี่เหรียญลงไปในกล่องที่มีเหรียญลบอยู่ \(5\) เหรียญ เพื่อให้ผลลัพธ์ในกล่องกลายเป็น \(0\) พอดี</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('ans4')" class="text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="ans4" class="hidden mt-3 p-4 bg-purple-50/60 rounded-xl text-slate-700 text-sm border border-purple-100">
+                            <strong>แนวคำตอบ:</strong> ต้องใส่<strong>เหรียญบวกสีฟ้าจำนวน \(5\) เหรียญ</strong> เพื่อให้เกิดคู่ศูนย์ครบทุกเหรียญ (\(-5 + 5 = 0\))
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 5</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">เมื่อใส่เหรียญบวก \(3\) เหรียญ กับเหรียญลบ \(8\) เหรียญ เหตุใดผลลัพธ์จึงออกมาเป็นเหรียญสีแดง (จำนวนลบ)</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('ans5')" class="text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="ans5" class="hidden mt-3 p-4 bg-purple-50/60 rounded-xl text-slate-700 text-sm border border-purple-100">
+                            <strong>แนวคำตอบ:</strong> เพราะเหรียญบวก \(3\) เหรียญจะจับคู่สลายกับเหรียญลบไปได้แค่ \(3\) คู่ ทำให้เหรียญลบเหลือตกค้างอยู่ \(5\) เหรียญโดยไม่มีคู่จับ ผลลัพธ์จึงติดลบ (\(3 + (-8) = -5\)) ตามจำนวนของเหรียญที่มีมากกว่า
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Conclusion / Summary Questions (5 items) -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                5. คำถามสรุป (5 ข้อ)
+            </h2>
+            <div class="space-y-6">
+                <!-- Summary Question 1 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 1</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">จงหาผลลัพธ์ของ \((-12) + (-8)\)</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('sum1')" class="text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="sum1" class="hidden mt-3 p-4 bg-blue-50/60 rounded-xl text-slate-700 text-sm border border-blue-100">
+                            <strong>แนวคำตอบ:</strong> \(-20\) (นำค่าสัมบูรณ์ \(12 + 8 = 20\) แล้วตอบเป็นจำนวนเต็มลบตามเครื่องหมายเดิม)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Question 2 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 2</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">จงหาผลลัพธ์ของ \(15 + (-22)\)</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('sum2')" class="text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="sum2" class="hidden mt-3 p-4 bg-blue-50/60 rounded-xl text-slate-700 text-sm border border-blue-100">
+                            <strong>แนวคำตอบ:</strong> \(-7\) (นำค่าสัมบูรณ์ที่มากกว่าลบด้วยตัวน้อยคือ \(22 - 15 = 7\) และตอบตามเครื่องหมายของ \(-22\) ซึ่งมีค่าสัมบูรณ์มากกว่า)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Question 3 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 3</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">จงหาผลลัพธ์ของ \((-19) + 25\)</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('sum3')" class="text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="sum3" class="hidden mt-3 p-4 bg-blue-50/60 rounded-xl text-slate-700 text-sm border border-blue-100">
+                            <strong>แนวคำตอบ:</strong> \(6\) (นำ \(25 - 19 = 6\) และตอบเป็นบวกตามเครื่องหมายของ \(25\))
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Question 4 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 4</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">ถ้า \(a + (-7) = -15\) แล้ว \(a\) มีค่าเท่ากับเท่าใด</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('sum4')" class="text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="sum4" class="hidden mt-3 p-4 bg-blue-50/60 rounded-xl text-slate-700 text-sm border border-blue-100">
+                            <strong>แนวคำตอบ:</strong> \(a = -8\) (เนื่องจาก \(-8 + (-7) = -15\))
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Question 5 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded-lg text-sm">ข้อ 5</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">จงอธิบายหลักการสังเกตง่ายๆ ว่าผลบวกของจำนวนเต็มบวกกับจำนวนเต็มลบจะเป็นบวกหรือเป็นลบ</p>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <button onclick="toggleAnswer('sum5')" class="text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="sum5" class="hidden mt-3 p-4 bg-blue-50/60 rounded-xl text-slate-700 text-sm border border-blue-100">
+                            <strong>แนวคำตอบ:</strong> สังเกตจาก<strong>จำนวนที่มีค่าสัมบูรณ์มากกว่า</strong> ถ้าจำนวนบวกมีค่าสัมบูรณ์มากกว่า ผลบวกจะออกมาเป็นบวก แต่ถ้าจำนวนลบมีค่าสัมบูรณ์มากกว่า ผลบวกจะออกมาเป็นลบเสมอ
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-slate-500 text-xs sm:text-sm py-6 border-t border-slate-200">
+            <p>สื่อการเรียนรู้อินเทอร์แอกทีฟ คณิตศาสตร์พื้นฐาน - แผนที่ 2: การบวกจำนวนเต็ม | ความกว้างสูงสุด 1152px (max-w-6xl)</p>
+        </footer>
+
+    </div>
+
+    <!-- JavaScript for Zero-Pair Reactor Simulation -->
+    <script>
+        // Toggle Answer Visibility
+        function toggleAnswer(id) {
+            const el = document.getElementById(id);
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+            } else {
+                el.classList.add('hidden');
+            }
+        }
+
+        // Reactor State: array of coins (+1 or -1)
+        let coins = [];
+
+        function renderReactor() {
+            const container = document.getElementById('coinContainer');
+            const totalCountBadge = document.getElementById('totalCoinCount');
+            const equationDisplay = document.getElementById('equationDisplay');
+            const finalResultBadge = finalResultBadgeEl = document.getElementById('finalResultBadge');
+
+            totalCountBadge.innerText = coins.length;
+
+            if (coins.length === 0) {
+                container.innerHTML = `
+                    <div class="text-slate-400 text-sm py-16 flex flex-col items-center gap-2">
+                        <i class="fa-solid fa-coins text-3xl text-slate-300"></i>
+                        <span>เครื่องปฏิกรณ์ว่างเปล่า กดเพิ่มเหรียญจากแผงควบคุมด้านข้าง</span>
+                    </div>
+                `;
+                equationDisplay.innerText = "0 + 0 = 0";
+                finalResultBadge.innerText = "0";
+                finalResultBadge.className = "inline-block px-4 py-1.5 rounded-xl font-bold text-lg bg-slate-100 text-slate-700 shadow-sm";
+                return;
+            }
+
+            // Count positive and negative
+            let plusCount = coins.filter(c => c > 0).length;
+            let minusCount = coins.filter(c => c < 0).length;
+            let sum = coins.reduce((a, b) => a + b, 0);
+
+            // Update equation text
+            equationDisplay.innerText = `เหรียญบวก (+${plusCount}) + เหรียญลบ (-${minusCount}) = ผลรวมสุทธิ`;
+
+            // Update badge style
+            if (sum > 0) {
+                finalResultBadge.innerText = `+${sum} (บวก)`;
+                finalResultBadge.className = "inline-block px-4 py-1.5 rounded-xl font-bold text-lg bg-sky-100 text-sky-800 shadow-sm";
+            } else if (sum < 0) {
+                finalResultBadge.innerText = `${sum} (ลบ)`;
+                finalResultBadge.className = "inline-block px-4 py-1.5 rounded-xl font-bold text-lg bg-red-100 text-red-800 shadow-sm";
+            } else {
+                finalResultBadge.innerText = "0 (ศูนย์)";
+                finalResultBadge.className = "inline-block px-4 py-1.5 rounded-xl font-bold text-lg bg-emerald-100 text-emerald-800 shadow-sm";
+            }
+
+            // Render coins html
+            let html = '';
+            // Sort to show plus and minus grouped or mixed
+            coins.forEach((c, idx) => {
+                if (c > 0) {
+                    html += `<div class="w-10 h-10 rounded-full bg-plus-500 text-white font-bold flex items-center justify-center shadow-md coin-pop text-sm border-2 border-white cursor-pointer hover:scale-110 transition" title="เหรียญบวก (+1)" onclick="removeSpecificCoin(${idx})">+1</div>`;
+                } else {
+                    html += `<div class="w-10 h-10 rounded-full bg-minus-500 text-white font-bold flex items-center justify-center shadow-md coin-pop text-sm border-2 border-white cursor-pointer hover:scale-110 transition" title="เหรียญลบ (-1)" onclick="removeSpecificCoin(${idx})">-1</div>`;
+                }
+            });
+            container.innerHTML = html;
+        }
+
+        function addCoin(type, count) {
+            for (let i = 0; i < count; i++) {
+                coins.push(type);
+            }
+            renderReactor();
+        }
+
+        function removeCoin(type) {
+            const index = coins.lastIndexOf(type);
+            if (index !== -1) {
+                coins.splice(index, 1);
+            }
+            renderReactor();
+        }
+
+        function removeSpecificCoin(idx) {
+            coins.splice(idx, 1);
+            renderReactor();
+        }
+
+        function resetReactor() {
+            coins = [];
+            renderReactor();
+        }
+
+        function loadPreset(pCount, mCount) {
+            coins = [];
+            for (let i = 0; i < Math.abs(pCount); i++) {
+                if (pCount > 0) coins.push(1);
+            }
+            for (let i = 0; i < Math.abs(mCount); i++) {
+                if (mCount < 0) coins.push(-1);
+            }
+            renderReactor();
+        }
+
+        // Trigger Zero Pair Annihilation Animation & Logic
+        function triggerZeroPairReaction() {
+            let plusIndex = coins.indexOf(1);
+            let minusIndex = coins.indexOf(-1);
+
+            if (plusIndex !== -1 && minusIndex !== -1) {
+                // Remove one pair
+                coins.splice(plusIndex, 1);
+                // re-find minus index after splice shift
+                minusIndex = coins.indexOf(-1);
+                if (minusIndex !== -1) {
+                    coins.splice(minusIndex, 1);
+                }
+                renderReactor();
+                // Recursively call for dramatic effect if more pairs exist
+                setTimeout(() => {
+                    let hasMorePlus = coins.includes(1);
+                    let hasMoreMinus = coins.includes(-1);
+                    if (hasMorePlus && hasMoreMinus) {
+                        triggerZeroPairReaction();
+                    }
+                }, 250);
+            } else {
+                // Show message or subtle feedback if no pairs left
+                const container = document.getElementById('coinContainer');
+                container.classList.add('ring-2', 'ring-brand-500');
+                setTimeout(() => container.classList.remove('ring-2', 'ring-brand-500'), 400);
+            }
+        }
+
+        // Initialize on load with default preset 5 + (-3)
+        window.onload = function() {
+            loadPreset(5, -3);
+        };
+    </script>
+</body>
+</html>

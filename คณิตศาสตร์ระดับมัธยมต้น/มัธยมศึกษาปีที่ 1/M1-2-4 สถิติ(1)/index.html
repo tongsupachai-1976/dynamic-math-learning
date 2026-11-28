@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บทเรียนเรื่อง สถิติ (1)</title>
+    <!-- นำเข้าฟอนต์ Google Fonts (Sarabun) -->
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Sarabun', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f6f9;
+        }
+        
+        /* ส่วนหัวข้อหลัก (จัดชิดซ้าย) */
+        header {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            text-align: left; /* จัดชิดซ้าย */
+            padding: 20px 30px;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        
+        /* แถบเมนูด้านบนแนวนอนพร้อม Scrollbar (จัดชิดซ้าย) */
+        .menu-bar {
+            background-color: #34495e;
+            overflow-x: auto; /* เปิดใช้งานแถบเลื่อนแนวนอน */
+            white-space: nowrap; /* ป้องกันข้อความขึ้นบรรทัดใหม่ */
+            padding: 5px 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            text-align: left; /* จัดชิดซ้าย */
+        }
+
+        /* ปรับแต่ง Scrollbar */
+        .menu-bar::-webkit-scrollbar {
+            height: 8px;
+        }
+        .menu-bar::-webkit-scrollbar-track {
+            background: #2c3e50;
+        }
+        .menu-bar::-webkit-scrollbar-thumb {
+            background: #95a5a6;
+            border-radius: 4px;
+        }
+        .menu-bar::-webkit-scrollbar-thumb:hover {
+            background: #bdc3c7;
+        }
+
+        /* ปุ่มเมนูแต่ละรายการ */
+        .menu-bar a {
+            display: inline-block;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            font-size: 16px;
+            transition: background-color 0.3s, color 0.3s;
+            border-radius: 4px;
+            margin-right: 8px;
+        }
+
+        .menu-bar a:hover {
+            background-color: #1abc9c;
+            color: #fff;
+        }
+
+        /* ส่วนแสดงเนื้อหาด้วย iframe (จัดชิดซ้าย) */
+        .content-container {
+            width: calc(100% - 40px);
+            max-width: 1300px;
+            margin: 20px; /* ชิดซ้ายโดยกำหนด Margin ด้านซ้าย */
+        }
+
+        iframe {
+            width: 100%;
+            height: 650px;
+            border: 1px solid #dcdde1;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Responsive สำหรับหน้าจอขนาดเล็ก */
+        @media (max-width: 768px) {
+            header {
+                padding: 15px 15px;
+            }
+            header h1 {
+                font-size: 20px;
+            }
+            .menu-bar {
+                padding: 5px 10px;
+            }
+            .menu-bar a {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+            .content-container {
+                width: calc(100% - 20px);
+                margin: 10px;
+            }
+            iframe {
+                height: 500px;
+            }
+        }
+    </style>
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbziyI-6qIQzCU0_c0IiCg42xdq24LKDUzKwvqvA4wfwW124Uja3lQEiJtrRacdLF3j05g/exec";
+  const token = localStorage.getItem("dms_m1_token");
+  const userEmail = localStorage.getItem("dms_m1_user_email");
+
+  // 1. ถ้าไม่มี Token หรืออีเมลในเครื่อง ดีดกลับทันที
+  if (!token || token === "undefined" || !userEmail) {
+    window.location.replace("../login.html");
+  } else {
+    // 2. ส่งไปเช็กกับ Google Sheet ว่า Token ตรงกับคอลัมน์ Q หรือไม่
+    const cb = "verify_cb_" + Math.round(100000 * Math.random());
+    const script = document.createElement("script");
+
+    window[cb] = (res) => {
+      delete window[cb];
+      if (script.parentNode) script.parentNode.removeChild(script);
+
+      // ถ้า Token ปลอม หรือโดนล็อกอินซ้อนจากเครื่องอื่น ให้ล้างค่าและดีดออก
+      if (!res || res.status !== "valid") {
+        localStorage.removeItem("dms_m1_token");
+        localStorage.removeItem("dms_m1_user_email");
+        localStorage.removeItem("dms_m1_user_name");
+        localStorage.removeItem("dms_m1_user_role");
+        localStorage.removeItem("dms_m1_expire_date");
+        window.location.replace("login.html");
+      }
+    };
+
+    script.src = `${SCRIPT_URL}?action=verify&email=${encodeURIComponent(userEmail)}&token=${encodeURIComponent(token)}&callback=${cb}`;
+    document.head.appendChild(script);
+  }
+</script>
+
+</head>
+<body>
+
+    <!-- ส่วนหัวข้อบทเรียน (ชิดซ้าย) -->
+    <header>
+        <h1>บทเรียนออนไลน์ เรื่อง สถิติ (1)</h1>
+    </header>
+
+    <!-- แถบเมนูแนวนอนพร้อม Scrollbar (อ้างอิงรายชื่อไฟล์จากระบบ) -->
+    <nav class="menu-bar">
+        <a href="1ข้อมูลและประเภทของข้อมูล.html" target="contentFrame">1. ข้อมูลและประเภทของข้อมูล</a>
+        <a href="2คำถามทางสถิติ.html" target="contentFrame">2. คำถามทางสถิติ</a>
+        <a href="3การเก็บรวบรวมข้อมูล.html" target="contentFrame">3. การเก็บรวบรวมข้อมูล</a>
+        <a href="4การนำเสนอข้อมูลด้วยแผนภูมิรูปภาพ.html" target="contentFrame">4. การนำเสนอข้อมูลด้วยแผนภูมิรูปภาพ</a>
+        <a href="5การนำเสนอข้อมูลด้วยแผนภูมิแท่ง.html" target="contentFrame">5. การนำเสนอข้อมูลด้วยแผนภูมิแท่ง</a>
+        <a href="6การนำเสนอข้อมูลด้วยกราฟเส้น.html" target="contentFrame">6. การนำเสนอข้อมูลด้วยกราฟเส้น</a>
+        <a href="7การนำเสนอข้อมูลด้วยแผนภูมิรูปวงกลม.html" target="contentFrame">7. การนำเสนอข้อมูลด้วยแผนภูมิรูปวงกลม</a>
+        <a href="8การประยุกต์และสรุปความรู้เรื่องสถิติ.html" target="contentFrame">8. การประยุกต์และสรุปความรู้เรื่องสถิติ</a>
+        <a href="แบบทดสอบ.html" target="contentFrame">แบบทดสอบ</a>
+    </nav>
+
+    <!-- พื้นที่แสดงเนื้อหาผ่าน iframe (ชิดซ้าย) -->
+    <div class="content-container">
+        <iframe name="contentFrame" src="1ข้อมูลและประเภทของข้อมูล.html" title="เนื้อหาบทเรียน"></iframe>
+    </div>
+
+</body>
+</html>

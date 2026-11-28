@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 5: การหารจำนวนเต็มและความสัมพันธ์กับการคูณ</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt, Sarabun & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- KaTeX for accurate mathematical notation -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 45%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+        }
+        /* Balance Beam Smooth Physics Transition */
+        .scale-beam {
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: center center;
+        }
+        .scale-pan-group {
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        /* Error Shake Animation */
+        @keyframes errorShake {
+            0%, 100% { transform: translateX(0); }
+            15%, 55% { transform: translateX(-7px); }
+            35%, 75% { transform: translateX(7px); }
+        }
+        .shake-error {
+            animation: errorShake 0.45s ease-in-out;
+        }
+        /* Balance Pulse Glow */
+        @keyframes balancedGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+            50% { box-shadow: 0 0 22px 6px rgba(16, 185, 129, 0.25); }
+        }
+        .balanced-highlight {
+            animation: balancedGlow 1.8s infinite;
+        }
+        /* Remove number input spinners */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Main Container with Fixed Max Width 1,152px (max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8) -->
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- Header / Hero Banner -->
+        <header class="glass-card rounded-3xl p-6 sm:p-10 shadow-xl mb-8 relative overflow-hidden border-t-4 border-brand-600">
+            <div class="absolute -right-8 -bottom-8 opacity-10 text-brand-900 pointer-events-none select-none">
+                <i class="fa-solid fa-scale-balanced text-9xl"></i>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-brand-700 font-semibold mb-3 text-sm sm:text-base">
+                <span class="bg-brand-100 px-3.5 py-1 rounded-full text-brand-800 border border-brand-200 shadow-2xs">
+                    แผนที่การเรียนรู้ที่ 5
+                </span>
+                <span class="text-slate-400">•</span>
+                <span class="flex items-center gap-1.5 text-brand-700">
+                    <i class="fa-solid fa-divide"></i> ความสัมพันธ์ของการคูณและการหารจำนวนเต็ม
+                </span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 mb-3 tracking-tight">
+                แผนที่ 5: การหารจำนวนเต็มและความสัมพันธ์กับการคูณ
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-lg max-w-3xl leading-relaxed">
+                ค้นพบความเชื่อมโยงระหว่างการหารและการคูณจำนวนเต็มผ่านสามเหลี่ยมความสัมพันธ์ (Fact Family) และทดลองปรับสมดุลตราชั่ง พร้อมพิสูจน์เหตุผลทางคณิตศาสตร์ว่าเหตุใดจึงหารด้วย \(0\) ไม่ได้
+            </p>
+        </header>
+
+        <!-- 1. จุดประสงค์การเรียนรู้ -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-5 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-md shrink-0">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                1. จุดประสงค์การเรียนรู้
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-brand-50/70 p-5 rounded-2xl border border-brand-100 flex flex-col justify-between transition hover:shadow-sm">
+                    <div class="w-9 h-9 rounded-full bg-brand-600 text-white flex items-center font-bold justify-center mb-3 shadow-2xs">
+                        1
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                        อธิบายความสัมพันธ์ระหว่างการคูณและการหารจำนวนเต็มได้
+                    </p>
+                </div>
+                <div class="bg-brand-50/70 p-5 rounded-2xl border border-brand-100 flex flex-col justify-between transition hover:shadow-sm">
+                    <div class="w-9 h-9 rounded-full bg-brand-600 text-white flex items-center font-bold justify-center mb-3 shadow-2xs">
+                        2
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                        หาผลหารของจำนวนเต็มที่กำหนดให้ได้อย่างถูกต้องและแม่นยำ
+                    </p>
+                </div>
+                <div class="bg-brand-50/70 p-5 rounded-2xl border border-brand-100 flex flex-col justify-between transition hover:shadow-sm">
+                    <div class="w-9 h-9 rounded-full bg-brand-600 text-white flex items-center font-bold justify-center mb-3 shadow-2xs">
+                        3
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                        ระบุเงื่อนไขสำคัญของการหารด้วยศูนย์ได้
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. สรุปเนื้อหา -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                2. สรุปเนื้อหาสำคัญ
+            </h2>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Card 1: Relationship with Multiplication -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold mb-3">
+                            <i class="fa-solid fa-link"></i> ความสัมพันธ์หลัก
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg mb-2">ความสัมพันธ์กับการคูณ</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            การหารจำนวนเต็มอาศัยความรู้เรื่องการคูณในการตรวจสอบคำตอบ โดยมีเงื่อนไขว่าตัวหารต้องไม่เท่ากับศูนย์
+                        </p>
+                    </div>
+                    <div class="bg-indigo-50/80 p-4 rounded-xl border border-indigo-200 text-center space-y-1.5">
+                        <div class="text-sm sm:text-base font-bold text-indigo-950">
+                            ถ้า \(a \div b = c\) แล้ว \(a = b \times c\)
+                        </div>
+                        <span class="text-xs font-semibold text-indigo-700 block">
+                            (เมื่อ \(b \neq 0\))
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Card 2: Sign Rules of Division -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold mb-3">
+                            <i class="fa-solid fa-plus-minus"></i> กฎเครื่องหมาย
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg mb-2">กฎเครื่องหมายของการหาร</h3>
+                        <p class="text-slate-600 text-xs sm:text-sm leading-relaxed mb-3">
+                            ใช้หลักการเดียวกับการคูณ คือ เครื่องหมาย<strong>เหมือนกัน</strong>หารกันได้ผลลัพธ์เป็น<span class="text-sky-600 font-bold">บวก</span> เครื่องหมาย<strong>ต่างกัน</strong>หารกันได้ผลลัพธ์เป็น<span class="text-rose-600 font-bold">ลบ</span>
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-center font-semibold text-xs sm:text-sm">
+                        <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900">
+                            \((+) \div (+) = (+)\)
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900">
+                            \((-) \div (-) = (+)\)
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900">
+                            \((+) \div (-) = (-)\)
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900">
+                            \((-) \div (+) = (-)\)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Division involving Zero -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold mb-3">
+                            <i class="fa-solid fa-triangle-exclamation"></i> ข้อควรระวัง
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg mb-2">การหารที่เกี่ยวข้องกับเลข \(0\)</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            ตำแหน่งของเลข \(0\) ว่าเป็น "ตัวตั้ง" หรือ "ตัวหาร" ให้ผลลัพธ์ทางคณิตศาสตร์ที่แตกต่างกันอย่างสิ้นเชิง
+                        </p>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 flex items-center justify-between text-xs sm:text-sm">
+                            <span class="font-bold text-emerald-900">\(0 \div a = 0\)</span>
+                            <span class="text-emerald-700 font-medium">(เมื่อ \(a \neq 0\))</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-rose-50/80 border border-rose-200 flex items-center justify-between text-xs sm:text-sm">
+                            <span class="font-bold text-rose-900">\(a \div 0\)</span>
+                            <span class="text-rose-700 font-semibold">ไม่มีความหมาย (ไม่นิยาม)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. โมเดลอินเทอร์แรกทีฟ: "เครื่องชั่งสมดุลคูณ-หาร (Fact-Family Balancer)" -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-xl mb-8 border-2 border-brand-500/30">
+            <!-- Top Bar & Presets -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between mb-6 pb-4 border-b border-slate-200 gap-4">
+                <div>
+                    <span class="bg-brand-100 text-brand-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-1.5 inline-block">
+                        Interactive Fact-Family Balancer
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2.5">
+                        <i class="fa-solid fa-scale-balanced text-brand-600"></i>
+                        เครื่องชั่งสมดุลคูณ-หาร (Fact-Family Balancer)
+                    </h2>
+                    <p class="text-slate-600 text-xs sm:text-sm mt-1">
+                        เลือกโจทย์หารลงตัว แล้วหมุนวงล้อหาคำตอบให้ตราชั่งสมดุล หรือลองลากเลข <strong class="text-rose-600">0</strong> ไปใส่ในช่องตัวหารเพื่อทดสอบเงื่อนไข
+                    </p>
+                </div>
+
+                <!-- Mode & Preset Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                        <i class="fa-solid fa-sliders mr-1"></i> โหมดหารลงตัว:
+                    </span>
+                    <button onclick="loadProblem(-24, 6)" id="btn-p1" class="preset-btn text-xs sm:text-sm bg-brand-600 text-white px-3 py-2 rounded-xl font-semibold transition shadow-xs">
+                        \((-24) \div 6\)
+                    </button>
+                    <button onclick="loadProblem(-36, -9)" id="btn-p2" class="preset-btn text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-2 rounded-xl font-semibold transition">
+                        \((-36) \div (-9)\)
+                    </button>
+                    <button onclick="loadProblem(0, -7)" id="btn-p3" class="preset-btn text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-2 rounded-xl font-semibold transition">
+                        \(0 \div (-7)\)
+                    </button>
+                    <button onclick="loadProblem(15, 0)" id="btn-p4" class="preset-btn text-xs sm:text-sm bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 px-3 py-2 rounded-xl font-semibold transition">
+                        <i class="fa-solid fa-ban mr-1"></i> \(15 \div 0\)
+                    </button>
+                    <button onclick="loadRandomDivisible()" class="text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl font-semibold transition flex items-center gap-1.5 shadow-xs">
+                        <i class="fa-solid fa-shuffle"></i> สุ่มโจทย์ใหม่
+                    </button>
+                    <button onclick="toggleSound()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 flex items-center justify-center transition" title="เปิด/ปิดเสียง">
+                        <i id="soundIcon" class="fa-solid fa-volume-high text-brand-600"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Zero-Divisor Alert Banner (Hidden unless divisor === 0) -->
+            <div id="zeroDivisorAlert" class="hidden mb-6 p-4 sm:p-5 rounded-2xl bg-rose-600 text-white shadow-lg border-2 border-rose-300 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg tracking-wide">
+                            Error: หาตัวเลขมาคูณ \(0\) แล้วได้ตัวตั้งไม่ได้!
+                        </h3>
+                        <p id="zeroErrorDetail" class="text-xs sm:text-sm text-rose-100 mt-0.5">
+                            เนื่องจาก \(0 \times \text{คำตอบใดๆ} = 0\) เสมอ ไม่มีทางเท่ากับตัวตั้ง (\(15\)) การหารด้วย \(0\) จึง<strong>ไม่นิยาม</strong>ทางคณิตศาสตร์
+                        </p>
+                    </div>
+                </div>
+                <button onclick="restoreValidDivisor()" class="bg-white text-rose-700 hover:bg-rose-50 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm shrink-0 transition">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> คืนค่าตัวหารเดิม
+                </button>
+            </div>
+
+            <!-- Main Interactive Grid: Left (Fact Family Triangle & Zero Drag Token) | Right (Balance Scale & Number Wheel) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+                <!-- Left Column: Fact Family Triangle (5 cols) -->
+                <div id="triangleCard" class="lg:col-span-5 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-3 py-1 rounded-lg border border-indigo-200">
+                                Fact Family Triangle
+                            </span>
+                            <span class="text-xs font-semibold text-slate-500">สามเหลี่ยมความสัมพันธ์</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-4">
+                            ยอดบนคือ <strong>ตัวตั้ง (ผลคูณ)</strong> ฐานล่างซ้าย-ขวาคือ <strong>ตัวหาร</strong> และ <strong>ผลหาร</strong> ที่คูณกันแล้วย้อนกลับไปได้ยอดบน
+                        </p>
+
+                        <!-- Interactive SVG Triangle Diagram -->
+                        <div class="relative w-full max-w-[320px] mx-auto my-2 select-none">
+                            <svg viewBox="0 0 320 250" class="w-full h-auto overflow-visible">
+                                <!-- Triangle Connecting Lines -->
+                                <polygon points="160,36 56,204 264,204" fill="#eef2ff" stroke="#818cf8" stroke-width="3.5" stroke-linejoin="round" />
+                                <!-- Operator Symbols inside Triangle -->
+                                <text x="160" y="138" text-anchor="middle" class="fill-indigo-400 font-bold text-xl">&divide; / &times;</text>
+                                <text x="160" y="196" text-anchor="middle" class="fill-indigo-600 font-bold text-lg">&times;</text>
+                            </svg>
+
+                            <!-- Apex Node: Dividend (a) -->
+                            <div class="absolute top-1 left-1/2 -translate-x-1/2 w-28 bg-indigo-600 text-white rounded-2xl p-2 text-center shadow-md border-2 border-white">
+                                <span class="text-[10px] uppercase tracking-wider text-indigo-200 block font-semibold">ตัวตั้ง (ผลคูณ)</span>
+                                <span id="triDividend" class="font-mono font-bold text-xl">-24</span>
+                            </div>
+
+                            <!-- Bottom-Left Node: Divisor (b) - Drop Target for Zero Token -->
+                            <div id="divisorDropZone"
+                                 ondragover="allowDrop(event)"
+                                 ondragleave="leaveDrop(event)"
+                                 ondrop="dropZero(event)"
+                                 class="absolute bottom-1 left-1 w-28 rounded-2xl p-2 text-center shadow-md border-2 transition-all bg-amber-500 text-white border-white">
+                                <span class="text-[10px] uppercase tracking-wider text-amber-100 block font-semibold">ตัวหาร (b)</span>
+                                <span id="triDivisor" class="font-mono font-bold text-xl">6</span>
+                            </div>
+
+                            <!-- Bottom-Right Node: Quotient / Answer (c) -->
+                            <div id="quotientNode" class="absolute bottom-1 right-1 w-28 rounded-2xl p-2 text-center shadow-md border-2 transition-all bg-slate-700 text-white border-white">
+                                <span class="text-[10px] uppercase tracking-wider text-slate-300 block font-semibold">คำตอบ (c)</span>
+                                <span id="triQuotient" class="font-mono font-bold text-xl">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Draggable / Clickable "0" Token Box for Testing Division by Zero -->
+                    <div class="mt-4 pt-4 border-t border-slate-200 bg-rose-50/60 p-3.5 rounded-xl border border-rose-200/80 flex items-center justify-between gap-3">
+                        <div class="text-xs text-slate-700 leading-snug">
+                            <strong class="text-rose-700 block mb-0.5"><i class="fa-solid fa-flask mr-1"></i> ทดลองตัวหารเป็นศูนย์:</strong>
+                            ลากเหรียญ <span class="font-mono font-bold text-rose-700">0</span> ไปวางที่ช่อง "ตัวหาร" หรือคลิกปุ่ม
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div id="zeroDragToken"
+                                 draggable="true"
+                                 ondragstart="dragZero(event)"
+                                 onclick="applyZeroDivisor()"
+                                 title="ลากไปวางที่ช่องตัวหาร หรือคลิกเพื่อใส่เลข 0"
+                                 class="w-11 h-11 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-mono font-bold text-lg flex items-center justify-center shadow-md cursor-grab active:cursor-grabbing border-2 border-white transition hover:scale-105">
+                                0
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Balance Scale + Number Wheel Dial (7 cols) -->
+                <div class="lg:col-span-7 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-inner flex flex-col justify-between space-y-5">
+                    
+                    <!-- Status Banner -->
+                    <div id="scaleStatusBanner" class="p-3.5 rounded-xl border text-center transition-all bg-amber-50 border-amber-200 text-amber-900">
+                        <div id="scaleStatusText" class="font-bold text-sm sm:text-base">
+                            <i class="fa-solid fa-scale-unbalanced mr-1.5"></i> ตราชั่งยังไม่สมดุล! หมุนวงล้อหาคำตอบที่ทำให้ \(6 \times \text{คำตอบ} = -24\)
+                        </div>
+                    </div>
+
+                    <!-- Interactive Balance Scale SVG -->
+                    <div class="bg-slate-50/90 rounded-2xl border border-slate-200 p-4 relative overflow-hidden">
+                        <svg viewBox="0 0 520 215" class="w-full h-auto max-h-[225px] mx-auto select-none">
+                            <!-- Base & Center Pillar -->
+                            <path d="M 210,198 L 310,198 L 295,182 L 225,182 Z" fill="#475569" />
+                            <rect x="253" y="55" width="14" height="128" rx="4" fill="#64748b" />
+                            <circle cx="260" cy="55" r="12" fill="#4f46e5" stroke="#ffffff" stroke-width="3" />
+
+                            <!-- Rotating Beam Group (Pivot at 260, 55) -->
+                            <g id="scaleBeamGroup" class="scale-beam" style="transform: rotate(-10deg);">
+                                <!-- Main Horizontal Crossbar -->
+                                <rect x="75" y="50" width="370" height="10" rx="5" fill="#334155" />
+                                <circle cx="85" cy="55" r="6" fill="#94a3b8" />
+                                <circle cx="435" cy="55" r="6" fill="#94a3b8" />
+
+                                <!-- Left Pan (Division Expression: a ÷ b) - Counter-rotates to stay level -->
+                                <g id="leftPanGroup" class="scale-pan-group" style="transform-origin: 85px 55px; transform: rotate(10deg);">
+                                    <line x1="85" y1="55" x2="40" y2="125" stroke="#94a3b8" stroke-width="2" />
+                                    <line x1="85" y1="55" x2="130" y2="125" stroke="#94a3b8" stroke-width="2" />
+                                    <!-- Pan Dish -->
+                                    <path d="M 25,125 Q 85,142 145,125 Z" fill="#4f46e5" />
+                                    <!-- Left Pan Weight Box -->
+                                    <rect x="22" y="84" width="126" height="40" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="2.5" />
+                                    <text x="85" y="100" text-anchor="middle" class="fill-indigo-600 text-[10px] font-bold">ฝั่งการหาร (a &divide; b)</text>
+                                    <text id="panLeftText" x="85" y="117" text-anchor="middle" class="fill-slate-900 font-mono font-bold text-xs">-24 &divide; 6</text>
+                                </g>
+
+                                <!-- Right Pan (Multiplication Check: b × c = ?) - Counter-rotates to stay level -->
+                                <g id="rightPanGroup" class="scale-pan-group" style="transform-origin: 435px 55px; transform: rotate(10deg);">
+                                    <line x1="435" y1="55" x2="390" y2="125" stroke="#94a3b8" stroke-width="2" />
+                                    <line x1="435" y1="55" x2="480" y2="125" stroke="#94a3b8" stroke-width="2" />
+                                    <!-- Pan Dish -->
+                                    <path id="rightPanDish" d="M 375,125 Q 435,142 495,125 Z" fill="#f59e0b" />
+                                    <!-- Right Pan Weight Box -->
+                                    <rect id="rightPanBox" x="364" y="84" width="142" height="40" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="2.5" />
+                                    <text id="rightPanLabel" x="435" y="100" text-anchor="middle" class="fill-amber-700 text-[10px] font-bold">ตรวจด้วยการคูณ (b &times; c)</text>
+                                    <text id="panRightText" x="435" y="117" text-anchor="middle" class="fill-slate-900 font-mono font-bold text-xs">6 &times; 0 = 0</text>
+                                </g>
+                            </g>
+                        </svg>
+
+                        <!-- Paired Equations Display when Balanced -->
+                        <div id="pairedEquationsBox" class="hidden mt-2 p-3 rounded-xl bg-emerald-600 text-white flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-bold shadow-sm">
+                            <span class="flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-check text-emerald-200"></i> สมการหาร:
+                                <span id="pairedDivEq" class="font-mono bg-white/20 px-2.5 py-0.5 rounded-lg">-24 &divide; 6 = -4</span>
+                            </span>
+                            <span class="hidden sm:inline text-emerald-200">&harr;</span>
+                            <span class="flex items-center gap-1.5">
+                                <i class="fa-solid fa-xmark text-emerald-200"></i> สมการคูณคู่กัน:
+                                <span id="pairedMulEq" class="font-mono bg-white/20 px-2.5 py-0.5 rounded-lg">6 &times; (-4) = -24</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Number Wheel / Dial Control -->
+                    <div id="wheelControlPanel" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs sm:text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                                <i class="fa-solid fa-dharmachakra text-brand-600"></i> วงล้อตัวเลขคำตอบ (\(c\)):
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <button onclick="stepQuotient(-1)" class="w-9 h-9 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 font-bold text-slate-700 shadow-2xs active:scale-95 transition">
+                                    -1
+                                </button>
+                                <span id="wheelValueBadge" class="min-w-[56px] text-center font-mono font-bold text-lg px-3 py-1 rounded-xl bg-brand-600 text-white shadow-xs">
+                                    0
+                                </span>
+                                <button onclick="stepQuotient(1)" class="w-9 h-9 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 font-bold text-slate-700 shadow-2xs active:scale-95 transition">
+                                    +1
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Range Slider -->
+                        <input type="range" id="quotientSlider" min="-12" max="12" value="0" step="1" oninput="setQuotient(this.value)" class="w-full accent-brand-600 cursor-pointer">
+
+                        <!-- Clickable Number Wheel Strip (-12 to +12) -->
+                        <div id="wheelTicksStrip" class="flex items-center justify-between gap-1 overflow-x-auto py-1">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. คำถามหลังการทดลอง (5 ข้อ) -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center shadow-md shrink-0">
+                    <i class="fa-solid fa-clipboard-question"></i>
+                </div>
+                4. คำถามหลังการทดลอง (5 ข้อ)
+            </h2>
+            <p class="text-slate-600 text-sm mb-6">
+                ทดลองปรับค่าบนเครื่องชั่งสมดุลคูณ-หารด้านบน แล้วตอบคำถามทั้ง 5 ข้อ จากนั้นกดปุ่มเพื่อตรวจสอบแนวคำตอบ
+            </p>
+
+            <div class="space-y-5">
+                <!-- Post-lab Q1 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 1</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5 leading-relaxed">
+                            เมื่อกำหนดตัวตั้งคือ \(-24\) และตัวหารคือ \(6\) วงล้อตัวเลขต้องหมุนไปที่เลขใดจึงจะทำให้ \(6 \times \text{คำตอบ} = -24\) เป็นจริง
+                        </p>
+                    </div>
+                    <div class="pl-0 sm:pl-14 flex flex-wrap items-center gap-2">
+                        <button onclick="toggleAnswer('post1')" class="text-xs sm:text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3.5 py-2 rounded-xl font-semibold transition inline-flex items-center gap-2 border border-purple-200">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <button onclick="loadProblem(-24, 6); document.getElementById('scaleStatusBanner').scrollIntoView({behavior:'smooth', block:'center'})" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-medium transition">
+                            <i class="fa-solid fa-play mr-1 text-brand-600"></i> ทดลองโจทย์นี้บนเครื่องชั่ง
+                        </button>
+                    </div>
+                    <div id="post1" class="hidden mt-3 p-4 bg-purple-50/70 rounded-xl text-slate-700 text-sm border border-purple-100 ml-0 sm:ml-14 leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> วงล้อตัวเลขต้องหมุนไปที่เลข <strong>\(-4\)</strong> จึงจะทำให้สมการ \(6 \times (-4) = -24\) เป็นจริง (ดังนั้น \((-24) \div 6 = -4\))
+                    </div>
+                </div>
+
+                <!-- Post-lab Q2 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 2</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5 leading-relaxed">
+                            เมื่อกำหนดตัวตั้งคือ \(-36\) และตัวหารคือ \(-9\) คำตอบที่ได้เป็นจำนวนบวกหรือลบ เพราะเหตุใด
+                        </p>
+                    </div>
+                    <div class="pl-0 sm:pl-14 flex flex-wrap items-center gap-2">
+                        <button onclick="toggleAnswer('post2')" class="text-xs sm:text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3.5 py-2 rounded-xl font-semibold transition inline-flex items-center gap-2 border border-purple-200">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <button onclick="loadProblem(-36, -9); document.getElementById('scaleStatusBanner').scrollIntoView({behavior:'smooth', block:'center'})" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-medium transition">
+                            <i class="fa-solid fa-play mr-1 text-brand-600"></i> ทดลองโจทย์นี้บนเครื่องชั่ง
+                        </button>
+                    </div>
+                    <div id="post2" class="hidden mt-3 p-4 bg-purple-50/70 rounded-xl text-slate-700 text-sm border border-purple-100 ml-0 sm:ml-14 leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> คำตอบที่ได้เป็น<strong>จำนวนเต็มบวก</strong> (คือ \(4\)) เพราะตัวตั้ง (\(-36\)) และตัวหาร (\(-9\)) เป็นจำนวนเต็มลบเหมือนกัน (เครื่องหมายเหมือนกันหารกันได้บวก) และเมื่อตรวจสอบด้วยการคูณจะได้ \((-9) \times 4 = -36\) ซึ่งเป็นจริง
+                    </div>
+                </div>
+
+                <!-- Post-lab Q3 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 3</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5 leading-relaxed">
+                            เมื่อตั้งโจทย์ \(0 \div (-7)\) วงล้อคำตอบชี้ไปที่เลขใด และสมการคูณคู่กันคืออะไร
+                        </p>
+                    </div>
+                    <div class="pl-0 sm:pl-14 flex flex-wrap items-center gap-2">
+                        <button onclick="toggleAnswer('post3')" class="text-xs sm:text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3.5 py-2 rounded-xl font-semibold transition inline-flex items-center gap-2 border border-purple-200">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <button onclick="loadProblem(0, -7); document.getElementById('scaleStatusBanner').scrollIntoView({behavior:'smooth', block:'center'})" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-medium transition">
+                            <i class="fa-solid fa-play mr-1 text-brand-600"></i> ทดลองโจทย์นี้บนเครื่องชั่ง
+                        </button>
+                    </div>
+                    <div id="post3" class="hidden mt-3 p-4 bg-purple-50/70 rounded-xl text-slate-700 text-sm border border-purple-100 ml-0 sm:ml-14 leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> วงล้อคำตอบชี้ไปที่เลข <strong>\(0\)</strong> และสมการคูณคู่กันคือ <strong>\((-7) \times 0 = 0\)</strong> (ศูนย์หารด้วยจำนวนเต็มใดๆ ที่ไม่ใช่ศูนย์ จะได้ผลลัพธ์เป็น \(0\) เสมอ)
+                    </div>
+                </div>
+
+                <!-- Post-lab Q4 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 4</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5 leading-relaxed">
+                            เมื่อทดลองนำเลข \(0\) ไปเป็นตัวหารในโจทย์ \(15 \div 0\) เหตุใดเครื่องชั่งจึงไม่สามารถหาคำตอบที่สมดุลได้
+                        </p>
+                    </div>
+                    <div class="pl-0 sm:pl-14 flex flex-wrap items-center gap-2">
+                        <button onclick="toggleAnswer('post4')" class="text-xs sm:text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3.5 py-2 rounded-xl font-semibold transition inline-flex items-center gap-2 border border-purple-200">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <button onclick="loadProblem(15, 0); document.getElementById('zeroDivisorAlert').scrollIntoView({behavior:'smooth', block:'center'})" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-2 rounded-xl font-medium transition">
+                            <i class="fa-solid fa-ban mr-1"></i> ทดลอง \(15 \div 0\)
+                        </button>
+                    </div>
+                    <div id="post4" class="hidden mt-3 p-4 bg-purple-50/70 rounded-xl text-slate-700 text-sm border border-purple-100 ml-0 sm:ml-14 leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> เพราะ<strong>ไม่มีจำนวนเต็มใดที่นำมาคูณกับ \(0\) แล้วได้ผลลัพธ์เท่ากับ \(15\)</strong> เนื่องจากจำนวนใดๆ คูณกับ \(0\) ย่อมได้ \(0\) เสมอ (\(0 \times \text{คำตอบ} = 0 \neq 15\)) ดังนั้นการหารด้วย \(0\) จึงไม่นิยาม
+                    </div>
+                </div>
+
+                <!-- Post-lab Q5 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 5</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5 leading-relaxed">
+                            กฎเครื่องหมายของการหารเหมือนหรือแตกต่างจากกฎเครื่องหมายของการคูณอย่างไร
+                        </p>
+                    </div>
+                    <div class="pl-0 sm:pl-14">
+                        <button onclick="toggleAnswer('post5')" class="text-xs sm:text-sm bg-purple-50 text-purple-700 hover:bg-purple-100 px-3.5 py-2 rounded-xl font-semibold transition inline-flex items-center gap-2 border border-purple-200">
+                            <i class="fa-regular fa-lightbulb"></i> ดูแนวคำตอบ
+                        </button>
+                        <div id="post5" class="hidden mt-3 p-4 bg-purple-50/70 rounded-xl text-slate-700 text-sm border border-purple-100 leading-relaxed">
+                            <strong>แนวคำตอบ:</strong> <strong>เหมือนกันทุกประการ</strong> กล่าวคือ
+                            <ul class="list-disc list-inside mt-1 space-y-1">
+                                <li>ถ้าตัวตั้งและตัวหารมี<strong>เครื่องหมายเหมือนกัน</strong> (บวกกับบวก หรือ ลบกับลบ) ผลหารจะเป็น<strong>จำนวนเต็มบวก</strong></li>
+                                <li>ถ้าตัวตั้งและตัวหารมี<strong>เครื่องหมายต่างกัน</strong> (บวกกับลบ หรือ ลบกับบวก) ผลหารจะเป็น<strong>จำนวนเต็มลบ</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. คำถามสรุป (5 ข้อ) -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-md mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md shrink-0">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    5. คำถามสรุป (5 ข้อ)
+                </h2>
+                <button onclick="checkAllSummaryQuiz()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm">
+                    <i class="fa-solid fa-check-double"></i> ตรวจคำตอบทั้งหมด
+                </button>
+            </div>
+
+            <div class="space-y-5">
+                <!-- Summary Q1 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 1</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">
+                                จงหาผลลัพธ์ของ \((-48) \div 8\)
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 pl-0 sm:pl-4">
+                            <input type="number" id="quiz1" placeholder="คำตอบ..." class="w-28 px-3 py-2 text-center font-bold border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <button onclick="toggleAnswer('sum1')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-semibold transition">เฉลย</button>
+                        </div>
+                    </div>
+                    <div id="quiz1Feedback" class="hidden mt-2 text-xs font-bold pl-0 sm:pl-14"></div>
+                    <div id="sum1" class="hidden mt-3 p-4 bg-emerald-50/70 rounded-xl text-slate-700 text-sm border border-emerald-100 ml-0 sm:ml-14">
+                        <strong>เฉลย:</strong> \((-48) \div 8 = -6\) (เครื่องหมายต่างกันหารกันได้ลบ และ \(8 \times (-6) = -48\))
+                    </div>
+                </div>
+
+                <!-- Summary Q2 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 2</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">
+                                จงหาผลลัพธ์ของ \((-72) \div (-9)\)
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 pl-0 sm:pl-4">
+                            <input type="number" id="quiz2" placeholder="คำตอบ..." class="w-28 px-3 py-2 text-center font-bold border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <button onclick="toggleAnswer('sum2')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-semibold transition">เฉลย</button>
+                        </div>
+                    </div>
+                    <div id="quiz2Feedback" class="hidden mt-2 text-xs font-bold pl-0 sm:pl-14"></div>
+                    <div id="sum2" class="hidden mt-3 p-4 bg-emerald-50/70 rounded-xl text-slate-700 text-sm border border-emerald-100 ml-0 sm:ml-14">
+                        <strong>เฉลย:</strong> \((-72) \div (-9) = 8\) (เครื่องหมายเหมือนกันหารกันได้บวก และ \((-9) \times 8 = -72\))
+                    </div>
+                </div>
+
+                <!-- Summary Q3 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 3</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">
+                                จงหาผลลัพธ์ของ \(63 \div (-7)\)
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 pl-0 sm:pl-4">
+                            <input type="number" id="quiz3" placeholder="คำตอบ..." class="w-28 px-3 py-2 text-center font-bold border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <button onclick="toggleAnswer('sum3')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-semibold transition">เฉลย</button>
+                        </div>
+                    </div>
+                    <div id="quiz3Feedback" class="hidden mt-2 text-xs font-bold pl-0 sm:pl-14"></div>
+                    <div id="sum3" class="hidden mt-3 p-4 bg-emerald-50/70 rounded-xl text-slate-700 text-sm border border-emerald-100 ml-0 sm:ml-14">
+                        <strong>เฉลย:</strong> \(63 \div (-7) = -9\) (เครื่องหมายต่างกันหารกันได้ลบ และ \((-7) \times (-9) = 63\))
+                    </div>
+                </div>
+
+                <!-- Summary Q4 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 4</span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">
+                                จงหาค่าของ \(x\) จากสมการ \(x \div (-4) = -11\)
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 pl-0 sm:pl-4">
+                            <input type="number" id="quiz4" placeholder="คำตอบ..." class="w-28 px-3 py-2 text-center font-bold border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <button onclick="toggleAnswer('sum4')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-semibold transition">เฉลย</button>
+                        </div>
+                    </div>
+                    <div id="quiz4Feedback" class="hidden mt-2 text-xs font-bold pl-0 sm:pl-14"></div>
+                    <div id="sum4" class="hidden mt-3 p-4 bg-emerald-50/70 rounded-xl text-slate-700 text-sm border border-emerald-100 ml-0 sm:ml-14">
+                        <strong>เฉลย:</strong> ใช้ความสัมพันธ์กับการคูณจะได้ \(x = (-4) \times (-11) = 44\)
+                    </div>
+                </div>
+
+                <!-- Summary Q5 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-lg text-sm shrink-0">ข้อ 5</span>
+                        <p class="text-slate-800 font-medium text-sm sm:text-base pt-0.5">
+                            ข้อใดต่อไปนี้มีค่าเท่ากับ \(0\) และข้อใดไม่นิยาม: &nbsp; <strong>ก)</strong> \(0 \div (-12)\) &nbsp;&nbsp; <strong>ข)</strong> \((-12) \div 0\)
+                        </p>
+                    </div>
+                    <div class="pl-0 sm:pl-14 grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <span class="font-bold text-sm text-slate-800">ก) \(0 \div (-12)\)</span>
+                            <select id="quiz5a" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <option value="">-- เลือกคำตอบ --</option>
+                                <option value="zero">มีค่าเท่ากับ 0</option>
+                                <option value="undefined">ไม่นิยาม</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <span class="font-bold text-sm text-slate-800">ข) \((-12) \div 0\)</span>
+                            <select id="quiz5b" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <option value="">-- เลือกคำตอบ --</option>
+                                <option value="zero">มีค่าเท่ากับ 0</option>
+                                <option value="undefined">ไม่นิยาม</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="pl-0 sm:pl-14 flex items-center gap-3">
+                        <button onclick="toggleAnswer('sum5')" class="text-xs sm:text-sm bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-3.5 py-2 rounded-xl font-semibold transition inline-flex items-center gap-2 border border-emerald-200">
+                            <i class="fa-regular fa-lightbulb"></i> ดูเฉลยและเหตุผล
+                        </button>
+                    </div>
+                    <div id="quiz5Feedback" class="hidden mt-2 text-xs font-bold pl-0 sm:pl-14"></div>
+                    <div id="sum5" class="hidden mt-3 p-4 bg-emerald-50/70 rounded-xl text-slate-700 text-sm border border-emerald-100 ml-0 sm:ml-14 leading-relaxed">
+                        <strong>เฉลย:</strong>
+                        <ul class="list-disc list-inside mt-1 space-y-1">
+                            <li><strong>ก) \(0 \div (-12) = 0\)</strong> (มีค่าเท่ากับ \(0\) เพราะ \((-12) \times 0 = 0\))</li>
+                            <li><strong>ข) \((-12) \div 0\) ไม่นิยาม</strong> (ไม่มีความหมายทางคณิตศาสตร์ เพราะไม่มีจำนวนใดคูณกับ \(0\) แล้วได้ \(-12\))</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-slate-500 text-xs sm:text-sm py-6 border-t border-slate-200">
+            <p>สื่อการเรียนรู้อินเทอร์แอกทีฟ คณิตศาสตร์พื้นฐาน - แผนที่ 5: การหารจำนวนเต็มและความสัมพันธ์กับการคูณ | ความกว้างสูงสุด 1,152px (max-w-6xl)</p>
+        </footer>
+
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Web Audio Synthesizer (No External Sound URLs) ---
+        let soundEnabled = true;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new AudioCtx();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'balance') {
+                    // Pleasant harmonic chime
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.18); // G5
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                } else if (type === 'tick') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(420, now);
+                    gain.gain.setValueAtTime(0.04, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                } else if (type === 'error') {
+                    // Low buzz alert
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(160, now);
+                    osc.frequency.linearRampToValueAtTime(110, now + 0.25);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                }
+            } catch (e) {
+                // Ignore browser autoplay restrictions
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            icon.className = soundEnabled ? 'fa-solid fa-volume-high text-brand-600' : 'fa-solid fa-volume-xmark text-slate-400';
+        }
+
+        function toggleAnswer(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('hidden');
+            if (!el.classList.contains('hidden') && window.renderMathInElement) {
+                renderMathInElement(el);
+            }
+        }
+
+        // --- Fact-Family Balancer State ---
+        let dividend = -24;
+        let divisor = 6;
+        let previousValidDivisor = 6;
+        let quotient = 0;
+        let wasBalanced = false;
+
+        function buildWheelTicks() {
+            const strip = document.getElementById('wheelTicksStrip');
+            strip.innerHTML = '';
+            for (let n = -12; n <= 12; n++) {
+                const btn = document.createElement('button');
+                btn.id = `wheel-tick-${n}`;
+                btn.innerText = n > 0 ? `+${n}` : `${n}`;
+                btn.onclick = () => setQuotient(n);
+                btn.className = 'min-w-[32px] h-8 rounded-lg text-xs font-mono font-bold border transition shrink-0 bg-white border-slate-300 text-slate-700 hover:bg-brand-50';
+                strip.appendChild(btn);
+            }
+        }
+
+        function updateWheelHighlight() {
+            for (let n = -12; n <= 12; n++) {
+                const btn = document.getElementById(`wheel-tick-${n}`);
+                if (!btn) continue;
+                if (n === quotient) {
+                    btn.className = 'min-w-[34px] h-8 rounded-lg text-xs font-mono font-bold border transition shrink-0 bg-brand-600 border-brand-700 text-white shadow-xs scale-105';
+                } else if (n === 0) {
+                    btn.className = 'min-w-[32px] h-8 rounded-lg text-xs font-mono font-bold border transition shrink-0 bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100';
+                } else {
+                    btn.className = 'min-w-[32px] h-8 rounded-lg text-xs font-mono font-bold border transition shrink-0 bg-white border-slate-300 text-slate-700 hover:bg-brand-50';
+                }
+            }
+        }
+
+        function loadProblem(a, b) {
+            dividend = a;
+            divisor = b;
+            if (b !== 0) {
+                previousValidDivisor = b;
+            }
+            quotient = 0;
+            wasBalanced = false;
+            document.getElementById('quotientSlider').value = 0;
+            updateBalancerUI();
+        }
+
+        function loadRandomDivisible() {
+            const divisors = [-9, -8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7, 8, 9];
+            const quotients = [-11, -9, -8, -7, -6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8, 9, 11];
+            const b = divisors[Math.floor(Math.random() * divisors.length)];
+            const targetC = quotients[Math.floor(Math.random() * quotients.length)];
+            const a = b * targetC;
+            loadProblem(a, b);
+        }
+
+        function stepQuotient(delta) {
+            let next = quotient + delta;
+            if (next >= -12 && next <= 12) {
+                setQuotient(next);
+            }
+        }
+
+        function setQuotient(val) {
+            quotient = parseInt(val, 10);
+            document.getElementById('quotientSlider').value = quotient;
+            playSound('tick');
+            updateBalancerUI();
+        }
+
+        // --- Drag & Drop Zero onto Divisor Slot ---
+        function dragZero(ev) {
+            ev.dataTransfer.setData('text/plain', '0');
+        }
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+            const zone = document.getElementById('divisorDropZone');
+            zone.classList.add('scale-110', 'ring-4', 'ring-rose-400');
+        }
+
+        function leaveDrop(ev) {
+            const zone = document.getElementById('divisorDropZone');
+            zone.classList.remove('scale-110', 'ring-4', 'ring-rose-400');
+        }
+
+        function dropZero(ev) {
+            ev.preventDefault();
+            leaveDrop(ev);
+            applyZeroDivisor();
+        }
+
+        function applyZeroDivisor() {
+            if (divisor !== 0) {
+                previousValidDivisor = divisor;
+            }
+            divisor = 0;
+            updateBalancerUI();
+        }
+
+        function restoreValidDivisor() {
+            divisor = previousValidDivisor || 6;
+            updateBalancerUI();
+        }
+
+        function formatNum(n) {
+            return n < 0 ? `(${n})` : `${n}`;
+        }
+
+        function updateBalancerUI() {
+            // Update Triangle Nodes
+            document.getElementById('triDividend').innerText = dividend;
+            document.getElementById('triDivisor').innerText = divisor;
+            document.getElementById('triQuotient').innerText = divisor === 0 ? '?' : quotient;
+            document.getElementById('wheelValueBadge').innerText = quotient > 0 ? `+${quotient}` : `${quotient}`;
+            updateWheelHighlight();
+
+            const alertBanner = document.getElementById('zeroDivisorAlert');
+            const divisorZone = document.getElementById('divisorDropZone');
+            const quotientNode = document.getElementById('quotientNode');
+            const statusBanner = document.getElementById('scaleStatusBanner');
+            const statusText = document.getElementById('scaleStatusText');
+            const pairedBox = document.getElementById('pairedEquationsBox');
+
+            const beamGroup = document.getElementById('scaleBeamGroup');
+            const leftPanGroup = document.getElementById('leftPanGroup');
+            const rightPanGroup = document.getElementById('rightPanGroup');
+            const rightPanDish = document.getElementById('rightPanDish');
+            const rightPanBox = document.getElementById('rightPanBox');
+            const rightPanLabel = document.getElementById('rightPanLabel');
+
+            // Update Left Pan Text (a ÷ b)
+            document.getElementById('panLeftText').textContent = `${dividend} ÷ ${formatNum(divisor)}`;
+
+            // CASE 1: Division by Zero Error!
+            if (divisor === 0) {
+                playSound('error');
+                alertBanner.classList.remove('hidden', 'shake-error');
+                void alertBanner.offsetWidth;
+                alertBanner.classList.add('shake-error');
+
+                document.getElementById('zeroErrorDetail').innerHTML =
+                    `เนื่องจาก \\(0 \\times ${formatNum(quotient)} = 0\\) เสมอ ไม่มีตัวเลขใดคูณกับ \\(0\\) แล้วได้เท่ากับตัวตั้ง (\\(${dividend}\\)) การหารด้วย \\(0\\) จึง<strong>ไม่นิยาม</strong>`;
+                if (window.renderMathInElement) renderMathInElement(alertBanner);
+
+                divisorZone.className = 'absolute bottom-1 left-1 w-28 rounded-2xl p-2 text-center shadow-md border-2 transition-all bg-rose-600 text-white border-rose-200 ring-4 ring-rose-300';
+                quotientNode.className = 'absolute bottom-1 right-1 w-28 rounded-2xl p-2 text-center shadow-md border-2 transition-all bg-rose-900 text-rose-200 border-rose-400';
+
+                // Severe tilt & error colors on scale
+                beamGroup.style.transform = 'rotate(-18deg)';
+                leftPanGroup.style.transform = 'rotate(18deg)';
+                rightPanGroup.style.transform = 'rotate(18deg)';
+
+                rightPanDish.setAttribute('fill', '#e11d48');
+                rightPanBox.setAttribute('stroke', '#e11d48');
+                rightPanLabel.textContent = 'ไม่นิยาม (Undefined)';
+                document.getElementById('panRightText').textContent = `0 × ${formatNum(quotient)} = 0 ≠ ${dividend}`;
+
+                statusBanner.className = 'p-3.5 rounded-xl border text-center transition-all bg-rose-50 border-rose-300 text-rose-800';
+                statusText.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1.5"></i> Error: หาตัวเลขมาคูณ 0 แล้วได้ตัวตั้ง (${dividend}) ไม่ได้!`;
+                pairedBox.classList.add('hidden');
+                wasBalanced = false;
+                return;
+            }
+
+            // Valid Divisor (divisor !== 0)
+            alertBanner.classList.add('hidden');
+            divisorZone.className = 'absolute bottom-1 left-1 w-28 rounded-2xl p-2 text-center shadow-md border-2 transition-all bg-amber-500 text-white border-white';
+
+            const productCheck = divisor * quotient;
+            document.getElementById('panRightText').textContent = `${formatNum(divisor)} × ${formatNum(quotient)} = ${productCheck}`;
+
+            // Calculate Tilt Angle proportional to difference between productCheck and dividend
+            const diff = productCheck - dividend;
+            const rawAngle = Math.max(-15, Math.min(15, diff * 0.45));
+
+            beamGroup.style.transform = `rotate(${rawAngle}deg)`;
+            leftPanGroup.style.transform = `rotate(${-rawAngle}deg)`;
+            rightPanGroup.style.transform = `rotate(${-rawAngle}deg)`;
+
+            // CASE 2: Balanced (b × c === a)
+            if (productCheck === dividend) {
+                if (!wasBalanced) {
+                    playSound('balance');
+                    wasBalanced = true;
+                }
+                quotientNode.className = 'absolute bottom-1 right-1 w-28 rounded-2xl p-2 text-center shadow-md border-2 transition-all bg-emerald-600 text-white border-emerald-200 balanced-highlight';
+                rightPanDish.setAttribute('fill', '#10b981');
+                rightPanBox.setAttribute('stroke', '#10b981');
+                rightPanLabel.textContent = 'สมดุลแล้ว! (b × c = a)';
+
+                statusBanner.className = 'p-3.5 rounded-xl border text-center transition-all bg-emerald-50 border-emerald-300 text-emerald-900';
+                statusText.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> ยอดเยี่ยม! ตราชั่งสมดุลแล้ว เพราะ ${formatNum(divisor)} × ${formatNum(quotient)} = ${dividend}`;
+
+                // Show Paired Equations
+                pairedBox.classList.remove('hidden');
+                document.getElementById('pairedDivEq').textContent = `${dividend} ÷ ${formatNum(divisor)} = ${quotient}`;
+                document.getElementById('pairedMulEq').textContent = `${formatNum(divisor)} × ${formatNum(quotient)} = ${dividend}`;
+            } else {
+                // CASE 3: Unbalanced
+                wasBalanced = false;
+                quotientNode.className = 'absolute bottom-1 right-1 w-28 rounded-2xl p-2 text-center shadow-md border-2 transition-all bg-slate-700 text-white border-white';
+                rightPanDish.setAttribute('fill', '#f59e0b');
+                rightPanBox.setAttribute('stroke', '#f59e0b');
+                rightPanLabel.textContent = 'ตรวจด้วยการคูณ (b × c)';
+
+                statusBanner.className = 'p-3.5 rounded-xl border text-center transition-all bg-amber-50 border-amber-200 text-amber-900';
+                statusText.innerHTML = `<i class="fa-solid fa-scale-unbalanced mr-1.5"></i> ยังไม่สมดุล: ตอนนี้ ${formatNum(divisor)} × ${formatNum(quotient)} = ${productCheck} (ต้องการให้ได้ ${dividend})`;
+                pairedBox.classList.add('hidden');
+            }
+        }
+
+        // --- Summary Quiz Grading ---
+        function checkAllSummaryQuiz() {
+            const numericAnswers = {
+                quiz1: -6,
+                quiz2: 8,
+                quiz3: -9,
+                quiz4: 44
+            };
+            let anyCorrect = false;
+
+            Object.keys(numericAnswers).forEach(id => {
+                const input = document.getElementById(id);
+                const fb = document.getElementById(`${id}Feedback`);
+                const val = parseInt(input.value.trim(), 10);
+
+                fb.classList.remove('hidden');
+                if (isNaN(val)) {
+                    fb.className = 'mt-2 text-xs font-bold pl-0 sm:pl-14 text-amber-600';
+                    fb.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> กรุณากรอกตัวเลขคำตอบก่อนตรวจ';
+                } else if (val === numericAnswers[id]) {
+                    anyCorrect = true;
+                    input.classList.remove('border-rose-400', 'bg-rose-50');
+                    input.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+                    fb.className = 'mt-2 text-xs font-bold pl-0 sm:pl-14 text-emerald-600';
+                    fb.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> ถูกต้อง! เยี่ยมมาก';
+                } else {
+                    input.classList.remove('border-emerald-500', 'bg-emerald-50');
+                    input.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-800');
+                    fb.className = 'mt-2 text-xs font-bold pl-0 sm:pl-14 text-rose-600';
+                    fb.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i> ยังไม่ถูกต้อง ลองตรวจสอบเครื่องหมายและผลคูณย้อนกลับอีกครั้ง';
+                }
+            });
+
+            // Check Question 5 (Dropdowns for ก and ข)
+            const q5a = document.getElementById('quiz5a').value;
+            const q5b = document.getElementById('quiz5b').value;
+            const fb5 = document.getElementById('quiz5Feedback');
+            fb5.classList.remove('hidden');
+
+            if (!q5a || !q5b) {
+                fb5.className = 'mt-2 text-xs font-bold pl-0 sm:pl-14 text-amber-600';
+                fb5.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> กรุณาเลือกคำตอบให้ครบทั้งข้อ ก) และข้อ ข)';
+            } else if (q5a === 'zero' && q5b === 'undefined') {
+                anyCorrect = true;
+                fb5.className = 'mt-2 text-xs font-bold pl-0 sm:pl-14 text-emerald-600';
+                fb5.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> ถูกต้องทั้งสองข้อ! ก) มีค่าเท่ากับ 0 และ ข) ไม่นิยาม';
+            } else {
+                fb5.className = 'mt-2 text-xs font-bold pl-0 sm:pl-14 text-rose-600';
+                fb5.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i> ยังไม่ถูกต้อง โปรดสังเกตว่า 0 เป็นตัวตั้งหรือตัวหาร';
+            }
+
+            if (anyCorrect) playSound('balance');
+            else playSound('error');
+        }
+
+        // Initialize on Window Load
+        window.onload = function() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false},
+                        {left: '\\(', right: '\\)', display: false},
+                        {left: '\\[', right: '\\]', display: true}
+                    ]
+                });
+            }
+            buildWheelTicks();
+            loadProblem(-24, 6);
+        };
+    </script>
+</body>
+</html>

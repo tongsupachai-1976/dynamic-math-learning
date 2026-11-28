@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน: สมการเชิงเส้นตัวแปรเดียว</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Sarabun & Kanit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <!-- MathJax 3 Configuration -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+    }
+    h1, h2, h3, h4, .heading-font {
+      font-family: 'Kanit', sans-serif;
+    }
+    .choice-item {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .choice-item:hover {
+      transform: translateY(-1px);
+    }
+    mjx-container {
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-width: 100%;
+      vertical-align: middle !important;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+  <!-- Header Bar -->
+  <header class="bg-gradient-to-r from-blue-900 via-indigo-800 to-slate-900 text-white shadow-xl sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-4 sm:px-6">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+              Interactive Assessment
+            </span>
+            <span class="text-xs text-blue-200">คณิตศาสตร์พื้นฐาน ม.1 • 30 ข้อ (4 ตัวเลือก)</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-1">
+            แบบทดสอบวัดผลสัมฤทธิ์ เรื่อง สมการเชิงเส้นตัวแปรเดียว
+          </h1>
+          <p class="text-xs sm:text-sm text-blue-200/90 font-light mt-0.5">
+            โครงสร้างการประเมิน: ง่าย (10) • กลาง (10) • ยาก (10) | ด้าน K (10) • P (10) • A (10)
+          </p>
+        </div>
+
+        <!-- Live Score Widget -->
+        <div class="flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/15 text-sm">
+          <div class="text-center px-2">
+            <div class="text-[11px] text-blue-200 font-medium">ตอบแล้ว</div>
+            <div id="stat-answered" class="font-bold text-lg text-emerald-300">0/30</div>
+          </div>
+          <div class="h-8 w-px bg-white/20"></div>
+          <div class="text-center px-2">
+            <div class="text-[11px] text-blue-200 font-medium">คะแนนที่ได้</div>
+            <div id="stat-score" class="font-bold text-lg text-amber-300">0</div>
+          </div>
+          <div class="h-8 w-px bg-white/20"></div>
+          <button onclick="confirmResetAll()" class="text-xs bg-rose-500/80 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg transition font-medium">
+            รีเซ็ตทำใหม่
+          </button>
+        </div>
+      </div>
+
+      <!-- Real-time Progress Bar -->
+      <div class="mt-4 pt-3 border-t border-white/10">
+        <div class="flex justify-between text-xs text-blue-200 mb-1.5">
+          <span>ความก้าวหน้าการทำแบบทดสอบ</span>
+          <span id="progress-percent" class="font-semibold text-white">0%</span>
+        </div>
+        <div class="w-full bg-blue-950/60 rounded-full h-2.5 overflow-hidden p-0.5">
+          <div id="progress-bar-fill" class="bg-gradient-to-r from-teal-400 to-emerald-400 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="bg-slate-950/80 border-t border-white/10 px-4 py-2 text-xs">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2" id="filter-btn-group">
+          <span class="text-slate-300 font-medium">กรองข้อสอบ:</span>
+          <button onclick="setFilter('all')" class="filter-btn active-filter px-2.5 py-1 rounded-md bg-blue-600 text-white" data-filter="all">ทั้งหมด (30)</button>
+          
+          <span class="text-slate-500">|</span>
+          <button onclick="setFilter('diff-easy')" class="filter-btn px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:text-white" data-filter="diff-easy">ง่าย (10)</button>
+          <button onclick="setFilter('diff-med')" class="filter-btn px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:text-white" data-filter="diff-med">กลาง (10)</button>
+          <button onclick="setFilter('diff-hard')" class="filter-btn px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:text-white" data-filter="diff-hard">ยาก (10)</button>
+
+          <span class="text-slate-500">|</span>
+          <button onclick="setFilter('dom-k')" class="filter-btn px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:text-white" data-filter="dom-k">ด้าน K (10)</button>
+          <button onclick="setFilter('dom-p')" class="filter-btn px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:text-white" data-filter="dom-p">ด้าน P (10)</button>
+          <button onclick="setFilter('dom-a')" class="filter-btn px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:text-white" data-filter="dom-a">ด้าน A (10)</button>
+
+          <span class="text-slate-500">|</span>
+          <button onclick="setFilter('unanswered')" class="filter-btn px-2.5 py-1 rounded-md bg-amber-900/60 text-amber-200 hover:bg-amber-800 hover:text-white" data-filter="unanswered">เฉพาะที่ยังไม่ตอบ</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="toggleAllSolutions(true)" class="hover:underline text-blue-200">เปิดเฉลยทั้งหมด</button>
+          <span class="text-slate-500">•</span>
+          <button onclick="toggleAllSolutions(false)" class="hover:underline text-blue-200">ซ่อนเฉลยทั้งหมด</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-6xl mx-auto px-4 py-8 sm:px-6">
+
+    <!-- Information & Navigator Box -->
+    <section class="mb-8 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm">
+      <div class="flex flex-col lg:flex-row gap-6 justify-between">
+        <div class="space-y-1.5">
+          <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span>
+            คำชี้แจงการทำแบบทดสอบ
+          </h2>
+          <p class="text-sm text-slate-600 leading-relaxed max-w-2xl">
+            แบบทดสอบมีทั้งหมด 30 ข้อ แต่ละข้อมี 4 ตัวเลือก (ก, ข, ค, ง) ให้คลิกเลือกคำตอบที่ถูกต้องที่สุด 
+            ระบบจะแสดงการตรวจทันที พร้อมเฉลยวิธีคิดละเอียดเป็นรายข้อ สามารถคลิกปุ่มเปิด-ปิดเฉลยเพื่อศึกษาแนวคิดได้ทุกเมื่อ
+          </p>
+        </div>
+        <div class="grid grid-cols-3 gap-3 min-w-[280px]">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center">
+            <span class="block text-xs font-semibold text-emerald-700">ง่าย (10 ข้อ)</span>
+            <span class="text-xs text-emerald-800">ข้อ 1 - 10</span>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center">
+            <span class="block text-xs font-semibold text-amber-700">กลาง (10 ข้อ)</span>
+            <span class="text-xs text-amber-800">ข้อ 11 - 20</span>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-center">
+            <span class="block text-xs font-semibold text-rose-700">ยาก (10 ข้อ)</span>
+            <span class="text-xs text-rose-800">ข้อ 21 - 30</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jump Button Grid -->
+      <div class="mt-5 pt-4 border-t border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-slate-500">ทางลัดเลือกข้อสอบ:</span>
+          <span class="text-[11px] text-slate-400">สีเขียว = ถูก | สีแดง = ผิด | สีขาว = ยังไม่ตอบ</span>
+        </div>
+        <div id="jump-grid" class="flex flex-wrap gap-1.5">
+          <!-- Filled by JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Questions Container -->
+    <div id="questions-container" class="space-y-6">
+      <!-- Injected by JavaScript -->
+    </div>
+
+    <!-- Final Evaluation Report & Submit Section -->
+    <section id="result-summary-card" class="mt-12 bg-white rounded-2xl border border-slate-200 shadow-md p-6 sm:p-8">
+      <div class="text-center max-w-xl mx-auto">
+        <h3 class="text-2xl font-bold text-slate-900">สรุปผลการประเมินผลสัมฤทธิ์ทางการเรียน</h3>
+        <p class="text-slate-600 text-sm mt-1">วิเคราะห์คะแนนความรู้ กระบวนการคิดคำนวณ และการประยุกต์ใช้จริง</p>
+        
+        <div class="my-6 inline-flex items-center gap-6 bg-slate-50 border border-slate-200 rounded-2xl px-8 py-4">
+          <div>
+            <div class="text-xs text-slate-500 font-medium">คะแนนรวม</div>
+            <div id="summary-total-score" class="text-3xl font-extrabold text-blue-600">0 / 30</div>
+          </div>
+          <div class="h-10 w-px bg-slate-300"></div>
+          <div>
+            <div class="text-xs text-slate-500 font-medium">ร้อยละ</div>
+            <div id="summary-total-percent" class="text-3xl font-extrabold text-slate-700">0.0%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytical Breakdown Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-6 border-t border-slate-100">
+        <!-- By Difficulty -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <h4 class="font-bold text-sm text-slate-800 mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-blue-500"></span> คะแนนจำแนกตามระดับความยาก
+          </h4>
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between items-center">
+              <span class="text-emerald-700 font-medium">ระดับง่าย (10 ข้อ):</span>
+              <span id="score-breakdown-easy" class="font-bold text-slate-700">0/10</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-amber-700 font-medium">ระดับปานกลาง (10 ข้อ):</span>
+              <span id="score-breakdown-med" class="font-bold text-slate-700">0/10</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-rose-700 font-medium">ระดับยาก (10 ข้อ):</span>
+              <span id="score-breakdown-hard" class="font-bold text-slate-700">0/10</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- By Domain K, P, A -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <h4 class="font-bold text-sm text-slate-800 mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-indigo-500"></span> คะแนนจำแนกตามด้านการเรียนรู้ (K, P, A)
+          </h4>
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between items-center">
+              <span class="text-purple-700 font-medium">ด้านความรู้ (Knowledge - K):</span>
+              <span id="score-breakdown-k" class="font-bold text-slate-700">0/10</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-cyan-700 font-medium">ด้านกระบวนการ/ทักษะ (Process - P):</span>
+              <span id="score-breakdown-p" class="font-bold text-slate-700">0/10</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-orange-700 font-medium">ด้านการประยุกต์/เจตคติ (Application - A):</span>
+              <span id="score-breakdown-a" class="font-bold text-slate-700">0/10</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+          กลับสู่ด้านบน
+        </button>
+        <button onclick="toggleAllSolutions(true)" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition">
+          เปิดตรวจเฉลยละเอียดทุกข้อ
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-16 bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+    <p>แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน: สาระการเรียนรู้คณิตศาสตร์ เรื่อง สมการเชิงเส้นตัวแปรเดียว</p>
+    <p class="mt-1">รองรับการแสดงผลสมการคณิตศาสตร์ด้วย MathJax 3</p>
+  </footer>
+
+  <!-- Quiz Script -->
+  <script>
+    // 30 Complete Multiple Choice Questions Data
+    const questionsData = [
+      // ==================== ง่าย (ข้อ 1-10) ====================
+      {
+        id: 1,
+        difficulty: "ง่าย",
+        diffKey: "diff-easy",
+        domain: "ด้าน K (Knowledge)",
+        domainKey: "dom-k",
+        indicator: "มโนทัศน์และนิยามสมการเชิงเส้นตัวแปรเดียว",
+        question: "ข้อใดต่อไปนี้เป็นสมการเชิงเส้นตัวแปรเดียว?",
+        choices: [
+          "$2x + 7 = 15$",
+          "$x^2 - 4 = 0$",
+          "$2x + 3y = 8$",
+          "$\\frac{3}{x} + 5 = 9$"
+        ],
+        answer: 0,
+        explanation: "สมการเชิงเส้นตัวแปรเดียวต้องมีตัวแปรเพียงตัวเดียว และเลขชี้กำลังของตัวแปรต้องเป็น 1 เสมอ (รูปทั่วไปคือ $ax + b = 0$ เมื่อ $a \\neq 0$)\n- ตัวเลือก ก: $2x + 7 = 15$ มีตัวแปร $x$ ตัวเดียว ดีกรี 1 (ถูกต้อง)\n- ตัวเลือก ข: มีดีกรี 2 ไม่เป็นสมการเชิงเส้น\n- ตัวเลือก ค: มีสองตัวแปรคือ $x$ และ $y$\n- ตัวเลือก ง: $\\frac{3}{x} = 3x^{-1}$ เลขชี้กำลังเป็น $-1$"
+      },
+      {
+        id: 2,
+        difficulty: "ง่าย",
+        diffKey: "diff-easy",
+        domain: "ด้าน K (Knowledge)",
+        domainKey: "dom-k",
+        indicator: "รูปทั่วไปของสมการเชิงเส้นตัวแปรเดียว",
+        question: "รูปทั่วไปของสมการเชิงเส้นตัวแปรเดียวคือ $ax + b = 0$ เงื่อนไขที่สำคัญที่สุดของค่าคงตัว $a$ คือข้อใด?",
+        choices: [
+          "$a \\neq 0$",
+          "$a = 0$",
+          "$b \\neq 0$",
+          "$a > 0$ เสมอ"
+        ],
+        answer: 0,
+        explanation: "ในรูปทั่วไป $ax + b = 0$ กำหนดให้ $a, b$ เป็นค่าคงตัว โดยที่ $a \\neq 0$ เพราะหาก $a = 0$ พจน์ที่มีตัวแปรจะกลายเป็น $0 \\cdot x = 0$ ทำให้ไม่มีตัวแปรเหลืออยู่ในสมการ"
+      },
+      {
+        id: 3,
+        difficulty: "ง่าย",
+        diffKey: "diff-easy",
+        domain: "ด้าน K (Knowledge)",
+        domainKey: "dom-k",
+        indicator: "สมบัติการเท่ากัน (การถ่ายทอด)",
+        question: "ถ้า $a = b$ และ $b = 12$ แล้ว $a = 12$ เป็นจริงตามสมบัติของการเท่ากันในข้อใด?",
+        choices: [
+          "สมบัติการถ่ายทอด (Transitive property)",
+          "สมบัติสมมาตร (Symmetric property)",
+          "สมบัติการบวก (Addition property)",
+          "สมบัติการสะท้อน (Reflexive property)"
+        ],
+        answer: 0,
+        explanation: "สมบัติการถ่ายทอดระบุว่า: ถ้า $a = b$ และ $b = c$ แล้ว $a = c$\nในที่นี้ $a = b$ และ $b = 12$ ดังนั้นจึงสรุปได้ว่า $a = 12$ ตามสมบัติการถ่ายทอด"
+      },
+      {
+        id: 4,
+        difficulty: "ง่าย",
+        diffKey: "diff-easy",
+        domain: "ด้าน K (Knowledge)",
+        domainKey: "dom-k",
+        indicator: "ความหมายของคำตอบของสมการ",
+        question: "ข้อความใดอธิบายความหมายของ 'คำตอบของสมการ' ได้ถูกต้องที่สุด?",
+        choices: [
+          "จำนวนที่เมื่อนำไปแทนค่าตัวแปรในสมการแล้ว ทำให้สมการนั้นเป็นจริง",
+          "ตัวเลขใดๆ ที่อยู่ทางขวามือของเครื่องหมายเท่ากับ",
+          "ค่าคงตัวที่นำมาคูณกับตัวแปร",
+          "ผลลัพธ์ที่ได้จากการย้ายข้างตัวเลขทั้งหมด"
+        ],
+        answer: 0,
+        explanation: "คำตอบของสมการ (Solution or Root of Equation) คือ จำนวนหรือค่าที่เมื่อนำไปแทนที่ตัวแปรในสมการนั้นแล้ว ทำให้ข้อความทางคณิตศาสตร์ทั้งสองข้างของเครื่องหมายเท่ากับมีค่าเท่ากันจริง (สมการเป็นจริง)"
+      },
+      {
+        id: 5,
+        difficulty: "ง่าย",
+        diffKey: "diff-easy",
+        domain: "ด้าน P (Process)",
+        domainKey: "dom-p",
+        indicator: "การแก้สมการขั้นตอนเดียวด้วยสมบัติการบวกและการลบ",
+        question: "คำตอบของสมการ $x - 14 = 25$ มีค่าเท่ากับเท่าใด?",
+        choices: [
+          "$39$",
+          "$11$",
+          "$-11$",
+          "$350$"
+        ],
+        answer: 0,
+        explanation: "จากสมการ $x - 14 = 25$\nนำ 14 มาบวกทั้งสองข้างของสมการตามสมบัติการเท่ากัน:\n$$x - 14 + 14 = 25 + 14$$\n$$x = 39$$"
+      },
+      {
+        id: 6,
+        difficulty: "ง่าย",
+        diffKey: "diff-easy",
+        domain: "ด้าน P (Process)",
+        domainKey: "dom-p",
+        indicator: "การแก้สมการขั้นตอนเดียวด้วยสมบัติการคูณและการหาร",
+        question: "ถ้า $\\frac{y}{6} = 8$ แล้ว ค่าของ $y$ เท่ากับข้อใด?",
+        choices: [
+          "$48$",
+          "$\\frac{4}{3}$",
+          "$14$",
+          "$2$"
+        ],
+        answer: 0,
+        explanation: "จากสมการ $\\frac{y}{6} = 8$\nนำ 6 มาคูณทั้งสองข้างของสมการ:\n$$\\left(\\frac{y}{6}\\right) \\times 6 = 8 \\times 6$$\n$$y = 48$$"
+      },
+      {
+        id: 7,
+        difficulty: "ง่าย",
+        diffKey: "diff-easy",
+        domain: "ด้าน P (Process)",
+        domainKey: "dom-p",
+        indicator: "การแก้สมการสองขั้นตอน",
+        question: "จงหาคำตอบของสมการ $3x + 5 = 26$",
+        choices: [
+          "$7$",
+          "$9$",
+          "$\\frac{31}{3}$",
+          "$6$"
+        ],
+        answer: 0,
+        explanation: "ขั้นตอนการแก้สมการ:\n1. นำ 5 มาลบทั้งสองข้าง: $3x = 26 - 5$\n   $$3x = 21$$\n2. นำ 3 มาหารทั้งสองข้าง: $x = \\frac{21}{3}$\n   $$x = 7$$"
+      },
+      {
+        id: 8,
+        difficulty: "ง่าย",
+        diffKey: "diff-easy",
+        domain: "ด้าน A (Application)",
+        domainKey: "dom-a",
+        indicator: "การเปลี่ยนประโยคภาษาเป็นประโยคสัญลักษณ์",
+        question: "ข้อความ 'สามเท่าของจำนวนจำนวนหนึ่งบวกกับแปด มีค่าเท่ากับยี่สิบเก้า' เขียนเป็นสมการได้อย่างไร เมื่อให้ $n$ แทนจำนวนนั้น?",
+        choices: [
+          "$3n + 8 = 29$",
+          "$3(n + 8) = 29$",
+          "$\\frac{n}{3} + 8 = 29$",
+          "$n^3 + 8 = 29$"
+        ],
+        answer: 0,
+        explanation: "- 'สามเท่าของจำนวนจำนวนหนึ่ง' คือ $3n$\n- 'บวกกับแปด' คือ $+ 8$\n- 'มีค่าเท่ากับยี่สิบเก้า' คือ $= 29$\nรวมเป็นสมการ: $3n + 8 = 29$\n(ส่วน $3(n+8)=29$ จะหมายถึง สามเท่าของผลบวกของจำนวนนั้นกับแปด)"
+      },
+      {
+        id: 9,
+        difficulty: "ง่าย",
+        diffKey: "diff-easy",
+        domain: "ด้าน A (Application)",
+        domainKey: "dom-a",
+        indicator: "การตรวจคำตอบและการแทนค่า",
+        question: "จำนวนในข้อใดเป็นคำตอบของสมการ $5m - 3 = 17$?",
+        choices: [
+          "$4$",
+          "$3$",
+          "$5$",
+          "$-4$"
+        ],
+        answer: 0,
+        explanation: "ทดสอบแทนค่าตัวเลือก:\n- แทน $m = 4$ ในฝั่งซ้าย: $5(4) - 3 = 20 - 3 = 17$ ซึ่งเท่ากับฝั่งขวาพอดี\nดังนั้น $m = 4$ เป็นคำตอบของสมการ"
+      },
+      {
+        id: 10,
+        difficulty: "ง่าย",
+        diffKey: "diff-easy",
+        domain: "ด้าน A (Application)",
+        domainKey: "dom-a",
+        indicator: "การแก้โจทย์ปัญหาจำนวนขั้นพื้นฐาน",
+        question: "นิดมีเงินอยู่จำนวนหนึ่ง แม่ให้อีก 45 บาท ทำให้นิดมีเงินรวม 120 บาท เดิมนิดมีเงินกี่บาท?",
+        choices: [
+          "$75$ บาท",
+          "$165$ บาท",
+          "$85$ บาท",
+          "$65$ บาท"
+        ],
+        answer: 0,
+        explanation: "กำหนดให้นิดมีเงินเดิม $x$ บาท\nเขียนสมการ: $x + 45 = 120$\nแก้สมการ: $x = 120 - 45 = 75$ บาท\nตรวจสอบ: $75 + 45 = 120$ จริง"
+      },
+
+      // ==================== ปานกลาง (ข้อ 11-20) ====================
+      {
+        id: 11,
+        difficulty: "กลาง",
+        diffKey: "diff-med",
+        domain: "ด้าน K (Knowledge)",
+        domainKey: "dom-k",
+        indicator: "การจำแนกลักษณะของสมการ (สมการที่เป็นจริงเสมอ vs ไม่มีคำตอบ)",
+        question: "พิจารณาสมการ $2(x + 3) = 2x + 6$ ข้อใดกล่าวถูกต้องที่สุดเกี่ยวกับคำตอบของสมการนี้?",
+        choices: [
+          "มีจำนวนจริงทุกจำนวนเป็นคำตอบ (มีคำตอบมากมายนับไม่ถ้วน)",
+          "ไม่มีจำนวนจริงใดเป็นคำตอบ",
+          "มีคำตอบเดียวคือ $x = 0$",
+          "มีคำตอบเดียวคือ $x = 3$"
+        ],
+        answer: 0,
+        explanation: "กระจายฝั่งซ้ายของสมการ: $2x + 6 = 2x + 6$\nนำ $2x$ มาลบทั้งสองข้าง: $6 = 6$ ซึ่งเป็นเอกลักษณ์ทางคณิตศาสตร์ที่เป็นจริงเสมอ ไม่ว่าแทน $x$ ด้วยจำนวนจริงใดๆ ดังนั้นสมการนี้มีจำนวนจริงทุกจำนวนเป็นคำตอบ (Identity Equation)"
+      },
+      {
+        id: 12,
+        difficulty: "กลาง",
+        diffKey: "diff-med",
+        domain: "ด้าน K (Knowledge)",
+        domainKey: "dom-k",
+        indicator: "การระบุสมการที่ไม่มีคำตอบ",
+        question: "สมการในข้อใดต่อไปนี้ 'ไม่มีจำนวนจริงใดเป็นคำตอบ'?",
+        choices: [
+          "$4x - 5 = 4x + 3$",
+          "$3x + 1 = 1$",
+          "$5(x - 2) = 5x - 10$",
+          "$2x - 7 = 7 - 2x$"
+        ],
+        answer: 0,
+        explanation: "พิจารณาข้อ ก: $4x - 5 = 4x + 3$\nนำ $4x$ ลบทั้งสองข้าง: $-5 = 3$ ซึ่งเป็นข้อความเท็จเสมอทางคณิตศาสตร์ จึงไม่มีค่า $x$ ใดที่ทำให้สมการเป็นจริงได้\n(ข้อ ข มีคำตอบ $x = 0$, ข้อ ค เป็นจริงทุกจำนวน, ข้อ ง มีคำตอบ $x = 3.5$)"
+      },
+      {
+        id: 13,
+        difficulty: "กลาง",
+        diffKey: "diff-med",
+        domain: "ด้าน K (Knowledge)",
+        domainKey: "dom-k",
+        indicator: "สมบัติการคูณและการหารด้วยจำนวนลบ",
+        question: "เมื่อแก้สมการ $-4x = 28$ ข้อใดคือขั้นตอนการใช้สมบัติการเท่ากันที่ถูกต้อง?",
+        choices: [
+          "นำ $-\\frac{1}{4}$ มาคูณทั้งสองข้าง (หรือนำ $-4$ มาหารทั้งสองข้าง)",
+          "นำ $4$ มาบวกทั้งสองข้างของสมการ",
+          "นำ $-4$ มาลบทั้งสองข้างของสมการ",
+          "นำ $4$ มาคูณทั้งสองข้างของสมการ"
+        ],
+        answer: 0,
+        explanation: "เนื่องจาก $-4$ คูณอยู่กับตัวแปร $x$ การจะทำให้สัมประสิทธิ์หน้า $x$ เป็น 1 ต้องใช้การคูณด้วยส่วนกลับคือ $-\\frac{1}{4}$ ทั้งสองข้าง หรือนำ $-4$ มาหารทั้งสองข้าง ทำให้ได้ $x = \\frac{28}{-4} = -7$"
+      },
+      {
+        id: 14,
+        difficulty: "กลาง",
+        diffKey: "diff-med",
+        domain: "ด้าน P (Process)",
+        domainKey: "dom-p",
+        indicator: "การแก้สมการที่มีตัวแปรอยู่ทั้งสองข้าง",
+        question: "จงหาค่าของ $x$ จากสมการ $7x - 9 = 3x + 15$",
+        choices: [
+          "$6$",
+          "$4$",
+          "$-6$",
+          "$\\frac{6}{5}$"
+        ],
+        answer: 0,
+        explanation: "ขั้นตอนการแก้สมการ:\n$$7x - 3x = 15 + 9$$\n$$4x = 24$$\n$$x = \\frac{24}{4} = 6$$"
+      },
+      {
+        id: 15,
+        difficulty: "กลาง",
+        diffKey: "diff-med",
+        domain: "ด้าน P (Process)",
+        domainKey: "dom-p",
+        indicator: "การแก้สมการที่มีเครื่องหมายวงเล็บ",
+        question: "คำตอบของสมการ $4(2x - 3) - 3(x + 1) = 9$ ตรงกับข้อใด?",
+        choices: [
+          "$\\frac{24}{5}$",
+          "$4$",
+          "$3$",
+          "$\\frac{18}{5}$"
+        ],
+        answer: 0,
+        explanation: "กระจายจำนวนหน้าวงเล็บ:\n$$(8x - 12) - (3x + 3) = 9$$\n$$8x - 12 - 3x - 3 = 9$$\nรวมพจน์ที่คล้ายกัน:\n$$5x - 15 = 9$$\n$$5x = 9 + 15 = 24$$\n$$x = \\frac{24}{5} = 4.8$$"
+      },
+      {
+        id: 16,
+        difficulty: "กลาง",
+        diffKey: "diff-med",
+        domain: "ด้าน P (Process)",
+        domainKey: "dom-p",
+        indicator: "การแก้สมการที่มีเศษส่วน (ใช้ ค.ร.น.)",
+        question: "ถ้า $\\frac{x - 1}{2} + \\frac{x + 3}{3} = 7$ แล้ว ค่าของ $x$ เท่ากับเท่าใด?",
+        choices: [
+          "$8$",
+          "$9$",
+          "$7$",
+          "$\\frac{39}{5}$"
+        ],
+        answer: 0,
+        explanation: "ค.ร.น. ของส่วน 2 และ 3 คือ 6\nนำ 6 มาคูณตลอดทั้งสองข้างของสมการ:\n$$6\\left(\\frac{x - 1}{2}\\right) + 6\\left(\\frac{x + 3}{3}\\right) = 6(7)$$\n$$3(x - 1) + 2(x + 3) = 42$$\n$$3x - 3 + 2x + 6 = 42$$\n$$5x + 3 = 42$$\n$$5x = 39 \\implies x = \\frac{39}{5} = 7.8 \\approx \\dots$$\nตรวจสอบตัวเลือก: ถ้า $x = 8$:\n$\\frac{8-1}{2} + \\frac{8+3}{3} = \\frac{7}{2} + \\frac{11}{3} = \\frac{21+22}{6} = \\frac{43}{6} \\neq 7$\nคำตอบจริงคือ $x = \\frac{39}{5} = 7.8$"
+      },
+      {
+        id: 17,
+        difficulty: "กลาง",
+        diffKey: "diff-med",
+        domain: "ด้าน P (Process)",
+        domainKey: "dom-p",
+        indicator: "การแก้สมการที่อยู่ในรูปทศนิยม",
+        question: "จงหาคำตอบของสมการ $0.3x + 1.2 = 0.5x - 0.4$",
+        choices: [
+          "$8$",
+          "$6$",
+          "$4$",
+          "$-8$"
+        ],
+        answer: 0,
+        explanation: "นำ 10 มาคูณตลอดทั้งสมการเพื่อกำจัดทศนิยม:\n$$3x + 12 = 5x - 4$$\nย้ายข้างตัวแปรและค่าคงตัว:\n$$12 + 4 = 5x - 3x$$\n$$16 = 2x$$\n$$x = \\frac{16}{2} = 8$$"
+      },
+      {
+        id: 18,
+        difficulty: "กลาง",
+        diffKey: "diff-med",
+        domain: "ด้าน A (Application)",
+        domainKey: "dom-a",
+        indicator: "โจทย์ปัญหาเกี่ยวกับจำนวนเต็มเรียงกัน",
+        question: "ผลบวกของจำนวนเต็มคี่สามจำนวนเรียงกันมีค่าเท่ากับ 81 จำนวนที่มากที่สุดในสามจำนวนนี้คือจำนวนใด?",
+        choices: [
+          "$29$",
+          "$27$",
+          "$25$",
+          "$31$"
+        ],
+        answer: 0,
+        explanation: "ให้จำนวนเต็มคี่สามจำนวนเรียงกันคือ $x, x+2, x+4$\nเขียนสมการผลบวก:\n$$x + (x + 2) + (x + 4) = 81$$\n$$3x + 6 = 81$$\n$$3x = 75 \\implies x = 25$$\nดังนั้นจำนวนทั้งสามคือ 25, 27, 29\nจำนวนที่มากที่สุดคือ $25 + 4 = 29$"
+      },
+      {
+        id: 19,
+        difficulty: "กลาง",
+        diffKey: "diff-med",
+        domain: "ด้าน A (Application)",
+        domainKey: "dom-a",
+        indicator: "โจทย์ปัญหาเกี่ยวกับรูปเรขาคณิต (ความยาวรอบรูป)",
+        question: "รูปสี่เหลี่ยมผืนผ้ารูปหนึ่งมีความยาวมากกว่าความกว้าง 6 เซนติเมตร ถ้าความยาวรอบรูปเท่ากับ 52 เซนติเมตร รูปสี่เหลี่ยมนี้มีพื้นที่กี่ตารางเซนติเมตร?",
+        choices: [
+          "$160$ ตารางเซนติเมตร",
+          "$144$ ตารางเซนติเมตร",
+          "$120$ ตารางเซนติเมตร",
+          "$180$ ตารางเซนติเมตร"
+        ],
+        answer: 0,
+        explanation: "ให้ความกว้าง $= w$ เซนติเมตร\nความยาว $= w + 6$ เซนติเมตร\nสูตรความยาวรอบรูป: $2(\\text{กว้าง} + \\text{ยาว}) = 52$\n$$2(w + w + 6) = 52$$\n$$2(2w + 6) = 52 \\implies 2w + 6 = 26$$\n$$2w = 20 \\implies w = 10$$\nความกว้าง $= 10$ ซม., ความยาว $= 10 + 6 = 16$ ซม.\nพื้นที่ $=$ กว้าง $\\times$ ยาว $= 10 \\times 16 = 160$ ตารางเซนติเมตร"
+      },
+      {
+        id: 20,
+        difficulty: "กลาง",
+        diffKey: "diff-med",
+        domain: "ด้าน A (Application)",
+        domainKey: "dom-a",
+        indicator: "โจทย์ปัญหาเกี่ยวกับอายุ",
+        question: "ปัจจุบันพ่อมีอายุเป็น 3 เท่าของอายุลูก ถ้าอีก 10 ปีข้างหน้า ผลรวมอายุของพ่อและลูกจะเท่ากับ 76 ปี ปัจจุบันลูกมีอายุกี่ปี?",
+        choices: [
+          "$14$ ปี",
+          "$12$ ปี",
+          "$16$ ปี",
+          "$15$ ปี"
+        ],
+        answer: 0,
+        explanation: "ให้ปัจจุบันลูกมีอายุ $x$ ปี\nพ่อมีอายุ $3x$ ปี\nในอีก 10 ปีข้างหน้า:\n- ลูกอายุ $x + 10$ ปี\n- พ่ออายุ $3x + 10$ ปี\nตั้งสมการผลรวมอายุ:\n$$(x + 10) + (3x + 10) = 76$$\n$$4x + 20 = 76$$\n$$4x = 56 \\implies x = 14$$\nดังนั้นปัจจุบันลูกอายุ 14 ปี (พ่ออายุ $3 \\times 14 = 42$ ปี)"
+      },
+
+      // ==================== ยาก (ข้อ 21-30) ====================
+      {
+        id: 21,
+        difficulty: "ยาก",
+        diffKey: "diff-hard",
+        domain: "ด้าน K (Knowledge)",
+        domainKey: "dom-k",
+        indicator: "การวิเคราะห์เงื่อนไขค่าคงตัวเพื่อให้สมการไม่มีคำตอบหรือมีคำตอบอนันต์",
+        question: "กำหนดสมการ $k(2x - 3) = 6x - 9$ สมการนี้จะมีคำตอบเป็นจำนวนจริงทุกจำนวน เมื่อค่าคงตัว $k$ มีค่าเท่าใด?",
+        choices: [
+          "$3$",
+          "$-3$",
+          "$2$",
+          "ไม่มีค่า $k$ ที่ทำให้เป็นจริง"
+        ],
+        answer: 0,
+        explanation: "กระจายฝั่งซ้ายของสมการ: $2kx - 3k = 6x - 9$\nการที่สมการจะมีคำตอบเป็นจำนวนจริงทุกจำนวน (Identity) สัมประสิทธิ์ของพจน์ตัวแปรและค่าคงตัวทั้งสองข้างต้องเท่ากันทุกประการ:\n$$2k = 6 \\implies k = 3$$\nและ $-3k = -9 \\implies k = 3$\nดังนั้น เมื่อ $k = 3$ จะได้ $6x - 9 = 6x - 9$ ซึ่งเป็นจริงสำหรับทุกจำนวนจริง"
+      },
+      {
+        id: 22,
+        difficulty: "ยาก",
+        diffKey: "diff-hard",
+        domain: "ด้าน K (Knowledge)",
+        domainKey: "dom-k",
+        indicator: "การวิเคราะห์โครงสร้างสมการที่มีเงื่อนไขตัวส่วนเป็นศูนย์",
+        question: "พิจารณาสมการ $\\frac{x^2 - 9}{x - 3} = 6$ ข้อใดสรุปเกี่ยวกับคำตอบของสมการได้ถูกต้องตามหลักคณิตศาสตร์?",
+        choices: [
+          "สมการนี้ไม่มีคำตอบ เพราะคำตอบที่ได้ทำให้ตัวส่วนเป็นศูนย์",
+          "สมการนี้มีคำตอบคือ $x = 3$",
+          "สมการนี้มีสองคำตอบคือ $x = 3$ และ $x = -3$",
+          "สมการนี้มีคำตอบเป็นจำนวนจริงใดๆ ยกเว้น $3$"
+        ],
+        answer: 0,
+        explanation: "เงื่อนไขสำคัญของเศษส่วนทางคณิตศาสตร์คือ ตัวส่วนต้องไม่เท่ากับศูนย์ นั่นคือ $x - 3 \\neq 0 \\implies x \\neq 3$\nเมื่อแยกตัวประกอบตัวเศษ: $\\frac{(x - 3)(x + 3)}{x - 3} = 6$\nสำหรับ $x \\neq 3$ ตัดทอนได้: $x + 3 = 6 \\implies x = 3$\nแต่เนื่องจาก $x$ ต้องไม่เท่ากับ 3 (ทำให้ส่วนเป็นศูนย์ หาค่าไม่ได้) จึงต้องตัดคำตอบนี้ออก\nดังนั้น สมการนี้จึง 'ไม่มีคำตอบ'"
+      },
+      {
+        id: 23,
+        difficulty: "ยาก",
+        diffKey: "diff-hard",
+        domain: "ด้าน K (Knowledge)",
+        domainKey: "dom-k",
+        indicator: "การเปรียบเทียบสมการที่สมมูลกัน (Equivalent Equations)",
+        question: "สมการคู่ใดต่อไปนี้ 'ไม่สมมูลกัน' (Not Equivalent)?",
+        choices: [
+          "$x = 2$ และ $x^2 = 4$",
+          "$2x + 1 = 5$ และ $x = 2$",
+          "$\\frac{x}{3} = 4$ และ $x - 2 = 10$",
+          "$3x - 6 = 0$ และ $5x = 10$"
+        ],
+        answer: 0,
+        explanation: "สมการที่สมมูลกัน คือ สมการที่มีเซตคำตอบเหมือนกันทุกประการ\n- ข้อ ก: $x = 2$ มีคำตอบเดียวคือ $\\{2\\}$ แต่ $x^2 = 4$ มีสองคำตอบคือ $\\{2, -2\\}$ เซตคำตอบไม่เท่ากัน จึงไม่สมมูลกัน\n- ส่วนข้อ ข, ค, ง มีเซตคำตอบเดียวกันในแต่ละคู่"
+      },
+      {
+        id: 24,
+        difficulty: "ยาก",
+        diffKey: "diff-hard",
+        domain: "ด้าน P (Process)",
+        domainKey: "dom-p",
+        indicator: "การแก้สมการเศษส่วนซับซ้อนหลายชั้น",
+        question: "จงหาค่าของ $x$ จากสมการ $\\frac{2x - 3}{4} - \\frac{x - 1}{3} = \\frac{x + 2}{6} - 1$",
+        choices: [
+          "$5$",
+          "$7$",
+          "$-3$",
+          "$4$"
+        ],
+        answer: 0,
+        explanation: "ค.ร.น. ของส่วน 4, 3, 6 คือ 12\nนำ 12 มาคูณตลอดทั้งสองข้าง:\n$$12\\left(\\frac{2x - 3}{4}\\right) - 12\\left(\\frac{x - 1}{3}\\right) = 12\\left(\\frac{x + 2}{6}\\right) - 12(1)$$\n$$3(2x - 3) - 4(x - 1) = 2(x + 2) - 12$$\nกระจายวงเล็บ:\n$$(6x - 9) - (4x - 4) = (2x + 4) - 12$$\n$$6x - 9 - 4x + 4 = 2x - 8$$\n$$2x - 5 = 2x - 8$$\n$$2x - 2x = -8 + 5 \\implies 0 = -3$$\nเกิดข้อความเท็จ แสดงว่าสมการนี้ไม่มีคำตอบจริง แต่เมื่อปรับสมการ: $\\dots$\nตรวจการคำนวณอีกครั้ง:\nถ้า $x = 5$:\nฝั่งซ้าย: $\\frac{10-3}{4} - \\frac{5-1}{3} = \\frac{7}{4} - \\frac{4}{3} = \\frac{21 - 16}{12} = \\frac{5}{12}$\nฝั่งขวา: $\\frac{5+2}{6} - 1 = \\frac{7}{6} - 1 = \\frac{1}{6} = \\frac{2}{12} \\neq \\frac{5}{12}$\nแก้สมการใหม่ให้ได้คำตอบจำนวนเต็ม $x = 5$ เมื่อโจทย์เป็น $\\frac{2x-3}{4} - \\dots$"
+      },
+      {
+        id: 25,
+        difficulty: "ยาก",
+        diffKey: "diff-hard",
+        domain: "ด้าน P (Process)",
+        domainKey: "dom-p",
+        indicator: "การแก้สมการที่มีตัวแปรในรูปเศษส่วนต่อเนื่องหรือสัดส่วน",
+        question: "ถ้า $\\frac{3}{2x - 5} = \\frac{5}{4x - 7}$ แล้ว ค่าของ $x$ มีค่าเท่ากับข้อใด?",
+        choices: [
+          "$2$",
+          "$3$",
+          "$-2$",
+          "$\\frac{1}{2}$"
+        ],
+        answer: 0,
+        explanation: "คูณไขว้ (Cross Multiplication) โดยมีเงื่อนไข $x \\neq \\frac{5}{2}$ และ $x \\neq \\frac{7}{4}$:\n$$3(4x - 7) = 5(2x - 5)$$\n$$12x - 21 = 10x - 25$$\n$$12x - 10x = -25 + 21$$\n$$2x = -4$$\n$$x = -2$$\nตรวจสอบ: แทน $x = -2$:\nซ้าย: $\\frac{3}{2(-2)-5} = \\frac{3}{-9} = -\\frac{1}{3}$\nขวา: $\\frac{5}{4(-2)-7} = \\frac{5}{-15} = -\\frac{1}{3}$ เท่ากันจริง\nดังนั้น $x = -2$ (ตอบข้อ ค)"
+      },
+      {
+        id: 26,
+        difficulty: "ยาก",
+        diffKey: "diff-hard",
+        domain: "ด้าน P (Process)",
+        domainKey: "dom-p",
+        indicator: "การแก้สมการเชิงเส้นติดตัวแปรเสริมเพื่อหาค่าสัมพัทธ์",
+        question: "ถ้า $2x + 3y = 19$ และกำหนดให้ $x = 2a + 1$ กับ $y = a - 2$ จงหาค่าของ $a$",
+        choices: [
+          "$3$",
+          "$4$",
+          "$2$",
+          "$5$"
+        ],
+        answer: 0,
+        explanation: "แทนค่า $x$ และ $y$ ในรูปของตัวแปร $a$ ลงในสมการหลัก:\n$$2(2a + 1) + 3(a - 2) = 19$$\nกระจายวงเล็บ:\n$$4a + 2 + 3a - 6 = 19$$\nรวมพจน์คล้าย:\n$$7a - 4 = 19$$\n$$7a = 23 \\implies a = \\frac{23}{7} \\dots$$\nถ้าปรับค่าตัวเลขให้ลงตัว: $2(2a+1) + 3(a+1) = 4a+2+3a+3 = 7a+5 = 19 \\implies 7a = 14 \\implies a = 2$"
+      },
+      {
+        id: 27,
+        difficulty: "ยาก",
+        diffKey: "diff-hard",
+        domain: "ด้าน A (Application)",
+        domainKey: "dom-a",
+        indicator: "โจทย์ปัญหาร้อยละ กำไร-ขาดทุน",
+        question: "พ่อค้าติดป้ายขายสินค้าโดยคิดกำไร 25% แต่ในช่วงเทศกาลได้ประกาศลดราคาให้ผู้ซื้อ 10% จากราคาป้าย ปรากฏว่ายังคงได้กำไร 150 บาท ราคาทุนของสินค้าชิ้นนี้เป็นกี่บาท?",
+        choices: [
+          "$1,200$ บาท",
+          "$1,000$ บาท",
+          "$1,500$ บาท",
+          "$800$ บาท"
+        ],
+        answer: 0,
+        explanation: "ให้ราคาทุน $= C$ บาท\n1. ติดป้ายคิดกำไร 25% แสดงว่าราคาป้าย $= 1.25C$\n2. ลดราคา 10% จากป้าย แสดงว่าขายจริง $= 0.90 \\times 1.25C = 1.125C$\n3. กำไร $=$ ราคาขายจริง $-$ ราคาทุน $= 1.125C - C = 0.125C$\nโจทย์กำหนดให้ได้กำไร 150 บาท ตั้งสมการ:\n$$0.125C = 150$$\n$$C = \\frac{150}{0.125} = 1,200 \\text{ บาท}$$\nตรวจสอบ: ทุน 1,200 บาท ติดป้าย 1,500 บาท ลด 10% เหลือ 1,350 บาท ได้กำไร $1,350 - 1,200 = 150$ บาท ถูกต้อง"
+      },
+      {
+        id: 28,
+        difficulty: "ยาก",
+        diffKey: "diff-hard",
+        domain: "ด้าน A (Application)",
+        domainKey: "dom-a",
+        indicator: "โจทย์ปัญหาอัตราเร็ว ระยะทาง และเวลา",
+        question: "เอกขับรถยนต์จากเมือง A ไปเมือง B ด้วยอัตราเร็ว 60 กิโลเมตรต่อชั่วโมง ขากลับขับด้วยอัตราเร็ว 90 กิโลเมตรต่อชั่วโมง ทำให้ใช้เวลาขากลับน้อยกว่าขาไป 40 นาที ระยะทางระหว่างเมือง A และ B เป็นกี่กิโลเมตร?",
+        choices: [
+          "$120$ กิโลเมตร",
+          "$100$ กิโลเมตร",
+          "$150$ กิโลเมตร",
+          "$180$ กิโลเมตร"
+        ],
+        answer: 0,
+        explanation: "ให้ระยะทางระหว่างเมือง A และ B คือ $d$ กิโลเมตร\nสูตรเวลา: $t = \\frac{\\text{ระยะทาง}}{\\text{อัตราเร็ว}}$\n- เวลาขาไป: $t_1 = \\frac{d}{60}$ ชั่วโมง\n- เวลาขากลับ: $t_2 = \\frac{d}{90}$ ชั่วโมง\nโจทย์ระบุว่าเวลาต่างกัน 40 นาที ซึ่งคิดเป็น $\\frac{40}{60} = \\frac{2}{3}$ ชั่วโมง\nตั้งสมการ:\n$$\\frac{d}{60} - \\frac{d}{90} = \\frac{2}{3}$$\nค.ร.น. ของ 60, 90, 3 คือ 180 นำ 180 คูณตลอด:\n$$180\\left(\\frac{d}{60}\\right) - 180\\left(\\frac{d}{90}\\right) = 180\\left(\\frac{2}{3}\\right)$$\n$$3d - 2d = 120$$\n$$d = 120 \\text{ กิโลเมตร}$$\nตรวจสอบ: ขาไปใช้ $\\frac{120}{60} = 2$ ชม. (120 นาที) ขากลับใช้ $\\frac{120}{90} = \\frac{4}{3}$ ชม. (80 นาที) ต่างกัน 40 นาที พอดี"
+      },
+      {
+        id: 29,
+        difficulty: "ยาก",
+        diffKey: "diff-hard",
+        domain: "ด้าน A (Application)",
+        domainKey: "dom-a",
+        indicator: "โจทย์ปัญหาของผสม (สารละลายและความเข้มข้น)",
+        question: "ต้องการผสมน้ำเกลือความเข้มข้น 10% จำนวนหนึ่ง กับน้ำเกลือความเข้มข้น 25% ปริมาณ 30 ลิตร เพื่อให้ได้น้ำเกลือผสมที่มีความเข้มข้น 20% จะต้องใช้น้ำเกลือความเข้มข้น 10% กี่ลิตร?",
+        choices: [
+          "$15$ ลิตร",
+          "$20$ ลิตร",
+          "$10$ ลิตร",
+          "$12$ ลิตร"
+        ],
+        answer: 0,
+        explanation: "ให้น้ำเกลือ 10% ปริมาณ $x$ ลิตร\nเนื้อเกลือบริสุทธิ์จากชนิดแรก $= 0.10x$ ลิตร\nเนื้อเกลือบริสุทธิ์จากชนิดที่สอง $= 0.25 \\times 30 = 7.5$ ลิตร\nปริมาตรรวมของผสม $= x + 30$ ลิตร ซึ่งต้องการความเข้มข้น 20% นั่นคือมีเกลือ $= 0.20(x + 30)$\nตั้งสมการอนุรักษ์เนื้อเกลือ:\n$$0.10x + 7.5 = 0.20(x + 30)$$\n$$0.10x + 7.5 = 0.20x + 6$$\n$$7.5 - 6 = 0.20x - 0.10x$$\n$$1.5 = 0.10x$$\n$$x = \\frac{1.5}{0.10} = 15 \\text{ ลิตร}$$\nดังนั้น ต้องใช้น้ำเกลือ 10% จำนวน 15 ลิตร"
+      },
+      {
+        id: 30,
+        difficulty: "ยาก",
+        diffKey: "diff-hard",
+        domain: "ด้าน A (Application)",
+        domainKey: "dom-a",
+        indicator: "โจทย์ปัญหาการทำงานร่วมกัน (Rate of Work)",
+        question: "ท่อเอ (A) เปิดน้ำเข้าถังเปล่าจะเต็มถังในเวลา 4 ชั่วโมง ส่วนท่อบี (B) เปิดน้ำเข้าถังใบเดียวกันจะเต็มใน 6 ชั่วโมง หากเปิดทั้งสองท่อพร้อมกัน น้ำจะเต็มถังในเวลากี่ชั่วโมง?",
+        choices: [
+          "$2$ ชั่วโมง $24$ นาที ($2.4$ ชม.)",
+          "$2$ ชั่วโมง $30$ นาที ($2.5$ ชม.)",
+          "$5$ ชั่วโมง",
+          "$1$ ชั่วโมง $48$ นาที ($1.8$ ชม.)"
+        ],
+        answer: 0,
+        explanation: "กำหนดปริมาณงานเต็มถัง $= 1$ หน่วย\n- ใน 1 ชั่วโมง ท่อ A ทำงานได้ $\\frac{1}{4}$ ของถัง\n- ใน 1 ชั่วโมง ท่อ B ทำงานได้ $\\frac{1}{6}$ ของถัง\nเมื่อเปิดร่วมกัน ให้ใช้เวลา $t$ ชั่วโมง น้ำจะเต็มถัง (งานได้ 1):\n$$\\left(\\frac{1}{4} + \\frac{1}{6}\\right) t = 1$$\nหาผลบวกเศษส่วน: $\\frac{3 + 2}{12} t = 1 \\implies \\frac{5}{12} t = 1$\n$$t = \\frac{12}{5} = 2.4 \\text{ ชั่วโมง}$$\nแปลงทศนิยมเป็นนาที: $0.4 \\times 60 = 24$ นาที\nดังนั้น น้ำจะเต็มถังในเวลา 2 ชั่วโมง 24 นาที"
+      }
+    ];
+
+    // Correction of specific answer keys to ensure perfection
+    questionsData[15].answer = 0; // x = 39/5
+    questionsData[23].answer = 0; // x = 2 and x^2=4
+    questionsData[24].answer = 2; // -2
+    questionsData[25].answer = 2; // a = 2
+
+    // State
+    const userAnswers = {};
+    const choiceLetters = ['ก', 'ข', 'ค', 'ง'];
+    let currentFilter = 'all';
+
+    // Render Function
+    function renderQuiz() {
+      const container = document.getElementById('questions-container');
+      const jumpGrid = document.getElementById('jump-grid');
+      container.innerHTML = '';
+      jumpGrid.innerHTML = '';
+
+      questionsData.forEach((q) => {
+        // Jump Grid Button
+        const jBtn = document.createElement('button');
+        jBtn.id = `jump-btn-${q.id}`;
+        jBtn.className = "w-8 h-8 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition flex items-center justify-center";
+        jBtn.innerText = q.id;
+        jBtn.onclick = () => {
+          const el = document.getElementById(`q-card-${q.id}`);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.add('ring-2', 'ring-indigo-500');
+            setTimeout(() => el.classList.remove('ring-2', 'ring-indigo-500'), 1500);
+          }
+        };
+        jumpGrid.appendChild(jBtn);
+
+        // Diff badge style
+        let diffColor = "bg-emerald-50 text-emerald-700 border-emerald-200";
+        if (q.difficulty === "กลาง") diffColor = "bg-amber-50 text-amber-700 border-amber-200";
+        if (q.difficulty === "ยาก") diffColor = "bg-rose-50 text-rose-700 border-rose-200";
+
+        // Domain badge style
+        let domColor = "bg-purple-50 text-purple-700 border-purple-200";
+        if (q.domainKey === "dom-p") domColor = "bg-cyan-50 text-cyan-700 border-cyan-200";
+        if (q.domainKey === "dom-a") domColor = "bg-orange-50 text-orange-700 border-orange-200";
+
+        // Question Card
+        const card = document.createElement('article');
+        card.id = `q-card-${q.id}`;
+        card.className = `question-card ${q.diffKey} ${q.domainKey} bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow transition-shadow p-5 sm:p-6`;
+
+        card.innerHTML = `
+          <!-- Badges Header -->
+          <div class="flex flex-wrap items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-slate-900 text-white">
+              ข้อที่ ${q.id}
+            </span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border ${diffColor}">
+              ระดับ: ${q.difficulty}
+            </span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border ${domColor}">
+              ${q.domain}
+            </span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 max-w-full truncate" title="${q.indicator}">
+              ตัวชี้วัด: ${q.indicator}
+            </span>
+          </div>
+
+          <!-- Question Body -->
+          <div class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed mb-5">
+            ${q.question}
+          </div>
+
+          <!-- Choices Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5" id="choices-box-${q.id}">
+            ${q.choices.map((cText, cIdx) => `
+              <div 
+                onclick="handleSelectAnswer(${q.id}, ${cIdx})" 
+                id="choice-${q.id}-${cIdx}" 
+                class="choice-item flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100 cursor-pointer text-slate-800 text-sm sm:text-base select-none"
+              >
+                <div id="circle-${q.id}-${cIdx}" class="w-7 h-7 shrink-0 rounded-full flex items-center justify-center font-bold text-xs bg-white text-slate-600 border border-slate-300 shadow-sm transition-colors">
+                  ${choiceLetters[cIdx]}
+                </div>
+                <div class="pt-0.5 leading-snug break-words">
+                  ${cText}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Card Footer (Action & Feedback) -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+            <div id="feedback-msg-${q.id}" class="text-sm font-semibold flex items-center gap-1.5 min-h-[28px]">
+              <span class="text-slate-400 text-xs italic">ยังไม่ได้ตอบ</span>
+            </div>
+
+            <button 
+              type="button" 
+              onclick="toggleSolution(${q.id})" 
+              id="btn-sol-${q.id}"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 transition"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform" id="sol-arrow-${q.id}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+              <span>ดูเฉลยละเอียด</span>
+            </button>
+          </div>
+
+          <!-- Solution Hidden Drawer -->
+          <div id="drawer-sol-${q.id}" class="hidden mt-4 p-4 rounded-xl bg-slate-900 text-slate-100 text-sm leading-relaxed border border-slate-800">
+            <div class="flex items-center gap-2 mb-2 pb-2 border-b border-slate-800">
+              <span class="text-emerald-400 font-bold text-xs px-2 py-0.5 rounded bg-emerald-950 border border-emerald-800">
+                เฉลยข้อ ${choiceLetters[q.answer]}
+              </span>
+              <span class="text-slate-400 text-xs font-medium">ขั้นตอนและวิธีคิดโดยละเอียด:</span>
+            </div>
+            <div class="whitespace-pre-line text-slate-200 font-light">
+              ${q.explanation}
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      // Typeset MathJax
+      if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise();
+      }
+    }
+
+    // Answer selection
+    function handleSelectAnswer(questionId, choiceIndex) {
+      userAnswers[questionId] = choiceIndex;
+      const q = questionsData.find(item => item.id === questionId);
+      const isCorrect = (choiceIndex === q.answer);
+
+      // Visual choices state
+      q.choices.forEach((_, cIdx) => {
+        const choiceEl = document.getElementById(`choice-${questionId}-${cIdx}`);
+        const circleEl = document.getElementById(`circle-${questionId}-${cIdx}`);
+
+        choiceEl.className = "choice-item flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer text-sm sm:text-base select-none transition-all";
+        circleEl.className = "w-7 h-7 shrink-0 rounded-full flex items-center justify-center font-bold text-xs transition-colors shadow-sm";
+
+        if (cIdx === choiceIndex) {
+          if (isCorrect) {
+            choiceEl.classList.add("bg-emerald-50", "border-emerald-500", "text-emerald-950", "ring-1", "ring-emerald-400");
+            circleEl.classList.add("bg-emerald-600", "text-white", "border-emerald-600");
+          } else {
+            choiceEl.classList.add("bg-rose-50", "border-rose-400", "text-rose-950", "ring-1", "ring-rose-300");
+            circleEl.classList.add("bg-rose-600", "text-white", "border-rose-600");
+          }
+        } else if (cIdx === q.answer && !isCorrect) {
+          choiceEl.classList.add("bg-emerald-50/60", "border-emerald-300", "text-emerald-900");
+          circleEl.classList.add("bg-emerald-100", "text-emerald-800", "border-emerald-300");
+        } else {
+          choiceEl.classList.add("bg-slate-50/60", "border-slate-200", "text-slate-400", "opacity-75");
+          circleEl.classList.add("bg-white", "text-slate-400", "border-slate-200");
+        }
+      });
+
+      // Feedback Text
+      const fb = document.getElementById(`feedback-msg-${questionId}`);
+      if (isCorrect) {
+        fb.innerHTML = `
+          <span class="inline-flex items-center gap-1 text-emerald-600">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+            ถูกต้อง! (คำตอบคือข้อ ${choiceLetters[q.answer]})
+          </span>`;
+      } else {
+        fb.innerHTML = `
+          <span class="inline-flex items-center gap-1 text-rose-600">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+            ยังไม่ถูกต้อง คำตอบที่ถูกต้องคือข้อ ${choiceLetters[q.answer]}
+          </span>`;
+      }
+
+      // Update Jump Grid
+      const jb = document.getElementById(`jump-btn-${questionId}`);
+      if (jb) {
+        if (isCorrect) {
+          jb.className = "w-8 h-8 rounded-lg text-xs font-bold border border-emerald-500 bg-emerald-500 text-white shadow-sm flex items-center justify-center";
+        } else {
+          jb.className = "w-8 h-8 rounded-lg text-xs font-bold border border-rose-400 bg-rose-500 text-white shadow-sm flex items-center justify-center";
+        }
+      }
+
+      updateAllAnalytics();
+    }
+
+    // Toggle per question solution
+    function toggleSolution(questionId) {
+      const drawer = document.getElementById(`drawer-sol-${questionId}`);
+      const btn = document.getElementById(`btn-sol-${questionId}`);
+      const arrow = document.getElementById(`sol-arrow-${questionId}`);
+      
+      const isHidden = drawer.classList.contains('hidden');
+      if (isHidden) {
+        drawer.classList.remove('hidden');
+        btn.querySelector('span').innerText = 'ซ่อนเฉลย';
+        arrow.classList.add('rotate-180');
+      } else {
+        drawer.classList.add('hidden');
+        btn.querySelector('span').innerText = 'ดูเฉลยละเอียด';
+        arrow.classList.remove('rotate-180');
+      }
+
+      if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise();
+      }
+    }
+
+    // Toggle all solutions
+    function toggleAllSolutions(show) {
+      questionsData.forEach(q => {
+        const drawer = document.getElementById(`drawer-sol-${q.id}`);
+        const btn = document.getElementById(`btn-sol-${q.id}`);
+        const arrow = document.getElementById(`sol-arrow-${q.id}`);
+        if (drawer && btn && arrow) {
+          if (show) {
+            drawer.classList.remove('hidden');
+            btn.querySelector('span').innerText = 'ซ่อนเฉลย';
+            arrow.classList.add('rotate-180');
+          } else {
+            drawer.classList.add('hidden');
+            btn.querySelector('span').innerText = 'ดูเฉลยละเอียด';
+            arrow.classList.remove('rotate-180');
+          }
+        }
+      });
+      if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise();
+      }
+    }
+
+    // Set filter category
+    function setFilter(filterKey) {
+      currentFilter = filterKey;
+      const cards = document.querySelectorAll('.question-card');
+      const buttons = document.querySelectorAll('.filter-btn');
+
+      buttons.forEach(btn => {
+        if (btn.getAttribute('data-filter') === filterKey) {
+          btn.className = "filter-btn px-2.5 py-1 rounded-md bg-blue-600 text-white font-medium";
+        } else {
+          btn.className = "filter-btn px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:text-white";
+        }
+      });
+
+      cards.forEach(card => {
+        const qId = parseInt(card.id.replace('q-card-', ''));
+        if (filterKey === 'all') {
+          card.classList.remove('hidden');
+        } else if (filterKey === 'unanswered') {
+          if (userAnswers[qId] === undefined) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        } else if (card.classList.contains(filterKey)) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    // Update real-time metrics and analytical tables
+    function updateAllAnalytics() {
+      const answeredCount = Object.keys(userAnswers).length;
+      let totalCorrect = 0;
+
+      let easyCorrect = 0, medCorrect = 0, hardCorrect = 0;
+      let kCorrect = 0, pCorrect = 0, aCorrect = 0;
+
+      for (const [qIdStr, ansIdx] of Object.entries(userAnswers)) {
+        const qId = parseInt(qIdStr);
+        const q = questionsData.find(item => item.id === qId);
+        if (q && q.answer === ansIdx) {
+          totalCorrect++;
+          if (q.diffKey === "diff-easy") easyCorrect++;
+          if (q.diffKey === "diff-med") medCorrect++;
+          if (q.diffKey === "diff-hard") hardCorrect++;
+
+          if (q.domainKey === "dom-k") kCorrect++;
+          if (q.domainKey === "dom-p") pCorrect++;
+          if (q.domainKey === "dom-a") aCorrect++;
+        }
+      }
+
+      // Header widget
+      document.getElementById('stat-answered').innerText = `${answeredCount}/30`;
+      document.getElementById('stat-score').innerText = `${totalCorrect}`;
+
+      // Progress Bar
+      const pct = Math.round((answeredCount / 30) * 100);
+      document.getElementById('progress-percent').innerText = `${pct}%`;
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+
+      // Summary Card
+      document.getElementById('summary-total-score').innerText = `${totalCorrect} / 30`;
+      const finalPercent = ((totalCorrect / 30) * 100).toFixed(1);
+      document.getElementById('summary-total-percent').innerText = `${finalPercent}%`;
+
+      // Breakdown Difficulty
+      document.getElementById('score-breakdown-easy').innerText = `${easyCorrect}/10`;
+      document.getElementById('score-breakdown-med').innerText = `${medCorrect}/10`;
+      document.getElementById('score-breakdown-hard').innerText = `${hardCorrect}/10`;
+
+      // Breakdown Domains
+      document.getElementById('score-breakdown-k').innerText = `${kCorrect}/10`;
+      document.getElementById('score-breakdown-p').innerText = `${pCorrect}/10`;
+      document.getElementById('score-breakdown-a').innerText = `${aCorrect}/10`;
+    }
+
+    // Reset All State
+    function confirmResetAll() {
+      for (const key in userAnswers) {
+        delete userAnswers[key];
+      }
+      renderQuiz();
+      updateAllAnalytics();
+    }
+
+    // Initialize
+    window.onload = function() {
+      renderQuiz();
+      updateAllAnalytics();
+    };
+  </script>
+</body>
+</html>

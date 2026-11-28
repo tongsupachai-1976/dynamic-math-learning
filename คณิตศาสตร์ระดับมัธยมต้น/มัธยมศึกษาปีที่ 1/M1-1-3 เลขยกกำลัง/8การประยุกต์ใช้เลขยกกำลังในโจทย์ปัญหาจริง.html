@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แผนที่ 8: การประยุกต์ใช้เลขยกกำลังในโจทย์ปัญหาจริง</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- MathJax 3 Configuration -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      startup: {
+        pageReady: () => {
+          return MathJax.startup.defaultPageReady();
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ['Prompt', 'sans-serif'],
+            sans: ['Sarabun', 'Prompt', 'sans-serif'],
+          },
+          animation: {
+            'pulse-slow': 'pulse 3.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'photon': 'photonMove 2.2s linear infinite',
+          },
+          keyframes: {
+            photonMove: {
+              '0%': { transform: 'translateX(0%)', opacity: '0' },
+              '15%': { opacity: '1' },
+              '85%': { opacity: '1' },
+              '100%': { transform: 'translateX(100%)', opacity: '0' }
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 22px;
+      width: 22px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
+      margin-top: -7px;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #4338ca;
+    }
+
+    /* Petri Dish Subtle Grid */
+    .petri-grid {
+      background-image: radial-gradient(rgba(16, 185, 129, 0.22) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    /* Space Starfield */
+    .starfield {
+      background-image: 
+        radial-gradient(1.5px 1.5px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+        radial-gradient(1px 1px at 90px 40px, #cbd5e1, rgba(0,0,0,0)),
+        radial-gradient(1.5px 1.5px at 160px 80px, #fde68a, rgba(0,0,0,0)),
+        radial-gradient(1px 1px at 240px 25px, #ffffff, rgba(0,0,0,0)),
+        radial-gradient(1.5px 1.5px at 310px 70px, #93c5fd, rgba(0,0,0,0));
+      background-repeat: repeat;
+      background-size: 350px 110px;
+    }
+
+    /* Ensure MathJax containers don't overflow on mobile */
+    mjx-container {
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-200 selection:text-indigo-950">
+
+  <!-- Sticky Top Navigation -->
+  <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-xs font-heading font-semibold uppercase tracking-wider text-indigo-600 block">คณิตศาสตร์ • บทประยุกต์เลขยกกำลัง</span>
+          <span class="text-sm sm:text-base font-heading font-bold text-slate-800">แผนที่ 8: การประยุกต์ใช้เลขยกกำลังในโจทย์ปัญหาจริง</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-heading font-medium overflow-x-auto">
+        <a href="#sec-objectives" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">จุดประสงค์</a>
+        <a href="#sec-summary" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">สรุปเนื้อหา</a>
+        <a href="#sec-simulator" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold transition">ห้องแล็บจำลอง</a>
+        <a href="#sec-exp-quiz" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">คำถามทดลอง</a>
+        <a href="#sec-final-quiz" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">แบบทดสอบสรุป</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 1: HEADER / HERO BANNER                                       -->
+  <!-- ===================================================================== -->
+  <header class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-950 via-slate-900 to-emerald-950 text-white p-6 sm:p-10 shadow-xl border border-indigo-800/40">
+      <!-- Decorative Ambient Glows -->
+      <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-emerald-500/20 blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-heading font-medium mb-4">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          คณิตศาสตร์พื้นฐาน • เลขยกกำลังและสัญกรณ์วิทยาศาสตร์
+        </div>
+
+        <h1 class="text-2xl sm:text-4xl font-heading font-bold tracking-tight text-white leading-snug mb-3">
+          แผนที่ 8: การประยุกต์ใช้เลขยกกำลังในโจทย์ปัญหาจริง
+        </h1>
+        <p class="text-slate-300 text-base sm:text-lg max-w-3xl leading-relaxed">
+          เชื่อมโยงคณิตศาสตร์สู่โลกแห่งวิทยาศาสตร์ การเงิน เทคโนโลยี และดาราศาสตร์ ผ่านการสร้างแบบจำลองและการวิเคราะห์กราฟการเติบโตแบบทวีคูณ
+        </p>
+
+        <!-- Quick Domain Pills -->
+        <div class="flex flex-wrap gap-2.5 mt-6">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/10 text-xs sm:text-sm text-emerald-200">
+            <span>🦠</span> ชีววิทยาและการแบ่งเซลล์
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/10 text-xs sm:text-sm text-amber-200">
+            <span>💰</span> การเงินและดอกเบี้ยทบต้น
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/10 text-xs sm:text-sm text-cyan-200">
+            <span>💾</span> หน่วยความจำคอมพิวเตอร์ฐาน 2
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/10 text-xs sm:text-sm text-indigo-200">
+            <span>🚀</span> ดาราศาสตร์และความเร็วแสง
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 2: จุดประสงค์การเรียนรู้ (Learning Objectives)                  -->
+  <!-- ===================================================================== -->
+  <section id="sec-objectives" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm">
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-heading font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+          <p class="text-xs sm:text-sm text-slate-500">เป้าหมายสำคัญที่นักเรียนจะได้รับจากการศึกษาแผนที่การเรียนรู้นี้</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+        <div class="flex items-start gap-4 p-5 rounded-2xl bg-gradient-to-br from-indigo-50/80 to-slate-50 border border-indigo-100">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-heading font-bold flex items-center justify-center shrink-0 shadow-sm">
+            1
+          </div>
+          <p class="text-base sm:text-lg text-slate-800 leading-relaxed">
+            นักเรียนสามารถวิเคราะห์โจทย์ปัญหาสถานการณ์จริง (วิทยาศาสตร์ การเงิน เทคโนโลยี) และสร้างแบบจำลองทางคณิตศาสตร์โดยใช้เลขยกกำลังได้
+          </p>
+        </div>
+
+        <div class="flex items-start gap-4 p-5 rounded-2xl bg-gradient-to-br from-emerald-50/80 to-slate-50 border border-emerald-100">
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-heading font-bold flex items-center justify-center shrink-0 shadow-sm">
+            2
+          </div>
+          <p class="text-base sm:text-lg text-slate-800 leading-relaxed">
+            นักเรียนสามารถแก้โจทย์ปัญหาที่เกี่ยวข้องกับเลขยกกำลังและสัญกรณ์วิทยาศาสตร์ได้อย่างสมเหตุสมผล
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3: สรุปเนื้อหา (Core Content Summary)                          -->
+  <!-- ===================================================================== -->
+  <section id="sec-summary" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="flex items-center gap-3 mb-5">
+      <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+        </svg>
+      </div>
+      <div>
+        <h2 class="text-xl sm:text-2xl font-heading font-bold text-slate-900">สรุปเนื้อหาสำคัญ</h2>
+        <p class="text-xs sm:text-sm text-slate-500">การนำเลขยกกำลังและสัญกรณ์วิทยาศาสตร์ไปใช้ในสถานการณ์จริง</p>
+      </div>
+    </div>
+
+    <!-- 4 Real-World Application Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+      <!-- Card 1: Exponential Growth -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between mb-3">
+          <span class="px-3 py-1 rounded-full text-xs font-heading font-semibold bg-emerald-100 text-emerald-800">1. การเติบโตแบบทวีคูณ</span>
+          <span class="text-xs font-semibold text-slate-400">Exponential Growth</span>
+        </div>
+        <h3 class="text-lg font-heading font-bold text-slate-800 mb-2">การแบ่งเซลล์ การแพร่ระบาด และดอกเบี้ยทบต้น</h3>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-3">
+          ปริมาณที่เพิ่มขึ้นเป็นเท่าตัวหรือเพิ่มในอัตราร้อยละคงที่ในแต่ละช่วงเวลา เช่น แบคทีเรียแบ่งตัวเป็น $2$ เท่าทุกชั่วโมง หรือเงินฝากดอกเบี้ยทบต้น
+        </p>
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 text-sm text-slate-800 space-y-1">
+          <div>• แบบจำลองการเพิ่มจำนวน: $N = N_0 \cdot r^t$</div>
+          <div>• แบบจำลองดอกเบี้ยทบต้น: $A = P(1 + r)^t$</div>
+        </div>
+      </div>
+
+      <!-- Card 2: Radioactive Decay -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between mb-3">
+          <span class="px-3 py-1 rounded-full text-xs font-heading font-semibold bg-amber-100 text-amber-800">2. การสลายตัวทางวิทยาศาสตร์</span>
+          <span class="text-xs font-semibold text-slate-400">Exponential Decay</span>
+        </div>
+        <h3 class="text-lg font-heading font-bold text-slate-800 mb-2">การสลายตัวของสารกัมมันตรังสีและครึ่งชีวิต</h3>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-3">
+          ปริมาณสารกัมมันตรังสีที่ลดลงเหลือครึ่งหนึ่ง ($\frac{1}{2}$) ทุกๆ ช่วงเวลาครึ่งชีวิต (Half-life) ใช้คำนวณอายุวัตถุโบราณและงานด้านการแพทย์นิวเคลียร์
+        </p>
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 text-sm text-slate-800">
+          • ปริมาณสารที่เหลือเมื่อผ่านไป $n$ รอบครึ่งชีวิต: $M = M_0 \left(\frac{1}{2}\right)^n$
+        </div>
+      </div>
+
+      <!-- Card 3: Computer Memory (Base 2) -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between mb-3">
+          <span class="px-3 py-1 rounded-full text-xs font-heading font-semibold bg-indigo-100 text-indigo-800">3. เทคโนโลยีและคอมพิวเตอร์</span>
+          <span class="text-xs font-semibold text-slate-400">Binary Base-2</span>
+        </div>
+        <h3 class="text-lg font-heading font-bold text-slate-800 mb-2">หน่วยความจำคอมพิวเตอร์ (ใช้เลขยกกำลังฐาน 2)</h3>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-3">
+          ระบบดิจิทัลทำงานด้วยเลขฐานสอง (0 และ 1) หน่วยวัดความจุข้อมูลอย่าง Byte, KB, MB, GB จึงเพิ่มขึ้นทีละ $2^{10} = 1,024$ เท่า
+        </p>
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 text-sm text-slate-800 grid grid-cols-3 gap-2 text-center">
+          <div class="bg-white p-2 rounded-xl border border-slate-200">$1\text{ KB} = 2^{10}\text{ B}$</div>
+          <div class="bg-white p-2 rounded-xl border border-slate-200">$1\text{ MB} = 2^{20}\text{ B}$</div>
+          <div class="bg-white p-2 rounded-xl border border-slate-200">$1\text{ GB} = 2^{30}\text{ B}$</div>
+        </div>
+      </div>
+
+      <!-- Card 4: Astronomy & Physics -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between mb-3">
+          <span class="px-3 py-1 rounded-full text-xs font-heading font-semibold bg-cyan-100 text-cyan-800">4. ดาราศาสตร์และฟิสิกส์</span>
+          <span class="text-xs font-semibold text-slate-400">Scientific Notation</span>
+        </div>
+        <h3 class="text-lg font-heading font-bold text-slate-800 mb-2">ระยะทางในอวกาศและอัตราเร็วของแสง</h3>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-3">
+          ระยะทางระหว่างดาวเคราะห์และอัตราเร็วแสงเป็นจำนวนที่มีค่ามหาศาล จึงนิยมเขียนในรูปสัญกรณ์วิทยาศาสตร์ $A \times 10^n$ (เมื่อ $1 \le A &lt; 10$)
+        </p>
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 text-sm text-slate-800">
+          • ความสัมพันธ์ระยะทาง อัตราเร็ว และเวลา: $s = v \times t$ หรือ $t = \frac{s}{v}$
+        </div>
+      </div>
+    </div>
+
+    <!-- Key Strategy Banner -->
+    <div class="rounded-3xl bg-gradient-to-r from-indigo-50 via-white to-emerald-50 border-2 border-indigo-200/80 p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 font-heading font-bold text-xl shadow">
+          💡
+        </div>
+        <div class="flex-1">
+          <h3 class="text-base sm:text-lg font-heading font-bold text-indigo-950 mb-1">
+            หัวใจสำคัญของการแก้โจทย์ปัญหาเลขยกกำลัง
+          </h3>
+          <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+            การแก้โจทย์ปัญหาต้องเริ่มจากการระบุ <strong class="text-indigo-700">ค่าเริ่มต้น ($N_0$ หรือ $P$)</strong>, <strong class="text-emerald-700">ฐานหรืออัตราการเปลี่ยนแปลงในแต่ละรอบ ($r$)</strong> และ <strong class="text-amber-700">จำนวนรอบเวลา (เลขชี้กำลัง $t$ หรือ $n$)</strong> ให้ชัดเจนก่อนสร้างสมการคำนวณ
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 4: โมเดลอินเทอร์แรกทีฟ (Real-World Simulator)                 -->
+  <!-- ===================================================================== -->
+  <section id="sec-simulator" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden">
+      <!-- Simulator Top Header -->
+      <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 px-6 py-5 sm:px-8 sm:py-6 text-white">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-heading font-semibold uppercase tracking-wider text-emerald-300 mb-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Interactive Model • โมเดลอินเทอร์แรกทีฟ
+            </div>
+            <h2 class="text-xl sm:text-2xl font-heading font-bold">ห้องแล็บจำลองสถานการณ์จริง (Real-World Simulator)</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">เลือกภารกิจจำลอง 3 รูปแบบ ปรับตัวแปรเวลาและอัตราการเพิ่ม เพื่อสังเกตกราฟการเติบโตแบบเลขยกกำลัง</p>
+          </div>
+
+          <!-- 3 Mission Tabs -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-800/80 p-1.5 rounded-2xl border border-white/10">
+            <button id="btn-mission-1" onclick="switchMission(1)" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-heading font-semibold transition flex items-center justify-center gap-2 bg-emerald-500 text-slate-950 shadow">
+              <span>🦠</span> 1. เพาะเชื้อแบคทีเรีย
+            </button>
+            <button id="btn-mission-2" onclick="switchMission(2)" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-heading font-semibold transition flex items-center justify-center gap-2 text-slate-300 hover:text-white">
+              <span>💰</span> 2. ออมเงินทบต้น/ทวีคูณ
+            </button>
+            <button id="btn-mission-3" onclick="switchMission(3)" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-heading font-semibold transition flex items-center justify-center gap-2 text-slate-300 hover:text-white">
+              <span>☀️</span> 3. เวลาแสงเดินทาง
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- MISSION 1: BACTERIA PETRI DISH LAB                                -->
+      <!-- ================================================================= -->
+      <div id="mission-panel-1" class="p-6 sm:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Controls & Equation (5 cols) -->
+          <div class="lg:col-span-5 space-y-5 bg-slate-50 rounded-2xl p-5 border border-slate-200/90">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+              <h3 class="font-heading font-bold text-slate-800 text-base sm:text-lg">ตั้งค่าการเพาะเลี้ยงแบคทีเรีย</h3>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-heading font-semibold">ภารกิจที่ 1</span>
+            </div>
+
+            <!-- Initial Bacteria N0 -->
+            <div>
+              <div class="flex justify-between text-sm font-medium text-slate-700 mb-1.5">
+                <label for="m1-n0">จำนวนแบคทีเรียเริ่มต้น ($N_0$)</label>
+                <span id="m1-n0-val" class="font-heading font-bold text-indigo-700">1 ตัว</span>
+              </div>
+              <input id="m1-n0" type="range" min="1" max="10" value="1" oninput="updateMission1()" class="w-full" />
+              <div class="flex justify-between text-xs text-slate-400 mt-1">
+                <span>1 ตัว</span>
+                <span>5 ตัว</span>
+                <span>10 ตัว</span>
+              </div>
+            </div>
+
+            <!-- Division Factor (Base r) -->
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5">อัตราการแบ่งตัวต่อรอบ (ฐาน $r$)</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button id="m1-rate-2" onclick="setM1Rate(2)" class="py-2.5 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-800 font-heading font-semibold text-sm transition">
+                  แบ่งตัวเป็น 2 เท่า ($r = 2$)
+                </button>
+                <button id="m1-rate-3" onclick="setM1Rate(3)" class="py-2.5 px-3 rounded-xl border border-slate-300 bg-white text-slate-600 font-heading font-semibold text-sm hover:bg-slate-50 transition">
+                  แบ่งตัวเป็น 3 เท่า ($r = 3$)
+                </button>
+              </div>
+            </div>
+
+            <!-- Division Interval -->
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5">ระยะเวลาในการแบ่งตัว 1 รอบ</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button id="m1-int-60" onclick="setM1Interval(60)" class="py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-heading font-semibold text-sm transition">
+                  ทุกๆ 1 ชั่วโมง (60 นาที)
+                </button>
+                <button id="m1-int-30" onclick="setM1Interval(30)" class="py-2.5 px-3 rounded-xl border border-slate-300 bg-white text-slate-600 font-heading font-semibold text-sm hover:bg-slate-50 transition">
+                  ทุกๆ 30 นาที (0.5 ชม.)
+                </button>
+              </div>
+            </div>
+
+            <!-- Total Elapsed Time -->
+            <div>
+              <div class="flex justify-between text-sm font-medium text-slate-700 mb-1.5">
+                <label for="m1-hours">เวลาที่ผ่านไปทั้งหมด</label>
+                <span id="m1-hours-val" class="font-heading font-bold text-emerald-700">6 ชั่วโมง</span>
+              </div>
+              <input id="m1-hours" type="range" min="0" max="8" step="0.5" value="6" oninput="updateMission1()" class="w-full" />
+              <div class="flex justify-between text-xs text-slate-400 mt-1">
+                <span>0 ชม.</span>
+                <span>3 ชม.</span>
+                <span>6 ชม.</span>
+                <span>8 ชม.</span>
+              </div>
+            </div>
+
+            <!-- Live Formula Box -->
+            <div class="bg-white rounded-2xl p-4 border border-indigo-200 shadow-xs">
+              <div class="text-xs font-heading font-semibold text-indigo-600 uppercase tracking-wider mb-1">แบบจำลองทางคณิตศาสตร์</div>
+              <div id="m1-formula-display" class="text-sm sm:text-base text-slate-800 leading-relaxed">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Visuals: Petri Dish + Exponential Curve (7 cols) -->
+          <div class="lg:col-span-7 space-y-5">
+            <!-- Top KPI Strip -->
+            <div class="grid grid-cols-3 gap-3">
+              <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3.5 text-center">
+                <span class="text-xs text-slate-500 block">จำนวนรอบที่แบ่งตัว ($n$)</span>
+                <span id="m1-kpi-rounds" class="text-xl sm:text-2xl font-heading font-bold text-indigo-700">6 รอบ</span>
+              </div>
+              <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-3.5 text-center">
+                <span class="text-xs text-slate-500 block">จำนวนแบคทีเรียรวม ($N$)</span>
+                <span id="m1-kpi-total" class="text-xl sm:text-2xl font-heading font-bold text-emerald-700">64 ตัว</span>
+              </div>
+              <div class="bg-amber-50/70 border border-amber-100 rounded-2xl p-3.5 text-center">
+                <span class="text-xs text-slate-500 block">รูปเลขยกกำลัง</span>
+                <span id="m1-kpi-power" class="text-lg sm:text-xl font-heading font-bold text-amber-700">$1 \times 2^{6}$</span>
+              </div>
+            </div>
+
+            <!-- Petri Dish & Graph Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Petri Dish Simulation -->
+              <div class="bg-slate-900 rounded-2xl p-4 text-white flex flex-col items-center justify-between border border-slate-800">
+                <div class="w-full flex items-center justify-between text-xs text-slate-400 mb-2">
+                  <span class="font-heading font-semibold text-emerald-400">จานเพาะเชื้อ (Petri Dish)</span>
+                  <span id="m1-dish-note">แสดงครบทุกตัว</span>
+                </div>
+                <div class="relative w-48 h-48 sm:w-52 sm:h-52 rounded-full border-4 border-emerald-500/40 bg-slate-950 petri-grid shadow-inner overflow-hidden flex items-center justify-center my-1">
+                  <svg id="m1-petri-svg" viewBox="0 0 200 200" class="w-full h-full"></svg>
+                </div>
+                <p class="text-xs text-slate-400 text-center mt-2">
+                  แต่ละรอบเซลล์จะแบ่งตัวเพิ่มเป็น <span id="m1-dish-rate-text" class="text-emerald-300 font-semibold">2 เท่า</span>
+                </p>
+              </div>
+
+              <!-- Exponential Curve SVG -->
+              <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-heading font-bold text-slate-700">กราฟการเติบโต (Exponential Curve)</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">เส้นโค้งชันขึ้น</span>
+                </div>
+                <svg id="m1-chart-svg" viewBox="0 0 320 210" class="w-full h-48 overflow-visible"></svg>
+                <p class="text-xs text-slate-500 text-center mt-1">แกนนอน: จำนวนรอบ ($n$) • แกนตั้ง: จำนวนแบคทีเรีย</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- MISSION 2: COMPOUND SAVINGS & 30-DAY DOUBLING CHALLENGE           -->
+      <!-- ================================================================= -->
+      <div id="mission-panel-2" class="p-6 sm:p-8 hidden">
+        <!-- Sub-mode selector -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-200">
+          <div>
+            <h3 class="text-lg font-heading font-bold text-slate-800">เลือกสถานการณ์จำลองทางการเงิน</h3>
+            <p class="text-xs sm:text-sm text-slate-500">เปรียบเทียบพลังของดอกเบี้ยทบต้นและการออมเงินแบบทวีคูณ</p>
+          </div>
+          <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button id="m2-sub-doubling" onclick="setM2SubMode('doubling')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-heading font-semibold bg-indigo-600 text-white shadow-xs transition">
+              ภารกิจออมเงิน 30 วัน (1,000 บาท vs ทวีคูณ 2 เท่า)
+            </button>
+            <button id="m2-sub-compound" onclick="setM2SubMode('compound')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-heading font-semibold text-slate-600 hover:text-slate-900 transition">
+              เงินฝากดอกเบี้ยทบต้น $A = P(1+r)^t$
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-mode A: 30-Day Doubling vs Linear 1,000 Baht/Day -->
+        <div id="m2-panel-doubling" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-5 bg-slate-50 rounded-2xl p-5 border border-slate-200">
+            <h4 class="font-heading font-bold text-slate-800">เลือกวันที่ต้องการเปรียบเทียบ (วันที่ 1 – 30)</h4>
+            <div>
+              <div class="flex justify-between text-sm font-medium text-slate-700 mb-1.5">
+                <label for="m2-day">วันที่ ($n$)</label>
+                <span id="m2-day-val" class="font-heading font-bold text-indigo-700 text-base">วันที่ 30</span>
+              </div>
+              <input id="m2-day" type="range" min="1" max="30" value="30" oninput="updateMission2Doubling()" class="w-full" />
+              <div class="flex justify-between text-xs text-slate-400 mt-1">
+                <span>วันที่ 1</span>
+                <span>วันที่ 10</span>
+                <span>วันที่ 20</span>
+                <span>วันที่ 30</span>
+              </div>
+            </div>
+
+            <!-- Comparison Cards -->
+            <div class="space-y-3">
+              <div class="p-4 rounded-2xl bg-white border border-slate-200">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-heading font-semibold text-slate-500">แบบที่ 1: ได้วันละ 1,000 บาท (เชิงเส้น)</span>
+                  <span class="w-3 h-3 rounded-full bg-slate-400"></span>
+                </div>
+                <div id="m2-linear-today" class="text-sm text-slate-600">เงินที่ได้รับในวันนี้: 1,000 บาท</div>
+                <div id="m2-linear-sum" class="text-lg font-heading font-bold text-slate-800 mt-1">เงินรวมสะสม: 30,000 บาท</div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-indigo-50 border-2 border-emerald-400">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-heading font-semibold text-emerald-800">แบบที่ 2: วันแรก 1 บาท เพิ่ม 2 เท่าทุกวัน</span>
+                  <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                </div>
+                <div id="m2-exp-today" class="text-sm text-emerald-900">เงินที่ได้รับในวันนี้ ($2^{29}$): 536,870,912 บาท</div>
+                <div id="m2-exp-sum" class="text-lg font-heading font-bold text-emerald-700 mt-1">เงินรวมสะสม ($2^{30}-1$): 1,073,741,823 บาท</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dual Curve Comparison Chart -->
+          <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h4 class="font-heading font-bold text-slate-800 text-sm sm:text-base">กราฟเปรียบเทียบเงินสะสม: เส้นตรง vs เส้นโค้งเลขยกกำลัง</h4>
+              <div class="flex items-center gap-3 text-xs">
+                <span class="flex items-center gap-1 text-slate-600"><span class="w-3 h-1 bg-slate-400 inline-block"></span> วันละ 1,000 บ.</span>
+                <span class="flex items-center gap-1 text-emerald-700 font-semibold"><span class="w-3 h-1 bg-emerald-500 inline-block"></span> ทวีคูณ 2 เท่า</span>
+              </div>
+            </div>
+            <svg id="m2-doubling-svg" viewBox="0 0 460 250" class="w-full h-60 overflow-visible"></svg>
+            <div id="m2-milestone-note" class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-mode B: Compound Interest Formula A = P(1+r)^t -->
+        <div id="m2-panel-compound" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start hidden">
+          <div class="lg:col-span-5 space-y-4 bg-slate-50 rounded-2xl p-5 border border-slate-200">
+            <h4 class="font-heading font-bold text-slate-800">จำลองเงินฝากดอกเบี้ยทบต้น</h4>
+            <div>
+              <div class="flex justify-between text-sm font-medium text-slate-700 mb-1">
+                <label for="m2-p">เงินต้นเริ่มต้น ($P$)</label>
+                <span id="m2-p-val" class="font-heading font-bold text-indigo-700">10,000 บาท</span>
+              </div>
+              <input id="m2-p" type="range" min="1000" max="50000" step="1000" value="10000" oninput="updateMission2Compound()" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm font-medium text-slate-700 mb-1">
+                <label for="m2-r">อัตราดอกเบี้ยทบต้นต่อปี ($r$)</label>
+                <span id="m2-r-val" class="font-heading font-bold text-emerald-700">10% ต่อปี</span>
+              </div>
+              <input id="m2-r" type="range" min="2" max="20" step="1" value="10" oninput="updateMission2Compound()" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm font-medium text-slate-700 mb-1">
+                <label for="m2-t">ระยะเวลาฝาก ($t$)</label>
+                <span id="m2-t-val" class="font-heading font-bold text-amber-700">15 ปี</span>
+              </div>
+              <input id="m2-t" type="range" min="1" max="30" step="1" value="15" oninput="updateMission2Compound()" class="w-full" />
+            </div>
+
+            <div id="m2-compound-formula" class="bg-white rounded-2xl p-4 border border-indigo-200 text-sm text-slate-800 leading-relaxed">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="font-heading font-bold text-slate-800 text-sm sm:text-base">กราฟการเติบโตของเงินรวม $A = P(1+r)^t$</h4>
+              <span id="m2-compound-total-badge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-heading font-bold">
+                เงินรวม: 41,772.48 บาท
+              </span>
+            </div>
+            <svg id="m2-compound-svg" viewBox="0 0 460 250" class="w-full h-60 overflow-visible"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- MISSION 3: ASTRONOMY LIGHT-TRAVEL SIMULATOR                       -->
+      <!-- ================================================================= -->
+      <div id="mission-panel-3" class="p-6 sm:p-8 hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Controls (5 cols) -->
+          <div class="lg:col-span-5 space-y-5 bg-slate-50 rounded-2xl p-5 border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+              <h3 class="font-heading font-bold text-slate-800 text-base sm:text-lg">คำนวณเวลาที่แสงเดินทาง</h3>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-heading font-semibold">ภารกิจที่ 3</span>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">เลือกดาวเคราะห์ปลายทางจากดวงอาทิตย์:</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="setPlanetPreset(0.6, 'ดาวพุธ (Mercury)')" class="planet-btn py-2 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-heading font-medium hover:bg-indigo-50 hover:border-indigo-400 transition text-left">
+                  ☿️ ดาวพุธ ($0.6 \times 10^8$ กม.)
+                </button>
+                <button onclick="setPlanetPreset(1.5, 'โลก (Earth)')" class="planet-btn py-2 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-900 text-xs sm:text-sm font-heading font-semibold transition text-left">
+                  🌍 โลก ($1.5 \times 10^8$ กม.)
+                </button>
+                <button onclick="setPlanetPreset(2.28, 'ดาวอังคาร (Mars)')" class="planet-btn py-2 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-heading font-medium hover:bg-indigo-50 hover:border-indigo-400 transition text-left">
+                  🔴 ดาวอังคาร ($2.28 \times 10^8$ กม.)
+                </button>
+                <button onclick="setPlanetPreset(7.8, 'ดาวพฤหัสบดี (Jupiter)')" class="planet-btn py-2 px-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-heading font-medium hover:bg-indigo-50 hover:border-indigo-400 transition text-left">
+                  🪐 ดาวพฤหัสฯ ($7.8 \times 10^8$ กม.)
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm font-medium text-slate-700 mb-1.5">
+                <label for="m3-dist">ระยะทาง ($s = a \times 10^8$ กม.)</label>
+                <span id="m3-dist-val" class="font-heading font-bold text-indigo-700">$1.5 \times 10^8$ กม.</span>
+              </div>
+              <input id="m3-dist" type="range" min="0.3" max="9.0" step="0.05" value="1.5" oninput="updateMission3()" class="w-full" />
+              <div class="flex justify-between text-xs text-slate-400 mt-1">
+                <span>$0.3 \times 10^8$ กม.</span>
+                <span>$4.5 \times 10^8$ กม.</span>
+                <span>$9.0 \times 10^8$ กม.</span>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs sm:text-sm text-amber-950">
+              <strong>ค่าคงที่อัตราเร็วแสง ($v$):</strong> $3 \times 10^5$ กิโลเมตรต่อวินาที
+            </div>
+          </div>
+
+          <!-- Space Animation & Step-by-step Calculation (7 cols) -->
+          <div class="lg:col-span-7 space-y-5">
+            <!-- Space Visualization -->
+            <div class="relative rounded-2xl bg-slate-950 starfield p-5 sm:p-6 text-white border border-slate-800 overflow-hidden">
+              <div class="flex items-center justify-between text-xs text-slate-300 mb-4">
+                <span class="font-heading font-semibold text-amber-300">☀️ ดวงอาทิตย์ (Sun)</span>
+                <span id="m3-space-dist-badge" class="px-3 py-1 rounded-full bg-white/10 border border-white/15 font-heading">
+                  ระยะทาง $1.5 \times 10^8$ กม.
+                </span>
+                <span id="m3-planet-label" class="font-heading font-semibold text-cyan-300">🌍 โลก (Earth)</span>
+              </div>
+
+              <!-- Beam Track -->
+              <div class="relative h-14 flex items-center my-2">
+                <!-- Sun Glow -->
+                <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 shadow-[0_0_25px_#f59e0b] shrink-0 z-10 flex items-center justify-center text-slate-950 font-bold text-xs">
+                  SUN
+                </div>
+
+                <!-- Light Path -->
+                <div class="flex-1 h-1.5 bg-slate-800 relative mx-2 rounded-full overflow-hidden">
+                  <div class="absolute inset-0 bg-gradient-to-r from-amber-400/30 via-yellow-200/60 to-cyan-400/30"></div>
+                  <div class="w-12 h-full bg-yellow-300 shadow-[0_0_12px_#fde047] rounded-full animate-photon"></div>
+                </div>
+
+                <!-- Target Planet -->
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-400 to-indigo-600 shadow-[0_0_18px_#38bdf8] shrink-0 z-10 flex items-center justify-center text-white font-bold text-[10px]">
+                  TARGET
+                </div>
+              </div>
+
+              <div class="mt-4 grid grid-cols-2 gap-3 text-center">
+                <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+                  <span class="text-xs text-slate-300 block">เวลาเดินทาง (วินาที)</span>
+                  <span id="m3-time-sec" class="text-lg sm:text-xl font-heading font-bold text-amber-300">500 วินาที</span>
+                </div>
+                <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+                  <span class="text-xs text-slate-300 block">คิดเป็นนาทีและวินาที</span>
+                  <span id="m3-time-min" class="text-lg sm:text-xl font-heading font-bold text-emerald-300">8 นาที 20 วินาที</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step-by-step Scientific Notation Division -->
+            <div class="bg-white rounded-2xl p-5 border border-indigo-200 shadow-xs">
+              <h4 class="text-xs font-heading font-bold uppercase tracking-wider text-indigo-600 mb-2">
+                ขั้นตอนการคำนวณด้วยสัญกรณ์วิทยาศาสตร์ (ใช้การหาร $t = \frac{s}{v}$)
+              </h4>
+              <div id="m3-steps-display" class="text-sm sm:text-base text-slate-800 space-y-2 leading-relaxed">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 5: คำถามหลังการทดลอง 5 ข้อ (Guided Discovery Questions)        -->
+  <!-- ===================================================================== -->
+  <section id="sec-exp-quiz" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-heading font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">เน้นการสังเกตผลลัพธ์จากการทดลองปรับค่าในโมเดลด้านบน คลิกเลือกคำตอบเพื่อดูเฉลยทันที</p>
+          </div>
+        </div>
+        <div id="exp-score-pill" class="px-4 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm font-heading font-semibold self-start sm:self-auto">
+          ตอบถูกแล้ว: <span id="exp-score-count">0</span> / 5 ข้อ
+        </div>
+      </div>
+
+      <div id="exp-questions-container" class="space-y-5">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 6: คำถามสรุป 5 ข้อ (Summary Assessment Quiz)                  -->
+  <!-- ===================================================================== -->
+  <section id="sec-final-quiz" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-heading font-bold text-slate-900">คำถามสรุปวัดความเข้าใจรวบยอด (5 ข้อ)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">เลือกคำตอบให้ครบทั้ง 5 ข้อ แล้วกดปุ่ม "ตรวจคำตอบและดูวิธีทำ" เพื่อประเมินผล</p>
+          </div>
+        </div>
+        <button onclick="resetFinalQuiz()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs sm:text-sm font-heading font-medium self-start sm:self-auto transition">
+          ทำแบบทดสอบใหม่
+        </button>
+      </div>
+
+      <div id="final-questions-container" class="space-y-6">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Submit & Score Summary Area -->
+      <div class="mt-8 pt-6 border-t border-slate-200 flex flex-col items-center">
+        <div id="final-warning-msg" class="hidden mb-3 px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium">
+          กรุณาเลือกคำตอบให้ครบทั้ง 5 ข้อก่อนกดตรวจคำตอบ
+        </div>
+
+        <button id="btn-submit-final" onclick="submitFinalQuiz()" class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-700 hover:to-emerald-700 text-white font-heading font-bold text-base shadow-md hover:shadow-lg transition transform active:scale-95">
+          ตรวจคำตอบและดูวิธีทำละเอียด
+        </button>
+
+        <div id="final-result-banner" class="hidden w-full mt-6 rounded-2xl bg-gradient-to-r from-indigo-950 via-slate-900 to-emerald-950 text-white p-6 shadow-lg">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-heading uppercase tracking-wider text-emerald-300">ผลการประเมินความเข้าใจรวบยอด</span>
+              <h3 id="final-grade-title" class="text-xl sm:text-2xl font-heading font-bold mt-1">ยอดเยี่ยมมาก!</h3>
+              <p id="final-grade-desc" class="text-sm text-slate-300 mt-1">ดูเฉลยวิธีทำละเอียดทีละขั้นตอนได้ในแต่ละข้อด้านบน</p>
+            </div>
+            <div class="bg-white/10 border border-white/15 rounded-2xl px-6 py-4 text-center shrink-0">
+              <span class="text-xs text-slate-300 block">คะแนนรวม</span>
+              <span id="final-score-display" class="text-3xl font-heading font-bold text-emerald-400">5 / 5</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 7: FOOTER                                                     -->
+  <!-- ===================================================================== -->
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="rounded-2xl bg-slate-900 text-slate-400 px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="font-heading font-semibold text-slate-200">
+        แผนที่ 8: การประยุกต์ใช้เลขยกกำลังในโจทย์ปัญหาจริง
+      </div>
+      <div>
+        สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • เลขยกกำลังและสัญกรณ์วิทยาศาสตร์
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC                                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    // Helper to safely re-typeset MathJax when DOM updates
+    function typesetMath(elements) {
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise(elements || undefined).catch((err) => console.warn('MathJax typeset warning:', err));
+      }
+    }
+
+    function formatNumber(num) {
+      return Number(num).toLocaleString('th-TH');
+    }
+
+    // =====================================================================
+    // TAB SWITCHER FOR 3 MISSIONS
+    // =====================================================================
+    function switchMission(missionId) {
+      [1, 2, 3].forEach((id) => {
+        const btn = document.getElementById(`btn-mission-${id}`);
+        const panel = document.getElementById(`mission-panel-${id}`);
+        if (id === missionId) {
+          btn.className = 'px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-heading font-semibold transition flex items-center justify-center gap-2 bg-emerald-500 text-slate-950 shadow';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-heading font-semibold transition flex items-center justify-center gap-2 text-slate-300 hover:text-white';
+          panel.classList.add('hidden');
+        }
+      });
+      typesetMath();
+    }
+
+    // =====================================================================
+    // MISSION 1: BACTERIA PETRI DISH LAB
+    // =====================================================================
+    let m1Rate = 2;
+    let m1IntervalMinutes = 60;
+
+    function setM1Rate(rate) {
+      m1Rate = rate;
+      const b2 = document.getElementById('m1-rate-2');
+      const b3 = document.getElementById('m1-rate-3');
+      if (rate === 2) {
+        b2.className = 'py-2.5 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-800 font-heading font-semibold text-sm transition';
+        b3.className = 'py-2.5 px-3 rounded-xl border border-slate-300 bg-white text-slate-600 font-heading font-semibold text-sm hover:bg-slate-50 transition';
+      } else {
+        b3.className = 'py-2.5 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-800 font-heading font-semibold text-sm transition';
+        b2.className = 'py-2.5 px-3 rounded-xl border border-slate-300 bg-white text-slate-600 font-heading font-semibold text-sm hover:bg-slate-50 transition';
+      }
+      updateMission1();
+    }
+
+    function setM1Interval(mins) {
+      m1IntervalMinutes = mins;
+      const b60 = document.getElementById('m1-int-60');
+      const b30 = document.getElementById('m1-int-30');
+      if (mins === 60) {
+        b60.className = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-heading font-semibold text-sm transition';
+        b30.className = 'py-2.5 px-3 rounded-xl border border-slate-300 bg-white text-slate-600 font-heading font-semibold text-sm hover:bg-slate-50 transition';
+      } else {
+        b30.className = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-heading font-semibold text-sm transition';
+        b60.className = 'py-2.5 px-3 rounded-xl border border-slate-300 bg-white text-slate-600 font-heading font-semibold text-sm hover:bg-slate-50 transition';
+      }
+      updateMission1();
+    }
+
+    function updateMission1() {
+      const n0 = parseInt(document.getElementById('m1-n0').value, 10);
+      const hours = parseFloat(document.getElementById('m1-hours').value);
+      const totalMinutes = Math.round(hours * 60);
+      const rounds = Math.floor(totalMinutes / m1IntervalMinutes);
+      const totalBacteria = n0 * Math.pow(m1Rate, rounds);
+
+      document.getElementById('m1-n0-val').textContent = `${n0} ตัว`;
+      document.getElementById('m1-hours-val').textContent = `${hours} ชั่วโมง (${totalMinutes} นาที)`;
+      document.getElementById('m1-kpi-rounds').textContent = `${rounds} รอบ`;
+      document.getElementById('m1-kpi-total').textContent = `${formatNumber(totalBacteria)} ตัว`;
+      document.getElementById('m1-kpi-power').innerHTML = `$${n0} \\times ${m1Rate}^{${rounds}}$`;
+      document.getElementById('m1-dish-rate-text').textContent = `${m1Rate} เท่า`;
+
+      const formulaEl = document.getElementById('m1-formula-display');
+      formulaEl.innerHTML = `
+        <div>• จำนวนรอบ: $n = \\frac{${totalMinutes}\\text{ นาที}}{${m1IntervalMinutes}\\text{ นาที}} = ${rounds}$ รอบ</div>
+        <div class="mt-1">• สมการ: $N = ${n0} \\times ${m1Rate}^{${rounds}} = ${n0} \\times ${formatNumber(Math.pow(m1Rate, rounds))} = \\mathbf{${formatNumber(totalBacteria)}}$ ตัว</div>
+      `;
+
+      renderPetriDish(totalBacteria);
+      renderMission1Chart(n0, m1Rate, rounds);
+      typesetMath([document.getElementById('mission-panel-1')]);
+    }
+
+    function renderPetriDish(count) {
+      const svg = document.getElementById('m1-petri-svg');
+      const note = document.getElementById('m1-dish-note');
+      const maxVisual = 120;
+      const drawCount = Math.min(count, maxVisual);
+
+      if (count > maxVisual) {
+        note.textContent = `แสดงตัวอย่าง ${maxVisual} ตัว (จาก ${formatNumber(count)})`;
+      } else {
+        note.textContent = `แสดงครบ ${count} ตัว`;
+      }
+
+      let dots = '';
+      // Deterministic golden-angle spiral layout inside radius 82 centered at (100, 100)
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < drawCount; i++) {
+        const r = drawCount === 1 ? 0 : 78 * Math.sqrt((i + 0.5) / drawCount);
+        const theta = i * goldenAngle;
+        const cx = 100 + r * Math.cos(theta);
+        const cy = 100 + r * Math.sin(theta);
+        const radius = drawCount <= 16 ? 7 : drawCount <= 64 ? 4.8 : 3.4;
+        dots += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${radius}" fill="#34d399" stroke="#064e3b" stroke-width="1" />`;
+      }
+      svg.innerHTML = dots;
+    }
+
+    function renderMission1Chart(n0, rate, currentRounds) {
+      const svg = document.getElementById('m1-chart-svg');
+      const maxR = Math.max(currentRounds, 4);
+      const points = [];
+      for (let r = 0; r <= maxR; r++) {
+        points.push({ r, y: n0 * Math.pow(rate, r) });
+      }
+      const maxY = Math.max(points[points.length - 1].y, 10);
+
+      const padL = 42, padR = 16, padT = 18, padB = 28;
+      const w = 320 - padL - padR;
+      const h = 210 - padT - padB;
+
+      const toX = (r) => padL + (r / maxR) * w;
+      const toY = (val) => padT + h - (val / maxY) * h;
+
+      let gridHtml = `
+        <line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" stroke="#94a3b8" stroke-width="1.5" />
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + h}" stroke="#94a3b8" stroke-width="1.5" />
+        <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" font-size="10" fill="#64748b">${formatNumber(maxY)}</text>
+        <text x="${padL - 6}" y="${padT + h}" text-anchor="end" font-size="10" fill="#64748b">0</text>
+      `;
+
+      let pathD = '';
+      let circlesHtml = '';
+      points.forEach((pt, idx) => {
+        const px = toX(pt.r);
+        const py = toY(pt.y);
+        pathD += (idx === 0 ? `M ${px} ${py}` : ` L ${px} ${py}`);
+        const isCurrent = pt.r === currentRounds;
+        circlesHtml += `
+          <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${isCurrent ? 5.5 : 3.5}" fill="${isCurrent ? '#10b981' : '#4f46e5'}" stroke="#ffffff" stroke-width="1.5" />
+          <text x="${px.toFixed(1)}" y="${padT + h + 14}" text-anchor="middle" font-size="10" fill="#64748b">${pt.r}</text>
+        `;
+      });
+
+      svg.innerHTML = `
+        ${gridHtml}
+        <path d="${pathD}" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        ${circlesHtml}
+      `;
+    }
+
+    // =====================================================================
+    // MISSION 2: COMPOUND SAVINGS & 30-DAY DOUBLING
+    // =====================================================================
+    function setM2SubMode(mode) {
+      const btnD = document.getElementById('m2-sub-doubling');
+      const btnC = document.getElementById('m2-sub-compound');
+      const panelD = document.getElementById('m2-panel-doubling');
+      const panelC = document.getElementById('m2-panel-compound');
+
+      if (mode === 'doubling') {
+        btnD.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-heading font-semibold bg-indigo-600 text-white shadow-xs transition';
+        btnC.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-heading font-semibold text-slate-600 hover:text-slate-900 transition';
+        panelD.classList.remove('hidden');
+        panelC.classList.add('hidden');
+        updateMission2Doubling();
+      } else {
+        btnC.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-heading font-semibold bg-indigo-600 text-white shadow-xs transition';
+        btnD.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-heading font-semibold text-slate-600 hover:text-slate-900 transition';
+        panelC.classList.remove('hidden');
+        panelD.classList.add('hidden');
+        updateMission2Compound();
+      }
+    }
+
+    function updateMission2Doubling() {
+      const day = parseInt(document.getElementById('m2-day').value, 10);
+      document.getElementById('m2-day-val').textContent = `วันที่ ${day}`;
+
+      const linearSum = day * 1000;
+      const expToday = Math.pow(2, day - 1);
+      const expSum = Math.pow(2, day) - 1;
+
+      document.getElementById('m2-linear-today').textContent = `เงินที่ได้รับในวันนี้: 1,000 บาท`;
+      document.getElementById('m2-linear-sum').textContent = `เงินรวมสะสม: ${formatNumber(linearSum)} บาท`;
+
+      document.getElementById('m2-exp-today').innerHTML = `เงินที่ได้รับในวันนี้ ($2^{${day - 1}}$): <strong>${formatNumber(expToday)}</strong> บาท`;
+      document.getElementById('m2-exp-sum').innerHTML = `เงินรวมสะสม ($2^{${day}}-1$): <strong>${formatNumber(expSum)}</strong> บาท`;
+
+      const noteEl = document.getElementById('m2-milestone-note');
+      if (day < 14) {
+        noteEl.innerHTML = `📌 ช่วงแรก (วันที่ ${day}) การรับวันละ 1,000 บาท ยังมีเงินรวมมากกว่า แต่เส้นโค้งทวีคูณกำลังเร่งความชันขึ้นเรื่อยๆ! ลองเลื่อนไปที่วันที่ 14 ขึ้นไป`;
+      } else if (day < 30) {
+        noteEl.innerHTML = `🚀 ตั้งแต่วันที่ 14 เป็นต้นไป เงินสะสมแบบทวีคูณ 2 เท่าแซงหน้าแบบวันละ 1,000 บาทอย่างรวดเร็ว! ในวันที่ ${day} เงินรวมต่างกันถึง <strong>${formatNumber(expSum - linearSum)}</strong> บาท`;
+      } else {
+        noteEl.innerHTML = `🏆 ครบ 30 วัน: แบบรับวันละ 1,000 บาท ได้รวม <strong>30,000 บาท</strong> ส่วนแบบเริ่ม 1 บาททวีคูณ 2 เท่า ได้รวมสูงถึง <strong>1,073,741,823 บาท</strong> (มากกว่าหนึ่งพันล้านบาท!)`;
+      }
+
+      // Render Dual Chart up to `day`
+      const svg = document.getElementById('m2-doubling-svg');
+      const padL = 55, padR = 18, padT = 18, padB = 28;
+      const w = 460 - padL - padR;
+      const h = 250 - padT - padB;
+      const maxVal = Math.max(expSum, linearSum, 1000);
+
+      const toX = (d) => padL + ((d - 1) / Math.max(day - 1, 1)) * w;
+      const toY = (val) => padT + h - (val / maxVal) * h;
+
+      let linPath = '', expPath = '';
+      for (let d = 1; d <= day; d++) {
+        const x = day === 1 ? padL + w / 2 : toX(d);
+        const yLin = toY(d * 1000);
+        const yExp = toY(Math.pow(2, d) - 1);
+        linPath += (d === 1 ? `M ${x} ${yLin}` : ` L ${x} ${yLin}`);
+        expPath += (d === 1 ? `M ${x} ${yExp}` : ` L ${x} ${yExp}`);
+      }
+
+      const endX = day === 1 ? padL + w / 2 : toX(day);
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" stroke="#94a3b8" stroke-width="1.5" />
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + h}" stroke="#94a3b8" stroke-width="1.5" />
+        <text x="${padL - 6}" y="${padT + 5}" text-anchor="end" font-size="10" fill="#64748b">${formatNumber(maxVal)}</text>
+        <text x="${padL - 6}" y="${padT + h}" text-anchor="end" font-size="10" fill="#64748b">0</text>
+        <text x="${padL}" y="${padT + h + 15}" text-anchor="middle" font-size="10" fill="#64748b">วันที่ 1</text>
+        <text x="${padL + w}" y="${padT + h + 15}" text-anchor="end" font-size="10" fill="#64748b">วันที่ ${day}</text>
+        <path d="${linPath}" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5 3" />
+        <path d="${expPath}" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" />
+        <circle cx="${endX}" cy="${toY(linearSum)}" r="4.5" fill="#64748b" />
+        <circle cx="${endX}" cy="${toY(expSum)}" r="5.5" fill="#10b981" stroke="#ffffff" stroke-width="2" />
+      `;
+
+      typesetMath([document.getElementById('m2-panel-doubling')]);
+    }
+
+    function updateMission2Compound() {
+      const P = parseInt(document.getElementById('m2-p').value, 10);
+      const rPct = parseInt(document.getElementById('m2-r').value, 10);
+      const t = parseInt(document.getElementById('m2-t').value, 10);
+      const r = rPct / 100;
+      const A = P * Math.pow(1 + r, t);
+
+      document.getElementById('m2-p-val').textContent = `${formatNumber(P)} บาท`;
+      document.getElementById('m2-r-val').textContent = `${rPct}% ต่อปี`;
+      document.getElementById('m2-t-val').textContent = `${t} ปี`;
+      document.getElementById('m2-compound-total-badge').textContent = `เงินรวม: ${A.toLocaleString('th-TH', { maximumFractionDigits: 2 })} บาท`;
+
+      document.getElementById('m2-compound-formula').innerHTML = `
+        <div>• แทนค่าในสูตร $A = P(1 + r)^t$</div>
+        <div class="mt-1">• $A = ${formatNumber(P)}(1 + ${r.toFixed(2)})^{${t}} = ${formatNumber(P)}(${(1 + r).toFixed(2)})^{${t}}$</div>
+        <div class="mt-1 font-bold text-emerald-700">• เงินรวมทั้งหมด $\\approx ${A.toLocaleString('th-TH', { maximumFractionDigits: 2 })}$ บาท</div>
+      `;
+
+      const svg = document.getElementById('m2-compound-svg');
+      const padL = 55, padR = 18, padT = 18, padB = 28;
+      const w = 460 - padL - padR;
+      const h = 250 - padT - padB;
+      const maxVal = Math.max(A, P * 1.2);
+
+      const toX = (yr) => padL + (yr / t) * w;
+      const toY = (val) => padT + h - (val / maxVal) * h;
+
+      let pathD = '';
+      for (let yr = 0; yr <= t; yr++) {
+        const val = P * Math.pow(1 + r, yr);
+        pathD += (yr === 0 ? `M ${toX(yr)} ${toY(val)}` : ` L ${toX(yr)} ${toY(val)}`);
+      }
+
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" stroke="#94a3b8" stroke-width="1.5" />
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + h}" stroke="#94a3b8" stroke-width="1.5" />
+        <text x="${padL - 6}" y="${padT + 5}" text-anchor="end" font-size="10" fill="#64748b">${formatNumber(Math.round(maxVal))}</text>
+        <text x="${padL - 6}" y="${padT + h}" text-anchor="end" font-size="10" fill="#64748b">0</text>
+        <text x="${padL}" y="${padT + h + 15}" text-anchor="middle" font-size="10" fill="#64748b">ปีที่ 0</text>
+        <text x="${padL + w}" y="${padT + h + 15}" text-anchor="end" font-size="10" fill="#64748b">ปีที่ ${t}</text>
+        <path d="${pathD}" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linecap="round" />
+        <circle cx="${toX(t)}" cy="${toY(A)}" r="5.5" fill="#10b981" stroke="#ffffff" stroke-width="2" />
+      `;
+
+      typesetMath([document.getElementById('m2-panel-compound')]);
+    }
+
+    // =====================================================================
+    // MISSION 3: ASTRONOMY LIGHT-TRAVEL SIMULATOR
+    // =====================================================================
+    let currentPlanetName = 'โลก (Earth)';
+
+    function setPlanetPreset(coeff, name) {
+      currentPlanetName = name;
+      document.getElementById('m3-dist').value = coeff;
+      updateMission3();
+    }
+
+    function updateMission3() {
+      const a = parseFloat(document.getElementById('m3-dist').value);
+      // s = a * 10^8 km, v = 3 * 10^5 km/s
+      // t = (a / 3) * 10^(8 - 5) = (a / 3) * 10^3 seconds
+      const coeffRatio = a / 3;
+      const seconds = Math.round(coeffRatio * 1000);
+      const mins = Math.floor(seconds / 60);
+      const remSecs = seconds % 60;
+
+      document.getElementById('m3-dist-val').innerHTML = `$${a} \\times 10^8$ กม.`;
+      document.getElementById('m3-space-dist-badge').innerHTML = `ระยะทาง $${a} \\times 10^8$ กม.`;
+      document.getElementById('m3-planet-label').textContent = currentPlanetName;
+
+      document.getElementById('m3-time-sec').textContent = `${formatNumber(seconds)} วินาที`;
+      document.getElementById('m3-time-min').textContent = `${mins} นาที ${remSecs} วินาที`;
+
+      // Format scientific notation cleanly
+      let sciStr = '';
+      if (coeffRatio >= 1) {
+        sciStr = `${Number(coeffRatio.toFixed(2))} \\times 10^3`;
+      } else {
+        sciStr = `${Number((coeffRatio * 10).toFixed(2))} \\times 10^2`;
+      }
+
+      document.getElementById('m3-steps-display').innerHTML = `
+        <div>1) จากสูตรเวลา $t = \\frac{\\text{ระยะทาง } (s)}{\\text{อัตราเร็ว } (v)} = \\frac{${a} \\times 10^8}{3 \\times 10^5}$</div>
+        <div>2) แยกหารส่วนสัมประสิทธิ์และฐาน $10$: $t = \\left(\\frac{${a}}{3}\\right) \\times 10^{8 - 5} = ${Number(coeffRatio.toFixed(3))} \\times 10^3$</div>
+        <div class="font-bold text-indigo-700">3) จัดรูปสัญกรณ์วิทยาศาสตร์: $t = ${sciStr} = ${formatNumber(seconds)}$ วินาที (หรือ ${mins} นาที ${remSecs} วินาที)</div>
+      `;
+
+      typesetMath([document.getElementById('mission-panel-3')]);
+    }
+
+    // =====================================================================
+    // SECTION 5: 5 POST-EXPERIMENT GUIDED QUESTIONS
+    // =====================================================================
+    const expQuestions = [
+      {
+        q: '1. ในภารกิจเพาะเชื้อแบคทีเรียที่แบ่งตัวเป็น $2$ เท่าทุก $1$ ชั่วโมง หากเริ่มต้นมี $1$ ตัว เมื่อผ่านไป $6$ ชั่วโมง จะมีแบคทีเรียกี่ตัว?',
+        options: [
+          '$12$ ตัว (จาก $2 \\times 6$)',
+          '$32$ ตัว (จาก $2^5$)',
+          '$64$ ตัว (จาก $1 \\times 2^6$)',
+          '$128$ ตัว (จาก $2^7$)'
+        ],
+        correct: 2,
+        explanation: 'เริ่มต้น $N_0 = 1$ ตัว แบ่งตัวเป็น $2$ เท่าทุก $1$ ชั่วโมง ผ่านไป $6$ ชั่วโมง (แบ่งตัว $6$ รอบ) จะได้ $N = 1 \\times 2^6 = 64$ ตัว'
+      },
+      {
+        q: '2. หากเปลี่ยนเงื่อนไขให้แบคทีเรียแบ่งตัวทุกๆ $30$ นาที ในเวลา $3$ ชั่วโมง จะเกิดการแบ่งตัวทั้งหมดกี่รอบ?',
+        options: [
+          '$3$ รอบ',
+          '$6$ รอบ',
+          '$9$ รอบ',
+          '$30$ รอบ'
+        ],
+        correct: 1,
+        explanation: 'เวลา $3$ ชั่วโมง คิดเป็น $3 \\times 60 = 180$ นาที เมื่อแบ่งตัวทุกๆ $30$ นาที จะเกิดการแบ่งตัวทั้งหมด $\\frac{180}{30} = 6$ รอบ'
+      },
+      {
+        q: '3. ในภารกิจคำนวณเวลาแสงเดินทาง (ระยะทาง $1.5 \\times 10^8$ กม. ความเร็วแสง $3 \\times 10^5$ กม./วินาที) ต้องใช้การดำเนินการคูณหรือหารในการหาเวลา?',
+        options: [
+          'การคูณ ($t = s \\times v$)',
+          'การหาร ($t = \\frac{s}{v}$)',
+          'การบวก ($t = s + v$)',
+          'การลบ ($t = s - v$)'
+        ],
+        correct: 1,
+        explanation: 'ใช้<strong>การหาร</strong> จากสูตร $t = \\frac{s}{v} = \\frac{1.5 \\times 10^8}{3 \\times 10^5} = 0.5 \\times 10^{8-5} = 500$ วินาที'
+      },
+      {
+        q: '4. จากกราฟในโมเดล ลักษณะเส้นกราฟของการเติบโตแบบเลขยกกำลังเป็นเส้นตรงหรือเส้นโค้งที่ชันขึ้นเรื่อยๆ?',
+        options: [
+          'เป็นเส้นตรงที่มีความชันคงที่เสมอ',
+          'เป็นเส้นโค้งที่ชันขึ้นเรื่อยๆ (Exponential Curve)',
+          'เป็นเส้นโค้งที่ค่อยๆ ลาดลงเข้าใกล้ศูนย์',
+          'เป็นเส้นขนานกับแกนนอน'
+        ],
+        correct: 1,
+        explanation: 'การเติบโตแบบเลขยกกำลังเพิ่มจำนวนเป็นเท่าตัวในแต่ละรอบ ทำให้กราฟเป็น<strong>เส้นโค้งที่ชันขึ้นเรื่อยๆ</strong> อย่างรวดเร็วเมื่อเวลาเพิ่มขึ้น'
+      },
+      {
+        q: '5. ในภารกิจออมเงินแบบทวีคูณ ระหว่างได้เงินวันละ $1,000$ บาท เป็นเวลา $30$ วัน กับได้เงินวันแรก $1$ บาท และเพิ่มขึ้นเป็น $2$ เท่าทุกวัน เป็นเวลา $30$ วัน แบบใดได้เงินมากกว่ากัน?',
+        options: [
+          'ได้วันละ $1,000$ บาท ได้มากกว่า (รวม $30,000$ บาท)',
+          'ได้วันแรก $1$ บาท และเพิ่มขึ้นเป็น $2$ เท่าทุกวัน ได้มากกว่าอย่างมหาศาล',
+          'ทั้งสองแบบได้เงินรวมเท่ากันเมื่อครบ $30$ วัน',
+          'ได้วันละ $1,000$ บาท ได้มากกว่าถึง $10$ เท่า'
+        ],
+        correct: 1,
+        explanation: 'แบบเริ่ม $1$ บาทและเพิ่มเป็น $2$ เท่าทุกวัน ได้มากกว่ามาก โดยวันที่ $30$ เพียงวันเดียวได้รับ $2^{29} = 536,870,912$ บาท และรวม $30$ วันได้ $2^{30}-1 = 1,073,741,823$ บาท (เทียบกับ $30,000$ บาท)'
+      }
+    ];
+
+    const expUserAnswers = new Array(expQuestions.length).fill(null);
+
+    function renderExpQuestions() {
+      const container = document.getElementById('exp-questions-container');
+      container.innerHTML = expQuestions.map((item, qIdx) => {
+        const chosen = expUserAnswers[qIdx];
+        const isAnswered = chosen !== null;
+        const isCorrect = chosen === item.correct;
+
+        const optionsHtml = item.options.map((opt, oIdx) => {
+          let btnStyle = 'border-slate-200 bg-white hover:bg-indigo-50/60 hover:border-indigo-300 text-slate-700';
+          let badge = `<span class="w-6 h-6 rounded-full border border-slate-300 text-xs flex items-center justify-center shrink-0 font-heading">${String.fromCharCode(65 + oIdx)}</span>`;
+
+          if (isAnswered) {
+            if (oIdx === item.correct) {
+              btnStyle = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+              badge = `<span class="w-6 h-6 rounded-full bg-emerald-500 text-white text-xs flex items-center justify-center shrink-0">✓</span>`;
+            } else if (oIdx === chosen) {
+              btnStyle = 'border-rose-500 bg-rose-50 text-rose-900';
+              badge = `<span class="w-6 h-6 rounded-full bg-rose-500 text-white text-xs flex items-center justify-center shrink-0">✕</span>`;
+            } else {
+              btnStyle = 'border-slate-200 bg-slate-50/60 text-slate-400';
+            }
+          }
+
+          return `
+            <button onclick="selectExpOption(${qIdx}, ${oIdx})" class="w-full text-left p-3.5 rounded-xl border transition flex items-center gap-3 text-sm sm:text-base ${btnStyle}">
+              ${badge}
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join('');
+
+        const feedbackHtml = isAnswered ? `
+          <div class="mt-3 p-4 rounded-xl ${isCorrect ? 'bg-emerald-50/90 border border-emerald-200 text-emerald-950' : 'bg-amber-50/90 border border-amber-200 text-amber-950'} text-sm leading-relaxed">
+            <strong>${isCorrect ? '🎉 ถูกต้อง!' : '💡 คำอธิบายเพิ่มเติม:'}</strong> ${item.explanation}
+          </div>
+        ` : '';
+
+        return `
+          <div class="p-5 rounded-2xl bg-slate-50/70 border border-slate-200/90">
+            <p class="font-heading font-semibold text-slate-800 text-base sm:text-lg mb-3.5 leading-relaxed">${item.q}</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${optionsHtml}
+            </div>
+            ${feedbackHtml}
+          </div>
+        `;
+      }).join('');
+
+      const correctCount = expUserAnswers.reduce((acc, ans, idx) => acc + (ans === expQuestions[idx].correct ? 1 : 0), 0);
+      document.getElementById('exp-score-count').textContent = correctCount;
+      typesetMath([container]);
+    }
+
+    function selectExpOption(qIdx, oIdx) {
+      expUserAnswers[qIdx] = oIdx;
+      renderExpQuestions();
+    }
+
+    // =====================================================================
+    // SECTION 6: 5 SUMMARY ASSESSMENT QUESTIONS
+    // =====================================================================
+    const finalQuestions = [
+      {
+        q: '1. ไวรัสชนิดหนึ่งเพิ่มจำนวนเป็น $3$ เท่าทุกๆ $1$ วัน หากเริ่มต้นมีไวรัส $5$ ตัว เมื่อครบ $4$ วัน จะมีไวรัสทั้งหมดกี่ตัว?',
+        options: [
+          '$60$ ตัว',
+          '$135$ ตัว',
+          '$405$ ตัว',
+          '$625$ ตัว'
+        ],
+        correct: 2,
+        solution: 'ใช้แบบจำลอง $N = N_0 \\cdot r^t$ โดย $N_0 = 5$, $r = 3$, $t = 4$ จะได้ $N = 5 \\times 3^4 = 5 \\times 81 = 405$ ตัว'
+      },
+      {
+        q: '2. แสงเดินทางด้วยความเร็วประมาณ $3 \\times 10^8$ เมตรต่อวินาที ในเวลา $1$ นาที แสงจะเดินทางได้ระยะทางกี่เมตร (ตอบในรูปสัญกรณ์วิทยาศาสตร์)?',
+        options: [
+          '$1.8 \\times 10^9$ เมตร',
+          '$1.8 \\times 10^{10}$ เมตร',
+          '$18 \\times 10^9$ เมตร',
+          '$3 \\times 10^{10}$ เมตร'
+        ],
+        correct: 1,
+        solution: 'เวลา $1$ นาที $= 60$ วินาที จาก $s = v \\times t = (3 \\times 10^8) \\times 60 = 180 \\times 10^8 = (1.8 \\times 10^2) \\times 10^8 = 1.8 \\times 10^{10}$ เมตร'
+      },
+      {
+        q: '3. หน่วยความจำคอมพิวเตอร์ $1\\text{ GB}$ มีค่าประมาณ $2^{30}$ ไบต์ ถ้าแฟลชไดรฟ์มีความจุ $16\\text{ GB}$ จะมีความจุกี่ไบต์ (ตอบในรูปเลขยกกำลังฐาน $2$)?',
+        options: [
+          '$2^{34}$ ไบต์',
+          '$2^{46}$ ไบต์',
+          '$2^{120}$ ไบต์',
+          '$16^{30}$ ไบต์'
+        ],
+        correct: 0,
+        solution: 'เขียน $16$ ในรูปเลขยกกำลังฐาน $2$ ได้ $16 = 2^4$ ดังนั้นความจุ $16\\text{ GB} = 2^4 \\times 2^{30} = 2^{4 + 30} = 2^{34}$ ไบต์'
+      },
+      {
+        q: '4. กระดาษแผ่นหนึ่งหนา $0.1$ มิลลิเมตร หากสามารถพับครึ่งกระดาษแผ่นนี้ได้ $10$ ครั้ง ความหนาของกระดาษที่พับแล้วจะเป็นกี่มิลลิเมตร?',
+        options: [
+          '$1.0$ มิลลิเมตร',
+          '$10.24$ มิลลิเมตร',
+          '$102.4$ มิลลิเมตร',
+          '$1,024$ มิลลิเมตร'
+        ],
+        correct: 2,
+        solution: 'การพับครึ่งแต่ละครั้งทำให้ความหนาเพิ่มขึ้นเป็น $2$ เท่า เมื่อพับ $10$ ครั้ง ความหนาจะเป็น $0.1 \\times 2^{10} = 0.1 \\times 1,024 = 102.4$ มิลลิเมตร'
+      },
+      {
+        q: '5. ประชากรในเมืองหนึ่งมี $2 \\times 10^5$ คน แต่ละคนใช้น้ำเฉลี่ยวันละ $150$ ลิตร ใน $1$ วัน เมืองนี้ใช้น้ำรวมกันทั้งหมดกี่ลิตร (ตอบในรูปสัญกรณ์วิทยาศาสตร์)?',
+        options: [
+          '$3 \\times 10^6$ ลิตร',
+          '$3 \\times 10^7$ ลิตร',
+          '$30 \\times 10^6$ ลิตร',
+          '$3 \\times 10^8$ ลิตร'
+        ],
+        correct: 1,
+        solution: 'ปริมาณน้ำรวม $= (2 \\times 10^5) \\times 150 = 300 \\times 10^5 = (3 \\times 10^2) \\times 10^5 = 3 \\times 10^7$ ลิตร'
+      }
+    ];
+
+    let finalUserAnswers = new Array(finalQuestions.length).fill(null);
+    let finalSubmitted = false;
+
+    function renderFinalQuestions() {
+      const container = document.getElementById('final-questions-container');
+      container.innerHTML = finalQuestions.map((item, qIdx) => {
+        const chosen = finalUserAnswers[qIdx];
+        const isCorrect = chosen === item.correct;
+
+        const optionsHtml = item.options.map((opt, oIdx) => {
+          let btnStyle = 'border-slate-200 bg-white hover:border-indigo-400 text-slate-700';
+          let badge = `<span class="w-6 h-6 rounded-full border border-slate-300 text-xs flex items-center justify-center shrink-0 font-heading">${oIdx + 1}</span>`;
+
+          if (!finalSubmitted) {
+            if (chosen === oIdx) {
+              btnStyle = 'border-indigo-600 bg-indigo-50 text-indigo-900 font-semibold ring-2 ring-indigo-200';
+              badge = `<span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center shrink-0">${oIdx + 1}</span>`;
+            }
+          } else {
+            if (oIdx === item.correct) {
+              btnStyle = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+              badge = `<span class="w-6 h-6 rounded-full bg-emerald-500 text-white text-xs flex items-center justify-center shrink-0">✓</span>`;
+            } else if (oIdx === chosen) {
+              btnStyle = 'border-rose-500 bg-rose-50 text-rose-900';
+              badge = `<span class="w-6 h-6 rounded-full bg-rose-500 text-white text-xs flex items-center justify-center shrink-0">✕</span>`;
+            } else {
+              btnStyle = 'border-slate-200 bg-slate-50 text-slate-400';
+            }
+          }
+
+          return `
+            <button onclick="selectFinalOption(${qIdx}, ${oIdx})" ${finalSubmitted ? 'disabled' : ''} class="w-full text-left p-3.5 rounded-xl border transition flex items-center gap-3 text-sm sm:text-base ${btnStyle}">
+              ${badge}
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join('');
+
+        const solutionHtml = finalSubmitted ? `
+          <div class="mt-3.5 p-4 rounded-xl ${isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-950' : 'bg-indigo-50 border border-indigo-200 text-indigo-950'} text-sm leading-relaxed">
+            <div class="font-heading font-bold mb-1">${isCorrect ? '✅ ตอบถูกต้อง — วิธีคิด:' : '📘 เฉลยและวิธีทำละเอียด:'}</div>
+            <div>${item.solution}</div>
+          </div>
+        ` : '';
+
+        return `
+          <div class="p-5 rounded-2xl bg-slate-50/70 border border-slate-200/90">
+            <p class="font-heading font-semibold text-slate-800 text-base sm:text-lg mb-3.5 leading-relaxed">${item.q}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${optionsHtml}
+            </div>
+            ${solutionHtml}
+          </div>
+        `;
+      }).join('');
+
+      typesetMath([container]);
+    }
+
+    function selectFinalOption(qIdx, oIdx) {
+      if (finalSubmitted) return;
+      finalUserAnswers[qIdx] = oIdx;
+      document.getElementById('final-warning-msg').classList.add('hidden');
+      renderFinalQuestions();
+    }
+
+    function submitFinalQuiz() {
+      if (finalUserAnswers.includes(null)) {
+        document.getElementById('final-warning-msg').classList.remove('hidden');
+        return;
+      }
+      finalSubmitted = true;
+      document.getElementById('final-warning-msg').classList.add('hidden');
+      document.getElementById('btn-submit-final').classList.add('hidden');
+
+      const score = finalUserAnswers.reduce((acc, ans, idx) => acc + (ans === finalQuestions[idx].correct ? 1 : 0), 0);
+      document.getElementById('final-score-display').textContent = `${score} / 5`;
+
+      const titleEl = document.getElementById('final-grade-title');
+      if (score === 5) {
+        titleEl.textContent = '🏆 ยอดเยี่ยมสมบูรณ์แบบ! (5/5 คะแนน)';
+      } else if (score >= 3) {
+        titleEl.textContent = '👏 ทำได้ดีมาก! เข้าใจการประยุกต์เลขยกกำลังแล้ว';
+      } else {
+        titleEl.textContent = '💪 มาทบทวนวิธีทำในแต่ละข้อกันอีกนิดนะ';
+      }
+
+      document.getElementById('final-result-banner').classList.remove('hidden');
+      renderFinalQuestions();
+    }
+
+    function resetFinalQuiz() {
+      finalUserAnswers = new Array(finalQuestions.length).fill(null);
+      finalSubmitted = false;
+      document.getElementById('final-result-banner').classList.add('hidden');
+      document.getElementById('final-warning-msg').classList.add('hidden');
+      document.getElementById('btn-submit-final').classList.remove('hidden');
+      renderFinalQuestions();
+    }
+
+    // =====================================================================
+    // INITIALIZE ON PAGE LOAD
+    // =====================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateMission1();
+      updateMission2Doubling();
+      updateMission3();
+      renderExpQuestions();
+      renderFinalQuestions();
+    });
+  </script>
+</body>
+</html>

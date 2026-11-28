@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เรื่องที่ 4 การนำเสนอข้อมูลด้วยแผนภูมิรูปภาพ - สถิติน่ารู้</title>
+  
+  <!-- Google Fonts: Sarabun & Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #fafaf9;
+      color: #1c1917;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+    .tab-btn.active {
+      background-color: #ea580c;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #fed7aa;
+      border-radius: 9999px;
+    }
+    /* Icon Partial Clipping Effect */
+    .partial-icon-container {
+      display: inline-flex;
+      position: relative;
+      overflow: hidden;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-stone-50 flex flex-col justify-between">
+
+  <!-- Header Section with strict max-w-6xl container -->
+  <header class="bg-gradient-to-r from-amber-600 via-orange-600 to-rose-600 text-white shadow-lg">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-semibold uppercase tracking-wider backdrop-blur-sm mb-2">
+            <i class="fa-solid fa-shapes"></i> สถิติและการนำเสนอข้อมูลเชิงภาพ
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight">
+            เรื่องที่ 4 : การนำเสนอข้อมูลด้วยแผนภูมิรูปภาพ
+          </h1>
+          <p class="text-orange-100 text-sm sm:text-base mt-1 font-light">
+            เรียนรู้ความหมาย องค์ประกอบ การอ่าน แปลความหมาย และฝึกแปลงตารางข้อมูลเป็นแผนภูมิรูปภาพ
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/20 text-center px-4">
+            <span class="block text-2xl font-bold font-display text-white" id="stat-active-icon">📚</span>
+            <span class="text-xs text-orange-200">สัญลักษณ์ปัจจุบัน</span>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/20 text-center px-4">
+            <span class="block text-2xl font-bold font-display text-yellow-300" id="quiz-score-pill">0/5</span>
+            <span class="text-xs text-orange-200">คะแนนแบบฝึกหัด</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="mt-6 sm:mt-8 flex flex-wrap gap-2 sm:gap-3 bg-black/15 p-1.5 rounded-2xl backdrop-blur-sm">
+        <button onclick="switchTab('tab-content')" id="btn-tab-content" class="tab-btn active flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm sm:text-base transition-all duration-200">
+          <i class="fa-solid fa-book-open"></i> <span>1. บทเรียนและตัวอย่าง</span>
+        </button>
+        <button onclick="switchTab('tab-simulator')" id="btn-tab-simulator" class="tab-btn bg-white/10 hover:bg-white/20 text-white flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm sm:text-base transition-all duration-200">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> <span>2. เครื่องมือสร้างแผนภูมิ (Lab)</span>
+        </button>
+        <button onclick="switchTab('tab-discovery')" id="btn-tab-discovery" class="tab-btn bg-white/10 hover:bg-white/20 text-white flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm sm:text-base transition-all duration-200">
+          <i class="fa-solid fa-lightbulb"></i> <span>3. คำถามนำเพื่อค้นพบ</span>
+        </button>
+        <button onclick="switchTab('tab-exercises')" id="btn-tab-exercises" class="tab-btn bg-white/10 hover:bg-white/20 text-white flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm sm:text-base transition-all duration-200">
+          <i class="fa-solid fa-pen-ruler"></i> <span>4. แบบฝึกหัดทดสอบ</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container with strict maximum width constraint -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-grow">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: วัตถุประสงค์และเนื้อหาหลัก + ตัวอย่าง -->
+    <!-- ========================================== -->
+    <section id="tab-content" class="tab-pane space-y-8">
+      
+      <!-- วัตถุประสงค์การเรียนรู้ -->
+      <div class="bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 border border-orange-200 rounded-3xl p-5 sm:p-7 shadow-sm">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-xl bg-orange-600 text-white flex items-center justify-center text-lg font-bold shadow-md shadow-orange-500/20">
+            <i class="fa-solid fa-bullseye"></i>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-stone-800">วัตถุประสงค์การเรียนรู้</h2>
+        </div>
+        <p class="text-stone-600 mb-4 text-sm sm:text-base">เมื่อเรียนรู้หน่วยนี้แล้ว นักเรียนจะสามารถปฏิบัติสิ่งต่อไปนี้ได้:</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border border-orange-100 shadow-sm">
+            <div class="mt-0.5 text-orange-600 font-bold"><i class="fa-solid fa-circle-check"></i></div>
+            <span class="text-stone-700 text-sm">อธิบายความหมายของแผนภูมิรูปภาพได้ถูกต้อง</span>
+          </div>
+          <div class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border border-orange-100 shadow-sm">
+            <div class="mt-0.5 text-orange-600 font-bold"><i class="fa-solid fa-circle-check"></i></div>
+            <span class="text-stone-700 text-sm">อ่านและแปลความหมายข้อมูลจากแผนภูมิรูปภาพได้</span>
+          </div>
+          <div class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border border-orange-100 shadow-sm">
+            <div class="mt-0.5 text-orange-600 font-bold"><i class="fa-solid fa-circle-check"></i></div>
+            <span class="text-stone-700 text-sm">สร้างแผนภูมิรูปภาพจากข้อมูลตารางที่กำหนดได้</span>
+          </div>
+          <div class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border border-orange-100 shadow-sm">
+            <div class="mt-0.5 text-orange-600 font-bold"><i class="fa-solid fa-circle-check"></i></div>
+            <span class="text-stone-700 text-sm">กำหนดสัญลักษณ์แทนจำนวนข้อมูลได้อย่างเหมาะสม</span>
+          </div>
+          <div class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border border-orange-100 shadow-sm md:col-span-2 lg:col-span-2">
+            <div class="mt-0.5 text-orange-600 font-bold"><i class="fa-solid fa-circle-check"></i></div>
+            <span class="text-stone-700 text-sm">คำนวณจำนวนข้อมูลจริงจากสัญลักษณ์เต็มรูปและสัญลักษณ์บางส่วน (เศษส่วน) ได้</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- เนื้อหาหลัก -->
+      <div class="space-y-6">
+        <div class="border-b border-stone-200 pb-3 flex items-center justify-between">
+          <h2 class="text-xl sm:text-2xl font-bold text-stone-800 flex items-center gap-2">
+            <i class="fa-solid fa-layer-group text-orange-600"></i> เนื้อหาสำคัญทางสถิติ
+          </h2>
+          <span class="text-xs sm:text-sm text-stone-500">บทที่ 4 การนำเสนอข้อมูลด้วยแผนภูมิรูปภาพ</span>
+        </div>
+
+        <!-- 1. ความหมายของแผนภูมิรูปภาพ -->
+        <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm hover:shadow-md transition-shadow">
+          <h3 class="text-lg font-bold text-orange-950 mb-2 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-orange-100 text-orange-700 text-xs flex items-center justify-center font-bold">1</span>
+            ความหมายของแผนภูมิรูปภาพ (Pictogram / Pictograph)
+          </h3>
+          <p class="text-stone-600 leading-relaxed text-sm sm:text-base">
+            <strong>แผนภูมิรูปภาพ</strong> คือ แผนภูมิที่ใช้รูปภาพหรือสัญลักษณ์เดียวกันที่มีขนาดเท่ากันทั้งหมด เพื่อแสดงปริมาณหรือความถี่ของข้อมูลในแต่ละกลุ่ม โดยจุดเด่นคือเข้าใจง่าย น่าสนใจ ดึงดูดสายตา และเปรียบเทียบความแตกต่างของแต่ละกลุ่มได้รวดเร็ว
+          </p>
+        </div>
+
+        <!-- 2. องค์ประกอบ 3 ส่วนสำคัญ -->
+        <div>
+          <h3 class="text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-orange-100 text-orange-700 text-xs flex items-center justify-center font-bold">2</span>
+            3 องค์ประกอบหลักของแผนภูมิรูปภาพ
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm hover:border-orange-400 transition-colors">
+              <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg mb-3">
+                <i class="fa-solid fa-heading"></i>
+              </div>
+              <h4 class="font-bold text-stone-800 mb-1">1. ชื่อแผนภูมิ (Title)</h4>
+              <p class="text-xs text-stone-500 mb-2">บอกให้รู้ว่าเป็นข้อมูลของเรื่องใด</p>
+              <p class="text-sm text-stone-600 leading-relaxed">วางอยู่ด้านบนสุด ระบุชัดเจนว่าเก็บข้อมูลอะไร ที่ไหน และเมื่อใด เช่น <em>"จำนวนหนังสือที่นักเรียนยืมจากห้องสมุดในสัปดาห์นี้"</em></p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm hover:border-orange-400 transition-colors">
+              <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center text-lg mb-3">
+                <i class="fa-solid fa-icons"></i>
+              </div>
+              <h4 class="font-bold text-stone-800 mb-1">2. ตัวแผนภูมิ (Body / Icons)</h4>
+              <p class="text-xs text-stone-500 mb-2">แสดงรายการและรูปภาพสัญลักษณ์</p>
+              <p class="text-sm text-stone-600 leading-relaxed">ประกอบด้วยชื่อกลุ่มข้อมูล และสัญลักษณ์ที่เรียงต่อกันเป็นแถวหรือคอลัมน์ โดยสัญลักษณ์แต่ละรูปต้องมีขนาดเท่ากันและเว้นระยะเท่ากัน</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm hover:border-orange-400 transition-colors">
+              <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-lg mb-3">
+                <i class="fa-solid fa-tag"></i>
+              </div>
+              <h4 class="font-bold text-stone-800 mb-1">3. ข้อกำหนดสัญลักษณ์ (Legend/Key)</h4>
+              <p class="text-xs text-stone-500 mb-2">ระบุค่าตัวแทนของรูป 1 รูป</p>
+              <p class="text-sm text-stone-600 leading-relaxed">มักอยู่ด้านล่างสุดของแผนภูมิ เช่น <em>"กำหนดให้ 1 รูป แทนจำนวน 2 เล่ม"</em> หากไม่มีส่วนนี้ จะไม่สามารถคำนวณจำนวนจริงได้เลย</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. การคำนวณและการใช้สัญลักษณ์บางส่วน -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm">
+            <h3 class="font-bold text-stone-800 text-base mb-3 flex items-center gap-2 text-orange-950">
+              <i class="fa-solid fa-calculator text-orange-600"></i> การอ่านและคำนวณจำนวนจริง
+            </h3>
+            <div class="p-3.5 bg-orange-50 rounded-2xl text-stone-800 text-sm font-mono mb-3">
+              จำนวนจริง = (จำนวนรูปสัญลักษณ์) &times; (ค่าที่ 1 รูปแทน)
+            </div>
+            <p class="text-sm text-stone-600 leading-relaxed">
+              เช่น หากสัญลักษณ์ 1 รูปแทน 5 ชิ้น และมีรูปเรียงกัน 4 รูป จะได้จำนวนจริงเท่ากับ \( 4 \times 5 = 20 \) ชิ้น เป็นต้น
+            </p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm">
+            <h3 class="font-bold text-stone-800 text-base mb-3 flex items-center gap-2 text-orange-950">
+              <i class="fa-solid fa-scissors text-orange-600"></i> กรณีที่ข้อมูลหารไม่ลงตัว (สัญลักษณ์บางส่วน)
+            </h3>
+            <p class="text-sm text-stone-600 leading-relaxed mb-3">
+              เมื่อข้อมูลไม่เป็นจำนวนเท่าของค่าที่กำหนดไว้ จะต้องใช้ <strong>"สัญลักษณ์ครึ่งรูป"</strong> หรือเศษส่วนของรูป เช่น
+            </p>
+            <div class="flex items-center gap-3 p-3 bg-stone-100 rounded-2xl text-sm">
+              <span class="text-2xl">📚</span>
+              <span>1 รูป แทน 2 เล่ม &rarr;</span>
+              <span class="inline-block overflow-hidden w-4 text-2xl">📚</span>
+              <span class="font-semibold text-orange-700">ครึ่งรูป แทน 1 เล่ม (2 &divide; 2)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- กล่องตัวอย่างตามโจทย์กำหนด (การยืมหนังสือห้องสมุด) -->
+        <div class="bg-gradient-to-br from-stone-900 via-stone-800 to-orange-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 border-b border-stone-700 gap-4">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-orange-500/30 text-orange-300 text-xs font-semibold uppercase tracking-wider mb-2">กรณีศึกษาตัวอย่างตามโจทย์</span>
+              <h3 class="text-xl sm:text-2xl font-bold">จำนวนหนังสือที่นักเรียนยืมจากห้องสมุด</h3>
+              <p class="text-stone-300 text-sm mt-1">เปรียบเทียบการกำหนดค่า 1 รูป แทน 1 เล่ม กับ 1 รูป แทน 2 เล่ม</p>
+            </div>
+            <!-- ปุ่มสลับโหมดสัญลักษณ์ตามตัวอย่าง -->
+            <div class="inline-flex rounded-xl bg-white/10 p-1.5 border border-white/20">
+              <button onclick="setExampleScale(1)" id="btn-scale-1" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-orange-500 text-white shadow">1 รูป = 1 เล่ม</button>
+              <button onclick="setExampleScale(2)" id="btn-scale-2" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-stone-300 hover:text-white transition">1 รูป = 2 เล่ม</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-6">
+            <!-- ตารางข้อมูลดิบ -->
+            <div class="lg:col-span-4 bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/10">
+              <h4 class="text-sm font-semibold text-orange-200 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-table"></i> ตารางข้อมูลจำนวนหนังสือ
+              </h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                  <thead>
+                    <tr class="border-b border-white/20 text-orange-200">
+                      <th class="py-2.5 px-3">วัน</th>
+                      <th class="py-2.5 px-3 text-right">จำนวนหนังสือ (เล่ม)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-white/10 text-white font-light">
+                    <tr>
+                      <td class="py-2.5 px-3 font-medium">จันทร์</td>
+                      <td class="py-2.5 px-3 text-right font-bold text-amber-300">4</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 px-3 font-medium">อังคาร</td>
+                      <td class="py-2.5 px-3 text-right font-bold text-amber-300">6</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 px-3 font-medium">พุธ</td>
+                      <td class="py-2.5 px-3 text-right font-bold text-amber-300">8</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 px-3 font-medium">พฤหัสบดี</td>
+                      <td class="py-2.5 px-3 text-right font-bold text-amber-300">5</td>
+                    </tr>
+                    <tr class="bg-white/10 font-bold">
+                      <td class="py-2.5 px-3">รวมทั้งหมด</td>
+                      <td class="py-2.5 px-3 text-right text-orange-300">23 เล่ม</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- การแสดงผลแผนภูมิรูปภาพเปรียบเทียบ -->
+            <div class="lg:col-span-8 bg-white/5 rounded-2xl p-5 border border-white/10 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
+                  <h4 class="text-base font-bold text-orange-300 flex items-center gap-2">
+                    <i class="fa-solid fa-image"></i> แผนภูมิรูปภาพ: จำนวนหนังสือที่นักเรียนยืมจากห้องสมุด
+                  </h4>
+                  <span id="example-badge-scale" class="text-xs px-2.5 py-1 rounded-full bg-orange-500/30 text-orange-200">
+                    กำหนด 1 รูป = 1 เล่ม
+                  </span>
+                </div>
+
+                <!-- แถบแสดงภาพของแต่ละวัน -->
+                <div class="space-y-4" id="example-pictogram-display">
+                  <!-- Injected via JavaScript -->
+                </div>
+              </div>
+
+              <!-- คำชี้แจงด้านล่างแผนภูมิ -->
+              <div class="mt-6 pt-4 border-t border-white/10 text-xs sm:text-sm text-stone-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                <div id="example-legend-text" class="font-medium text-amber-200">
+                  <span class="text-lg mr-1.5">📚</span> กำหนดให้ 1 รูป แทนหนังสือ 1 เล่ม
+                </div>
+                <div id="example-notice-text" class="text-orange-300 text-xs italic">
+                  * เมื่อข้อมูลหารลงตัว ทุกวันจะแสดงรูปเต็มรูป
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: แบบจำลองโต้ตอบ (PICTOGRAM LAB) -->
+    <!-- ========================================== -->
+    <section id="tab-simulator" class="tab-pane hidden space-y-6">
+      
+      <!-- Simulator Banner -->
+      <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-semibold mb-2">
+            <i class="fa-solid fa-cube"></i> Interactive Pictogram Generator
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-stone-800">เครื่องมือสร้างแผนภูมิรูปภาพแบบโต้ตอบ</h2>
+          <p class="text-stone-600 text-sm mt-1">ทดลองป้อนข้อมูล ปรับเปลี่ยนสัญลักษณ์ และปรับค่าตัวแทนเพื่อสังเกตการตัดภาพเศษส่วนอัตโนมัติ</p>
+        </div>
+        <button onclick="resetLabData()" class="text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl border border-stone-300 hover:bg-stone-100 text-stone-700 transition flex items-center gap-2">
+          <i class="fa-solid fa-rotate-right"></i> รีเซ็ตเป็นตัวอย่างเริ่มต้น
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Controls Column (4 cols) -->
+        <div class="lg:col-span-5 space-y-5">
+          
+          <!-- เลือกสัญลักษณ์และค่าตัวแทน -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200 shadow-sm space-y-4">
+            <h3 class="text-base font-bold text-stone-800 pb-2 border-b border-stone-100 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-orange-600 text-white text-xs flex items-center justify-center font-bold">1</span>
+              กำหนดสัญลักษณ์ & ค่าของ 1 รูป
+            </h3>
+
+            <!-- Icon Picker -->
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-2">เลือกสัญลักษณ์รูปภาพ</label>
+              <div class="grid grid-cols-6 gap-2" id="icon-picker-group">
+                <button type="button" onclick="selectLabIcon('📚', 'หนังสือ')" class="icon-pick-btn p-2 rounded-xl text-xl border-2 border-orange-500 bg-orange-50 hover:scale-105 transition">📚</button>
+                <button type="button" onclick="selectLabIcon('🍎', 'ผลไม้')" class="icon-pick-btn p-2 rounded-xl text-xl border border-stone-200 hover:border-orange-400 hover:scale-105 transition">🍎</button>
+                <button type="button" onclick="selectLabIcon('⭐', 'ดาว')" class="icon-pick-btn p-2 rounded-xl text-xl border border-stone-200 hover:border-orange-400 hover:scale-105 transition">⭐</button>
+                <button type="button" onclick="selectLabIcon('👤', 'คน')" class="icon-pick-btn p-2 rounded-xl text-xl border border-stone-200 hover:border-orange-400 hover:scale-105 transition">👤</button>
+                <button type="button" onclick="selectLabIcon('🚗', 'รถยนต์')" class="icon-pick-btn p-2 rounded-xl text-xl border border-stone-200 hover:border-orange-400 hover:scale-105 transition">🚗</button>
+                <button type="button" onclick="selectLabIcon('⚽', 'ฟุตบอล')" class="icon-pick-btn p-2 rounded-xl text-xl border border-stone-200 hover:border-orange-400 hover:scale-105 transition">⚽</button>
+              </div>
+            </div>
+
+            <!-- Unit Per Icon Scale -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs font-semibold text-stone-600">ค่าของสัญลักษณ์ 1 รูป (แทนกี่หน่วย):</label>
+                <span class="text-sm font-bold text-orange-600 font-display" id="lab-scale-label">1 หน่วย</span>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5">
+                <button onclick="setLabScale(1)" class="scale-btn active py-2 rounded-lg text-xs font-bold border border-orange-500 bg-orange-500 text-white shadow-sm" data-scale="1">1</button>
+                <button onclick="setLabScale(2)" class="scale-btn py-2 rounded-lg text-xs font-bold border border-stone-200 bg-white text-stone-700 hover:bg-stone-50" data-scale="2">2</button>
+                <button onclick="setLabScale(5)" class="scale-btn py-2 rounded-lg text-xs font-bold border border-stone-200 bg-white text-stone-700 hover:bg-stone-50" data-scale="5">5</button>
+                <button onclick="setLabScale(10)" class="scale-btn py-2 rounded-lg text-xs font-bold border border-stone-200 bg-white text-stone-700 hover:bg-stone-50" data-scale="10">10</button>
+                <button onclick="setLabScale(20)" class="scale-btn py-2 rounded-lg text-xs font-bold border border-stone-200 bg-white text-stone-700 hover:bg-stone-50" data-scale="20">20</button>
+              </div>
+              <p class="text-[11px] text-stone-400 mt-1.5">คำแนะนำ: หากข้อมูลมีค่าสูง ควรเพิ่มค่าตัวแทนต่อรูปเพื่อไม่ให้ภาพยาวเกินไป</p>
+            </div>
+
+            <!-- Chart Title -->
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">ชื่อแผนภูมิรูปภาพ</label>
+              <input type="text" id="lab-chart-title" value="จำนวนผลไม้ที่ร้านค้าจำหน่ายได้ใน 1 วัน" oninput="renderLabPictogram()" class="w-full text-sm rounded-xl border border-stone-300 p-2.5 bg-stone-50 focus:bg-white focus:ring-2 focus:ring-orange-500 outline-none">
+            </div>
+          </div>
+
+          <!-- จัดการตารางข้อมูลดิบ -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-stone-100">
+              <h3 class="text-base font-bold text-stone-800 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-orange-600 text-white text-xs flex items-center justify-center font-bold">2</span>
+                ตารางข้อมูล (Data Rows)
+              </h3>
+              <button onclick="addLabRow()" class="text-xs bg-orange-100 text-orange-700 font-semibold px-2.5 py-1 rounded-lg hover:bg-orange-200 transition">
+                <i class="fa-solid fa-plus"></i> เพิ่มแถว
+              </button>
+            </div>
+
+            <div class="space-y-2 max-h-60 overflow-y-auto pr-1 custom-scroll" id="lab-table-inputs">
+              <!-- Dynamically populated rows -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Pictogram Display Column (7 cols) -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm flex flex-col justify-between min-h-[480px]">
+            <div>
+              <!-- Chart Header -->
+              <div class="text-center pb-5 border-b border-stone-200">
+                <span class="text-xs font-semibold uppercase tracking-wider text-orange-600 block mb-1">ผลลัพธ์แผนภูมิรูปภาพ</span>
+                <h3 id="display-lab-title" class="text-lg sm:text-xl font-bold text-stone-900">
+                  จำนวนผลไม้ที่ร้านค้าจำหน่ายได้ใน 1 วัน
+                </h3>
+              </div>
+
+              <!-- Pictogram Rows Container -->
+              <div class="py-6 space-y-4" id="lab-pictogram-body">
+                <!-- Dynamically generated rows of pictograms -->
+              </div>
+            </div>
+
+            <!-- Legend and Footnote -->
+            <div class="pt-4 border-t border-stone-200 bg-stone-50/80 -mx-6 -mb-6 p-4 rounded-b-3xl">
+              <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
+                <div class="flex items-center gap-2 font-semibold text-stone-800">
+                  <span id="display-legend-icon" class="text-2xl">📚</span>
+                  <span>กำหนดให้ 1 รูป แทนจำนวน <strong id="display-legend-scale" class="text-orange-600 font-bold">1</strong> หน่วย</span>
+                </div>
+                <div id="display-fraction-hint" class="text-stone-500 text-xs italic">
+                  รองรับการแสดงผลรูปเศษส่วนตามสัดส่วนจริง
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Statistics Summary Box -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white p-3.5 rounded-2xl border border-stone-200 text-center">
+              <span class="text-xs text-stone-500 block">จำนวนรวมทั้งหมด</span>
+              <span class="text-lg font-bold text-stone-800 font-display" id="stat-lab-total">0</span>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-stone-200 text-center">
+              <span class="text-xs text-stone-500 block">จำนวนรูปสัญลักษณ์รวม</span>
+              <span class="text-lg font-bold text-orange-600 font-display" id="stat-lab-icons">0.0</span>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-stone-200 text-center">
+              <span class="text-xs text-stone-500 block">กลุ่มที่มากที่สุด</span>
+              <span class="text-sm font-bold text-emerald-700 truncate block mt-0.5" id="stat-lab-max">-</span>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-stone-200 text-center">
+              <span class="text-xs text-stone-500 block">กลุ่มที่น้อยที่สุด</span>
+              <span class="text-sm font-bold text-rose-700 truncate block mt-0.5" id="stat-lab-min">-</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: คำถามนำเพื่อค้นพบ (GUIDED DISCOVERY) -->
+    <!-- ========================================== -->
+    <section id="tab-discovery" class="tab-pane hidden space-y-6">
+      
+      <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-orange-200 rounded-3xl p-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-orange-500 text-white flex items-center justify-center text-lg shadow-sm">
+            <i class="fa-solid fa-lightbulb"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-stone-900">คำถามนำเพื่อค้นพบ (Guided Discovery Questions)</h2>
+            <p class="text-stone-700 text-sm mt-0.5">ชวนคิดและสำรวจหลักคิดสำคัญเบื้องหลังการออกแบบแผนภูมิรูปภาพ</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Discovery Accordions based on prompt -->
+      <div class="space-y-4">
+
+        <!-- Discovery 1 -->
+        <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm">
+          <button onclick="toggleDiscovery(1)" class="w-full text-left p-5 flex items-center justify-between hover:bg-stone-50 transition">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-orange-100 text-orange-700 font-bold text-sm flex items-center justify-center">1</span>
+              <span class="font-bold text-stone-800 text-base sm:text-lg">เหตุใดแผนภูมิรูปภาพจึงต้องกำหนดค่าสัญลักษณ์?</span>
+            </div>
+            <i id="disc-icon-1" class="fa-solid fa-chevron-down text-stone-400 transition-transform duration-200"></i>
+          </button>
+          <div id="disc-content-1" class="hidden px-6 pb-6 pt-2 border-t border-stone-100 bg-stone-50/50">
+            <div class="bg-white p-4 rounded-xl border border-stone-200 text-stone-700 text-sm sm:text-base leading-relaxed space-y-2">
+              <p><strong>💡 แนวคิดหลักทางสถิติ:</strong></p>
+              <p>รูปภาพหนึ่งรูปเป็นเพียงสัญลักษณ์เชิงภาพ (Visual Symbol) ไม่ได้มีความหมายเชิงปริมาณในตัวเอง หากปราศจาก <strong>"ข้อกำหนดค่าสัญลักษณ์" (Key/Legend)</strong> ผู้ดูจะไม่สามารถทราบได้เลยว่ารูปนั้นแทนจำนวน 1 หน่วย, 10 หน่วย, หรือ 1,000 หน่วย การมีข้อกำหนดสัญลักษณ์จึงเป็นหัวใจที่เชื่อมโยงระหว่างภาพกับข้อมูลจริงในโลกแห่งความเป็นจริง</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Discovery 2 -->
+        <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm">
+          <button onclick="toggleDiscovery(2)" class="w-full text-left p-5 flex items-center justify-between hover:bg-stone-50 transition">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-orange-100 text-orange-700 font-bold text-sm flex items-center justify-center">2</span>
+              <span class="font-bold text-stone-800 text-base sm:text-lg">หากเปลี่ยนให้หนึ่งรูปแทนจำนวน 2 เป็น 5 จำนวนสัญลักษณ์จะเปลี่ยนอย่างไร?</span>
+            </div>
+            <i id="disc-icon-2" class="fa-solid fa-chevron-down text-stone-400 transition-transform duration-200"></i>
+          </button>
+          <div id="disc-content-2" class="hidden px-6 pb-6 pt-2 border-t border-stone-100 bg-stone-50/50">
+            <div class="bg-white p-4 rounded-xl border border-stone-200 text-stone-700 text-sm sm:text-base leading-relaxed space-y-2">
+              <p><strong>💡 แนวคิดความสัมพันธ์แบบผกผัน (Inverse Relationship):</strong></p>
+              <ul class="list-disc list-inside space-y-1.5 text-stone-600 pl-2">
+                <li>เมื่อค่าที่ 1 รูปแทนมีขนาด <strong>"ใหญ่ขึ้น"</strong> (จาก 2 เป็น 5) จำนวนสัญลักษณ์ที่ต้องวาดลงในแผนภูมิจะ <strong>"ลดลง"</strong> เพื่อแสดงข้อมูลจริงเท่าเดิม</li>
+                <li><strong>ตัวอย่าง:</strong> ข้อมูลจริงคือ 20 เล่ม
+                  <br>&bull; กำหนด 1 รูปแทน 2 เล่ม &rarr; ต้องวาด \( 20 \div 2 = 10 \) รูป
+                  <br>&bull; กำหนด 1 รูปแทน 5 เล่ม &rarr; ต้องวาดเพียง \( 20 \div 5 = 4 \) รูป
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Discovery 3 -->
+        <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm">
+          <button onclick="toggleDiscovery(3)" class="w-full text-left p-5 flex items-center justify-between hover:bg-stone-50 transition">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-orange-100 text-orange-700 font-bold text-sm flex items-center justify-center">3</span>
+              <span class="font-bold text-stone-800 text-base sm:text-lg">การใช้สัญลักษณ์บางส่วนมีความจำเป็นเมื่อใด?</span>
+            </div>
+            <i id="disc-icon-3" class="fa-solid fa-chevron-down text-stone-400 transition-transform duration-200"></i>
+          </button>
+          <div id="disc-content-3" class="hidden px-6 pb-6 pt-2 border-t border-stone-100 bg-stone-50/50">
+            <div class="bg-white p-4 rounded-xl border border-stone-200 text-stone-700 text-sm sm:text-base leading-relaxed space-y-2">
+              <p><strong>💡 กรณีข้อมูลไม่หารลงตัว:</strong></p>
+              <p>เกิดขึ้นเมื่อจำนวนข้อมูลจริง <strong>"ไม่ได้เป็นจำนวนเท่า"</strong> ของค่าที่ 1 รูปแทน (หารด้วยค่าของสัญลักษณ์แล้วมีเศษ) เช่น กำหนด 1 รูป แทน 10 ชิ้น แต่ข้อมูลจริงคือ 25 ชิ้น จะต้องวาดรูปเต็ม 2 รูป (แทน 20 ชิ้น) และวาด <strong>ครึ่งรูป (1/2 รูป)</strong> อีก 1 รูป เพื่อแทนอีก 5 ชิ้นที่เหลือ การใช้สัญลักษณ์บางส่วนจึงช่วยรักษาความแม่นยำของข้อมูลไว้</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Discovery 4 -->
+        <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm">
+          <button onclick="toggleDiscovery(4)" class="w-full text-left p-5 flex items-center justify-between hover:bg-stone-50 transition">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-orange-100 text-orange-700 font-bold text-sm flex items-center justify-center">4</span>
+              <span class="font-bold text-stone-800 text-base sm:text-lg">แผนภูมิรูปภาพเหมาะกับข้อมูลลักษณะใด?</span>
+            </div>
+            <i id="disc-icon-4" class="fa-solid fa-chevron-down text-stone-400 transition-transform duration-200"></i>
+          </button>
+          <div id="disc-content-4" class="hidden px-6 pb-6 pt-2 border-t border-stone-100 bg-stone-50/50">
+            <div class="bg-white p-4 rounded-xl border border-stone-200 text-stone-700 text-sm sm:text-base leading-relaxed space-y-2">
+              <p><strong>💡 ลักษณะข้อมูลที่เหมาะสม:</strong></p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm pt-1">
+                <div class="p-3 bg-orange-50 rounded-xl"><strong>1. ข้อมูลจำแนกเป็นหมวดหมู่ (Categorical Data):</strong> มีกลุ่มไม่มากจนเกินไป (เช่น 3 - 6 กลุ่ม)</div>
+                <div class="p-3 bg-orange-50 rounded-xl"><strong>2. ค่าข้อมูลเป็นจำนวนเต็ม:</strong> หรือตัวเลขที่สามารถหาตัวหารร่วมมากำหนดเป็นสัญลักษณ์ได้ง่าย</div>
+                <div class="p-3 bg-orange-50 rounded-xl"><strong>3. กลุ่มเป้าหมายทั่วไป:</strong> ต้องการสื่อสารให้เด็ก ประชาชนทั่วไป หรือผู้ที่ต้องการดูภาพรวมเข้าใจได้ทันที</div>
+                <div class="p-3 bg-orange-50 rounded-xl"><strong>4. ไม่ต้องการความแม่นยำระดับทศนิยมซับซ้อน:</strong> หากข้อมูลมีความละเอียดสูง ควรใช้แผนภูมิแท่งแทน</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: แบบฝึกหัดสำหรับนักเรียน (PRACTICE) -->
+    <!-- ========================================== -->
+    <section id="tab-exercises" class="tab-pane hidden space-y-6">
+      
+      <!-- Quiz Header -->
+      <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold mb-2">
+            <i class="fa-solid fa-circle-check"></i> แบบฝึกหัดวัดผลการเรียนรู้
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-stone-800">แบบฝึกหัดสำหรับนักเรียน (5 ข้อ)</h2>
+          <p class="text-stone-600 text-sm mt-0.5">ฝึกอ่าน แปลความหมาย คำนวณ เปรียบเทียบ และวิเคราะห์ข้อผิดพลาด</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <span class="text-xs text-stone-500 block">คะแนนสะสม</span>
+            <span class="text-2xl font-bold text-orange-600 font-display" id="quiz-score-display">0 / 5</span>
+          </div>
+          <button onclick="resetPracticeQuiz()" class="p-2.5 rounded-xl border border-stone-200 hover:bg-stone-100 text-stone-600 transition" title="ทำแบบทดสอบใหม่">
+            <i class="fa-solid fa-arrows-rotate"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Practice Questions Grid -->
+      <div class="space-y-5" id="practice-quiz-list">
+
+        <!-- ข้อ 1: อ่านข้อมูลจากแผนภูมิรูปภาพ -->
+        <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm" id="card-q1">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-bold text-stone-800 text-base">
+              <span class="text-orange-600 mr-1.5">ข้อ 1.</span> แผนภูมิรูปภาพแสดงจำนวนไอศกรีมที่ขายได้ โดยมีรูป 🍦 เรียงกัน 6 รูปในช่องวันเสาร์ และมีข้อกำหนดว่า <em>"กำหนดให้ 🍦 1 รูป แทนไอศกรีม 5 แท่ง"</em> อยากทราบว่าวันเสาร์ขายไอศกรีมได้กี่แท่ง?
+            </h3>
+            <span id="badge-q1" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hidden"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm" id="opt-q1">
+            <button onclick="submitQuizAnswer(1, 'A')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ก. 11 แท่ง (นำ 6 + 5)
+            </button>
+            <button onclick="submitQuizAnswer(1, 'B')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ข. 25 แท่ง
+            </button>
+            <button onclick="submitQuizAnswer(1, 'C')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ค. 30 แท่ง (นำ 6 &times; 5)
+            </button>
+            <button onclick="submitQuizAnswer(1, 'D')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ง. 6 แท่ง
+            </button>
+          </div>
+          <div id="fb-q1" class="mt-3 p-3.5 rounded-xl text-xs sm:text-sm hidden leading-relaxed"></div>
+        </div>
+
+        <!-- ข้อ 2: หาจำนวนจริงจากสัญลักษณ์บางส่วน -->
+        <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm" id="card-q2">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-bold text-stone-800 text-base">
+              <span class="text-orange-600 mr-1.5">ข้อ 2.</span> กำหนดให้ 🚗 1 รูป แทนรถยนต์ 10 คัน หากในแถบข้อมูลแสดงรูป 🚗 เต็มรูป 3 รูป และมีรูปรถยนต์ครึ่งรูปอีก 1 รูป จำนวนรถยนต์จริงทั้งหมดคือเท่าใด?
+            </h3>
+            <span id="badge-q2" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hidden"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm" id="opt-q2">
+            <button onclick="submitQuizAnswer(2, 'A')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ก. 35 คัน (เต็มรูป 30 + ครึ่งรูป 5)
+            </button>
+            <button onclick="submitQuizAnswer(2, 'B')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ข. 31 คัน
+            </button>
+            <button onclick="submitQuizAnswer(2, 'C')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ค. 40 คัน
+            </button>
+            <button onclick="submitQuizAnswer(2, 'D')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ง. 25 คัน
+            </button>
+          </div>
+          <div id="fb-q2" class="mt-3 p-3.5 rounded-xl text-xs sm:text-sm hidden leading-relaxed"></div>
+        </div>
+
+        <!-- ข้อ 3: สร้างแผนภูมิรูปภาพจากตาราง -->
+        <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm" id="card-q3">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-bold text-stone-800 text-base">
+              <span class="text-orange-600 mr-1.5">ข้อ 3.</span> มีข้อมูลนักเรียนชอบผลไม้: ส้ม 12 คน, กล้วย 8 คน, แอปเปิ้ล 16 คน หากต้องการสร้างแผนภูมิรูปภาพให้วาดรูปได้กระชับและลงตัวที่สุด ควรเลือกข้อกำหนดสัญลักษณ์ใด?
+            </h3>
+            <span id="badge-q3" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hidden"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm" id="opt-q3">
+            <button onclick="submitQuizAnswer(3, 'A')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ก. กำหนดให้ 1 รูป แทน 3 คน (เพราะ 12 หารลงตัว)
+            </button>
+            <button onclick="submitQuizAnswer(3, 'B')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ข. กำหนดให้ 1 รูป แทน 4 คน (เพราะเป็นตัวหารร่วมมากของ 12, 8 และ 16)
+            </button>
+            <button onclick="submitQuizAnswer(3, 'C')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ค. กำหนดให้ 1 รูป แทน 5 คน
+            </button>
+            <button onclick="submitQuizAnswer(3, 'D')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ง. กำหนดให้ 1 รูป แทน 16 คน
+            </button>
+          </div>
+          <div id="fb-q3" class="mt-3 p-3.5 rounded-xl text-xs sm:text-sm hidden leading-relaxed"></div>
+        </div>
+
+        <!-- ข้อ 4: เปรียบเทียบจำนวนข้อมูล -->
+        <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm" id="card-q4">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-bold text-stone-800 text-base">
+              <span class="text-orange-600 mr-1.5">ข้อ 4.</span> ในแผนภูมิรูปภาพเดียวกันกำหนด 1 รูปแทน 4 เล่ม แถววันพุธมีรูป 5 รูป แถววันจันทร์มีรูป 2 รูป วันพุธยืมหนังสือมากกว่าวันจันทร์กี่เล่ม?
+            </h3>
+            <span id="badge-q4" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hidden"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm" id="opt-q4">
+            <button onclick="submitQuizAnswer(4, 'A')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ก. 3 เล่ม
+            </button>
+            <button onclick="submitQuizAnswer(4, 'B')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ข. 12 เล่ม (ต่างกัน 3 รูป &times; 4 เล่ม)
+            </button>
+            <button onclick="submitQuizAnswer(4, 'C')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ค. 20 เล่ม
+            </button>
+            <button onclick="submitQuizAnswer(4, 'D')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ง. 8 เล่ม
+            </button>
+          </div>
+          <div id="fb-q4" class="mt-3 p-3.5 rounded-xl text-xs sm:text-sm hidden leading-relaxed"></div>
+        </div>
+
+        <!-- ข้อ 5: วิเคราะห์ข้อผิดพลาดในการสร้างแผนภูมิรูปภาพ -->
+        <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm" id="card-q5">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-bold text-stone-800 text-base">
+              <span class="text-orange-600 mr-1.5">ข้อ 5.</span> เด็กชายก้องสร้างแผนภูมิรูปภาพแสดงผลไม้ แต่เขาวาดรูปผลไม้แถวที่มีข้อมูลมากให้มี <em>"ขนาดรูปใหญ่กว่าปกติ"</em> เพื่อให้เด่นชัด การกระทำนี้ผิดหลักการสร้างแผนภูมิรูปภาพอย่างไร?
+            </h3>
+            <span id="badge-q5" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 hidden"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm" id="opt-q5">
+            <button onclick="submitQuizAnswer(5, 'A')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ก. ไม่ผิด เพราะรูปยิ่งใหญ่ยิ่งมองเห็นได้ง่ายขึ้น
+            </button>
+            <button onclick="submitQuizAnswer(5, 'B')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ข. ผิดหลักการ เพราะสัญลักษณ์รูปภาพทุกรูปต้องมีขนาดเท่ากัน มิฉะนั้นจะทำให้การเปรียบเทียบด้วยสายตาคลาดเคลื่อน
+            </button>
+            <button onclick="submitQuizAnswer(5, 'C')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ค. ผิดเฉพาะกรณีที่เป็นภาพขาวดำเท่านั้น
+            </button>
+            <button onclick="submitQuizAnswer(5, 'D')" class="quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+              ง. ผิดเพราะไม่ควรวาดรูปผลไม้ แต่ควรวาดตัวเลขแทน
+            </button>
+          </div>
+          <div id="fb-q5" class="mt-3 p-3.5 rounded-xl text-xs sm:text-sm hidden leading-relaxed"></div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer with matching constraint -->
+  <footer class="bg-white border-t border-stone-200 mt-12">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between text-stone-500 text-xs sm:text-sm gap-4">
+      <div>
+        <p class="font-medium text-stone-700">สื่อการเรียนรู้คณิตศาสตร์ เรื่องที่ 4 : การนำเสนอข้อมูลด้วยแผนภูมิรูปภาพ</p>
+        <p class="text-stone-400 text-xs mt-0.5">ครอบคลุมการกำหนดสเกล การคำนวณสัญลักษณ์เต็มรูปและครึ่งรูปตามมาตรฐานสาระการเรียนรู้</p>
+      </div>
+      <div class="flex items-center gap-4 text-stone-400">
+        <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-shapes text-orange-500"></i> สื่อการสอนแบบ Interactive HTML5</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application Logic Scripts -->
+  <script>
+    /* ==========================================================
+       TAB NAVIGATION
+       ========================================================== */
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active', 'bg-orange-600', 'text-white');
+        btn.classList.add('bg-white/10', 'text-white');
+      });
+
+      const activeBtn = document.getElementById('btn-' + tabId);
+      if (activeBtn) {
+        activeBtn.classList.add('active');
+        activeBtn.classList.remove('bg-white/10');
+      }
+    }
+
+    /* ==========================================================
+       SECTION 1: EXAMPLE DATA (จำนวนหนังสือที่ยืม)
+       จันทร์ 4, อังคาร 6, พุธ 8, พฤหัสบดี 5
+       ========================================================== */
+    const libraryExampleData = [
+      { day: 'จันทร์', count: 4 },
+      { day: 'อังคาร', count: 6 },
+      { day: 'พุธ', count: 8 },
+      { day: 'พฤหัสบดี', count: 5 }
+    ];
+
+    let currentExampleScale = 1; // 1 or 2
+
+    function setExampleScale(scale) {
+      currentExampleScale = scale;
+      const btn1 = document.getElementById('btn-scale-1');
+      const btn2 = document.getElementById('btn-scale-2');
+      const badge = document.getElementById('example-badge-scale');
+      const legend = document.getElementById('example-legend-text');
+      const notice = document.getElementById('example-notice-text');
+
+      if (scale === 1) {
+        btn1.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-orange-500 text-white shadow";
+        btn2.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-stone-300 hover:text-white transition";
+        badge.textContent = "กำหนด 1 รูป = 1 เล่ม";
+        legend.innerHTML = '<span class="text-lg mr-1.5">📚</span> กำหนดให้ 1 รูป แทนหนังสือ 1 เล่ม';
+        notice.textContent = "* เมื่อข้อมูลหารลงตัว ทุกวันจะแสดงรูปเต็มรูป";
+      } else {
+        btn2.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-orange-500 text-white shadow";
+        btn1.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-stone-300 hover:text-white transition";
+        badge.textContent = "กำหนด 1 รูป = 2 เล่ม";
+        legend.innerHTML = '<span class="text-lg mr-1.5">📚</span> กำหนดให้ 1 รูป แทนหนังสือ 2 เล่ม (ครึ่งรูป แทน 1 เล่ม)';
+        notice.textContent = "* สังเกตวันพฤหัสบดี: 5 เล่ม = รูปเต็ม 2 รูป + ครึ่งรูป 1 รูป (2.5 รูป)";
+      }
+
+      renderExamplePictogram();
+    }
+
+    function renderExamplePictogram() {
+      const container = document.getElementById('example-pictogram-display');
+      container.innerHTML = '';
+
+      libraryExampleData.forEach(item => {
+        const row = document.createElement('div');
+        row.className = "flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 bg-white/5 p-3 rounded-xl border border-white/5";
+
+        const label = document.createElement('div');
+        label.className = "w-24 font-medium text-stone-200 text-sm flex items-center justify-between sm:justify-start gap-2";
+        label.innerHTML = `<span>${item.day}</span> <span class="text-xs text-orange-300 font-bold">(${item.count} เล่ม)</span>`;
+
+        const iconsDiv = document.createElement('div');
+        iconsDiv.className = "flex-grow flex items-center flex-wrap gap-1 text-2xl";
+
+        const totalIcons = item.count / currentExampleScale;
+        const fullIcons = Math.floor(totalIcons);
+        const remainder = totalIcons - fullIcons;
+
+        // Render full icons
+        for (let i = 0; i < fullIcons; i++) {
+          const span = document.createElement('span');
+          span.textContent = '📚';
+          span.title = `1 รูป = ${currentExampleScale} เล่ม`;
+          iconsDiv.appendChild(span);
+        }
+
+        // Render fractional icon if exists (e.g. 0.5)
+        if (remainder > 0) {
+          const partialSpan = document.createElement('span');
+          partialSpan.className = "partial-icon-container";
+          partialSpan.style.width = `${Math.round(remainder * 100)}%`;
+          partialSpan.innerHTML = `<span style="display:inline-block; width:1.5em;">📚</span>`;
+          partialSpan.title = `เศษส่วนรูป (${remainder.toFixed(1)} รูป) = ${item.count % currentExampleScale} เล่ม`;
+          iconsDiv.appendChild(partialSpan);
+        }
+
+        const countBadge = document.createElement('span');
+        countBadge.className = "text-xs font-mono text-orange-300 ml-auto bg-black/20 px-2 py-0.5 rounded";
+        countBadge.textContent = `${totalIcons} รูป`;
+
+        row.appendChild(label);
+        row.appendChild(iconsDiv);
+        row.appendChild(countBadge);
+        container.appendChild(row);
+      });
+    }
+
+    /* ==========================================================
+       SECTION 2: INTERACTIVE LAB GENERATOR
+       ========================================================== */
+    let labState = {
+      icon: '📚',
+      iconName: 'หนังสือ',
+      scale: 1,
+      rows: [
+        { label: 'ส้ม', count: 12 },
+        { label: 'กล้วย', count: 8 },
+        { label: 'แอปเปิ้ล', count: 16 },
+        { label: 'มะม่วง', count: 6 },
+        { label: 'แตงโม', count: 3 }
+      ]
+    };
+
+    function initLab() {
+      renderLabTableInputs();
+      renderLabPictogram();
+    }
+
+    function selectLabIcon(iconChar, iconName) {
+      labState.icon = iconChar;
+      labState.iconName = iconName;
+      document.getElementById('stat-active-icon').textContent = iconChar;
+      document.getElementById('display-legend-icon').textContent = iconChar;
+
+      // Update button visual styles
+      document.querySelectorAll('#icon-picker-group button').forEach(btn => {
+        if (btn.textContent.includes(iconChar)) {
+          btn.className = "icon-pick-btn p-2 rounded-xl text-xl border-2 border-orange-500 bg-orange-50 hover:scale-105 transition";
+        } else {
+          btn.className = "icon-pick-btn p-2 rounded-xl text-xl border border-stone-200 hover:border-orange-400 hover:scale-105 transition";
+        }
+      });
+
+      renderLabPictogram();
+    }
+
+    function setLabScale(scaleVal) {
+      labState.scale = scaleVal;
+      document.getElementById('lab-scale-label').textContent = `${scaleVal} หน่วย`;
+      document.getElementById('display-legend-scale').textContent = scaleVal;
+
+      document.querySelectorAll('.scale-btn').forEach(btn => {
+        if (parseInt(btn.getAttribute('data-scale')) === scaleVal) {
+          btn.className = "scale-btn active py-2 rounded-lg text-xs font-bold border border-orange-500 bg-orange-500 text-white shadow-sm";
+        } else {
+          btn.className = "scale-btn py-2 rounded-lg text-xs font-bold border border-stone-200 bg-white text-stone-700 hover:bg-stone-50";
+        }
+      });
+
+      renderLabPictogram();
+    }
+
+    function renderLabTableInputs() {
+      const container = document.getElementById('lab-table-inputs');
+      container.innerHTML = '';
+
+      labState.rows.forEach((row, idx) => {
+        const div = document.createElement('div');
+        div.className = "flex items-center gap-2";
+        div.innerHTML = `
+          <input type="text" value="${row.label}" onchange="updateLabRowLabel(${idx}, this.value)" placeholder="ชื่อกลุ่ม" class="flex-grow text-xs sm:text-sm rounded-xl border border-stone-200 p-2 bg-stone-50 focus:bg-white focus:ring-1 focus:ring-orange-500 outline-none">
+          <input type="number" min="0" max="200" value="${row.count}" onchange="updateLabRowCount(${idx}, this.value)" placeholder="จำนวน" class="w-20 text-xs sm:text-sm rounded-xl border border-stone-200 p-2 bg-stone-50 focus:bg-white focus:ring-1 focus:ring-orange-500 outline-none text-right font-medium">
+          <button onclick="removeLabRow(${idx})" class="p-2 text-stone-400 hover:text-rose-600 transition" title="ลบแถวนี้">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function updateLabRowLabel(idx, val) {
+      if (labState.rows[idx]) {
+        labState.rows[idx].label = val.trim() || `รายการ ${idx+1}`;
+        renderLabPictogram();
+      }
+    }
+
+    function updateLabRowCount(idx, val) {
+      const num = parseInt(val) || 0;
+      if (labState.rows[idx]) {
+        labState.rows[idx].count = Math.max(0, num);
+        renderLabPictogram();
+      }
+    }
+
+    function addLabRow() {
+      if (labState.rows.length >= 8) {
+        return; // maximum 8 rows for optimal aesthetics
+      }
+      labState.rows.push({ label: `รายการใหม่ ${labState.rows.length + 1}`, count: 10 });
+      renderLabTableInputs();
+      renderLabPictogram();
+    }
+
+    function removeLabRow(idx) {
+      if (labState.rows.length <= 1) {
+        return; // Keep at least one
+      }
+      labState.rows.splice(idx, 1);
+      renderLabTableInputs();
+      renderLabPictogram();
+    }
+
+    function renderLabPictogram() {
+      const titleInput = document.getElementById('lab-chart-title').value;
+      document.getElementById('display-lab-title').textContent = titleInput || 'แผนภูมิรูปภาพ';
+
+      const container = document.getElementById('lab-pictogram-body');
+      container.innerHTML = '';
+
+      let totalSum = 0;
+      let totalIconCount = 0;
+      let maxVal = -1;
+      let minVal = Infinity;
+      let maxLabel = '-';
+      let minLabel = '-';
+      let hasFraction = false;
+
+      labState.rows.forEach(item => {
+        totalSum += item.count;
+        if (item.count > maxVal) {
+          maxVal = item.count;
+          maxLabel = `${item.label} (${item.count})`;
+        }
+        if (item.count < minVal) {
+          minVal = item.count;
+          minLabel = `${item.label} (${item.count})`;
+        }
+
+        const iconRatio = item.count / labState.scale;
+        totalIconCount += iconRatio;
+        const fullIcons = Math.floor(iconRatio);
+        const remainder = iconRatio - fullIcons;
+        if (remainder > 0.01) hasFraction = true;
+
+        const rowDiv = document.createElement('div');
+        rowDiv.className = "flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 p-3 rounded-2xl hover:bg-stone-50 border border-transparent hover:border-stone-200 transition";
+
+        const labelDiv = document.createElement('div');
+        labelDiv.className = "w-32 flex-shrink-0 text-sm font-semibold text-stone-800 flex items-center justify-between sm:justify-start gap-2";
+        labelDiv.innerHTML = `<span>${item.label}</span> <span class="text-xs text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full font-bold">${item.count}</span>`;
+
+        const symbolsDiv = document.createElement('div');
+        symbolsDiv.className = "flex-grow flex items-center flex-wrap gap-1 text-2xl min-h-[36px]";
+
+        // Render full icons
+        for (let i = 0; i < fullIcons; i++) {
+          const span = document.createElement('span');
+          span.textContent = labState.icon;
+          span.className = "inline-block transform hover:scale-110 transition cursor-default";
+          span.title = `1 รูป = ${labState.scale} หน่วย`;
+          symbolsDiv.appendChild(span);
+        }
+
+        // Render fractional icon if any
+        if (remainder > 0.01) {
+          const partialSpan = document.createElement('span');
+          partialSpan.className = "partial-icon-container cursor-default";
+          // calculate width percentage
+          const pct = Math.round(remainder * 100);
+          partialSpan.style.width = `${pct}%`;
+          partialSpan.style.maxWidth = "1.5em";
+          partialSpan.innerHTML = `<span style="display:inline-block; width:1.5em;">${labState.icon}</span>`;
+          partialSpan.title = `เศษส่วนรูป (${remainder.toFixed(2)} รูป) = ${item.count % labState.scale} หน่วย`;
+          symbolsDiv.appendChild(partialSpan);
+        }
+
+        // Exact icons indicator
+        const subInfo = document.createElement('span');
+        subInfo.className = "text-xs font-mono text-stone-400 ml-auto whitespace-nowrap pl-2";
+        subInfo.textContent = `${iconRatio.toFixed(1)} รูป`;
+
+        rowDiv.appendChild(labelDiv);
+        rowDiv.appendChild(symbolsDiv);
+        rowDiv.appendChild(subInfo);
+        container.appendChild(rowDiv);
+      });
+
+      // Update statistics
+      document.getElementById('stat-lab-total').textContent = totalSum.toLocaleString();
+      document.getElementById('stat-lab-icons').textContent = totalIconCount.toFixed(1);
+      document.getElementById('stat-lab-max').textContent = maxLabel;
+      document.getElementById('stat-lab-min').textContent = minLabel;
+
+      const fracHint = document.getElementById('display-fraction-hint');
+      if (hasFraction) {
+        fracHint.innerHTML = `<span class="text-orange-600 font-semibold"><i class="fa-solid fa-scissors"></i> มีสัญลักษณ์เศษส่วน/ครึ่งรูป ปรากฏในแผนภูมิ</span>`;
+      } else {
+        fracHint.innerHTML = `<span class="text-emerald-600 font-medium"><i class="fa-solid fa-check"></i> ข้อมูลทุกกลุ่มหารลงตัวด้วย ${labState.scale} (แสดงรูปเต็มทั้งหมด)</span>`;
+      }
+    }
+
+    function resetLabData() {
+      labState = {
+        icon: '📚',
+        iconName: 'หนังสือ',
+        scale: 1,
+        rows: [
+          { label: 'จันทร์', count: 4 },
+          { day: 'อังคาร', label: 'อังคาร', count: 6 },
+          { day: 'พุธ', label: 'พุธ', count: 8 },
+          { day: 'พฤหัสบดี', label: 'พฤหัสบดี', count: 5 }
+        ]
+      };
+      document.getElementById('lab-chart-title').value = "จำนวนหนังสือที่นักเรียนยืมจากห้องสมุด";
+      selectLabIcon('📚', 'หนังสือ');
+      setLabScale(1);
+      renderLabTableInputs();
+      renderLabPictogram();
+    }
+
+    /* ==========================================================
+       SECTION 3: DISCOVERY ACCORDIONS
+       ========================================================== */
+    function toggleDiscovery(idx) {
+      const content = document.getElementById(`disc-content-${idx}`);
+      const icon = document.getElementById(`disc-icon-${idx}`);
+
+      if (content.classList.contains('hidden')) {
+        content.classList.remove('hidden');
+        icon.classList.add('rotate-180');
+      } else {
+        content.classList.add('hidden');
+        icon.classList.remove('rotate-180');
+      }
+    }
+
+    /* ==========================================================
+       SECTION 4: PRACTICE QUIZ LOGIC
+       ========================================================== */
+    const practiceQuizAnswers = {
+      1: { correct: 'C', explanation: 'การคำนวณจำนวนจริง = จำนวนรูป &times; ค่าของ 1 รูป &rarr; 6 &times; 5 = 30 แท่ง' },
+      2: { correct: 'A', explanation: 'รูปเต็ม 3 รูป แทน \( 3 \times 10 = 30 \) คัน บวกกับครึ่งรูปอีก \( 10 \div 2 = 5 \) คัน รวมเป็น 35 คัน' },
+      3: { correct: 'B', explanation: 'จำนวน 12, 8, 16 มีตัวหารร่วมมาก (ห.ร.ม.) คือ 4 ทำให้หารลงตัวได้รูปเต็ม 3 รูป, 2 รูป และ 4 รูปตามลำดับ โดยไม่มีเศษส่วน' },
+      4: { correct: 'B', explanation: 'วันพุธมี 5 รูป วันจันทร์มี 2 รูป ต่างกัน 3 รูป โดย 1 รูปแทน 4 เล่ม ดังนั้นต่างกัน \( 3 \times 4 = 12 \) เล่ม' },
+      5: { correct: 'B', explanation: 'กฎเกณฑ์สำคัญที่สุดของแผนภูมิรูปภาพคือ สัญลักษณ์ทุกรูปต้องมี "ขนาดเท่ากันเสมอ" เพราะการนำเสนอใช้จำนวนรูปเป็นตัวบอกปริมาณ หากเปลี่ยนขนาดจะบิดเบือนการรับรู้ทางสายตา' }
+    };
+
+    let userQuizSelections = { 1: null, 2: null, 3: null, 4: null, 5: null };
+
+    function submitQuizAnswer(qNum, choice) {
+      userQuizSelections[qNum] = choice;
+      const qData = practiceQuizAnswers[qNum];
+      const isCorrect = choice === qData.correct;
+
+      const optContainer = document.getElementById(`opt-q${qNum}`);
+      const buttons = optContainer.querySelectorAll('.quiz-btn');
+
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-orange-50/40', 'hover:border-orange-400');
+
+        if (btn.innerText.startsWith(qData.correct + '.')) {
+          btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-950', 'font-semibold');
+        } else if (btn.innerText.startsWith(choice + '.') && !isCorrect) {
+          btn.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-950');
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      // Feedback Box
+      const fb = document.getElementById(`fb-q${qNum}`);
+      fb.classList.remove('hidden');
+      if (isCorrect) {
+        fb.className = "mt-3 p-3.5 rounded-xl text-xs sm:text-sm bg-emerald-50 text-emerald-900 border border-emerald-200";
+        fb.innerHTML = `<strong><i class="fa-solid fa-circle-check text-emerald-600"></i> ถูกต้องยอดเยี่ยม!</strong> ${qData.explanation}`;
+      } else {
+        fb.className = "mt-3 p-3.5 rounded-xl text-xs sm:text-sm bg-rose-50 text-rose-900 border border-rose-200";
+        fb.innerHTML = `<strong><i class="fa-solid fa-circle-xmark text-rose-600"></i> ยังไม่ถูกต้อง</strong> (คำตอบที่ถูกคือข้อ ${qData.correct})<br>${qData.explanation}`;
+      }
+
+      // Badge
+      const badge = document.getElementById(`badge-q${qNum}`);
+      badge.classList.remove('hidden');
+      badge.className = isCorrect ? 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800' : 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800';
+      badge.textContent = isCorrect ? 'ถูกต้อง' : 'ไม่ถูกต้อง';
+
+      updateTotalPracticeScore();
+    }
+
+    function updateTotalPracticeScore() {
+      let score = 0;
+      for (let i = 1; i <= 5; i++) {
+        if (userQuizSelections[i] === practiceQuizAnswers[i].correct) {
+          score++;
+        }
+      }
+      document.getElementById('quiz-score-display').textContent = `${score} / 5`;
+      document.getElementById('quiz-score-pill').textContent = `${score}/5`;
+    }
+
+    function resetPracticeQuiz() {
+      userQuizSelections = { 1: null, 2: null, 3: null, 4: null, 5: null };
+      for (let i = 1; i <= 5; i++) {
+        const optContainer = document.getElementById(`opt-q${i}`);
+        const buttons = optContainer.querySelectorAll('.quiz-btn');
+        buttons.forEach(btn => {
+          btn.disabled = false;
+          btn.className = "quiz-btn text-left p-3 rounded-xl border border-stone-200 hover:border-orange-400 hover:bg-orange-50/40 transition";
+        });
+        document.getElementById(`fb-q${i}`).classList.add('hidden');
+        document.getElementById(`badge-q${i}`).classList.add('hidden');
+      }
+      updateTotalPracticeScore();
+    }
+
+    /* ==========================================================
+       INITIALIZATION
+       ========================================================== */
+    window.onload = function() {
+      renderExamplePictogram();
+      initLab();
+    };
+  </script>
+</body>
+</html>

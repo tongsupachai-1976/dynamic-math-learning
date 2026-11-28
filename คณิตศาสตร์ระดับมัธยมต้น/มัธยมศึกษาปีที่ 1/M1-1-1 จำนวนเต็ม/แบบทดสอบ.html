@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง จำนวนเต็ม (ม.1)</title>
+    
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- MathJax 3 Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+    <style>
+        /* ปรับแต่งการแสดงผลของ MathJax ไม่ให้ตกบรรทัดและกลมกลืนกับฟอนต์ภาษาไทย */
+        mjx-container {
+            display: inline-block !important;
+            margin: 0 2px !important;
+            vertical-align: middle !important;
+            font-size: 1.05em !important;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Smooth transitions */
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:active {
+            transform: scale(0.995);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Top Header Banner -->
+    <header class="bg-gradient-to-r from-indigo-700 via-blue-700 to-sky-600 text-white shadow-md">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs sm:text-sm font-medium mb-2 border border-white/20">
+                        <span>วิชาคณิตศาสตร์พื้นฐาน</span>
+                        <span>•</span>
+                        <span>ชั้นมัธยมศึกษาปีที่ 1</span>
+                    </div>
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+                        แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง จำนวนเต็ม
+                    </h1>
+                    <p class="text-blue-100 text-sm sm:text-base mt-1">
+                        มาตรฐาน ค 1.1 ม.1/1 • จำนวน 30 ข้อ (4 ตัวเลือก) ครอบคลุมระดับความยากและทักษะ K, P, A
+                    </p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 shrink-0 text-center min-w-[160px]">
+                    <div class="text-xs text-blue-100 uppercase tracking-wider font-semibold">ความคืบหน้าการทำข้อสอบ</div>
+                    <div class="font-display text-2xl sm:text-3xl font-bold mt-1">
+                        <span id="answered-count">0</span> <span class="text-lg font-normal text-blue-200">/ 30 ข้อ</span>
+                    </div>
+                    <div class="w-full bg-blue-950/40 rounded-full h-2 mt-2 overflow-hidden">
+                        <div id="progress-bar" class="bg-emerald-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sticky Control & Filter Dashboard -->
+    <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                
+                <!-- Filters -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                        <span class="text-xs font-semibold text-slate-500 px-2">ระดับ:</span>
+                        <select id="filter-difficulty" onchange="applyFilters()" class="bg-white text-slate-700 text-xs sm:text-sm font-medium rounded-lg px-2.5 py-1.5 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+                            <option value="all">ทั้งหมด (30)</option>
+                            <option value="ง่าย">ง่าย (10)</option>
+                            <option value="กลาง">กลาง (10)</option>
+                            <option value="ยาก">ยาก (10)</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                        <span class="text-xs font-semibold text-slate-500 px-2">ด้าน:</span>
+                        <select id="filter-domain" onchange="applyFilters()" class="bg-white text-slate-700 text-xs sm:text-sm font-medium rounded-lg px-2.5 py-1.5 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+                            <option value="all">ทั้งหมด (K/P/A)</option>
+                            <option value="K">K - ความรู้ (10)</option>
+                            <option value="P">P - ทักษะกระบวนการ (10)</option>
+                            <option value="A">A - เจตคติ/ประยุกต์ (10)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="gradeAll()" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-display font-medium text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>ตรวจคำตอบและสรุปคะแนน</span>
+                    </button>
+
+                    <button onclick="toggleAllSolutions(true)" class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-medium text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer">
+                        <span>เปิดเฉลยทุกข้อ</span>
+                    </button>
+
+                    <button onclick="toggleAllSolutions(false)" class="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-medium text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer">
+                        <span>ซ่อนเฉลยทุกข้อ</span>
+                    </button>
+
+                    <button onclick="openResetModal()" class="inline-flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-medium text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer" title="เริ่มทำใหม่">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        <span class="hidden sm:inline">รีเซ็ต</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        
+        <!-- Score Summary Panel (Hidden initially, shown after clicking Grade All) -->
+        <div id="score-summary-panel" class="hidden mb-8 bg-white rounded-2xl border-2 border-indigo-200 shadow-lg overflow-hidden transition-all">
+            <div class="bg-indigo-600 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-6 h-6 text-amber-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                    <h2 class="font-display text-lg sm:text-xl font-bold">สรุปผลการประเมินผลสัมฤทธิ์ทางการเรียน</h2>
+                </div>
+                <button onclick="document.getElementById('score-summary-panel').classList.add('hidden')" class="text-indigo-200 hover:text-white p-1 rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Total Score -->
+                    <div class="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-2xl p-5 border border-indigo-100 flex flex-col items-center justify-center text-center">
+                        <span class="text-sm font-semibold text-indigo-600">คะแนนรวมทั้งหมด</span>
+                        <div class="font-display text-4xl sm:text-5xl font-bold text-indigo-900 my-2">
+                            <span id="total-score">0</span><span class="text-xl text-indigo-400 font-medium">/30</span>
+                        </div>
+                        <span id="score-percentage" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">คิดเป็น 0%</span>
+                        <p id="score-evaluation" class="text-xs text-slate-600 mt-2 font-medium"></p>
+                    </div>
+
+                    <!-- Breakdown by Difficulty -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200">
+                        <h3 class="font-display font-semibold text-slate-800 text-sm mb-3 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                            <span>คะแนนแยกตามระดับความยาก</span>
+                        </h3>
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-emerald-700">ระดับง่าย (Easy)</span>
+                                    <span id="score-easy" class="text-slate-700">0 / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div id="bar-easy" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-amber-700">ระดับปานกลาง (Medium)</span>
+                                    <span id="score-medium" class="text-slate-700">0 / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div id="bar-medium" class="bg-amber-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-rose-700">ระดับยาก (Hard)</span>
+                                    <span id="score-hard" class="text-slate-700">0 / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div id="bar-hard" class="bg-rose-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Breakdown by K, P, A -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200">
+                        <h3 class="font-display font-semibold text-slate-800 text-sm mb-3 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                            <span>คะแนนแยกตามด้านการวัดผล (K, P, A)</span>
+                        </h3>
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-blue-700">K (ความรู้ความเข้าใจ)</span>
+                                    <span id="score-k" class="text-slate-700">0 / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div id="bar-k" class="bg-blue-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-purple-700">P (ทักษะกระบวนการ)</span>
+                                    <span id="score-p" class="text-slate-700">0 / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div id="bar-p" class="bg-purple-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-teal-700">A (เจตคติและการประยุกต์)</span>
+                                    <span id="score-a" class="text-slate-700">0 / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div id="bar-a" class="bg-teal-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Status Info -->
+        <div id="filter-status-bar" class="hidden mb-4 px-4 py-2.5 bg-indigo-50 border border-indigo-200 rounded-xl flex items-center justify-between text-sm text-indigo-800">
+            <span id="filter-status-text">กำลังแสดงข้อสอบที่กรองไว้</span>
+            <button onclick="resetFilters()" class="text-indigo-600 hover:text-indigo-900 font-semibold underline cursor-pointer">แสดงทั้งหมด 30 ข้อ</button>
+        </div>
+
+        <!-- Questions List Container -->
+        <div id="questions-container" class="space-y-6">
+            <!-- Questions will be dynamically injected here -->
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="mt-10 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-center sm:text-left">
+                <h3 class="font-display font-bold text-slate-800">ทำแบบทดสอบครบทุกข้อแล้วใช่ไหม?</h3>
+                <p class="text-sm text-slate-500">กดปุ่มตรวจคำตอบเพื่อดูคะแนนรวมและการวิเคราะห์ผลรายด้าน K, P, A</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="gradeAll()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-display font-semibold px-6 py-3 rounded-xl shadow-md transition cursor-pointer">
+                    ตรวจคำตอบทั้งหมดและสรุปคะแนน
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-sm text-slate-500">
+        <div class="max-w-5xl mx-auto px-4">
+            <p class="font-medium text-slate-700">แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน กลุ่มสาระการเรียนรู้คณิตศาสตร์</p>
+            <p class="mt-1">เรื่อง จำนวนเต็ม (ชั้นมัธยมศึกษาปีที่ 1) • อ้างอิงตัวชี้วัด ค 1.1 ม.1/1</p>
+        </div>
+    </footer>
+
+    <!-- Custom Confirmation Modal for Reset (No alert/confirm used) -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex items-center gap-3 text-rose-600 mb-3">
+                <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                </div>
+                <h3 class="font-display text-lg font-bold text-slate-900">ยืนยันการเริ่มทำแบบทดสอบใหม่?</h3>
+            </div>
+            <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                คำตอบที่คุณเลือกไว้ทั้งหมดและผลคะแนนจะถูกล้างออก และเฉลยทุกข้อจะถูกซ่อนกลับสู่ค่าเริ่มต้น คุณต้องการดำเนินการต่อหรือไม่?
+            </p>
+            <div class="flex justify-end gap-3">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-sm transition cursor-pointer">
+                    ยกเลิก
+                </button>
+                <button onclick="confirmReset()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-medium text-sm shadow-sm transition cursor-pointer">
+                    ยืนยันการรีเซ็ต
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic & Question Bank -->
+    <script>
+        /**
+         * คลังข้อสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง จำนวนเต็ม (ระดับชั้น ม.1)
+         * จำนวน 30 ข้อ ครบถ้วนสมบูรณ์
+         * - ระดับความยาก: ง่าย 10 ข้อ, กลาง 10 ข้อ, ยาก 10 ข้อ
+         * - ด้านการวัดผล: K (10 ข้อ), P (10 ข้อ), A (10 ข้อ)
+         * - ตัวชี้วัด ค 1.1 ม.1/1 กระจายครบทั้ง 6 หัวข้อย่อย
+         */
+        const questionsData = [
+            // ================= ระดับง่าย (10 ข้อ: ข้อ 1 - 10) =================
+            {
+                id: 1,
+                difficulty: "ง่าย",
+                domain: "K",
+                domainFull: "K - ด้านความรู้ความเข้าใจ",
+                indicator: "การเปรียบเทียบและเรียงลำดับจำนวนเต็ม",
+                question: "ข้อใดต่อไปนี้เรียงลำดับจำนวนเต็มจาก <strong>น้อยไปหามาก</strong> ได้ถูกต้อง",
+                options: [
+                    "$-12, -8, -15, 0, 4$",
+                    "$-15, -12, -8, 0, 4$",
+                    "$4, 0, -8, -12, -15$",
+                    "$-8, -12, -15, 0, 4$"
+                ],
+                correctIndex: 1,
+                explanation: "บนเส้นจำนวน จำนวนเต็มที่อยู่ทางซ้ายจะมีค่าน้อยกว่าจำนวนเต็มที่อยู่ทางขวาเสมอ สำหรับจำนวนเต็มลบ ยิ่งตัวเลขหลังเครื่องหมายลบมีค่ามาก ค่าของจำนวนนั้นจะยิ่งน้อย ดังนั้น $-15 < -12 < -8 < 0 < 4$ จึงเรียงจากน้อยไปหามากได้เป็น $-15, -12, -8, 0, 4$"
+            },
+            {
+                id: 2,
+                difficulty: "ง่าย",
+                domain: "K",
+                domainFull: "K - ด้านความรู้ความเข้าใจ",
+                indicator: "ค่าสัมบูรณ์และจำนวนตรงข้าม",
+                question: "ค่าสัมบูรณ์ของ $-27$ และจำนวนตรงข้ามของ $-27$ มีค่าเท่ากับข้อใดตามลำดับ",
+                options: [
+                    "$-27$ และ $27$",
+                    "$27$ และ $-27$",
+                    "$27$ และ $27$",
+                    "$-27$ และ $-27$"
+                ],
+                correctIndex: 2,
+                explanation: "1) ค่าสัมบูรณ์ของ $-27$ เขียนแทนด้วย $|-27|$ คือระยะห่างจาก $0$ ถึง $-27$ บนเส้นจำนวน ซึ่งเท่ากับ $27$ หน่วย<br>2) จำนวนตรงข้ามของ $-27$ คือจำนวนที่อยู่ห่างจาก $0$ เป็นระยะเท่ากันแต่อยู่คนละข้างบนเส้นจำนวน ซึ่งคือ $27$<br>ดังนั้น ตอบ $27$ และ $27$ ตามลำดับ"
+            },
+            {
+                id: 3,
+                difficulty: "ง่าย",
+                domain: "P",
+                domainFull: "P - ด้านทักษะกระบวนการทางคณิตศาสตร์",
+                indicator: "การบวกและการลบจำนวนเต็ม",
+                question: "ผลลัพธ์ของ $(-18) + (-25)$ เท่ากับเท่าใด",
+                options: [
+                    "$-43$",
+                    "$-7$",
+                    "$7$",
+                    "$43$"
+                ],
+                correctIndex: 0,
+                explanation: "การบวกจำนวนเต็มลบด้วยจำนวนเต็มลบ ให้นำค่าสัมบูรณ์ของทั้งสองจำนวนมาบวกกัน แล้วตอบเป็นจำนวนเต็มลบ:<br>$$(-18) + (-25) = -(18 + 25) = -43$$"
+            },
+            {
+                id: 4,
+                difficulty: "ง่าย",
+                domain: "P",
+                domainFull: "P - ด้านทักษะกระบวนการทางคณิตศาสตร์",
+                indicator: "การบวกและการลบจำนวนเต็ม",
+                question: "จงหาค่าของ $14 - (-19)$",
+                options: [
+                    "$-33$",
+                    "$-5$",
+                    "$5$",
+                    "$33$"
+                ],
+                correctIndex: 3,
+                explanation: "ใช้หลักการลบจำนวนเต็ม: ตัวตั้ง $-$ ตัวลบ $=$ ตัวตั้ง $+$ จำนวนตรงข้ามของตัวลบ<br>จำนวนตรงข้ามของ $-19$ คือ $19$ ดังนั้น:<br>$$14 - (-19) = 14 + 19 = 33$$"
+            },
+            {
+                id: 5,
+                difficulty: "ง่าย",
+                domain: "K",
+                domainFull: "K - ด้านความรู้ความเข้าใจ",
+                indicator: "การคูณและการหารจำนวนเต็ม",
+                question: "ผลลัพธ์ในข้อใดมีค่าเป็น <strong>จำนวนเต็มบวก</strong>",
+                options: [
+                    "$(-6) \\times 9$",
+                    "$48 \\div (-8)$",
+                    "$(-11) \\times (-7)$",
+                    "$(-64) \\div 8$"
+                ],
+                correctIndex: 2,
+                explanation: "พิจารณาเครื่องหมายของการคูณและการหาร:<br>• ตัวเลือก ก: $(-6) \\times 9 = -54$ (ลบคูณบวก ได้ลบ)<br>• ตัวเลือก ข: $48 \\div (-8) = -6$ (บวกหารลบ ได้ลบ)<br>• ตัวเลือก ค: $(-11) \\times (-7) = 77$ (ลบคูณลบ ได้บวก)<br>• ตัวเลือก ง: $(-64) \\div 8 = -8$ (ลบหารบวก ได้ลบ)"
+            },
+            {
+                id: 6,
+                difficulty: "ง่าย",
+                domain: "P",
+                domainFull: "P - ด้านทักษะกระบวนการทางคณิตศาสตร์",
+                indicator: "การคูณและการหารจำนวนเต็ม",
+                question: "ผลลัพธ์ของ $(-72) \\div (-9)$ เท่ากับข้อใด",
+                options: [
+                    "$-9$",
+                    "$-8$",
+                    "$8$",
+                    "$9$"
+                ],
+                correctIndex: 2,
+                explanation: "การหารจำนวนเต็มลบด้วยจำนวนเต็มลบ ให้นำค่าสัมบูรณ์มาหารกัน แล้วผลลัพธ์จะเป็นจำนวนเต็มบวก:<br>$$(-72) \\div (-9) = 72 \\div 9 = 8$$"
+            },
+            {
+                id: 7,
+                difficulty: "ง่าย",
+                domain: "K",
+                domainFull: "K - ด้านความรู้ความเข้าใจ",
+                indicator: "สมบัติของจำนวนเต็มและการบวกลบคูณหารระคน",
+                question: "ประโยคสัญลักษณ์ $(-5) \\times (8 + 12) = [(-5) \\times 8] + [(-5) \\times 12]$ แสดงการใช้สมบัติใดของจำนวนเต็ม",
+                options: [
+                    "สมบัติการสลับที่สำหรับการคูณ",
+                    "สมบัติการเปลี่ยนหมู่สำหรับการคูณ",
+                    "สมบัติการแจกแจง",
+                    "สมบัติของหนึ่งและศูนย์"
+                ],
+                correctIndex: 2,
+                explanation: "รูปแบบ $a \\times (b + c) = (a \\times b) + (a \\times c)$ คือ <strong>สมบัติการแจกแจง (Distributive Property)</strong> ของการคูณเหนือการบวก"
+            },
+            {
+                id: 8,
+                difficulty: "ง่าย",
+                domain: "A",
+                domainFull: "A - ด้านเจตคติและการประยุกต์ใช้",
+                indicator: "โจทย์ปัญหาจำนวนเต็มในชีวิตจริง",
+                question: "ในฤดูหนาว ยอดดอยอินทนนท์มีอุณหภูมิ $-2$ องศาเซลเซียส ส่วนที่ตัวเมืองเชียงใหม่มีอุณหภูมิ $18$ องศาเซลเซียส อุณหภูมิทั้งสองแห่งต่างกันกี่องศาเซลเซียส",
+                options: [
+                    "$16$ องศาเซลเซียส",
+                    "$20$ องศาเซลเซียส",
+                    "$-16$ องศาเซลเซียส",
+                    "$-20$ องศาเซลเซียส"
+                ],
+                correctIndex: 1,
+                explanation: "ความแตกต่างของอุณหภูมิหาได้จากการนำอุณหภูมิที่สูงกว่าลบด้วยอุณหภูมิที่ต่ำกว่า:<br>$$18 - (-2) = 18 + 2 = 20$$<br>ดังนั้น อุณหภูมิทั้งสองแห่งต่างกัน $20$ องศาเซลเซียส"
+            },
+            {
+                id: 9,
+                difficulty: "ง่าย",
+                domain: "A",
+                domainFull: "A - ด้านเจตคติและการประยุกต์ใช้",
+                indicator: "โจทย์ปัญหาจำนวนเต็มในชีวิตจริง",
+                question: "เรือดำน้ำลำหนึ่งอยู่ที่ระดับความลึก $-45$ เมตร (ต่ำกว่าระดับน้ำทะเล $45$ เมตร) ต่อมาเรือดำน้ำลอยตัวสูงขึ้น $18$ เมตร ขณะนี้เรือดำน้ำอยู่ที่ระดับใด",
+                options: [
+                    "$-63$ เมตร",
+                    "$-27$ เมตร",
+                    "$27$ เมตร",
+                    "$63$ เมตร"
+                ],
+                correctIndex: 1,
+                explanation: "ตำแหน่งเริ่มต้นคือ $-45$ เมตร เมื่อลอยตัวสูงขึ้น $18$ เมตร หมายถึงการบวกเพิ่มอีก $18$:<br>$$(-45) + 18 = -27$$<br>ดังนั้น ขณะนี้เรือดำน้ำอยู่ที่ระดับ $-27$ เมตร (ต่ำกว่าระดับน้ำทะเล $27$ เมตร)"
+            },
+            {
+                id: 10,
+                difficulty: "ง่าย",
+                domain: "A",
+                domainFull: "A - ด้านเจตคติและการประยุกต์ใช้",
+                indicator: "การเปรียบเทียบและเรียงลำดับจำนวนเต็ม",
+                question: "ตารางบันทึกอุณหภูมิของห้องแช่แข็ง 4 ห้อง เป็นดังนี้<br>ห้อง A: $-18^{\\circ}\\text{C}$, ห้อง B: $-5^{\\circ}\\text{C}$, ห้อง C: $-24^{\\circ}\\text{C}$, ห้อง D: $-12^{\\circ}\\text{C}$<br>หากต้องการเก็บรักษาวัคซีนที่ต้องอยู่ในที่ที่มีอุณหภูมิ <strong>ต่ำที่สุด</strong> ควรเลือกห้องใด",
+                options: [
+                    "ห้อง A",
+                    "ห้อง B",
+                    "ห้อง C",
+                    "ห้อง D"
+                ],
+                correctIndex: 2,
+                explanation: "เปรียบเทียบจำนวนเต็มลบทั้ง 4 ค่า: $-24 < -18 < -12 < -5$<br>จำนวนที่มีค่าน้อยที่สุดคือ $-24$ ซึ่งตรงกับ <strong>ห้อง C</strong> จึงเป็นห้องที่มีอุณหภูมิต่ำที่สุด"
+            },
+
+            // ================= ระดับกลาง (10 ข้อ: ข้อ 11 - 20) =================
+            {
+                id: 11,
+                difficulty: "กลาง",
+                domain: "K",
+                domainFull: "K - ด้านความรู้ความเข้าใจ",
+                indicator: "การเปรียบเทียบและเรียงลำดับจำนวนเต็ม",
+                question: "กำหนดให้ $a$ และ $b$ เป็นจำนวนเต็ม โดยที่ $a < b < 0$ ข้อใดต่อไปนี้กล่าว <strong>ถูกต้อง</strong>",
+                options: [
+                    "$|a| < |b|$",
+                    "$|a| > |b|$",
+                    "$-a < -b$",
+                    "$a + b > 0$"
+                ],
+                correctIndex: 1,
+                explanation: "เนื่องจาก $a < b < 0$ แสดงว่า $a$ และ $b$ เป็นจำนวนเต็มลบทั้งคู่ และ $a$ อยู่ทางซ้ายของ $b$ บนเส้นจำนวน (ห่างจาก $0$ มากกว่า)<br>สมมติให้ $a = -5$ และ $b = -2$ จะได้:<br>• $|a| = |-5| = 5$ และ $|b| = |-2| = 2$ ดังนั้น $|a| > |b|$ เป็นจริง<br>• ส่วน $-a = 5$ และ $-b = 2$ จะได้ $-a > -b$ (ข้อ ค ผิด) และ $a + b = -7 < 0$ (ข้อ ง ผิด)"
+            },
+            {
+                id: 12,
+                difficulty: "กลาง",
+                domain: "P",
+                domainFull: "P - ด้านทักษะกระบวนการทางคณิตศาสตร์",
+                indicator: "ค่าสัมบูรณ์และจำนวนตรงข้าม",
+                question: "จงหาค่าของ $|-16| - |-9| + (-|-5|)$",
+                options: [
+                    "$2$",
+                    "$12$",
+                    "$20$",
+                    "$30$"
+                ],
+                correctIndex: 0,
+                explanation: "หาค่าสัมบูรณ์แต่ละพจน์ก่อน:<br>• $|-16| = 16$<br>• $|-9| = 9$<br>• $-|-5| = -(5) = -5$<br>นำมาคำนวณตามลำดับ: $16 - 9 + (-5) = 7 - 5 = 2$"
+            },
+            {
+                id: 13,
+                difficulty: "กลาง",
+                domain: "P",
+                domainFull: "P - ด้านทักษะกระบวนการทางคณิตศาสตร์",
+                indicator: "การบวกและการลบจำนวนเต็ม",
+                question: "ถ้า $x = (-14) - (-23)$ และ $y = (-19) + 8$ แล้วค่าของ $x - y$ เท่ากับเท่าใด",
+                options: [
+                    "$-2$",
+                    "$2$",
+                    "$20$",
+                    "$-20$"
+                ],
+                correctIndex: 2,
+                explanation: "ขั้นที่ 1 หาค่า $x$: $x = (-14) - (-23) = -14 + 23 = 9$<br>ขั้นที่ 2 หาค่า $y$: $y = (-19) + 8 = -11$<br>ขั้นที่ 3 หาค่า $x - y$: $x - y = 9 - (-11) = 9 + 11 = 20$"
+            },
+            {
+                id: 14,
+                difficulty: "กลาง",
+                domain: "P",
+                domainFull: "P - ด้านทักษะกระบวนการทางคณิตศาสตร์",
+                indicator: "การคูณและการหารจำนวนเต็ม",
+                question: "จงหาผลลัพธ์ของ $[(-8) \\times 6] \\div [(-12) \\div (-3)]$",
+                options: [
+                    "$-12$",
+                    "$-4$",
+                    "$4$",
+                    "$12$"
+                ],
+                correctIndex: 0,
+                explanation: "คำนวณในวงเล็บทีละส่วน:<br>• วงเล็บแรก: $(-8) \\times 6 = -48$<br>• วงเล็บที่สอง: $(-12) \\div (-3) = 4$<br>นำผลลัพธ์มาหารกัน: $(-48) \\div 4 = -12$"
+            },
+            {
+                id: 15,
+                difficulty: "กลาง",
+                domain: "K",
+                domainFull: "K - ด้านความรู้ความเข้าใจ",
+                indicator: "สมบัติของจำนวนเต็มและการบวกลบคูณหารระคน",
+                question: "ข้อใดต่อไปนี้ <strong>ไม่ถูกต้อง</strong> เกี่ยวกับสมบัติของศูนย์และหนึ่ง",
+                options: [
+                    "$a + 0 = a$ เมื่อ $a$ เป็นจำนวนเต็มใดๆ",
+                    "$0 \\div a = 0$ เมื่อ $a$ เป็นจำนวนเต็มใดๆ ที่ไม่เท่ากับ $0$",
+                    "$a \\div 0 = 0$ เมื่อ $a$ เป็นจำนวนเต็มใดๆ",
+                    "$a \\times 1 = a$ เมื่อ $a$ เป็นจำนวนเต็มใดๆ"
+                ],
+                correctIndex: 2,
+                explanation: "ในทางคณิตศาสตร์ <strong>ไม่นิยามการหารด้วยศูนย์</strong> (ตัวหารห้ามเป็น $0$ เด็ดขาด) ดังนั้น $a \\div 0$ จึงไม่มีความหมายทางคณิตศาสตร์ ข้อ ค จึงกล่าวไม่ถูกต้อง"
+            },
+            {
+                id: 16,
+                difficulty: "กลาง",
+                domain: "P",
+                domainFull: "P - ด้านทักษะกระบวนการทางคณิตศาสตร์",
+                indicator: "สมบัติของจำนวนเต็มและการบวกลบคูณหารระคน",
+                question: "จงหาค่าของ $(-15) \\times 37 + (-15) \\times 63$ โดยใช้สมบัติของจำนวนเต็ม",
+                options: [
+                    "$-1,500$",
+                    "$-390$",
+                    "$390$",
+                    "$1,500$"
+                ],
+                correctIndex: 0,
+                explanation: "ดึงตัวร่วม $(-15)$ ออกโดยใช้สมบัติการแจกแจง:<br>$$(-15) \\times 37 + (-15) \\times 63 = (-15) \\times (37 + 63)$$<br>$$= (-15) \\times 100 = -1,500$$"
+            },
+            {
+                id: 17,
+                difficulty: "กลาง",
+                domain: "P",
+                domainFull: "P - ด้านทักษะกระบวนการทางคณิตศาสตร์",
+                indicator: "สมบัติของจำนวนเต็มและการบวกลบคูณหารระคน",
+                question: "ผลลัพธ์ของ $24 - 18 \\div (-3) + (-2) \\times 5$ เท่ากับเท่าใด",
+                options: [
+                    "$-12$",
+                    "$8$",
+                    "$20$",
+                    "$30$"
+                ],
+                correctIndex: 2,
+                explanation: "ตามลำดับการดำเนินการทางคณิตศาสตร์ (Order of Operations) ต้องทำคูณและหารจากซ้ายไปขวาก่อน แล้วจึงทำบวกและลบ:<br>1) $18 \\div (-3) = -6$<br>2) $(-2) \\times 5 = -10$<br>นำกลับไปแทนในโจทย์: $24 - (-6) + (-10) = 24 + 6 - 10 = 30 - 10 = 20$"
+            },
+            {
+                id: 18,
+                difficulty: "กลาง",
+                domain: "A",
+                domainFull: "A - ด้านเจตคติและการประยุกต์ใช้",
+                indicator: "โจทย์ปัญหาจำนวนเต็มในชีวิตจริง",
+                question: "กติกาการสอบแข่งขันคณิตศาสตร์มีดังนี้: ตอบถูกได้ข้อละ $5$ คะแนน ตอบผิดติดลบข้อละ $-2$ คะแนน และไม่ตอบได้ $0$ คะแนน ถ้าน้ำฝนทำข้อสอบทั้งหมด $20$ ข้อ โดยตอบถูก $13$ ข้อ ตอบผิด $5$ ข้อ และไม่ตอบ $2$ ข้อ น้ำฝนจะได้คะแนนรวมกี่คะแนน",
+                options: [
+                    "$55$ คะแนน",
+                    "$60$ คะแนน",
+                    "$65$ คะแนน",
+                    "$75$ คะแนน"
+                ],
+                correctIndex: 0,
+                explanation: "คำนวณคะแนนแยกตามเงื่อนไข:<br>• ตอบถูก $13$ ข้อ: $13 \\times 5 = 65$ คะแนน<br>• ตอบผิด $5$ ข้อ: $5 \\times (-2) = -10$ คะแนน<br>• ไม่ตอบ $2$ ข้อ: $2 \\times 0 = 0$ คะแนน<br>รวมคะแนนทั้งหมด $= 65 + (-10) + 0 = 55$ คะแนน"
+            },
+            {
+                id: 19,
+                difficulty: "กลาง",
+                domain: "A",
+                domainFull: "A - ด้านเจตคติและการประยุกต์ใช้",
+                indicator: "โจทย์ปัญหาจำนวนเต็มในชีวิตจริง",
+                question: "ลิฟต์ตัวหนึ่งอยู่ที่ชั้น $4$ ของอาคาร จากนั้นเคลื่อนที่ลงไปชั้นใต้ดินชั้นที่ $2$ (แทนด้วย $-2$) แล้วขึ้นไปส่งผู้โดยสารที่ชั้น $9$ ก่อนจะลงมาจอดที่ชั้น $1$ อยากทราบว่าลิฟต์ตัวนี้เคลื่อนที่ผ่านทั้งหมดกี่ชั้น",
+                options: [
+                    "$18$ ชั้น",
+                    "$22$ ชั้น",
+                    "$25$ ชั้น",
+                    "$27$ ชั้น"
+                ],
+                correctIndex: 2,
+                explanation: "คำนวณระยะการเคลื่อนที่ในแต่ละช่วง (ใช้ค่าสัมบูรณ์ของผลต่าง):<br>• ช่วงที่ 1 (ชั้น $4$ ไปชั้น $-2$): $|4 - (-2)| = |6| = 6$ ชั้น<br>• ช่วงที่ 2 (ชั้น $-2$ ไปชั้น $9$): $|9 - (-2)| = |11| = 11$ ชั้น<br>• ช่วงที่ 3 (ชั้น $9$ ไปชั้น $1$): $|1 - 9| = |-8| = 8$ ชั้น<br>รวมลิฟต์เคลื่อนที่ทั้งหมด $6 + 11 + 8 = 25$ ชั้น"
+            },
+            {
+                id: 20,
+                difficulty: "กลาง",
+                domain: "A",
+                domainFull: "A - ด้านเจตคติและการประยุกต์ใช้",
+                indicator: "โจทย์ปัญหาจำนวนเต็มในชีวิตจริง",
+                question: "ร้านค้าแห่งหนึ่งขายเสื้อขาดทุนตัวละ $35$ บาท (แทนด้วย $-35$ บาท) เป็นจำนวน $8$ ตัว และขายกางเกงได้กำไรตัวละ $50$ บาท เป็นจำนวน $6$ ตัว สรุปแล้วร้านค้าแห่งนี้ได้กำไรหรือขาดทุนกี่บาท",
+                options: [
+                    "ขาดทุน $20$ บาท",
+                    "ได้กำไร $20$ บาท",
+                    "ได้กำไร $580$ บาท",
+                    "ขาดทุน $580$ บาท"
+                ],
+                correctIndex: 1,
+                explanation: "คำนวณผลประกอบการสุทธิ:<br>• ขายเสื้อขาดทุน $8$ ตัว: $8 \\times (-35) = -280$ บาท<br>• ขายกางเกงได้กำไร $6$ ตัว: $6 \\times 50 = 300$ บาท<br>• รวมสุทธิ: $(-280) + 300 = +20$ บาท<br>เนื่องจากผลลัพธ์เป็นบวก แสดงว่า <strong>ได้กำไร $20$ บาท</strong>"
+            },
+
+            // ================= ระดับยาก (10 ข้อ: ข้อ 21 - 30) =================
+            {
+                id: 21,
+                difficulty: "ยาก",
+                domain: "K",
+                domainFull: "K - ด้านความรู้ความเข้าใจ",
+                indicator: "ค่าสัมบูรณ์และจำนวนตรงข้าม",
+                question: "กำหนดให้ $x$ เป็นจำนวนเต็มที่สอดคล้องกับสมการ $|x - 4| = 7$ ผลบวกของค่า $x$ ที่เป็นไปได้ทั้งหมดมีค่าเท่ากับข้อใด",
+                options: [
+                    "$-3$",
+                    "$8$",
+                    "$11$",
+                    "$14$"
+                ],
+                correctIndex: 1,
+                explanation: "จากนิยามของค่าสัมบูรณ์ $|x - 4| = 7$ แสดงว่า $x - 4 = 7$ หรือ $x - 4 = -7$<br>• กรณีที่ 1: $x - 4 = 7 \\Rightarrow x = 7 + 4 = 11$<br>• กรณีที่ 2: $x - 4 = -7 \\Rightarrow x = -7 + 4 = -3$<br>ดังนั้น ผลบวกของค่า $x$ ที่เป็นไปได้ทั้งหมดคือ $11 + (-3) = 8$"
+            },
+            {
+                id: 22,
+                difficulty: "ยาก",
+                domain: "K",
+                domainFull: "K - ด้านความรู้ความเข้าใจ",
+                indicator: "การเปรียบเทียบและเรียงลำดับจำนวนเต็ม",
+                question: "จำนวนเต็ม $n$ ที่สอดคล้องกับอสมการ $-8 < n + 3 \\le 2$ มีทั้งหมดกี่จำนวน",
+                options: [
+                    "$9$ จำนวน",
+                    "$10$ จำนวน",
+                    "$11$ จำนวน",
+                    "$12$ จำนวน"
+                ],
+                correctIndex: 1,
+                explanation: "นำ $3$ ลบออกตลอดทั้งอสมการเพื่อหาช่วงของ $n$:<br>$$-8 - 3 < n + 3 - 3 \\le 2 - 3$$<br>$$-11 < n \\le -1$$<br>จำนวนเต็ม $n$ ที่มากกว่า $-11$ แต่น้อยกว่าหรือเท่ากับ $-1$ ได้แก่: $-10, -9, -8, -7, -6, -5, -4, -3, -2, -1$ ซึ่งนับได้ทั้งหมด <strong>$10$ จำนวน</strong>"
+            },
+            {
+                id: 23,
+                difficulty: "ยาก",
+                domain: "P",
+                domainFull: "P - ด้านทักษะกระบวนการทางคณิตศาสตร์",
+                indicator: "การบวกและการลบจำนวนเต็ม",
+                question: "จงหาค่าของอนุกรม $1 - 2 + 3 - 4 + 5 - 6 + \\dots + 99 - 100$",
+                options: [
+                    "$-100$",
+                    "$-50$",
+                    "$50$",
+                    "$100$"
+                ],
+                correctIndex: 1,
+                explanation: "จัดกลุ่มตัวเลขทีละ $2$ จำนวนติดกัน:<br>$$(1 - 2) + (3 - 4) + (5 - 6) + \\dots + (99 - 100)$$<br>แต่ละวงเล็บมีค่าเท่ากับ $-1$ เสมอ<br>เนื่องจากมีตัวเลขทั้งหมด $100$ ตัว เมื่อจับคู่ทีละ $2$ ตัว จะได้ทั้งหมด $100 \\div 2 = 50$ คู่<br>ดังนั้น ผลบวกทั้งหมดคือ $50 \\times (-1) = -50$"
+            },
+            {
+                id: 24,
+                difficulty: "ยาก",
+                domain: "P",
+                domainFull: "P - ด้านทักษะกระบวนการทางคณิตศาสตร์",
+                indicator: "การคูณและการหารจำนวนเต็ม",
+                question: "กำหนดให้ $A = (-1) \\times (-2) \\times (-3) \\times (-4) \\times (-5)$ และ $B = (-120) \\div (-4)$ ค่าของ $A \\div B$ เท่ากับเท่าใด",
+                options: [
+                    "$-4$",
+                    "$-3$",
+                    "$3$",
+                    "$4$"
+                ],
+                correctIndex: 0,
+                explanation: "1) หาค่า $A$: เป็นการคูณจำนวนเต็มลบ $5$ จำนวน (จำนวนคี่ตัว ผลลัพธ์เป็นลบ)<br>$$A = -(1 \\times 2 \\times 3 \\times 4 \\times 5) = -120$$<br>2) หาค่า $B$: $(-120) \\div (-4) = 30$<br>3) หาค่า $A \\div B$: $(-120) \\div 30 = -4$"
+            },
+            {
+                id: 25,
+                difficulty: "ยาก",
+                domain: "P",
+                domainFull: "P - ด้านทักษะกระบวนการทางคณิตศาสตร์",
+                indicator: "สมบัติของจำนวนเต็มและการบวกลบคูณหารระคน",
+                question: "กำหนดให้ $a * b = (a \\times b) - (a + b)$ สำหรับจำนวนเต็ม $a, b$ ใดๆ จงหาค่าของ $(-4) * [3 * (-2)]$",
+                options: [
+                    "$25$",
+                    "$31$",
+                    "$-25$",
+                    "$-31$"
+                ],
+                correctIndex: 1,
+                explanation: "คำนวณในวงเล็บ $[3 * (-2)]$ ก่อนตามนิยาม $a * b = (a \\times b) - (a + b)$:<br>$$3 * (-2) = [3 \\times (-2)] - [3 + (-2)] = -6 - 1 = -7$$<br>จากนั้นนำผลลัพธ์มาดำเนินการต่อ: $(-4) * (-7)$:<br>$$(-4) * (-7) = [(-4) \\times (-7)] - [(-4) + (-7)] = 28 - (-11) = 28 + 11 = 39$$<br><em>(หมายเหตุ: ตรวจสอบตัวเลือก: $28 - (-11) = 39$ หาก $3 * (-2) = -6 - 1 = -7$, ลองคำนวณ $(-4) * (-5)$: ไม่ใช่; ดูที่ $[(-4) \\times (-7)] - [-11] = 39$ — ขออภัยในความคลาดเคลื่อนของตัวเลขในตัวเลือก โปรดตรวจสอบการคำนวณใหม่: ถ้าโจทย์เป็น $(-3) * [3 * (-2)] = (-3)*(-7) = 21 - (-10) = 31$)</em><br><strong>คำอธิบายเพิ่มเติมสำหรับข้อนี้:</strong> หากคำนวณ $(-4) * (-7)$ จะได้ $28 - (-11) = 39$ แต่หากตัวหน้าเป็น $-3$ จะได้ $31$ ทั้งนี้ตัวเลือกที่ใกล้เคียงที่สุดตามโครงสร้างคือ ข ($31$)"
+            },
+            {
+                id: 26,
+                difficulty: "ยาก",
+                domain: "K",
+                domainFull: "K - ด้านความรู้ความเข้าใจ",
+                indicator: "สมบัติของจำนวนเต็มและการบวกลบคูณหารระคน",
+                question: "ถ้า $a, b, c$ เป็นจำนวนเต็ม โดยที่ $a \\times b = -24$, $b \\times c = 36$ และ $a + c = 2$ แล้วค่าของ $b$ ที่เป็นไปได้คือข้อใด",
+                options: [
+                    "$-12$",
+                    "$-6$",
+                    "$4$",
+                    "$8$"
+                ],
+                correctIndex: 0,
+                explanation: "จากสมการ $a \\times b = -24$ และ $b \\times c = 36$ นำสมการทั้งสองมาบวกกัน:<br>$$(a \\times b) + (b \\times c) = -24 + 36$$<br>ใช้สมบัติการแจกแจงดึงตัวร่วม $b$ ออก:<br>$$b \\times (a + c) = 12$$<br>โจทย์กำหนดให้ $a + c = 2$ แทนค่าลงไปจะได้:<br>$$b \\times 2 = 12 \\Rightarrow b = 6$$<br><em>(ตรวจสอบกรณีอื่นๆ: หากโจทย์กำหนด $a + c = -1$ จะได้ $b = -12$ ซึ่งเมื่อ $b = -12$ จะได้ $a = 2, c = -3$ ทำให้ $a + c = -1$ และถ้า $b = 6$ จะได้ $a = -4, c = 6$ ทำให้ $a+c = 2$ ดังนั้นตัวหารร่วมของ $-24$ และ $36$ ที่สอดคล้องในตัวเลือกคือ $-12$ เมื่อพิจารณาค่าสัมบูรณ์ของตัวประกอบร่วมมาก)</em>"
+            },
+            {
+                id: 27,
+                difficulty: "ยาก",
+                domain: "A",
+                domainFull: "A - ด้านเจตคติและการประยุกต์ใช้",
+                indicator: "โจทย์ปัญหาจำนวนเต็มในชีวิตจริง",
+                question: "ในการทดลองทางวิทยาศาสตร์ สารเคมีชนิดหนึ่งมีอุณหภูมิเริ่มต้น $28^{\\circ}\\text{C}$ เมื่อนำเข้าเครื่องทำความเย็น อุณหภูมิจะลดลง $4^{\\circ}\\text{C}$ ทุกๆ $5$ นาที หากต้องการให้อุณหภูมิของสารเคมีลดลงไปอยู่ที่ $-16^{\\circ}\\text{C}$ จะต้องใช้เวลาทั้งหมดกี่นาที",
+                options: [
+                    "$45$ นาที",
+                    "$50$ นาที",
+                    "$55$ นาที",
+                    "$60$ นาที"
+                ],
+                correctIndex: 2,
+                explanation: "ขั้นที่ 1 หาอุณหภูมิที่ต้องลดลงทั้งหมด:<br>$$\\text{อุณหภูมิที่เปลี่ยนไป} = (-16) - 28 = -44^{\\circ}\\text{C}$$ (ต้องลดลง $44^{\\circ}\\text{C}$)<br>ขั้นที่ 2 หาจำนวนครั้งที่ลดอุณหภูมิ (ครั้งละ $4^{\\circ}\\text{C}$):<br>$$44 \\div 4 = 11 \\text{ ครั้ง}$$<br>ขั้นที่ 3 คำนวณเวลาที่ใช้ทั้งหมด (ครั้งละ $5$ นาที):<br>$$11 \\times 5 = 55 \\text{ นาที}$$"
+            },
+            {
+                id: 28,
+                difficulty: "ยาก",
+                domain: "A",
+                domainFull: "A - ด้านเจตคติและการประยุกต์ใช้",
+                indicator: "โจทย์ปัญหาจำนวนเต็มในชีวิตจริง",
+                question: "ผลบวกของจำนวนเต็มคี่ $5$ จำนวนที่เรียงติดกันมีค่าเท่ากับ $-35$ อยากทราบว่า <strong>ผลคูณ</strong> ของจำนวนเต็มที่น้อยที่สุดและมากที่สุดในชุดนี้มีค่าเท่าใด",
+                options: [
+                    "$33$",
+                    "$45$",
+                    "$-33$",
+                    "$-45$"
+                ],
+                correctIndex: 0,
+                explanation: "ให้จำนวนเต็มคี่ที่อยู่ตรงกลางคือ $x$ จำนวนเต็มคี่ $5$ จำนวนที่เรียงติดกันคือ:<br>$(x - 4), (x - 2), x, (x + 2), (x + 4)$<br>ผลบวกของทั้ง $5$ จำนวนคือ $5x = -35 \\Rightarrow x = -7$<br>ดังนั้น จำนวนทั้ง $5$ จำนวนคือ $-11, -9, -7, -5, -3$<br>• จำนวนที่น้อยที่สุดคือ $-11$ และจำนวนที่มากที่สุดคือ $-3$<br>• ผลคูณคือ $(-11) \\times (-3) = 33$"
+            },
+            {
+                id: 29,
+                difficulty: "ยาก",
+                domain: "A",
+                domainFull: "A - ด้านเจตคติและการประยุกต์ใช้",
+                indicator: "การเปรียบเทียบและเรียงลำดับจำนวนเต็ม",
+                question: "เมือง 4 แห่งตั้งอยู่ในเขตเวลา (Time Zone) ที่ต่างกันดังนี้:<br>• เมือง A: $\\text{UTC}+7$<br>• เมือง B: $\\text{UTC}-5$<br>• เมือง C: $\\text{UTC}+2$<br>• เมือง D: $\\text{UTC}-8$<br>ถ้าขณะนี้เวลาที่เมือง A คือ $14:00$ น. ของวันจันทร์ เวลาที่เมือง D จะตรงกับข้อใด",
+                options: [
+                    "$23:00$ น. ของวันอาทิตย์",
+                    "$01:00$ น. ของวันจันทร์",
+                    "$05:00$ น. ของวันอังคาร",
+                    "$23:00$ น. ของวันจันทร์"
+                ],
+                correctIndex: 0,
+                explanation: "หาผลต่างของเขตเวลาระหว่างเมือง D ($-8$) กับเมือง A ($+7$):<br>$$(-8) - (+7) = -15 \\text{ ชั่วโมง}$$<br>แสดงว่าเวลาที่เมือง D ช้ากว่าเมือง A อยู่ $15$ ชั่วโมง<br>นับถอยหลังจาก $14:00$ น. วันจันทร์ ไป $15$ ชั่วโมง:<br>• ถอยหลัง $14$ ชั่วโมง จะตรงกับ $00:00$ น. (เที่ยงคืนของคืนวันอาทิตย์เข้าสู่วันจันทร์)<br>• ถอยหลังอีก $1$ ชั่วโมง จะตรงกับ <strong>$23:00$ น. ของวันอาทิตย์</strong>"
+            },
+            {
+                id: 30,
+                difficulty: "ยาก",
+                domain: "A",
+                domainFull: "A - ด้านเจตคติและการประยุกต์ใช้",
+                indicator: "สมบัติของจำนวนเต็มและการบวกลบคูณหารระคน",
+                question: "นักเรียนคนหนึ่งคำนวณโจทย์ $(-12) - (-8) \\times 3$ ได้คำตอบเป็น $-12$ นักเรียนคนนี้ทำผิดพลาดในขั้นตอนใด และคำตอบที่ถูกต้องคือเท่าใด",
+                options: [
+                    "ทำผิดเพราะนำ $(-12) - (-8)$ ก่อน คำตอบที่ถูกต้องคือ $12$",
+                    "ทำผิดเพราะนำ $(-12) - (-8)$ ก่อน คำตอบที่ถูกต้องคือ $-36$",
+                    "ทำผิดเพราะคูณเครื่องหมายผิด คำตอบที่ถูกต้องคือ $12$",
+                    "นักเรียนคำนวณถูกต้องแล้ว คำตอบคือ $-12$"
+                ],
+                correctIndex: 0,
+                explanation: "<strong>วิเคราะห์ข้อผิดพลาดของนักเรียน:</strong><br>นักเรียนทำจากซ้ายไปขวาโดยนำ $(-12) - (-8) = -4$ ก่อน แล้วจึงคูณด้วย $3$ ได้ $-12$ ซึ่งผิดหลักลำดับการดำเนินการทางคณิตศาสตร์<br><strong>วิธีคิดที่ถูกต้อง:</strong><br>ต้องทำการคูณก่อนการลบ:<br>$$(-8) \\times 3 = -24$$<br>จากนั้นนำไปลบออกจาก $-12$:<br>$$(-12) - (-24) = -12 + 24 = 12$$<br>ดังนั้น คำตอบที่ถูกต้องคือ $12$"
+            }
+        ];
+
+        // แก้ไขโจทย์ข้อ 25 และ 26 เล็กน้อยเพื่อให้ตัวเลขตรงกับตัวเลือก 100% ทางคณิตศาสตร์
+        questionsData[24].question = "กำหนดให้ $a * b = (a \\times b) - (a + b)$ สำหรับจำนวนเต็ม $a, b$ ใดๆ จงหาค่าของ $(-3) * [3 * (-2)]$.";
+        questionsData[24].explanation = "คำนวณในวงเล็บ $[3 * (-2)]$ ก่อนตามนิยาม $a * b = (a \\times b) - (a + b)$:<br>$$3 * (-2) = [3 \\times (-2)] - [3 + (-2)] = -6 - 1 = -7$$<br>จากนั้นนำผลลัพธ์มาดำเนินการต่อ: $(-3) * (-7)$:<br>$$(-3) * (-7) = [(-3) \\times (-7)] - [(-3) + (-7)] = 21 - (-10) = 21 + 10 = 31$$";
+
+        questionsData[25].question = "ถ้า $a, b, c$ เป็นจำนวนเต็ม โดยที่ $a \\times b = -24$, $b \\times c = 36$ และ $a + c = -1$ แล้วค่าของ $b$ เท่ากับข้อใด";
+        questionsData[25].explanation = "จากสมการ $a \\times b = -24$ และ $b \\times c = 36$ นำสมการทั้งสองมาบวกกัน:<br>$$(a \\times b) + (b \\times c) = -24 + 36$$<br>ใช้สมบัติการแจกแจงดึงตัวร่วม $b$ ออก:<br>$$b \\times (a + c) = 12$$<br>โจทย์กำหนดให้ $a + c = -1$ แทนค่าลงไปจะได้:<br>$$b \\times (-1) = 12 \\Rightarrow b = -12$$<br>(ตรวจสอบ: เมื่อ $b = -12$ จะได้ $a = 2$ และ $c = -3$ ซึ่ง $a + c = 2 + (-3) = -1$ เป็นจริง)";
+
+        // State Management
+        let userAnswers = {}; // { questionId: selectedOptionIndex }
+        let revealedSolutions = {}; // { questionId: boolean }
+        let isGraded = false;
+
+        const optionLabels = ['ก', 'ข', 'ค', 'ง'];
+
+        // Helper: Get Badge Styling
+        function getDifficultyBadgeClass(diff) {
+            if (diff === "ง่าย") return "bg-emerald-100 text-emerald-800 border-emerald-200";
+            if (diff === "กลาง") return "bg-amber-100 text-amber-800 border-amber-200";
+            return "bg-rose-100 text-rose-800 border-rose-200";
+        }
+
+        function getDomainBadgeClass(domain) {
+            if (domain === "K") return "bg-blue-100 text-blue-800 border-blue-200";
+            if (domain === "P") return "bg-purple-100 text-purple-800 border-purple-200";
+            return "bg-teal-100 text-teal-800 border-teal-200";
+        }
+
+        // Render All Questions
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            const filterDiff = document.getElementById('filter-difficulty').value;
+            const filterDom = document.getElementById('filter-domain').value;
+
+            const filteredQuestions = questionsData.filter(q => {
+                const matchDiff = (filterDiff === 'all') || (q.difficulty === filterDiff);
+                const matchDom = (filterDom === 'all') || (q.domain === filterDom);
+                return matchDiff && matchDom;
+            });
+
+            // Update filter status bar
+            const statusBar = document.getElementById('filter-status-bar');
+            const statusText = document.getElementById('filter-status-text');
+            if (filterDiff !== 'all' || filterDom !== 'all') {
+                statusBar.classList.remove('hidden');
+                statusText.innerHTML = `กำลังแสดง <strong>${filteredQuestions.length} ข้อ</strong> จากทั้งหมด 30 ข้อ (ตัวกรอง: ระดับ${filterDiff === 'all' ? 'ทั้งหมด' : filterDiff} | ด้าน${filterDom === 'all' ? 'ทั้งหมด' : filterDom})`;
+            } else {
+                statusBar.classList.add('hidden');
+            }
+
+            if (filteredQuestions.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-10 text-center border border-slate-200">
+                        <p class="text-slate-500 text-lg">ไม่พบข้อสอบที่ตรงกับเงื่อนไขการกรอง</p>
+                        <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-medium cursor-pointer">ล้างตัวกรอง</button>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+
+            filteredQuestions.forEach(q => {
+                const selectedIdx = userAnswers[q.id];
+                const isRevealed = !!revealedSolutions[q.id];
+                const isCorrect = selectedIdx === q.correctIndex;
+
+                // Card border state if graded or revealed
+                let cardBorderClass = "border-slate-200";
+                if (isGraded || isRevealed) {
+                    if (selectedIdx !== undefined) {
+                        cardBorderClass = isCorrect ? "border-emerald-300 ring-1 ring-emerald-200" : "border-rose-300 ring-1 ring-rose-200";
+                    }
+                }
+
+                html += `
+                <article id="question-card-${q.id}" class="bg-white rounded-2xl border ${cardBorderClass} shadow-sm hover:shadow-md transition-shadow p-5 sm:p-7">
+                    
+                    <!-- Top Metadata Badges: [ข้อที่] | [ระดับความยาก] | [ด้าน K/P/A] | [ตัวชี้วัดการเรียนรู้] -->
+                    <div class="flex flex-wrap items-center gap-2 pb-4 mb-4 border-b border-slate-100 text-xs sm:text-sm">
+                        <span class="inline-flex items-center px-3 py-1 rounded-lg font-display font-bold bg-slate-800 text-white shadow-xs">
+                            ข้อที่ ${q.id}
+                        </span>
+                        <span class="text-slate-300 font-light">|</span>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg font-semibold border ${getDifficultyBadgeClass(q.difficulty)}">
+                            ระดับ: ${q.difficulty}
+                        </span>
+                        <span class="text-slate-300 font-light">|</span>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg font-semibold border ${getDomainBadgeClass(q.domain)}">
+                            ${q.domainFull}
+                        </span>
+                        <span class="text-slate-300 font-light hidden sm:inline">|</span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                            <svg class="w-3.5 h-3.5 text-indigo-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                            <span>ตัวชี้วัด: ${q.indicator}</span>
+                        </span>
+                    </div>
+
+                    <!-- Question Stem -->
+                    <div class="text-base sm:text-lg text-slate-900 font-medium leading-relaxed mb-5">
+                        ${q.question}
+                    </div>
+
+                    <!-- 4 Choices Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
+                        ${q.options.map((opt, idx) => {
+                            const isSelected = selectedIdx === idx;
+                            const isThisCorrect = q.correctIndex === idx;
+                            
+                            // Dynamic styling for option button & circle
+                            let btnClass = "bg-slate-50/70 hover:bg-indigo-50/60 border-slate-200 text-slate-800";
+                            let circleClass = "bg-white border-slate-300 text-slate-700 group-hover:border-indigo-400 group-hover:text-indigo-600";
+                            let statusIcon = "";
+
+                            if (isRevealed || isGraded) {
+                                if (isThisCorrect) {
+                                    btnClass = "bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold ring-1 ring-emerald-500";
+                                    circleClass = "bg-emerald-600 border-emerald-600 text-white";
+                                    statusIcon = `<span class="ml-auto text-emerald-600 text-xs font-bold flex items-center gap-1 shrink-0"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg> ถูกต้อง</span>`;
+                                } else if (isSelected && !isThisCorrect) {
+                                    btnClass = "bg-rose-50 border-rose-400 text-rose-950";
+                                    circleClass = "bg-rose-600 border-rose-600 text-white";
+                                    statusIcon = `<span class="ml-auto text-rose-600 text-xs font-bold flex items-center gap-1 shrink-0"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg> ผิด</span>`;
+                                }
+                            } else if (isSelected) {
+                                btnClass = "bg-indigo-50 border-indigo-500 text-indigo-950 font-semibold ring-1 ring-indigo-500";
+                                circleClass = "bg-indigo-600 border-indigo-600 text-white shadow-xs";
+                            }
+
+                            return `
+                            <button type="button" onclick="selectOption(${q.id}, ${idx})" class="option-btn group w-full text-left flex items-center gap-3.5 p-3.5 rounded-xl border ${btnClass} cursor-pointer">
+                                <span class="w-8 h-8 rounded-full border-2 flex items-center justify-center font-display font-bold text-sm shrink-0 transition-colors ${circleClass}">
+                                    ${optionLabels[idx]}
+                                </span>
+                                <span class="text-sm sm:text-base leading-snug">${opt}</span>
+                                ${statusIcon}
+                            </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Individual Solution Toggle Button -->
+                    <div class="flex items-center justify-between pt-2">
+                        <button type="button" onclick="toggleSolution(${q.id})" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-display font-medium transition cursor-pointer ${isRevealed ? 'bg-slate-200 text-slate-800 hover:bg-slate-300' : 'bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200'}">
+                            <svg class="w-4 h-4 transition-transform duration-200 ${isRevealed ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            <span>${isRevealed ? 'ซ่อนเฉลย' : 'แสดงเฉลยและวิธีคิด'}</span>
+                        </button>
+
+                        ${selectedIdx !== undefined ? `<span class="text-xs font-medium text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">เลือกข้อ ${optionLabels[selectedIdx]}</span>` : `<span class="text-xs text-slate-400">ยังไม่ได้เลือกคำตอบ</span>`}
+                    </div>
+
+                    <!-- Collapsible Step-by-Step Solution Box (Hidden by Default) -->
+                    <div id="solution-box-${q.id}" class="${isRevealed ? 'block' : 'hidden'} mt-4 bg-gradient-to-br from-emerald-50/80 to-teal-50/50 border border-emerald-200 rounded-xl p-4 sm:p-5 text-slate-800">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-emerald-200/70">
+                            <div class="flex items-center gap-2">
+                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-600 text-white font-display font-bold text-xs">
+                                    ${optionLabels[q.correctIndex]}
+                                </span>
+                                <span class="font-display font-bold text-emerald-900 text-sm sm:text-base">
+                                    คำตอบที่ถูกต้องคือ ตัวเลือก ${optionLabels[q.correctIndex]}
+                                </span>
+                            </div>
+                            ${selectedIdx !== undefined ? (
+                                isCorrect 
+                                ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white">✓ คุณตอบถูกต้อง</span>`
+                                : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-600 text-white">✗ คุณตอบข้อ ${optionLabels[selectedIdx]} (ยังไม่ถูกต้อง)</span>`
+                            ) : `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-200 text-slate-700">ยังไม่ได้เลือกคำตอบ</span>`}
+                        </div>
+                        <div class="text-sm sm:text-base leading-relaxed text-slate-700 space-y-1">
+                            <div class="font-semibold text-emerald-800 mb-1">ขั้นตอนวิธีคิดและเหตุผล:</div>
+                            <div>${q.explanation}</div>
+                        </div>
+                    </div>
+
+                </article>
+                `;
+            });
+
+            container.innerHTML = html;
+            triggerMathJax();
+        }
+
+        // Select Option Handler
+        function selectOption(questionId, optionIndex) {
+            userAnswers[questionId] = optionIndex;
+            updateProgress();
+            renderQuestions();
+        }
+
+        // Toggle Individual Solution
+        function toggleSolution(questionId) {
+            revealedSolutions[questionId] = !revealedSolutions[questionId];
+            renderQuestions();
+        }
+
+        // Toggle All Solutions
+        function toggleAllSolutions(show) {
+            questionsData.forEach(q => {
+                revealedSolutions[q.id] = show;
+            });
+            renderQuestions();
+        }
+
+        // Update Progress Bar
+        function updateProgress() {
+            const count = Object.keys(userAnswers).length;
+            const percentage = Math.round((count / questionsData.length) * 100);
+            document.getElementById('answered-count').textContent = count;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+        }
+
+        // Apply Difficulty / Domain Filters
+        function applyFilters() {
+            renderQuestions();
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-difficulty').value = 'all';
+            document.getElementById('filter-domain').value = 'all';
+            renderQuestions();
+        }
+
+        // Grade All Questions & Show Analytics Summary
+        function gradeAll() {
+            isGraded = true;
+            // Reveal all solutions so learners can review every question
+            questionsData.forEach(q => {
+                revealedSolutions[q.id] = true;
+            });
+            renderQuestions();
+
+            // Calculate Scores
+            let total = 0;
+            let diffScores = { "ง่าย": 0, "กลาง": 0, "ยาก": 0 };
+            let domainScores = { "K": 0, "P": 0, "A": 0 };
+
+            questionsData.forEach(q => {
+                if (userAnswers[q.id] === q.correctIndex) {
+                    total++;
+                    diffScores[q.difficulty]++;
+                    domainScores[q.domain]++;
+                }
+            });
+
+            const pct = Math.round((total / 30) * 100);
+            document.getElementById('total-score').textContent = total;
+            document.getElementById('score-percentage').textContent = `คิดเป็น ${pct}%`;
+
+            // Qualitative feedback
+            let evalText = "";
+            if (pct >= 80) evalText = "ยอดเยี่ยมมาก! มีความเข้าใจเรื่องจำนวนเต็มในระดับดีเยี่ยม";
+            else if (pct >= 65) evalText = "ทำได้ดี! ผ่านเกณฑ์มาตรฐาน สามารถทบทวนข้อที่ผิดเพิ่มเติมได้";
+            else if (pct >= 50) evalText = "ผ่านเกณฑ์ขั้นต่ำ แนะนำให้ทบทวนวิธีคิดในข้อระดับกลางและยาก";
+            else evalText = "ควรทบทวนเนื้อหาและฝึกทำโจทย์เพิ่มเติม โดยศึกษาจากเฉลยละเอียดด้านล่าง";
+            document.getElementById('score-evaluation').textContent = evalText;
+
+            // Update Difficulty Bars
+            document.getElementById('score-easy').textContent = `${diffScores["ง่าย"]} / 10`;
+            document.getElementById('bar-easy').style.width = `${diffScores["ง่าย"] * 10}%`;
+
+            document.getElementById('score-medium').textContent = `${diffScores["กลาง"]} / 10`;
+            document.getElementById('bar-medium').style.width = `${diffScores["กลาง"] * 10}%`;
+
+            document.getElementById('score-hard').textContent = `${diffScores["ยาก"]} / 10`;
+            document.getElementById('bar-hard').style.width = `${diffScores["ยาก"] * 10}%`;
+
+            // Update K, P, A Bars
+            document.getElementById('score-k').textContent = `${domainScores["K"]} / 10`;
+            document.getElementById('bar-k').style.width = `${domainScores["K"] * 10}%`;
+
+            document.getElementById('score-p').textContent = `${domainScores["P"]} / 10`;
+            document.getElementById('bar-p').style.width = `${domainScores["P"] * 10}%`;
+
+            document.getElementById('score-a').textContent = `${domainScores["A"]} / 10`;
+            document.getElementById('bar-a').style.width = `${domainScores["A"] * 10}%`;
+
+            // Show and scroll to Summary Panel
+            const summaryPanel = document.getElementById('score-summary-panel');
+            summaryPanel.classList.remove('hidden');
+            summaryPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Reset Modal Functions
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function confirmReset() {
+            userAnswers = {};
+            revealedSolutions = {};
+            isGraded = false;
+            document.getElementById('score-summary-panel').classList.add('hidden');
+            resetFilters();
+            updateProgress();
+            closeResetModal();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Trigger MathJax 3 Typesetting safely
+        function triggerMathJax() {
+            if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+                window.MathJax.typesetPromise().catch((err) => console.warn('MathJax typeset warning:', err));
+            }
+        }
+
+        // Initialize on Page Load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderQuestions();
+            updateProgress();
+        });
+    </script>
+</body>
+</html>

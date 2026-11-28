@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แผนที่ 4: การหมุนรูปเรขาคณิตสองมิติเพื่อสร้างรูปเรขาคณิตสามมิติ</title>
+
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- MathJax 3 Configuration -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'],
+      },
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Prompt', sans-serif;
+    }
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #4f46e5;
+      cursor: pointer;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.45);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type="range"].slider-rose::-webkit-slider-thumb {
+      background: #e11d48;
+      box-shadow: 0 2px 6px rgba(225, 29, 72, 0.45);
+    }
+    /* Smooth scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER SECTION -->
+  <!-- ===================================================================== -->
+  <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white shadow-md border-b border-indigo-900/60">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+        <div class="space-y-2.5">
+          <div class="inline-flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-bold tracking-wide bg-indigo-500/30 text-indigo-200 border border-indigo-400/40">
+              แผนที่ 4 • เรขาคณิตสามมิติ
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold tracking-wide bg-rose-500/20 text-rose-200 border border-rose-400/30">
+              Solid of Revolution
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+            แผนที่ 4: การหมุนรูปเรขาคณิตสองมิติเพื่อสร้างรูปเรขาคณิตสามมิติ
+          </h1>
+          <p class="text-indigo-200/90 text-sm sm:text-base max-w-3xl leading-relaxed">
+            สำรวจการก่อรูปทรงตันจากการหมุนรอบแกน ($360^\circ$) ผ่านเครื่องกลึงเรขาคณิต 3 มิติแบบอินเทอร์แรกทีฟ พร้อมวิเคราะห์ผลกระทบของระยะห่างและมุมการหมุน
+          </p>
+        </div>
+
+        <!-- Decorative Lathe Revolution Badge -->
+        <div class="hidden lg:flex items-center justify-center bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-4 shrink-0">
+          <svg width="92" height="84" viewBox="0 0 110 100">
+            <!-- Red Axis -->
+            <line x1="55" y1="8" x2="55" y2="92" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="4,3" />
+            <!-- Ellipse Orbit -->
+            <ellipse cx="55" cy="74" rx="34" ry="11" fill="rgba(99,102,241,0.2)" stroke="#818cf8" stroke-width="1.8" />
+            <!-- Cone Wireframe -->
+            <line x1="55" y1="20" x2="21" y2="74" stroke="#a5b4fc" stroke-width="1.8" />
+            <line x1="55" y1="20" x2="89" y2="74" stroke="#a5b4fc" stroke-width="1.8" />
+            <!-- Highlighted 2D Right Triangle -->
+            <polygon points="55,20 89,74 55,74" fill="rgba(251,191,36,0.35)" stroke="#fbbf24" stroke-width="2" />
+            <text x="55" y="99" text-anchor="middle" font-size="9" fill="#fda4af" font-weight="bold">แกนหมุน</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: จุดประสงค์การเรียนรู้ -->
+    <!-- ===================================================================== -->
+    <section id="section-objectives" class="border-b border-slate-200 bg-white">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-gradient-to-r from-indigo-50 via-blue-50/70 to-slate-50 border border-indigo-200/80 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-md">
+                ส่วนที่ 1
+              </span>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+            </div>
+            <p class="text-slate-700 text-base sm:text-lg leading-relaxed">
+              ผู้เรียนสามารถ<strong>คาดการณ์</strong>และ<strong>ระบุรูปเรขาคณิตสามมิติ</strong>ที่เกิดจากการหมุนรูปเรขาคณิตสองมิติรอบแกนหมุนที่กำหนดได้
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: สรุปเนื้อหา -->
+    <!-- ===================================================================== -->
+    <section id="section-content" class="border-b border-slate-200 bg-slate-50/70">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        <!-- Section Header -->
+        <div class="space-y-2">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-2.5 py-1 rounded-md">
+              ส่วนที่ 2
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหา: รูปทรงตันจากการหมุน (Solid of Revolution)</h2>
+          </div>
+          <p class="text-slate-700 text-sm sm:text-base leading-relaxed bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <strong>รูปทรงตันจากการหมุน (Solid of Revolution)</strong> เกิดจากการนำรูปเรขาคณิตสองมิติมาหมุนรอบเส้นตรงเส้นหนึ่ง (เรียกว่า <strong>แกนหมุน</strong>) เป็นมุม $360^\circ$ โดยพื้นที่ของรูปสองมิติจะกวาดผ่านปริภูมิเกิดเป็นรูปทรงสามมิติที่มีสมมาตรรอบแกนหมุนนั้น
+          </p>
+        </div>
+
+        <!-- 4 Basic Relationships Grid -->
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
+            <span class="w-2 h-6 rounded-full bg-indigo-600 inline-block"></span>
+            ความสัมพันธ์พื้นฐานของการหมุนครบ $360^\circ$
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Card 1: Rectangle -> Cylinder -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-md">รูปแบบที่ 1</span>
+                  <span class="text-xs font-semibold text-slate-400">Cylinder</span>
+                </div>
+                <!-- Mini SVG Illustration -->
+                <div class="w-full h-32 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-center mb-3">
+                  <svg viewBox="0 0 140 110" class="w-32 h-28">
+                    <!-- Axis -->
+                    <line x1="55" y1="8" x2="55" y2="102" stroke="#e11d48" stroke-width="2" stroke-dasharray="3,2" />
+                    <!-- Cylinder Top & Bottom Ellipses -->
+                    <ellipse cx="55" cy="26" rx="34" ry="9" fill="rgba(99,102,241,0.16)" stroke="#6366f1" stroke-width="1.5" />
+                    <ellipse cx="55" cy="84" rx="34" ry="9" fill="rgba(99,102,241,0.22)" stroke="#6366f1" stroke-width="1.5" />
+                    <line x1="21" y1="26" x2="21" y2="84" stroke="#6366f1" stroke-width="1.5" />
+                    <line x1="89" y1="26" x2="89" y2="84" stroke="#6366f1" stroke-width="1.5" />
+                    <!-- 2D Rectangle -->
+                    <rect x="55" y="26" width="34" height="58" fill="rgba(245,158,11,0.35)" stroke="#d97706" stroke-width="2" />
+                  </svg>
+                </div>
+                <h4 class="font-bold text-slate-900 text-sm sm:text-base leading-snug">
+                  สี่เหลี่ยมผืนผ้า หมุนรอบด้านหนึ่ง $\rightarrow$ <span class="text-indigo-600">ทรงกระบอก</span>
+                </h4>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-600">
+                ปริมาตร: $V = \pi r^2 h$
+              </div>
+            </div>
+
+            <!-- Card 2: Right Triangle -> Cone -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md">รูปแบบที่ 2</span>
+                  <span class="text-xs font-semibold text-slate-400">Cone</span>
+                </div>
+                <!-- Mini SVG Illustration -->
+                <div class="w-full h-32 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-center mb-3">
+                  <svg viewBox="0 0 140 110" class="w-32 h-28">
+                    <!-- Axis -->
+                    <line x1="55" y1="8" x2="55" y2="102" stroke="#e11d48" stroke-width="2" stroke-dasharray="3,2" />
+                    <!-- Cone Base -->
+                    <ellipse cx="55" cy="84" rx="34" ry="9" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="1.5" />
+                    <line x1="55" y1="22" x2="21" y2="84" stroke="#10b981" stroke-width="1.5" />
+                    <line x1="55" y1="22" x2="89" y2="84" stroke="#10b981" stroke-width="1.5" />
+                    <!-- 2D Right Triangle -->
+                    <polygon points="55,22 89,84 55,84" fill="rgba(245,158,11,0.35)" stroke="#d97706" stroke-width="2" />
+                  </svg>
+                </div>
+                <h4 class="font-bold text-slate-900 text-sm sm:text-base leading-snug">
+                  สามเหลี่ยมมุมฉาก หมุนรอบด้านประกอบมุมฉาก $\rightarrow$ <span class="text-emerald-600">กรวย</span>
+                </h4>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-600">
+                ปริมาตร: $V = \frac{1}{3}\pi r^2 h$
+              </div>
+            </div>
+
+            <!-- Card 3: Semicircle -> Sphere -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-md">รูปแบบที่ 3</span>
+                  <span class="text-xs font-semibold text-slate-400">Sphere</span>
+                </div>
+                <!-- Mini SVG Illustration -->
+                <div class="w-full h-32 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-center mb-3">
+                  <svg viewBox="0 0 140 110" class="w-32 h-28">
+                    <!-- Axis -->
+                    <line x1="55" y1="8" x2="55" y2="102" stroke="#e11d48" stroke-width="2" stroke-dasharray="3,2" />
+                    <!-- Sphere Outline & Equator -->
+                    <circle cx="55" cy="55" r="32" fill="rgba(14,165,233,0.16)" stroke="#0ea5e9" stroke-width="1.5" />
+                    <ellipse cx="55" cy="55" rx="32" ry="9" fill="none" stroke="#0ea5e9" stroke-width="1.3" stroke-dasharray="3,2" />
+                    <!-- 2D Semicircle -->
+                    <path d="M 55 23 A 32 32 0 0 1 55 87 Z" fill="rgba(245,158,11,0.35)" stroke="#d97706" stroke-width="2" />
+                  </svg>
+                </div>
+                <h4 class="font-bold text-slate-900 text-sm sm:text-base leading-snug">
+                  ครึ่งวงกลม หมุนรอบเส้นผ่านศูนย์กลาง $\rightarrow$ <span class="text-sky-600">ทรงกลม</span>
+                </h4>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-600">
+                ปริมาตร: $V = \frac{4}{3}\pi r^3$
+              </div>
+            </div>
+
+            <!-- Card 4: Right Trapezoid -> Frustum -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-md">รูปแบบที่ 4</span>
+                  <span class="text-xs font-semibold text-slate-400">Frustum</span>
+                </div>
+                <!-- Mini SVG Illustration -->
+                <div class="w-full h-32 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-center mb-3">
+                  <svg viewBox="0 0 140 110" class="w-32 h-28">
+                    <!-- Axis -->
+                    <line x1="55" y1="8" x2="55" y2="102" stroke="#e11d48" stroke-width="2" stroke-dasharray="3,2" />
+                    <!-- Frustum Top & Bottom -->
+                    <ellipse cx="55" cy="30" rx="18" ry="6" fill="rgba(168,85,247,0.18)" stroke="#9333ea" stroke-width="1.5" />
+                    <ellipse cx="55" cy="84" rx="36" ry="9" fill="rgba(168,85,247,0.22)" stroke="#9333ea" stroke-width="1.5" />
+                    <line x1="37" y1="30" x2="19" y2="84" stroke="#9333ea" stroke-width="1.5" />
+                    <line x1="73" y1="30" x2="91" y2="84" stroke="#9333ea" stroke-width="1.5" />
+                    <!-- 2D Right Trapezoid -->
+                    <polygon points="55,30 73,30 91,84 55,84" fill="rgba(245,158,11,0.35)" stroke="#d97706" stroke-width="2" />
+                  </svg>
+                </div>
+                <h4 class="font-bold text-slate-900 text-sm sm:text-base leading-snug">
+                  สี่เหลี่ยมคางหมูมุมฉาก หมุนรอบด้านที่ตั้งฉากกับฐาน $\rightarrow$ <span class="text-purple-600">กรวยยอดตัด (Frustum)</span>
+                </h4>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-600">
+                ปริมาตร: $V = \frac{1}{3}\pi h (R^2 + Rr + r^2)$
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Highlight Box: Offset from Axis -> Hollow Center -->
+        <div class="bg-gradient-to-r from-rose-50 via-amber-50/80 to-orange-50 border-l-4 border-rose-500 rounded-r-2xl rounded-l-md p-4 sm:p-5 shadow-xs flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="space-y-1">
+            <h4 class="font-bold text-rose-900 text-base">ข้อสังเกตสำคัญ: เมื่อรูป 2 มิติวางห่างจากแกนหมุน</h4>
+            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+              หากรูปเรขาคณิต 2 มิติวาง<strong>ห่างจากแกนหมุน</strong>เป็นระยะ $d > 0$ เมื่อหมุนครบ $1$ รอบ ($360^\circ$) บริเวณช่องว่างระหว่างแกนหมุนกับขอบด้านในของรูปจะไม่ถูกเนื้อวัตถุกวาดผ่าน ทำให้เกิดเป็นรูปทรงที่มี<strong>รูกลวงตรงกลาง</strong> (เช่น <strong>วงแหวน / ทรงโดนัท (Torus)</strong> หรือ <strong>ทรงกระบอกกลวง</strong> ที่มีรัศมีรูกลวงเท่ากับ $d$)
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: โมเดลอินเทอร์แรกทีฟ (3D Lathe Machine) -->
+    <!-- ===================================================================== -->
+    <section id="section-interactive" class="border-b border-slate-200 bg-white">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <!-- Title & Intro -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-md">
+                ส่วนที่ 3 • โมเดลอินเทอร์แรกทีฟ
+              </span>
+              <span class="text-xs font-semibold text-slate-500">เครื่องกลึงเรขาคณิต 3 มิติแบบเรียลไทม์</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+              3D Lathe Machine (เครื่องกลึงเรขาคณิต)
+            </h2>
+          </div>
+
+          <!-- Preset Shape Selector Pills -->
+          <div class="flex flex-wrap items-center gap-1.5" id="shape-presets-bar">
+            <button type="button" onclick="selectPreset('rectangle')" data-preset="rectangle" class="preset-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition border bg-indigo-600 text-white border-indigo-600 shadow-xs">
+              สี่เหลี่ยมผืนผ้า
+            </button>
+            <button type="button" onclick="selectPreset('rightTriangle')" data-preset="rightTriangle" class="preset-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition border bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+              สามเหลี่ยมมุมฉาก
+            </button>
+            <button type="button" onclick="selectPreset('semicircle')" data-preset="semicircle" class="preset-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition border bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+              ครึ่งวงกลม
+            </button>
+            <button type="button" onclick="selectPreset('trapezoid')" data-preset="trapezoid" class="preset-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition border bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+              สี่เหลี่ยมคางหมูมุมฉาก
+            </button>
+            <button type="button" onclick="selectPreset('circle')" data-preset="circle" class="preset-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition border bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+              วงกลมเต็มวง
+            </button>
+            <button type="button" onclick="selectPreset('isosceles')" data-preset="isosceles" class="preset-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition border bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+              สามเหลี่ยมหน้าจั่ว
+            </button>
+            <button type="button" onclick="selectPreset('custom')" data-preset="custom" class="preset-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition border bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100">
+              ✏️ วาดรูปเอง
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Interactive Grid: Left (2D Profile Editor + Controls) | Right (3D Lathe Viewport) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          
+          <!-- LEFT COLUMN (5 cols): 2D Cross-Section Plane + Controls -->
+          <div class="lg:col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  ระนาบหน้าตัด 2 มิติ (เทียบแกนหมุนสีแดง)
+                </h3>
+                <span id="profile-mode-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">
+                  โหมดแม่แบบ
+                </span>
+              </div>
+
+              <!-- 2D Profile Canvas -->
+              <div class="relative w-full bg-white rounded-xl border border-slate-300 overflow-hidden shadow-inner">
+                <canvas id="profile2d-canvas" width="380" height="250" class="w-full h-[230px] block cursor-crosshair"></canvas>
+                
+                <!-- Custom Polygon Toolbar (shown only in custom draw mode) -->
+                <div id="custom-draw-toolbar" class="hidden absolute bottom-2.5 left-2.5 right-2.5 bg-slate-900/90 backdrop-blur-sm text-white px-3 py-2 rounded-lg flex items-center justify-between gap-2 text-xs">
+                  <span>คลิกวางจุดด้านขวาของเส้นสีแดง</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="undoCustomPoint()" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 font-semibold">ย้อนกลับ</button>
+                    <button type="button" onclick="clearCustomPoints()" class="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 font-semibold">ล้างจุด</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Parameter Sliders -->
+            <div class="space-y-4 bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+              <!-- Slider 1: Distance from Axis (d) -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs sm:text-sm">
+                  <label for="offset-slider" class="font-bold text-slate-800 flex items-center gap-1.5">
+                    ระยะห่างจากแกนหมุน ($d$):
+                  </label>
+                  <span class="font-bold text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-md border border-rose-200">
+                    <span id="offset-value-display">0</span> หน่วย
+                  </span>
+                </div>
+                <input type="range" id="offset-slider" min="0" max="75" step="1" value="0" oninput="onOffsetChange(this.value)" class="w-full slider-rose" />
+                <div class="flex justify-between text-[11px] text-slate-400">
+                  <span>$0$ (ชิดแกนหมุน • ทรงตัน)</span>
+                  <span>$75$ (ห่างแกน • มีรูกลวง)</span>
+                </div>
+              </div>
+
+              <!-- Slider 2: Revolution Angle (theta) -->
+              <div class="space-y-1.5 pt-2 border-t border-slate-100">
+                <div class="flex items-center justify-between text-xs sm:text-sm">
+                  <label for="angle-slider" class="font-bold text-slate-800">
+                    มุมการหมุน ($\theta$):
+                  </label>
+                  <span class="font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-md border border-indigo-200">
+                    <span id="angle-value-display">270</span>$^\circ$
+                  </span>
+                </div>
+                <input type="range" id="angle-slider" min="0" max="360" step="1" value="270" oninput="onAngleChange(this.value)" class="w-full" />
+                
+                <!-- Quick Angle Buttons + Slow-Mo Play/Pause -->
+                <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5">
+                  <button type="button" id="play-pause-btn" onclick="toggleSlowMoAnimation()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
+                    <span id="play-icon">▶</span>
+                    <span id="play-label">หมุนสโลว์โมชัน</span>
+                  </button>
+
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="setAnglePreset(0)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">$0^\circ$</button>
+                    <button type="button" onclick="setAnglePreset(90)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">$90^\circ$</button>
+                    <button type="button" onclick="setAnglePreset(180)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">$180^\circ$</button>
+                    <button type="button" onclick="setAnglePreset(360)" class="px-2 py-1 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-bold">$360^\circ$</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN (7 cols): 3D Lathe Viewport & Live Analysis -->
+          <div class="lg:col-span-7 bg-slate-900 text-white rounded-2xl border border-slate-800 shadow-lg overflow-hidden flex flex-col justify-between">
+            <!-- Top Bar -->
+            <div class="px-4 py-3 bg-slate-800/90 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-xs sm:text-sm font-bold text-slate-100">มุมมอง 3 มิติ (ลากเมาส์หรือนิ้วเพื่อหมุนดูรอบทิศทาง)</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="toggleWireframe()" id="wireframe-btn" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-slate-200 border border-slate-600 transition">
+                  เส้นโครงร่าง: เปิด
+                </button>
+                <button type="button" onclick="resetCameraView()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-slate-200 border border-slate-600 transition">
+                  รีเซ็ตมุมกล้อง
+                </button>
+              </div>
+            </div>
+
+            <!-- 3D Canvas Container -->
+            <div class="relative w-full flex-1 min-h-[340px] sm:min-h-[390px] bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 select-none">
+              <canvas id="lathe3d-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+              <!-- Floating Legend Overlay -->
+              <div class="absolute top-3 left-3 bg-slate-950/75 backdrop-blur-sm border border-slate-700/70 rounded-xl px-3 py-2 text-[11px] space-y-1 pointer-events-none">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-0.5 bg-rose-500 inline-block"></span>
+                  <span class="text-rose-300 font-semibold">แกนหมุน (Axis of Revolution)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-2.5 bg-amber-400/80 border border-amber-300 inline-block rounded-xs"></span>
+                  <span class="text-amber-200">หน้าตัด 2 มิติเริ่มต้น ($0^\circ$)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-2.5 bg-indigo-500/80 border border-indigo-300 inline-block rounded-xs"></span>
+                  <span class="text-indigo-200">เนื้อวัตถุ 3 มิติที่กวาดตัว</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Live Result Summary Bar -->
+            <div class="p-4 bg-slate-800/80 border-t border-slate-700/80 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+              <div class="bg-slate-900/80 rounded-xl p-2.5 border border-slate-700/70">
+                <span class="text-slate-400 text-xs block">รูปทรง 3 มิติที่เกิดขึ้น:</span>
+                <strong id="result-shape-name" class="text-indigo-300 font-display text-sm sm:text-base">ทรงกระบอก (Cylinder)</strong>
+              </div>
+              <div class="bg-slate-900/80 rounded-xl p-2.5 border border-slate-700/70">
+                <span class="text-slate-400 text-xs block">ลักษณะโครงสร้างภายใน:</span>
+                <strong id="result-hollow-status" class="text-emerald-300 font-display text-sm sm:text-base">ทรงตัน (ไม่มีรูกลวง)</strong>
+              </div>
+              <div class="bg-slate-900/80 rounded-xl p-2.5 border border-slate-700/70">
+                <span class="text-slate-400 text-xs block">สถานะการกวาดมุม:</span>
+                <strong id="result-sweep-status" class="text-amber-300 font-display text-sm sm:text-base">กวาดไปแล้ว 270° (3/4 รอบ)</strong>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: คำถามหลังการทดลอง (5 ข้อ) -->
+    <!-- ===================================================================== -->
+    <section id="section-post-lab" class="border-b border-slate-200 bg-slate-50/70">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-800 bg-rose-100 px-2.5 py-1 rounded-md">
+              ส่วนที่ 4
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+          </div>
+          <button type="button" onclick="toggleAllAnswers('postlab')" class="self-start sm:self-auto text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">
+            เปิด/ปิด เฉลยแนวคำตอบทั้งหมด
+          </button>
+        </div>
+
+        <div class="space-y-4" id="postlab-questions-list"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: คำถามสรุป (5 ข้อ) -->
+    <!-- ===================================================================== -->
+    <section id="section-summary" class="bg-white">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-md">
+              ส่วนที่ 5
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุปความเข้าใจ (5 ข้อ)</h2>
+          </div>
+          <button type="button" onclick="toggleAllAnswers('summary')" class="self-start sm:self-auto text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">
+            เปิด/ปิด เฉลยคำถามสรุปทั้งหมด
+          </button>
+        </div>
+
+        <div class="space-y-4" id="summary-questions-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER SECTION -->
+  <!-- ===================================================================== -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+      <div class="text-center sm:text-left">
+        <p class="font-semibold text-slate-200">แผนที่ 4: การหมุนรูปเรขาคณิตสองมิติเพื่อสร้างรูปเรขาคณิตสามมิติ</p>
+        <p class="text-slate-400 mt-0.5">สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • Solid of Revolution &amp; 3D Lathe Machine</p>
+      </div>
+      <div class="text-slate-500 text-xs">
+        เรนเดอร์สัญลักษณ์คณิตศาสตร์ด้วย MathJax 3 • ทำงานบนเบราว์เซอร์ 100%
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: 2D Profile Editor, 3D Lathe Engine & Interactive Q&A -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. STATE & PRESET DEFINITIONS FOR 3D LATHE MACHINE
+    // =========================================================================
+    // Each profile is defined in local coordinates (r, y):
+    //   r >= 0 : radial distance from the shape's own left/reference edge
+    //   y in [-80, 80] : vertical height along the axis of revolution
+    // Actual world radius = r + offsetDistance (d)
+
+    let currentPreset = 'rectangle';
+    let offsetDistance = 0; // d in [0..75]
+    let sweepAngleDeg = 270; // theta in [0..360]
+    let isPlaying = false;
+    let animFrameId = null;
+    let showWireframe = true;
+
+    // 3D Camera Orbit Angles
+    let camYaw = 0.55;    // horizontal rotation
+    let camPitch = 0.36;  // vertical tilt
+    let isDragging3D = false;
+    let lastMouseX = 0;
+    let lastMouseY = 0;
+
+    // Custom polygon points in local (r, y) coordinates
+    let customPoints = [
+      { r: 0, y: -55 },
+      { r: 50, y: -55 },
+      { r: 30, y: 0 },
+      { r: 55, y: 55 },
+      { r: 0, y: 55 },
+    ];
+
+    function buildPresetProfile(presetName) {
+      const pts = [];
+      if (presetName === 'rectangle') {
+        pts.push({ r: 0, y: -60 });
+        pts.push({ r: 52, y: -60 });
+        pts.push({ r: 52, y: 60 });
+        pts.push({ r: 0, y: 60 });
+      } else if (presetName === 'rightTriangle') {
+        pts.push({ r: 0, y: -65 });
+        pts.push({ r: 62, y: 65 });
+        pts.push({ r: 0, y: 65 });
+      } else if (presetName === 'semicircle') {
+        const R = 64;
+        const steps = 24;
+        for (let i = 0; i <= steps; i++) {
+          const a = -Math.PI / 2 + (Math.PI * i) / steps;
+          pts.push({ r: R * Math.cos(a), y: R * Math.sin(a) });
+        }
+      } else if (presetName === 'trapezoid') {
+        pts.push({ r: 0, y: -58 });
+        pts.push({ r: 32, y: -58 });
+        pts.push({ r: 65, y: 58 });
+        pts.push({ r: 0, y: 58 });
+      } else if (presetName === 'circle') {
+        const R = 36;
+        const steps = 28;
+        for (let i = 0; i < steps; i++) {
+          const a = (2 * Math.PI * i) / steps;
+          pts.push({ r: R + R * Math.cos(a), y: R * Math.sin(a) });
+        }
+      } else if (presetName === 'isosceles') {
+        // Isosceles triangle with base along vertical axis (symmetric when rotated around its symmetry axis!)
+        // When offsetDistance == 0, rotating around its symmetry axis forms a cone!
+        pts.push({ r: 0, y: -65 });
+        pts.push({ r: 60, y: 65 });
+        pts.push({ r: 0, y: 65 });
+      } else if (presetName === 'custom') {
+        return customPoints.map((p) => ({ r: p.r, y: p.y }));
+      }
+      return pts;
+    }
+
+    // =========================================================================
+    // 2. 2D CROSS-SECTION CANVAS RENDERER & CUSTOM POLYGON DRAWER
+    // =========================================================================
+    const canvas2D = document.getElementById('profile2d-canvas');
+    const ctx2D = canvas2D.getContext('2d');
+    const AXIS_X_2D = 88; // X pixel position of the red rotation axis on 2D canvas
+    const CENTER_Y_2D = 125;
+
+    function draw2DProfileCanvas() {
+      const w = canvas2D.width;
+      const h = canvas2D.height;
+      ctx2D.clearRect(0, 0, w, h);
+
+      // Background Grid
+      ctx2D.strokeStyle = '#f1f5f9';
+      ctx2D.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 20) {
+        ctx2D.beginPath();
+        ctx2D.moveTo(gx, 0);
+        ctx2D.lineTo(gx, h);
+        ctx2D.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 20) {
+        ctx2D.beginPath();
+        ctx2D.moveTo(0, gy);
+        ctx2D.lineTo(w, gy);
+        ctx2D.stroke();
+      }
+
+      // Horizontal Center Reference Line
+      ctx2D.strokeStyle = '#e2e8f0';
+      ctx2D.setLineDash([4, 4]);
+      ctx2D.beginPath();
+      ctx2D.moveTo(0, CENTER_Y_2D);
+      ctx2D.lineTo(w, CENTER_Y_2D);
+      ctx2D.stroke();
+      ctx2D.setLineDash([]);
+
+      // Red Axis of Revolution
+      ctx2D.strokeStyle = '#e11d48';
+      ctx2D.lineWidth = 3;
+      ctx2D.beginPath();
+      ctx2D.moveTo(AXIS_X_2D, 12);
+      ctx2D.lineTo(AXIS_X_2D, h - 12);
+      ctx2D.stroke();
+
+      // Axis Label
+      ctx2D.fillStyle = '#be123c';
+      ctx2D.font = 'bold 12px Prompt, sans-serif';
+      ctx2D.fillText('แกนหมุน', AXIS_X_2D - 24, 24);
+
+      // Draw Offset Distance Bracket (if d > 0)
+      if (offsetDistance > 0) {
+        const xStart = AXIS_X_2D;
+        const xEnd = AXIS_X_2D + offsetDistance * 1.45;
+        ctx2D.strokeStyle = '#f43f5e';
+        ctx2D.lineWidth = 1.5;
+        ctx2D.setLineDash([3, 3]);
+        ctx2D.beginPath();
+        ctx2D.moveTo(xStart, CENTER_Y_2D);
+        ctx2D.lineTo(xEnd, CENTER_Y_2D);
+        ctx2D.stroke();
+        ctx2D.setLineDash([]);
+
+        ctx2D.fillStyle = '#e11d48';
+        ctx2D.font = 'bold 11px Sarabun, sans-serif';
+        ctx2D.fillText(`d = ${offsetDistance}`, (xStart + xEnd) / 2 - 14, CENTER_Y_2D - 6);
+      }
+
+      // If Isosceles Triangle preset, draw mirror ghost on left of axis to illustrate symmetry axis!
+      const pts = buildPresetProfile(currentPreset);
+      const scale = 1.45;
+
+      if (currentPreset === 'isosceles' && offsetDistance === 0 && pts.length >= 3) {
+        ctx2D.save();
+        ctx2D.fillStyle = 'rgba(245, 158, 11, 0.14)';
+        ctx2D.strokeStyle = '#fbbf24';
+        ctx2D.lineWidth = 1.5;
+        ctx2D.setLineDash([4, 3]);
+        ctx2D.beginPath();
+        pts.forEach((pt, idx) => {
+          const px = AXIS_X_2D - pt.r * scale;
+          const py = CENTER_Y_2D + pt.y * scale;
+          if (idx === 0) ctx2D.moveTo(px, py);
+          else ctx2D.lineTo(px, py);
+        });
+        ctx2D.closePath();
+        ctx2D.fill();
+        ctx2D.stroke();
+        ctx2D.restore();
+      }
+
+      // Draw Main 2D Shape on Right Side of Axis
+      if (pts.length > 0) {
+        ctx2D.save();
+        ctx2D.fillStyle = 'rgba(79, 70, 229, 0.24)';
+        ctx2D.strokeStyle = '#4f46e5';
+        ctx2D.lineWidth = 2.5;
+        ctx2D.beginPath();
+        pts.forEach((pt, idx) => {
+          const px = AXIS_X_2D + (pt.r + offsetDistance) * scale;
+          const py = CENTER_Y_2D + pt.y * scale;
+          if (idx === 0) ctx2D.moveTo(px, py);
+          else ctx2D.lineTo(px, py);
+        });
+        if (pts.length >= 3) {
+          ctx2D.closePath();
+          ctx2D.fill();
+        }
+        ctx2D.stroke();
+
+        // Draw Vertex Dots in Custom Mode
+        if (currentPreset === 'custom') {
+          pts.forEach((pt, idx) => {
+            const px = AXIS_X_2D + (pt.r + offsetDistance) * scale;
+            const py = CENTER_Y_2D + pt.y * scale;
+            ctx2D.fillStyle = idx === 0 ? '#e11d48' : '#f59e0b';
+            ctx2D.beginPath();
+            ctx2D.arc(px, py, 4.5, 0, Math.PI * 2);
+            ctx2D.fill();
+            ctx2D.strokeStyle = '#ffffff';
+            ctx2D.lineWidth = 1.5;
+            ctx2D.stroke();
+          });
+        }
+        ctx2D.restore();
+      }
+    }
+
+    // Handle clicking on 2D canvas in Custom Polygon Mode
+    canvas2D.addEventListener('click', (e) => {
+      if (currentPreset !== 'custom') return;
+      const rect = canvas2D.getBoundingClientRect();
+      const scaleX = canvas2D.width / rect.width;
+      const scaleY = canvas2D.height / rect.height;
+      const clickX = (e.clientX - rect.left) * scaleX;
+      const clickY = (e.clientY - rect.top) * scaleY;
+
+      const scale = 1.45;
+      let rawR = (clickX - AXIS_X_2D) / scale - offsetDistance;
+      if (rawR < 0) rawR = 0;
+      if (rawR > 95) rawR = 95;
+      let rawY = (clickY - CENTER_Y_2D) / scale;
+      if (rawY < -75) rawY = -75;
+      if (rawY > 75) rawY = 75;
+
+      customPoints.push({ r: Math.round(rawR), y: Math.round(rawY) });
+      updateAllViews();
+    });
+
+    function undoCustomPoint() {
+      if (customPoints.length > 0) {
+        customPoints.pop();
+        updateAllViews();
+      }
+    }
+
+    function clearCustomPoints() {
+      customPoints = [];
+      updateAllViews();
+    }
+
+    // =========================================================================
+    // 3. CUSTOM 3D LATHE ENGINE (HTML5 CANVAS PERSPECTIVE + PAINTER'S SORT)
+    // =========================================================================
+    const canvas3D = document.getElementById('lathe3d-canvas');
+    const ctx3D = canvas3D.getContext('2d');
+
+    function resize3DCanvas() {
+      const parent = canvas3D.parentElement;
+      if (!parent) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = parent.getBoundingClientRect();
+      canvas3D.width = rect.width * dpr;
+      canvas3D.height = rect.height * dpr;
+      ctx3D.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw3DLatheScene();
+    }
+
+    // 3D Rotation & Perspective Projection
+    function project3D(x, y, z, width, height) {
+      // Rotate around Y axis (camYaw)
+      const cosY = Math.cos(camYaw);
+      const sinY = Math.sin(camYaw);
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+
+      // Rotate around X axis (camPitch)
+      const cosX = Math.cos(camPitch);
+      const sinX = Math.sin(camPitch);
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = y * sinX + z1 * cosX;
+
+      const fov = 520;
+      const cameraDist = 360;
+      const factor = fov / (fov + z2 + cameraDist);
+      const scale = Math.min(width, height) / 215;
+
+      return {
+        sx: width / 2 + x1 * factor * scale * 1.45,
+        sy: height / 2 + y2 * factor * scale * 1.45,
+        depth: z2,
+      };
+    }
+
+    function draw3DLatheScene() {
+      const rect = canvas3D.parentElement.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      if (W === 0 || H === 0) return;
+
+      ctx3D.clearRect(0, 0, W, H);
+
+      // 1. Draw Subtle Floor Grid Ring at y = +82
+      const floorY = 82;
+      ctx3D.save();
+      ctx3D.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx3D.lineWidth = 1;
+      [45, 90, 135].forEach((rad) => {
+        ctx3D.beginPath();
+        for (let i = 0; i <= 48; i++) {
+          const a = (2 * Math.PI * i) / 48;
+          const p = project3D(rad * Math.cos(a), floorY, rad * Math.sin(a), W, H);
+          if (i === 0) ctx3D.moveTo(p.sx, p.sy);
+          else ctx3D.lineTo(p.sx, p.sy);
+        }
+        ctx3D.stroke();
+      });
+      ctx3D.restore();
+
+      // 2. Build Lathe Quads if sweepAngleDeg > 0 and profile has >= 2 points
+      const profile = buildPresetProfile(currentPreset);
+      const totalRad = (sweepAngleDeg * Math.PI) / 180;
+      const segments = Math.max(1, Math.ceil(sweepAngleDeg / 6)); // 6 deg per slice for smooth curve
+      const dTheta = totalRad / segments;
+
+      const faces = [];
+
+      if (profile.length >= 2 && sweepAngleDeg > 0) {
+        // Generate Ring Vertices: rings[s][p]
+        const rings = [];
+        for (let s = 0; s <= segments; s++) {
+          const theta = s * dTheta;
+          const cosT = Math.cos(theta);
+          const sinT = Math.sin(theta);
+          const ring = profile.map((pt) => {
+            const R = pt.r + offsetDistance;
+            return {
+              x: R * cosT,
+              y: pt.y,
+              z: R * sinT,
+            };
+          });
+          rings.push(ring);
+        }
+
+        // Light vector for diffuse shading
+        const lightDir = { x: 0.45, y: -0.65, z: 0.61 };
+
+        // Outer Revolution Surface Quads
+        const edgeCount = profile.length >= 3 ? profile.length : profile.length - 1;
+        for (let s = 0; s < segments; s++) {
+          const thetaMid = (s + 0.5) * dTheta;
+          for (let p = 0; p < edgeCount; p++) {
+            const pNext = (p + 1) % profile.length;
+            const v00 = rings[s][p];
+            const v10 = rings[s + 1][p];
+            const v11 = rings[s + 1][pNext];
+            const v01 = rings[s][pNext];
+
+            // Skip degenerate zero-radius edge
+            if (
+              Math.hypot(v00.x - v10.x, v00.z - v10.z) < 0.01 &&
+              Math.hypot(v01.x - v11.x, v01.z - v11.z) < 0.01
+            ) {
+              continue;
+            }
+
+            // Compute outward normal in 2D profile (dr, dy) -> normal = (dy, -dr)
+            const dr = profile[pNext].r - profile[p].r;
+            const dy = profile[pNext].y - profile[p].y;
+            const len = Math.hypot(dr, dy) || 1;
+            const nr = dy / len;
+            const ny = -dr / len;
+
+            const nx = nr * Math.cos(thetaMid);
+            const nz = nr * Math.sin(thetaMid);
+
+            const dot = Math.max(0.18, nx * lightDir.x + ny * lightDir.y + nz * lightDir.z);
+            const rCol = Math.round(55 + dot * 85);
+            const gCol = Math.round(70 + dot * 105);
+            const bCol = Math.round(185 + dot * 70);
+
+            const p00 = project3D(v00.x, v00.y, v00.z, W, H);
+            const p10 = project3D(v10.x, v10.y, v10.z, W, H);
+            const p11 = project3D(v11.x, v11.y, v11.z, W, H);
+            const p01 = project3D(v01.x, v01.y, v01.z, W, H);
+
+            const avgDepth = (p00.depth + p10.depth + p11.depth + p01.depth) / 4;
+
+            faces.push({
+              pts: [p00, p10, p11, p01],
+              depth: avgDepth,
+              fill: `rgba(${rCol}, ${gCol}, ${bCol}, 0.88)`,
+              stroke: showWireframe ? 'rgba(199, 210, 254, 0.25)' : `rgba(${rCol}, ${gCol}, ${bCol}, 0.88)`,
+              lineWidth: 0.7,
+            });
+          }
+        }
+
+        // If sweepAngleDeg < 360, draw the End Cap Cross-Section at theta = totalRad
+        if (sweepAngleDeg < 360 && profile.length >= 3) {
+          const endRing = rings[segments].map((v) => project3D(v.x, v.y, v.z, W, H));
+          const avgDepth = endRing.reduce((acc, p) => acc + p.depth, 0) / endRing.length;
+          faces.push({
+            pts: endRing,
+            depth: avgDepth - 0.5,
+            fill: 'rgba(56, 189, 248, 0.78)',
+            stroke: '#e0f2fe',
+            lineWidth: 1.8,
+          });
+        }
+      }
+
+      // Always add Start Cross-Section (theta = 0) in vibrant Amber so student sees initial 2D shape
+      if (profile.length >= 2) {
+        const startPts = profile.map((pt) => {
+          const R = pt.r + offsetDistance;
+          return project3D(R, pt.y, 0, W, H);
+        });
+        const avgDepth = startPts.reduce((acc, p) => acc + p.depth, 0) / startPts.length;
+        faces.push({
+          pts: startPts,
+          depth: avgDepth - 0.6,
+          fill: profile.length >= 3 ? 'rgba(251, 191, 36, 0.82)' : 'transparent',
+          stroke: '#fbbf24',
+          lineWidth: 2.2,
+        });
+      }
+
+      // Sort faces Back-to-Front (Painter's Algorithm)
+      faces.sort((a, b) => b.depth - a.depth);
+
+      // Render all faces
+      faces.forEach((f) => {
+        ctx3D.beginPath();
+        f.pts.forEach((pt, i) => {
+          if (i === 0) ctx3D.moveTo(pt.sx, pt.sy);
+          else ctx3D.lineTo(pt.sx, pt.sy);
+        });
+        if (f.pts.length >= 3) ctx3D.closePath();
+        if (f.fill !== 'transparent') {
+          ctx3D.fillStyle = f.fill;
+          ctx3D.fill();
+        }
+        ctx3D.strokeStyle = f.stroke;
+        ctx3D.lineWidth = f.lineWidth;
+        ctx3D.stroke();
+      });
+
+      // 3. Draw Red Vertical Axis of Revolution (x=0, z=0)
+      const axisTop = project3D(0, -96, 0, W, H);
+      const axisBot = project3D(0, 96, 0, W, H);
+      ctx3D.save();
+      ctx3D.strokeStyle = '#f43f5e';
+      ctx3D.lineWidth = 3;
+      ctx3D.beginPath();
+      ctx3D.moveTo(axisTop.sx, axisTop.sy);
+      ctx3D.lineTo(axisBot.sx, axisBot.sy);
+      ctx3D.stroke();
+
+      // Axis Cap Badge
+      ctx3D.fillStyle = '#f43f5e';
+      ctx3D.beginPath();
+      ctx3D.arc(axisTop.sx, axisTop.sy, 4, 0, Math.PI * 2);
+      ctx3D.fill();
+
+      ctx3D.fillStyle = '#fda4af';
+      ctx3D.font = 'bold 12px Prompt, sans-serif';
+      ctx3D.fillText('แกนหมุน', axisTop.sx + 8, axisTop.sy + 4);
+      ctx3D.restore();
+    }
+
+    // Mouse & Touch Orbit Controls for 3D Canvas
+    canvas3D.addEventListener('mousedown', (e) => {
+      isDragging3D = true;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging3D) return;
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+      camYaw += dx * 0.01;
+      camPitch = Math.max(-1.2, Math.min(1.2, camPitch + dy * 0.01));
+      draw3DLatheScene();
+    });
+    window.addEventListener('mouseup', () => {
+      isDragging3D = false;
+    });
+
+    canvas3D.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        isDragging3D = true;
+        lastMouseX = e.touches[0].clientX;
+        lastMouseY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+    canvas3D.addEventListener('touchmove', (e) => {
+      if (!isDragging3D || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - lastMouseX;
+      const dy = e.touches[0].clientY - lastMouseY;
+      lastMouseX = e.touches[0].clientX;
+      lastMouseY = e.touches[0].clientY;
+      camYaw += dx * 0.012;
+      camPitch = Math.max(-1.2, Math.min(1.2, camPitch + dy * 0.012));
+      draw3DLatheScene();
+    }, { passive: true });
+    canvas3D.addEventListener('touchend', () => {
+      isDragging3D = false;
+    });
+
+    // =========================================================================
+    // 4. UI CONTROLS & LIVE ANALYSIS ENGINE
+    // =========================================================================
+    function selectPreset(presetName) {
+      currentPreset = presetName;
+
+      // Update active button styling
+      document.querySelectorAll('.preset-pill').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-preset') === presetName;
+        if (presetName === 'custom' && isSelected) {
+          btn.className = 'preset-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition border bg-amber-500 text-white border-amber-600 shadow-xs';
+        } else if (isSelected) {
+          btn.className = 'preset-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition border bg-indigo-600 text-white border-indigo-600 shadow-xs';
+        } else if (btn.getAttribute('data-preset') === 'custom') {
+          btn.className = 'preset-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition border bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100';
+        } else {
+          btn.className = 'preset-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition border bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+        }
+      });
+
+      const customBar = document.getElementById('custom-draw-toolbar');
+      const modeBadge = document.getElementById('profile-mode-badge');
+      if (presetName === 'custom') {
+        customBar.classList.remove('hidden');
+        modeBadge.textContent = 'โหมดวาดหลายเหลี่ยมอิสระ';
+        modeBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800';
+      } else {
+        customBar.classList.add('hidden');
+        modeBadge.textContent = 'โหมดแม่แบบ';
+        modeBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700';
+      }
+
+      updateAllViews();
+    }
+
+    function onOffsetChange(val) {
+      offsetDistance = parseInt(val, 10) || 0;
+      document.getElementById('offset-value-display').textContent = offsetDistance;
+      updateAllViews();
+    }
+
+    function onAngleChange(val) {
+      sweepAngleDeg = parseInt(val, 10) || 0;
+      document.getElementById('angle-value-display').textContent = sweepAngleDeg;
+      updateLiveAnalysis();
+      draw3DLatheScene();
+    }
+
+    function setAnglePreset(deg) {
+      stopSlowMoAnimation();
+      sweepAngleDeg = deg;
+      document.getElementById('angle-slider').value = deg;
+      document.getElementById('angle-value-display').textContent = deg;
+      updateLiveAnalysis();
+      draw3DLatheScene();
+    }
+
+    function toggleSlowMoAnimation() {
+      if (isPlaying) {
+        stopSlowMoAnimation();
+      } else {
+        if (sweepAngleDeg >= 360) {
+          sweepAngleDeg = 0;
+        }
+        isPlaying = true;
+        document.getElementById('play-icon').textContent = '⏸';
+        document.getElementById('play-label').textContent = 'หยุดชั่วคราว';
+        animateSlowMo();
+      }
+    }
+
+    function stopSlowMoAnimation() {
+      isPlaying = false;
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      document.getElementById('play-icon').textContent = '▶';
+      document.getElementById('play-label').textContent = 'หมุนสโลว์โมชัน';
+    }
+
+    function animateSlowMo() {
+      if (!isPlaying) return;
+      sweepAngleDeg += 1.5;
+      if (sweepAngleDeg >= 360) {
+        sweepAngleDeg = 360;
+        document.getElementById('angle-slider').value = 360;
+        document.getElementById('angle-value-display').textContent = 360;
+        updateLiveAnalysis();
+        draw3DLatheScene();
+        stopSlowMoAnimation();
+        return;
+      }
+      const rounded = Math.round(sweepAngleDeg);
+      document.getElementById('angle-slider').value = rounded;
+      document.getElementById('angle-value-display').textContent = rounded;
+      updateLiveAnalysis();
+      draw3DLatheScene();
+      animFrameId = requestAnimationFrame(animateSlowMo);
+    }
+
+    function toggleWireframe() {
+      showWireframe = !showWireframe;
+      document.getElementById('wireframe-btn').textContent = showWireframe ? 'เส้นโครงร่าง: เปิด' : 'เส้นโครงร่าง: ปิด';
+      draw3DLatheScene();
+    }
+
+    function resetCameraView() {
+      camYaw = 0.55;
+      camPitch = 0.36;
+      draw3DLatheScene();
+    }
+
+    function updateLiveAnalysis() {
+      const shapeNameEl = document.getElementById('result-shape-name');
+      const hollowEl = document.getElementById('result-hollow-status');
+      const sweepEl = document.getElementById('result-sweep-status');
+
+      const isHollow = offsetDistance > 0;
+      const isFull = sweepAngleDeg === 360;
+      const isHalf = sweepAngleDeg === 180;
+
+      let shapeTitle = '';
+      if (currentPreset === 'rectangle') {
+        shapeTitle = isHollow ? 'ทรงกระบอกกลวง (Hollow Cylinder)' : 'ทรงกระบอก (Cylinder)';
+      } else if (currentPreset === 'rightTriangle') {
+        shapeTitle = isHollow ? 'กรวยกลวงฐานวงแหวน' : 'กรวย (Cone)';
+      } else if (currentPreset === 'semicircle') {
+        shapeTitle = isHollow ? 'ทรงกลมเจาะรูทะลุแกนกลาง' : 'ทรงกลม (Sphere)';
+      } else if (currentPreset === 'trapezoid') {
+        shapeTitle = isHollow ? 'กรวยยอดตัดกลวง' : 'กรวยยอดตัด (Frustum)';
+      } else if (currentPreset === 'circle') {
+        shapeTitle = isHollow ? 'ทรงโดนัท / ทอรัส (Torus)' : 'ทรงคล้ายแอปเปิล (Horn Torus)';
+      } else if (currentPreset === 'isosceles') {
+        shapeTitle = isHollow ? 'กรวยกลวงฐานวงแหวน' : 'กรวย (หมุนรอบแกนสมมาตร)';
+      } else {
+        shapeTitle = 'รูปทรงกลึงหลายเหลี่ยมอิสระ';
+      }
+
+      if (sweepAngleDeg === 0) {
+        shapeTitle = 'ยังไม่เกิดรูป 3 มิติ (หน้าตัด 2 มิติ)';
+      } else if (isHalf) {
+        shapeTitle = 'ครึ่งหนึ่งของ' + shapeTitle;
+      } else if (!isFull) {
+        shapeTitle += ` (กวาดมุม ${sweepAngleDeg}°)`;
+      }
+
+      shapeNameEl.textContent = shapeTitle;
+
+      if (offsetDistance === 0) {
+        hollowEl.textContent = 'ทรงตัน (ชิดแกนหมุน d = 0)';
+        hollowEl.className = 'text-emerald-300 font-display text-sm sm:text-base';
+      } else {
+        hollowEl.textContent = `มีรูกลวงตรงกลาง (รัศมีรู = ${offsetDistance})`;
+        hollowEl.className = 'text-rose-300 font-display text-sm sm:text-base';
+      }
+
+      if (sweepAngleDeg === 360) {
+        sweepEl.textContent = 'ครบ 360° (1 รอบสมบูรณ์)';
+      } else if (sweepAngleDeg === 180) {
+        sweepEl.textContent = '180° (ครึ่งรอบพอดี)';
+      } else {
+        sweepEl.textContent = `กวาดไปแล้ว ${sweepAngleDeg}°`;
+      }
+    }
+
+    function updateAllViews() {
+      draw2DProfileCanvas();
+      draw3DLatheScene();
+      updateLiveAnalysis();
+    }
+
+    // =========================================================================
+    // 5. SECTION 4 & SECTION 5: INTERACTIVE QUESTIONS & ANSWERS
+    // =========================================================================
+    const POST_LAB_QUESTIONS = [
+      {
+        q: 'เมื่อหมุนรูปสามเหลี่ยมมุมฉากรอบด้านประกอบมุมฉากด้านสั้น เทียบกับการหมุนรอบด้านประกอบมุมฉากด้านยาว รูปทรงที่ได้แตกต่างกันอย่างไร?',
+        a: 'ทั้งสองกรณีจะได้<strong>ทรงกรวย</strong>เหมือนกัน แต่มีสัดส่วนต่างกัน: หากหมุนรอบ<strong>ด้านสั้น</strong> จะได้กรวยที่<strong>เตี้ยแต่ฐานกว้าง</strong> (รัศมีฐานมาก ความสูงน้อย ซึ่งมีปริมาตรมากกว่า เพราะ $V = \\frac{1}{3}\\pi r^2 h$ ขึ้นอยู่กับ $r^2$) ในทางกลับกัน หากหมุนรอบ<strong>ด้านยาว</strong> จะได้กรวยที่<strong>สูงเพรียวแต่ฐานแคบ</strong>',
+      },
+      {
+        q: 'หากนำรูปวงกลมเต็มวงมาวางห่างจากแกนหมุน แล้วหมุนครบ $360^\\circ$ จะเกิดเป็นรูปทรงลักษณะใด (คล้ายวัตถุใดในชีวิตจริง)?',
+        a: 'จะเกิดเป็นรูปทรงวงแหวนสามมิติที่เรียกว่า <strong>ทอรัส (Torus)</strong> ซึ่งมีรูกลวงตรงกลาง คล้ายกับ<strong>ขนมโดนัท ห่วงยางว่ายน้ำ หรือยางรถยนต์</strong>',
+      },
+      {
+        q: 'ถ้าหมุนรูปสี่เหลี่ยมผืนผ้าเพียง $180^\\circ$ แทนที่จะเป็น $360^\\circ$ จะได้รูปทรงลักษณะใด?',
+        a: 'จะได้<strong>ครึ่งทรงกระบอก (Half-Cylinder)</strong> ที่มีหน้าตัดขวางเป็นรูปครึ่งวงกลม คล้ายกับหลังคาโค้งทรงอุโมงค์หรือท่อผ่าซีก',
+      },
+      {
+        q: 'จะเกิดอะไรขึ้นหากนำรูปสามเหลี่ยมหน้าจั่วมาหมุนรอบแกนสมมาตรของตัวมันเอง?',
+        a: 'จะได้<strong>ทรงกรวย (Cone)</strong> ที่มีรัศมีฐานเท่ากับครึ่งหนึ่งของความยาวฐานสามเหลี่ยมหน้าจั่ว และมีความสูงเท่ากับส่วนสูงของสามเหลี่ยมหน้าจั่วนั้น เนื่องจากซีกซ้ายและซีกขวาของแกนสมมาตรจะหมุนทับซ้อนกันพอดีเมื่อหมุนครบ $360^\\circ$',
+      },
+      {
+        q: 'ระยะห่างระหว่างขอบรูป 2 มิติกับแกนหมุน มีผลต่อส่วนประกอบใดของรูปทรง 3 มิติที่เกิดขึ้น?',
+        a: 'มีผลโดยตรงต่อ<strong>ขนาดของรูกลวงตรงกลาง</strong> โดยระยะห่าง ($d$) จะกลายเป็น<strong>รัศมีของรูกลวง (Inner Radius)</strong> ของรูปทรงสามมิตินั้น หาก $d = 0$ รูปทรงจะเป็นทรงตันไม่มีรูกลวง',
+      },
+    ];
+
+    const SUMMARY_QUESTIONS = [
+      {
+        q: 'หากต้องการสร้าง "กรวย" จากการหมุนรูปเรขาคณิต 2 มิติ ต้องใช้รูปใดและวางแกนหมุนไว้ที่ตำแหน่งใด?',
+        a: 'ใช้<strong>รูปสามเหลี่ยมมุมฉาก</strong> โดยวางแกนหมุนให้<strong>ชิดกับด้านประกอบมุมฉากด้านใดด้านหนึ่ง</strong> (หรือใช้รูปสามเหลี่ยมหน้าจั่ววางแกนหมุนทับบนแกนสมมาตร)',
+      },
+      {
+        q: 'ความยาวของฐานรูปสามเหลี่ยมมุมฉากที่ตั้งฉากกับแกนหมุน จะกลายเป็นค่าใดของกรวยเมื่อหมุนครบ $360^\\circ$?',
+        a: 'จะกลายเป็น<strong>รัศมีของฐานกรวย ($r$)</strong> ส่วนด้านประกอบมุมฉากอีกด้านที่อยู่บนแกนหมุนจะกลายเป็น<strong>ความสูงตรง ($h$)</strong> และด้านตรงข้ามมุมฉากจะกลายเป็น<strong>สูงเอียง ($l$)</strong>',
+      },
+      {
+        q: 'การหมุนรูปสี่เหลี่ยมจัตุรัสยาวด้านละ 5 หน่วย รอบด้านใดด้านหนึ่ง จะได้ทรงกระบอกที่มีรัศมีฐานและความสูงเท่าใด?',
+        a: 'จะได้ทรงกระบอกที่มี<strong>รัศมีฐาน $r = 5$ หน่วย</strong> และ<strong>ความสูง $h = 5$ หน่วย</strong> (มีปริมาตรเท่ากับ $V = \\pi (5)^2 (5) = 125\\pi$ ลูกบาศก์หน่วย)',
+      },
+      {
+        q: 'รูปเรขาคณิต 2 มิติใด เมื่อหมุนรอบแกนสมมาตรของตัวเองจะได้ "ทรงกลม"?',
+        a: '<strong>รูปวงกลม</strong> (หมุนรอบเส้นผ่านศูนย์กลางซึ่งเป็นแกนสมมาตรของวงกลมเป็นมุม $180^\\circ$ หรือ $360^\\circ$) หรือใช้<strong>รูปครึ่งวงกลม</strong>หมุนรอบเส้นผ่านศูนย์กลางเป็นมุม $360^\\circ$',
+      },
+      {
+        q: 'กระบวนการปั้นหม้อดินเผาบนแป้นหมุน หรือการกลึงไม้ ใช้หลักการทางคณิตศาสตร์เรื่องใด?',
+        a: 'ใช้หลักการเรื่อง<strong>รูปทรงตันจากการหมุน (Solid of Revolution)</strong> โดยแป้นหมุนหรือเครื่องกลึงทำหน้าที่สร้างแกนหมุนความเร็วสูง และมือช่างปั้นหรือมีดกลึงทำหน้าที่กำหนดเส้นขอบของหน้าตัด 2 มิติให้เกิดเป็นภาชนะหรือชิ้นงาน 3 มิติที่สมมาตรรอบแกน',
+      },
+    ];
+
+    function renderQuestions(list, containerId, prefix) {
+      const container = document.getElementById(containerId);
+      let html = '';
+
+      list.forEach((item, idx) => {
+        const ansId = `${prefix}-ans-${idx}`;
+        const iconId = `${prefix}-icon-${idx}`;
+        html += `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                  ${idx + 1}
+                </span>
+                <p class="font-semibold text-slate-900 text-sm sm:text-base leading-relaxed">
+                  ${item.q}
+                </p>
+              </div>
+            </div>
+
+            <!-- Student Note Input -->
+            <div class="pl-0 sm:pl-10 space-y-2.5">
+              <textarea
+                rows="2"
+                placeholder="พิมพ์คำตอบหรือแนวคิดของคุณที่นี่..."
+                class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-400 transition"></textarea>
+
+              <div class="flex items-center justify-end">
+                <button type="button"
+                  onclick="toggleAnswer('${ansId}', '${iconId}')"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-xs font-bold transition">
+                  <span>ดูเฉลยแนวคำตอบ</span>
+                  <svg id="${iconId}" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Collapsible Answer Box -->
+              <div id="${ansId}" class="hidden p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-slate-800 text-sm leading-relaxed">
+                <span class="font-bold text-emerald-800">เฉลยแนวคำตอบ: </span>${item.a}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function toggleAnswer(ansId, iconId) {
+      const box = document.getElementById(ansId);
+      const icon = document.getElementById(iconId);
+      if (box.classList.contains('hidden')) {
+        box.classList.remove('hidden');
+        icon.classList.add('rotate-180');
+      } else {
+        box.classList.add('hidden');
+        icon.classList.remove('rotate-180');
+      }
+    }
+
+    const bulkToggleState = { postlab: false, summary: false };
+    function toggleAllAnswers(prefix) {
+      bulkToggleState[prefix] = !bulkToggleState[prefix];
+      const open = bulkToggleState[prefix];
+      for (let i = 0; i < 5; i++) {
+        const box = document.getElementById(`${prefix}-ans-${i}`);
+        const icon = document.getElementById(`${prefix}-icon-${i}`);
+        if (open) {
+          box.classList.remove('hidden');
+          icon.classList.add('rotate-180');
+        } else {
+          box.classList.add('hidden');
+          icon.classList.remove('rotate-180');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. INITIALIZATION ON WINDOW LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderQuestions(POST_LAB_QUESTIONS, 'postlab-questions-list', 'postlab');
+      renderQuestions(SUMMARY_QUESTIONS, 'summary-questions-list', 'summary');
+
+      resize3DCanvas();
+      updateAllViews();
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      resize3DCanvas();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เรื่องที่ 4: กราฟและการอ่านความหมายของกราฟ (Graphs and Graph Interpretation)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        body: ['Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        canvas {
+            touch-action: none;
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+    <!-- Header Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm backdrop-blur-md bg-white/95">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-100">
+                    <i class="fa-solid fa-chart-area text-lg"></i>
+                </span>
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600 block">บทเรียนคณิตศาสตร์พื้นฐาน</span>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-800 leading-tight">เรื่องที่ 4: กราฟและการอ่านความหมายของกราฟ</h1>
+                </div>
+            </div>
+            <nav class="hidden md:flex items-center space-x-1 text-sm font-medium text-slate-600">
+                <a href="#objectives" class="px-3 py-1.5 rounded-lg hover:text-emerald-600 hover:bg-emerald-50 transition">วัตถุประสงค์</a>
+                <a href="#content" class="px-3 py-1.5 rounded-lg hover:text-emerald-600 hover:bg-emerald-50 transition">เนื้อหาหลัก</a>
+                <a href="#simulator" class="px-3 py-1.5 rounded-lg hover:text-emerald-600 hover:bg-emerald-50 transition">แบบจำลองโต้ตอบ</a>
+                <a href="#inquiry" class="px-3 py-1.5 rounded-lg hover:text-emerald-600 hover:bg-emerald-50 transition">คำถามค้นพบ</a>
+                <a href="#quiz" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm">แบบฝึกหัด</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container: กำหนดความกว้างคงที่ 1,152px เท่ากันทุกส่วน -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10">
+
+        <!-- Hero Section -->
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-emerald-950 to-teal-950 text-white p-6 sm:p-10 shadow-xl">
+            <div class="relative z-10 max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-xs sm:text-sm font-medium mb-4 backdrop-blur-sm">
+                    <i class="fa-solid fa-chart-line text-amber-300"></i> จากตัวเลขสู่การเล่าเรื่องของข้อมูล
+                </div>
+                <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3">
+                    อ่านให้ทะลุปรุโปร่ง: กราฟและการแปลความหมาย
+                </h2>
+                <p class="text-slate-200 text-sm sm:text-base leading-relaxed font-light mb-6">
+                    กราฟไม่ได้เป็นเพียงแค่จุดและเส้นบนระนาบ แต่เป็นภาษาทางคณิตศาสตร์ที่ฉายภาพ <strong>"ความสัมพันธ์ แนวโน้ม และอัตราการเปลี่ยนแปลง"</strong> ของสถานการณ์จริงในชีวิตประจำวันได้อย่างชัดเจนและรวดเร็ว
+                </p>
+                <div class="flex flex-wrap gap-3">
+                    <a href="#simulator" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold text-sm transition shadow-md">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i> ทดลองวิเคราะห์กราฟ
+                    </a>
+                    <a href="#quiz" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-medium text-sm transition backdrop-blur-sm">
+                        <i class="fa-solid fa-list-check"></i> ทำแบบทดสอบวัดผล
+                    </a>
+                </div>
+            </div>
+            <!-- Decorative Visual Background -->
+            <div class="absolute -right-6 -bottom-10 opacity-15 pointer-events-none text-[170px] font-black text-white select-none">
+                <i class="fa-solid fa-chart-line"></i>
+            </div>
+        </section>
+
+        <!-- 1. วัตถุประสงค์การเรียนรู้ (Learning Objectives) -->
+        <section id="objectives" class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">1</span>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">วัตถุประสงค์การเรียนรู้ (Learning Objectives)</h2>
+                    <p class="text-sm text-slate-500">ผลการเรียนรู้ที่นักเรียนจะสามารถปฏิบัติได้หลังจบกิจกรรมการเรียนรู้นี้</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-emerald-200 hover:bg-emerald-50/30 transition">
+                    <span class="mt-1 w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs flex-shrink-0">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 text-sm">อธิบายความหมายของกราฟ</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">อธิบายความหมายและประโยชน์ของกราฟที่ใช้แทนความสัมพันธ์ของปริมาณสองกลุ่มได้</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-emerald-200 hover:bg-emerald-50/30 transition">
+                    <span class="mt-1 w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs flex-shrink-0">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 text-sm">อ่านข้อมูลจากแกนและจุด</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">อ่านค่าของตัวแปรบนแกน X, แกน Y และตำแหน่งของจุดบนกราฟได้อย่างถูกต้อง</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-emerald-200 hover:bg-emerald-50/30 transition">
+                    <span class="mt-1 w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs flex-shrink-0">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 text-sm">แปลความหมายจากสถานการณ์</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">เชื่อมโยงค่าพิกัดบนกราฟเพื่อแปลความหมายตามบริบทของสถานการณ์จริงได้</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-emerald-200 hover:bg-emerald-50/30 transition">
+                    <span class="mt-1 w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs flex-shrink-0">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 text-sm">วิเคราะห์แนวโน้มและอัตรา</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">วิเคราะห์การเปลี่ยนแปลง การเพิ่มขึ้น ลดลง หรือคงที่ของปริมาณต่าง ๆ จากลักษณะเส้นกราฟ</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-emerald-200 hover:bg-emerald-50/30 transition lg:col-span-2">
+                    <span class="mt-1 w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs flex-shrink-0">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 text-sm">ตอบคำถามและสรุปข้อมูล</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">เปรียบเทียบข้อมูล คาดการณ์ผลลัพธ์ และสรุปข้อคิดเห็นเชิงคณิตศาสตร์จากกราฟได้อย่างสมเหตุสมผล</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. เนื้อหาหลักและตัวอย่าง (Core Concepts & Worked Example) -->
+        <section id="content" class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">2</span>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">เนื้อหาหลัก (Core Concepts)</h2>
+                    <p class="text-sm text-slate-500">หลักการอ่านค่า แปลความหมาย และวิเคราะห์แนวโน้มของกราฟ</p>
+                </div>
+            </div>
+
+            <!-- Grid 3 กล่องแนวคิดหลัก -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- 1. การอ่านแกนและจุด -->
+                <div class="p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-3 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 inline-block mb-1">1. ส่วนประกอบกราฟ</span>
+                        <h3 class="text-base font-bold text-slate-800">การอ่านแกน X, แกน Y และจุดพิกัด</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            ในการอ่านกราฟ ต้องเริ่มต้นจากการดู <strong>"ชื่อตัวแปรและหน่วยกำกับ"</strong> ของแต่ละแกนเสมอ:
+                        </p>
+                        <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside mt-2 font-body">
+                            <li><strong>แกน X (แกนนอน):</strong> มักแทน <em>ตัวแปรต้น</em> เช่น เวลา, ระยะทาง, จำนวนชิ้น</li>
+                            <li><strong>แกน Y (แกนตั้ง):</strong> มักแทน <em>ตัวแปรตาม</em> เช่น ปริมาณน้ำ, อุณหภูมิ, ราคาเงิน</li>
+                            <li><strong>จุดพิกัด (x, y):</strong> แต่ละจุดแสดงสถานะความสัมพันธ์ ณ ขณะนั้น ๆ</li>
+                        </ul>
+                    </div>
+                    <div class="pt-3 border-t border-emerald-100 text-[11px] text-emerald-800">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1"></i> สำคัญ: ตรวจสอบหน่วยทุกครั้ง เช่น วินาที vs นาที, กรัม vs กิโลกรัม
+                    </div>
+                </div>
+
+                <!-- 2. ลักษณะเส้นและแนวโน้ม -->
+                <div class="p-5 rounded-2xl bg-teal-50/60 border border-teal-200/80 space-y-3 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-teal-100 text-teal-800 inline-block mb-1">2. แนวโน้มข้อมูล (Trend)</span>
+                        <h3 class="text-base font-bold text-slate-800">การเพิ่มขึ้น ลดลง และคงที่</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            การดูทิศทางของเส้นกราฟจาก <strong>ซ้ายไปขวา</strong> บอกพฤติกรรมของข้อมูลได้ทันที:
+                        </p>
+                        <div class="space-y-1.5 text-xs sm:text-sm mt-2">
+                            <div class="p-2 rounded-lg bg-white border border-teal-200 flex items-center justify-between">
+                                <span class="font-semibold text-emerald-700"><i class="fa-solid fa-arrow-trend-up mr-1"></i> เส้นเฉียงขึ้น:</span>
+                                <span class="text-slate-600">ค่าเพิ่มขึ้น (Increasing)</span>
+                            </div>
+                            <div class="p-2 rounded-lg bg-white border border-teal-200 flex items-center justify-between">
+                                <span class="font-semibold text-rose-700"><i class="fa-solid fa-arrow-trend-down mr-1"></i> เส้นเฉียงลง:</span>
+                                <span class="text-slate-600">ค่าลดลง (Decreasing)</span>
+                            </div>
+                            <div class="p-2 rounded-lg bg-white border border-teal-200 flex items-center justify-between">
+                                <span class="font-semibold text-slate-700"><i class="fa-solid fa-arrows-left-right mr-1"></i> เส้นแนวนอน:</span>
+                                <span class="text-slate-600">ค่าคงที่ ไม่เปลี่ยนแปลง (Constant)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-teal-100 text-[11px] text-teal-800">
+                        <i class="fa-solid fa-chart-line text-teal-600 mr-1"></i> ยิ่งเส้นมีความชันมาก หมายถึงอัตราการเปลี่ยนแปลงยิ่งเร็ว
+                    </div>
+                </div>
+
+                <!-- 3. การแปลความหมายและการเปรียบเทียบ -->
+                <div class="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-200/80 space-y-3 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 inline-block mb-1">3. แปลผลบริบทจริง</span>
+                        <h3 class="text-base font-bold text-slate-800">การเปรียบเทียบและการทำนายผล</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            การนำกราฟไปตอบคำถามในสถานการณ์จริง:
+                        </p>
+                        <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside mt-2 font-body">
+                            <li><strong>อัตราการเปลี่ยนแปลง:</strong> คำนวณจากผลต่างของค่า Y หารด้วยผลต่างของค่า X (&Delta;y / &Delta;x)</li>
+                            <li><strong>การเปรียบเทียบ:</strong> ช่วงใดมีการเปลี่ยนแปลงเร็วที่สุด หรือช่วงใดไม่มีการเปลี่ยนแปลง</li>
+                            <li><strong>การพยากรณ์:</strong> ใช้แนวโน้มเพื่อประมาณค่าในอนาคตที่ยังไม่เกิดขึ้น</li>
+                        </ul>
+                    </div>
+                    <div class="p-2 rounded-lg bg-white border border-indigo-200 text-xs text-indigo-900 font-medium text-center">
+                        กราฟช่วยให้เห็นภาพรวมและจุดวิกฤตของข้อมูลได้ในพริบตาเดียว
+                    </div>
+                </div>
+            </div>
+
+            <!-- Worked Example: กราฟแสดงปริมาณน้ำในถัง -->
+            <div class="p-6 rounded-2xl bg-slate-900 text-white shadow-xl border border-slate-800">
+                <div class="flex flex-col lg:flex-row gap-6 items-center">
+                    
+                    <!-- Table & Explanation -->
+                    <div class="w-full lg:w-3/5 space-y-4">
+                        <span class="px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold uppercase tracking-wider">
+                            ตัวอย่างสถานการณ์จริง: ปริมาณน้ำในถัง
+                        </span>
+                        <h3 class="text-lg sm:text-xl font-bold text-white">
+                            ตารางแสดงปริมาณน้ำในถังในแต่ละช่วงเวลาขณะเปิดก๊อกน้ำ
+                        </h3>
+                        
+                        <!-- Table -->
+                        <div class="overflow-x-auto rounded-xl border border-slate-700 bg-slate-950/70">
+                            <table class="w-full text-center text-xs sm:text-sm">
+                                <thead class="bg-slate-800 text-slate-300 border-b border-slate-700 font-semibold">
+                                    <tr>
+                                        <th class="py-2.5 px-3">เวลา (นาที) [แกน X]</th>
+                                        <th class="py-2.5 px-3 font-mono">0</th>
+                                        <th class="py-2.5 px-3 font-mono">1</th>
+                                        <th class="py-2.5 px-3 font-mono">2</th>
+                                        <th class="py-2.5 px-3 font-mono">3</th>
+                                        <th class="py-2.5 px-3 font-mono">4</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800 font-mono text-emerald-400 font-bold">
+                                    <tr>
+                                        <td class="py-2.5 px-3 text-slate-300 font-sans font-medium text-left">ปริมาณน้ำ (ลิตร) [แกน Y]</td>
+                                        <td class="py-2.5 px-3">20</td>
+                                        <td class="py-2.5 px-3">35</td>
+                                        <td class="py-2.5 px-3">50</td>
+                                        <td class="py-2.5 px-3">65</td>
+                                        <td class="py-2.5 px-3">80</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Analysis Points -->
+                        <div class="space-y-2 text-xs sm:text-sm text-slate-300">
+                            <p class="font-semibold text-amber-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-square-poll-vertical"></i> ข้อสรุปจากการวิเคราะห์ข้อมูล:
+                            </p>
+                            <ul class="space-y-1.5 list-disc list-inside text-slate-300 pl-1 font-body">
+                                <li><strong>จุดเริ่มต้น (เวลา 0 นาที):</strong> ในถังมีน้ำอยู่แล้วเดิม <strong>20 ลิตร</strong> พิกัดคือ <span class="font-mono text-teal-300">(0, 20)</span></li>
+                                <li><strong>แนวโน้ม:</strong> ปริมาณน้ำเพิ่มขึ้นอย่างต่อเนื่องตามเวลา เส้นกราฟมีลักษณะเป็นเส้นตรงเฉียงขึ้น</li>
+                                <li><strong>อัตราการไหล:</strong> ทุก ๆ 1 นาที ปริมาณน้ำเพิ่มขึ้นอย่างสม่ำเสมอ <strong>15 ลิตร</strong> (35 - 20 = 15, 50 - 35 = 15)</li>
+                                <li><strong>ณ เวลาสิ้นสุด:</strong> เมื่อเวลาผ่านไป 4 นาที ในถังมีน้ำสะสมรวม <strong>80 ลิตร</strong> พิกัดคือ <span class="font-mono text-teal-300">(4, 80)</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Mini Visual Preview SVG -->
+                    <div class="w-full lg:w-2/5 flex justify-center">
+                        <div class="w-full max-w-[320px] bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col items-center shadow-inner">
+                            <svg viewBox="0 0 240 200" class="w-full h-auto">
+                                <defs>
+                                    <pattern id="exGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                                        <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="0.8"/>
+                                    </pattern>
+                                </defs>
+                                <rect width="240" height="200" fill="url(#exGrid)" />
+                                <!-- Axes -->
+                                <line x1="36" y1="170" x2="225" y2="170" stroke="#64748b" stroke-width="2" />
+                                <line x1="36" y1="20" x2="36" y2="170" stroke="#64748b" stroke-width="2" />
+                                <!-- Axis Labels -->
+                                <text x="225" y="185" fill="#94a3b8" font-size="9" text-anchor="end" font-family="sans-serif">เวลา (นาที)</text>
+                                <text x="36" y="14" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="sans-serif">น้ำ (ลิตร)</text>
+                                
+                                <!-- Line Graph (0,20)->(36, 140), (1,35)->(80, 115), (2,50)->(124, 90), (3,65)->(168, 65), (4,80)->(212, 40) -->
+                                <line x1="36" y1="140" x2="212" y2="40" stroke="#10b981" stroke-width="2.5" />
+                                
+                                <!-- Points -->
+                                <circle cx="36" cy="140" r="4.5" fill="#f59e0b" />
+                                <circle cx="80" cy="115" r="4.5" fill="#f59e0b" />
+                                <circle cx="124" cy="90" r="4.5" fill="#f59e0b" />
+                                <circle cx="168" cy="65" r="4.5" fill="#f59e0b" />
+                                <circle cx="212" cy="40" r="4.5" fill="#f59e0b" />
+                                
+                                <!-- Labels -->
+                                <text x="36" y="183" fill="#cbd5e1" font-size="9" text-anchor="middle" font-family="monospace">0</text>
+                                <text x="80" y="183" fill="#cbd5e1" font-size="9" text-anchor="middle" font-family="monospace">1</text>
+                                <text x="124" y="183" fill="#cbd5e1" font-size="9" text-anchor="middle" font-family="monospace">2</text>
+                                <text x="168" y="183" fill="#cbd5e1" font-size="9" text-anchor="middle" font-family="monospace">3</text>
+                                <text x="212" y="183" fill="#cbd5e1" font-size="9" text-anchor="middle" font-family="monospace">4</text>
+                                
+                                <text x="28" y="143" fill="#cbd5e1" font-size="9" text-anchor="end" font-family="monospace">20</text>
+                                <text x="28" y="44" fill="#cbd5e1" font-size="9" text-anchor="end" font-family="monospace">80</text>
+                                
+                                <text x="212" y="30" fill="#34d399" font-size="9" text-anchor="middle" font-family="monospace">(4, 80)</text>
+                                <text x="50" y="132" fill="#34d399" font-size="9" text-anchor="start" font-family="monospace">(0, 20)</text>
+                            </svg>
+                            <span class="text-[11px] text-slate-400 mt-2 text-center">กราฟเส้นตรงแสดงความสัมพันธ์เชิงเส้นสม่ำเสมอ</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. แบบจำลองโต้ตอบ (Interactive Graph Analyzer) -->
+        <section id="simulator" class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">3</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">เครื่องมืออ่านและวิเคราะห์กราฟ (Interactive Graph Analyzer)</h2>
+                        <p class="text-sm text-slate-500">เลือกสถานการณ์ ปรับค่าในตาราง เลื่อนตรวจสอบค่าบนกราฟ และสุ่มโจทย์ทายปัญหา</p>
+                    </div>
+                </div>
+                <!-- Reset Button -->
+                <button id="btnResetScenario" class="px-3.5 py-1.5 text-xs sm:text-sm rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium transition flex items-center gap-1.5 self-start sm:self-auto">
+                    <i class="fa-solid fa-rotate-left text-slate-500"></i> รีเซ็ตข้อมูลตั้งต้น
+                </button>
+            </div>
+
+            <!-- Simulation Controls & Canvas Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Left Panel: Scenario Selection & Data Table (5 Cols) -->
+                <div class="lg:col-span-5 space-y-4">
+                    
+                    <!-- Scenario Switcher Buttons -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                        <label class="text-xs font-bold text-slate-700 uppercase tracking-wider block">
+                            <i class="fa-solid fa-folder-open text-emerald-600 mr-1"></i> เลือกสถานการณ์จำลอง:
+                        </label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-medium">
+                            <button class="scenario-btn p-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-800 font-semibold shadow-sm transition hover:bg-emerald-50 text-left" data-key="water">
+                                <span class="block text-emerald-600 font-bold mb-0.5"><i class="fa-solid fa-faucet-drip"></i> ถังน้ำ</span>
+                                <span class="text-[11px] text-slate-500 block">เพิ่มขึ้นสม่ำเสมอ</span>
+                            </button>
+                            <button class="scenario-btn p-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 shadow-sm transition hover:bg-emerald-50 text-left" data-key="temp">
+                                <span class="block text-rose-600 font-bold mb-0.5"><i class="fa-solid fa-temperature-arrow-down"></i> น้ำร้อนเย็นตัว</span>
+                                <span class="text-[11px] text-slate-500 block">ลดลงตามเวลา</span>
+                            </button>
+                            <button class="scenario-btn p-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 shadow-sm transition hover:bg-emerald-50 text-left" data-key="running">
+                                <span class="block text-indigo-600 font-bold mb-0.5"><i class="fa-solid fa-person-running"></i> วิ่งออกกำลัง</span>
+                                <span class="text-[11px] text-slate-500 block">มีช่วงพักคงที่</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Editable Data Table Card -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800" id="scenarioTitleText">
+                                    สถานการณ์: ปริมาณน้ำในถัง
+                                </h4>
+                                <span class="text-[11px] text-slate-500" id="scenarioUnitText">
+                                    แกน X: เวลา (นาที) | แกน Y: ปริมาณน้ำ (ลิตร)
+                                </span>
+                            </div>
+                            <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-medium">แก้ไขเลขในตารางได้</span>
+                        </div>
+
+                        <!-- Data Table Inputs -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-center text-xs">
+                                <thead>
+                                    <tr class="text-slate-600 font-semibold bg-slate-50">
+                                        <th class="py-2 px-2 text-left rounded-l-lg">จุดที่</th>
+                                        <th class="py-2 px-2" id="thAxisX">เวลา (X)</th>
+                                        <th class="py-2 px-2" id="thAxisY">ปริมาณ (Y)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tableBody" class="divide-y divide-slate-100 font-mono">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Trend Analysis & Rate of Change Card -->
+                    <div id="trendSummaryCard" class="p-4 rounded-2xl bg-emerald-50/70 border-2 border-emerald-300 space-y-2 transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-magnifying-glass-chart text-emerald-600"></i> วิเคราะห์แนวโน้มรวม
+                            </span>
+                            <span id="trendBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white shadow-sm border border-emerald-300 text-emerald-800">
+                                แนวโน้ม: เพิ่มขึ้น
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-body" id="trendDetailText">
+                            ค่าของตัวแปรตาม (Y) มีค่าเพิ่มขึ้นอย่างต่อเนื่องเมื่อตัวแปรต้น (X) เพิ่มขึ้น
+                        </p>
+                    </div>
+
+                    <!-- Dynamic Quiz Generator Card -->
+                    <div class="p-4 rounded-2xl bg-slate-900 text-white shadow-md space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-brain"></i> ทดสอบอ่านค่าจากกราฟนี้ทันที
+                            </span>
+                            <button id="btnNewQuestion" class="text-[11px] text-slate-300 hover:text-white underline">
+                                สุ่มคำถามใหม่
+                            </button>
+                        </div>
+                        <p id="dynQuestionText" class="text-xs sm:text-sm font-medium text-slate-100">
+                            <!-- Populated by JS -->
+                        </p>
+                        <div class="flex items-center gap-2 pt-1">
+                            <input type="number" id="dynAnswerInput" placeholder="พิมพ์คำตอบตัวเลข..." 
+                                class="w-full px-3 py-2 text-xs bg-slate-800 border border-slate-700 rounded-xl text-white font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            <button id="btnCheckDynAnswer" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs transition flex-shrink-0">
+                                ตรวจ
+                            </button>
+                        </div>
+                        <div id="dynAnswerFeedback" class="text-xs hidden p-2 rounded-lg font-body"></div>
+                    </div>
+
+                </div>
+
+                <!-- Right Panel: Interactive Canvas (7 Cols) -->
+                <div class="lg:col-span-7 flex flex-col items-center">
+                    <div class="w-full bg-slate-900 rounded-2xl p-4 shadow-xl flex flex-col items-center border border-slate-800">
+                        <div class="w-full flex items-center justify-between text-slate-300 text-xs mb-2">
+                            <span class="font-medium flex items-center gap-2">
+                                <i class="fa-solid fa-chart-line text-emerald-400"></i> ระนาบกราฟแสดงข้อมูล
+                            </span>
+                            <span class="text-slate-400 text-[11px] bg-slate-800 px-2.5 py-0.5 rounded border border-slate-700">
+                                เลื่อนเมาส์/สัมผัสเพื่ออ่านค่าพิกัด
+                            </span>
+                        </div>
+
+                        <!-- Canvas Box -->
+                        <div class="w-full aspect-square max-w-[480px] bg-slate-950 rounded-xl overflow-hidden relative border border-slate-800 shadow-inner cursor-crosshair" id="canvasWrapper">
+                            <canvas id="scenarioCanvas" class="w-full h-full block"></canvas>
+                        </div>
+
+                        <!-- Live Cursor Coordinate HUD -->
+                        <div class="w-full mt-3 px-2 flex flex-wrap items-center justify-between text-slate-300 text-xs gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span>พิกัดที่ตรวจสอบ: <strong id="crosshairHUD" class="font-mono text-amber-300">--</strong></span>
+                            </div>
+                            <span class="text-slate-400 text-[11px]" id="hudStatusDesc">ชี้ที่จุดเพื่ออ่านความหมาย</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. คำถามนำเพื่อค้นพบ (Inquiry Questions) -->
+        <section id="inquiry" class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">4</span>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามนำเพื่อการค้นพบ (Guided Discovery Questions)</h2>
+                    <p class="text-sm text-slate-500">คลิกที่คำถามเพื่อเรียนรู้ตรรกะและกระบวนการคิดวิเคราะห์ข้อมูลจากกราฟ</p>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <!-- Question 1 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <button class="inquiry-btn w-full p-4 text-left font-semibold text-slate-800 bg-slate-50 hover:bg-emerald-50/50 flex items-center justify-between transition" data-target="inqAns1">
+                        <span class="flex items-center gap-3 text-sm sm:text-base">
+                            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs flex-shrink-0">1</span>
+                            เราสามารถอ่านข้อมูลจากกราฟได้อย่างไรให้ถูกต้องและไม่สับสน?
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 text-sm transition-transform duration-200"></i>
+                    </button>
+                    <div id="inqAns1" class="hidden p-4 sm:p-5 bg-white border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2 font-body">
+                        <p class="font-medium text-emerald-900 font-sans">ลำดับการอ่านที่ถูกต้อง:</p>
+                        <ol class="list-decimal list-inside space-y-1.5 text-slate-700 ml-1">
+                            <li><strong>อ่านหัวเรื่องและหน่วยกำกับ:</strong> ดูว่าแกน X หมายถึงอะไร (หน่วยใด) และแกน Y หมายถึงอะไร (หน่วยใด)</li>
+                            <li><strong>อ่านค่าที่ต้องการทราบ:</strong> หากโจทย์ถาม ณ ค่า X หนึ่ง ให้ลากเส้นตั้งฉากขึ้นไปชนเส้นกราฟ แล้วลากขนานแนวนอนไปตัดแกน Y เพื่ออ่านค่าคำตอบ</li>
+                            <li><strong>ระบุหน่วยตอบทุกครั้ง:</strong> การตอบตัวเลขลอย ๆ เช่น 50 โดยไม่ใส่หน่วย (เช่น 50 ลิตร หรือ 50 นาที) จะทำให้การสื่อสารข้อมูลผิดพลาด</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <button class="inquiry-btn w-full p-4 text-left font-semibold text-slate-800 bg-slate-50 hover:bg-emerald-50/50 flex items-center justify-between transition" data-target="inqAns2">
+                        <span class="flex items-center gap-3 text-sm sm:text-base">
+                            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs flex-shrink-0">2</span>
+                            กราฟที่มีแนวโน้มสูงขึ้นหมายถึงอะไร?
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 text-sm transition-transform duration-200"></i>
+                    </button>
+                    <div id="inqAns2" class="hidden p-4 sm:p-5 bg-white border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2 font-body">
+                        <p class="font-medium text-emerald-900 font-sans">แนวคิด:</p>
+                        <p>กราฟที่เฉียงขึ้นจากซ้ายไปขวา หมายความว่า <strong>"เมื่อค่าของตัวแปรต้น (X) เพิ่มขึ้น ค่าของตัวแปรตาม (Y) จะเพิ่มขึ้นตามไปด้วย"</strong> เช่น ยิ่งเปิดก๊อกน้ำนาน ปริมาณน้ำยิ่งสะสมมากขึ้น หรือ ยิ่งระยะเวลาขับรถนาน ระยะทางที่แล่นได้ยิ่งมากขึ้น</p>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <button class="inquiry-btn w-full p-4 text-left font-semibold text-slate-800 bg-slate-50 hover:bg-emerald-50/50 flex items-center justify-between transition" data-target="inqAns3">
+                        <span class="flex items-center gap-3 text-sm sm:text-base">
+                            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs flex-shrink-0">3</span>
+                            กราฟที่มีแนวโน้มลดลงแสดงความสัมพันธ์อย่างไร?
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 text-sm transition-transform duration-200"></i>
+                    </button>
+                    <div id="inqAns3" class="hidden p-4 sm:p-5 bg-white border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2 font-body">
+                        <p class="font-medium text-emerald-900 font-sans">แนวคิด:</p>
+                        <p>กราฟที่ลาดต่ำลงจากซ้ายไปขวา แสดงความสัมพันธ์ในทิศทางตรงกันข้าม คือ <strong>"เมื่อค่า X เพิ่มขึ้น แต่ค่า Y กลับลดลง"</strong> เช่น อุณหภูมิของน้ำร้อนที่ค่อย ๆ เย็นตัวลงตามเวลาที่ผ่านไป หรือปริมาณน้ำมันในถังรถยนต์ที่ลดลงเรื่อย ๆ ตามระยะทางที่วิ่ง</p>
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <button class="inquiry-btn w-full p-4 text-left font-semibold text-slate-800 bg-slate-50 hover:bg-emerald-50/50 flex items-center justify-between transition" data-target="inqAns4">
+                        <span class="flex items-center gap-3 text-sm sm:text-base">
+                            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs flex-shrink-0">4</span>
+                            การอ่านกราฟโดยไม่พิจารณาหน่วยบนแกนจะทำให้เกิดความผิดพลาดได้หรือไม่?
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 text-sm transition-transform duration-200"></i>
+                    </button>
+                    <div id="inqAns4" class="hidden p-4 sm:p-5 bg-white border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2 font-body">
+                        <p class="font-medium text-rose-700 font-sans font-bold">เกิดความผิดพลาดมหาศาลได้อย่างแน่นอน!</p>
+                        <p>เช่น หากแกนเวลาใช้หน่วยเป็น <em>"ชั่วโมง"</em> แต่ผู้อ่านเข้าใจผิดว่าเป็น <em>"นาที"</em> ผลการคำนวณอัตราความเร็วหรือปริมาณน้ำจะคลาดเคลื่อนไปถึง 60 เท่า หรือหากแกนเงินมีหน่วยเป็น <em>"พันบาท"</em> แต่เราอ่านเป็น <em>"บาท"</em> ตัวเลขจะผิดไปหลักพันเท่า ดังนั้น <strong>"หน่วย"</strong> จึงเป็นหัวใจสำคัญสูงสุดในการแปลความหมายกราฟ</p>
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <button class="inquiry-btn w-full p-4 text-left font-semibold text-slate-800 bg-slate-50 hover:bg-emerald-50/50 flex items-center justify-between transition" data-target="inqAns5">
+                        <span class="flex items-center gap-3 text-sm sm:text-base">
+                            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs flex-shrink-0">5</span>
+                            กราฟช่วยให้เราเข้าใจข้อมูลได้ดีกว่าการอ่านตารางตัวเลขล้วน ๆ อย่างไร?
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 text-sm transition-transform duration-200"></i>
+                    </button>
+                    <div id="inqAns5" class="hidden p-4 sm:p-5 bg-white border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2 font-body">
+                        <p class="font-medium text-emerald-900 font-sans">จุดเด่นของกราฟเหนือตารางตัวเลข:</p>
+                        <ul class="list-disc list-inside space-y-1.5 text-slate-700 ml-1">
+                            <li><strong>เห็นภาพรวมทันที:</strong> มองปราดเดียวก็รู้ว่าข้อมูลขึ้น ลง หรือคงที่ โดยไม่ต้องนำตัวเลขแต่ละแถวมาลบกันในใจ</li>
+                            <li><strong>เห็นจุดเปลี่ยนสำคัญ:</strong> เช่น จุดที่กราฟหักมุม จุดสูงสุด-ต่ำสุด หรือช่วงที่หยุดนิ่ง</li>
+                            <li><strong>ประมาณค่าระหว่างจุดได้ (Interpolation):</strong> ตารางอาจบอกแค่เวลา 1 นาที และ 2 นาที แต่กราฟช่วยให้เรากะค่าที่เวลา 1.5 นาทีได้ทันทีจากแนวเส้น</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. แบบฝึกหัดสำหรับนักเรียน (Student Exercises) -->
+        <section id="quiz" class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">5</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">แบบฝึกหัดสำหรับนักเรียน (Exercises)</h2>
+                        <p class="text-sm text-slate-500">ทดสอบทักษะการอ่าน วิเคราะห์ และแปลความหมายกราฟ 5 ข้อ พร้อมระบบตรวจและเฉลยทันที</p>
+                    </div>
+                </div>
+                <!-- Score Display -->
+                <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-xl">
+                    <span class="text-xs font-semibold text-emerald-800">คะแนนของคุณ:</span>
+                    <span id="quizScoreText" class="font-mono text-lg font-bold text-emerald-600">0 / 5</span>
+                </div>
+            </div>
+
+            <!-- Quiz Items List -->
+            <div class="space-y-6 font-body">
+
+                <!-- ข้อ 1: อ่านข้อมูลจากกราฟที่กำหนด -->
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200" id="q1-box">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-md font-sans">ข้อที่ 1 : อ่านข้อมูลจุดเริ่มต้น</span>
+                        <span id="status-q1" class="text-xs font-semibold font-sans"></span>
+                    </div>
+                    <p class="text-sm sm:text-base font-semibold text-slate-800 mb-3 font-sans">
+                        จากตัวอย่างกราฟ <em>"ปริมาณน้ำในถัง"</em> ในเนื้อหาหลัก ที่จุดเวลา <span class="font-mono text-emerald-700 font-bold bg-white px-2 py-0.5 rounded border border-slate-300">0 นาที</span> มีปริมาณน้ำในถังอยู่กี่ลิตร?
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q1" value="A" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700">0 ลิตร (ถังว่างเปล่า)</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q1" value="B" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700">15 ลิตร</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q1" value="C" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700 font-bold">20 ลิตร</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q1" value="D" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700">35 ลิตร</span>
+                        </label>
+                    </div>
+                    <div id="feedback-q1" class="mt-3 text-xs sm:text-sm hidden rounded-lg p-3"></div>
+                </div>
+
+                <!-- ข้อ 2: วิเคราะห์อัตราการเปลี่ยนแปลง -->
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200" id="q2-box">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-md font-sans">ข้อที่ 2 : อัตราการเปลี่ยนแปลง</span>
+                        <span id="status-q2" class="text-xs font-semibold font-sans"></span>
+                    </div>
+                    <p class="text-sm sm:text-base font-semibold text-slate-800 mb-3 font-sans">
+                        จากข้อมูลตารางปริมาณน้ำในถัง อัตราการไหลของน้ำเข้าถังมีค่าเท่าใดในแต่ละนาที?
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q2" value="A" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700">เพิ่มขึ้นนาทีละ 10 ลิตร</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q2" value="B" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700 font-bold">เพิ่มขึ้นนาทีละ 15 ลิตร</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q2" value="C" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700">เพิ่มขึ้นนาทีละ 20 ลิตร</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q2" value="D" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700">อัตราการไหลไม่แน่นอน มีการลดลงเป็นบางช่วง</span>
+                        </label>
+                    </div>
+                    <div id="feedback-q2" class="mt-3 text-xs sm:text-sm hidden rounded-lg p-3"></div>
+                </div>
+
+                <!-- ข้อ 3: การแปลความหมายของกราฟแนวนอน -->
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200" id="q3-box">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-md font-sans">ข้อที่ 3 : วิเคราะห์เส้นแนวนอน</span>
+                        <span id="status-q3" class="text-xs font-semibold font-sans"></span>
+                    </div>
+                    <p class="text-sm sm:text-base font-semibold text-slate-800 mb-3 font-sans">
+                        ในกราฟแสดง <em>"ระยะทางสะสมของการวิ่งออกกำลังกาย"</em> เทียบกับ <em>"เวลา"</em> หากพบว่าช่วงนาทีที่ 20 ถึง 30 เส้นกราฟมีลักษณะเป็น <strong>เส้นตรงแนวนอนราบเรียบ</strong> หมายความว่าอย่างไร?
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q3" value="A" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700">นักวิ่งกำลังเร่งความเร็วอย่างเต็มที่</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q3" value="B" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700 font-bold">นักวิ่งหยุดพักหรือยืนอยู่กับที่ (ระยะทางไม่เพิ่มขึ้น)</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q3" value="C" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700">นักวิ่งวิ่งถอยหลังกลับไปยังจุดเริ่มต้น</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q3" value="D" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700">นาฬิกาจับเวลาหยุดทำงาน</span>
+                        </label>
+                    </div>
+                    <div id="feedback-q3" class="mt-3 text-xs sm:text-sm hidden rounded-lg p-3"></div>
+                </div>
+
+                <!-- ข้อ 4: เปรียบเทียบข้อมูลและการพยากรณ์ -->
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200" id="q4-box">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-md font-sans">ข้อที่ 4 : คาดการณ์แนวโน้มข้อมูล</span>
+                        <span id="status-q4" class="text-xs font-semibold font-sans"></span>
+                    </div>
+                    <p class="text-sm sm:text-base font-semibold text-slate-800 mb-3 font-sans">
+                        หากยังคงเปิดน้ำเข้าถังด้วยอัตราคงที่ 15 ลิตรต่อนาทีเดิมต่อไปเรื่อย ๆ เมื่อเวลาผ่านไปจนถึง <strong>นาทีที่ 6</strong> ในถังจะมีน้ำอยู่ทั้งหมดกี่ลิตร?
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q4" value="A" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700">95 ลิตร</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q4" value="B" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700 font-bold">110 ลิตร</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q4" value="C" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700">125 ลิตร</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q4" value="D" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700">140 ลิตร</span>
+                        </label>
+                    </div>
+                    <div id="feedback-q4" class="mt-3 text-xs sm:text-sm hidden rounded-lg p-3"></div>
+                </div>
+
+                <!-- ข้อ 5: สรุปความหมายของกราฟ -->
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200" id="q5-box">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-md font-sans">ข้อที่ 5 : สรุปความหมายของกราฟ</span>
+                        <span id="status-q5" class="text-xs font-semibold font-sans"></span>
+                    </div>
+                    <p class="text-sm sm:text-base font-semibold text-slate-800 mb-3 font-sans">
+                        ข้อความใดต่อไปนี้สรุปความหมายและประโยชน์ของการใช้ <strong>"กราฟเส้น"</strong> ได้อย่างถูกต้องและครอบคลุมที่สุด?
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q5" value="A" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700 font-bold">ช่วยแสดงการเปลี่ยนแปลงต่อเนื่องและแนวโน้มของข้อมูลเทียบกับเวลาได้อย่างชัดเจน</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q5" value="B" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700">ใช้ได้เฉพาะข้อมูลที่มีค่าลดลงเรื่อย ๆ เท่านั้น</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q5" value="C" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700">แสดงได้เฉพาะข้อมูลที่ไม่มีหน่วยกำกับ</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                            <input type="radio" name="q5" value="D" class="text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2.5 text-slate-700">ไม่สามารถบอกอัตราการเปลี่ยนแปลงได้ ต้องดูจากสูตรคณิตศาสตร์เท่านั้น</span>
+                        </label>
+                    </div>
+                    <div id="feedback-q5" class="mt-3 text-xs sm:text-sm hidden rounded-lg p-3"></div>
+                </div>
+
+            </div>
+
+            <!-- Quiz Action Buttons -->
+            <div class="pt-4 flex flex-wrap items-center justify-between gap-4 font-sans">
+                <button id="btnCheckQuiz" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-100 transition active:scale-95 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check"></i> ตรวจคำตอบทั้งหมด
+                </button>
+                <button id="btnResetQuiz" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 font-medium text-xs sm:text-sm transition">
+                    ล้างคำตอบเพื่อเริ่มใหม่
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-6xl w-full mx-auto px-4">
+            สื่อการจัดการเรียนรู้วิชาคณิตศาสตร์ เรื่องที่ 4: กราฟและการอ่านความหมายของกราฟ (Graphs and Graph Interpretation) &bull; สื่อสร้างสรรค์เพื่อการเรียนรู้
+        </div>
+    </footer>
+
+    <!-- Interactive Simulator & Assessment Logic Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            /* ========================================================
+               1. Pre-defined Scenarios & Data Management
+               ======================================================== */
+            const scenarios = {
+                water: {
+                    title: "สถานการณ์: ปริมาณน้ำในถัง",
+                    unitX: "เวลา (นาที)",
+                    unitY: "ปริมาณน้ำ (ลิตร)",
+                    maxX: 6,
+                    maxY: 100,
+                    stepY: 20,
+                    data: [
+                        { x: 0, y: 20 },
+                        { x: 1, y: 35 },
+                        { x: 2, y: 50 },
+                        { x: 3, y: 65 },
+                        { x: 4, y: 80 }
+                    ],
+                    trendText: "ปริมาณน้ำเพิ่มขึ้นอย่างต่อเนื่องตามเวลา โดยมีอัตราการเพิ่มขึ้นสม่ำเสมอ 15 ลิตรต่อนาที"
+                },
+                temp: {
+                    title: "สถานการณ์: อุณหภูมิของน้ำร้อนที่วางทิ้งไว้",
+                    unitX: "เวลา (นาที)",
+                    unitY: "อุณหภูมิ (°C)",
+                    maxX: 8,
+                    maxY: 100,
+                    stepY: 20,
+                    data: [
+                        { x: 0, y: 90 },
+                        { x: 2, y: 75 },
+                        { x: 4, y: 62 },
+                        { x: 6, y: 52 },
+                        { x: 8, y: 45 }
+                    ],
+                    trendText: "อุณหภูมิลดลงอย่างต่อเนื่องเมื่อเวลาผ่านไป โดยช่วงแรกอุณหภูมิลดลงเร็วกว่าช่วงท้าย"
+                },
+                running: {
+                    title: "สถานการณ์: การวิ่งออกกำลังกายของสมชาย",
+                    unitX: "เวลา (นาที)",
+                    unitY: "ระยะทางสะสม (กม.)",
+                    maxX: 30,
+                    maxY: 6,
+                    stepY: 1,
+                    data: [
+                        { x: 0, y: 0 },
+                        { x: 10, y: 2 },
+                        { x: 20, y: 2 },
+                        { x: 25, y: 3.5 },
+                        { x: 30, y: 5 }
+                    ],
+                    trendText: "ระยะทางเพิ่มขึ้นใน 10 นาทีแรก หลังจากนั้นคงที่เป็นเวลา 10 นาที (พัก) แล้วจึงวิ่งต่อจนระยะทางเพิ่มขึ้นอีกครั้ง"
+                }
+            };
+
+            let currentScenarioKey = 'water';
+            let activeData = JSON.parse(JSON.stringify(scenarios[currentScenarioKey].data));
+
+            // DOM Elements for Simulator
+            const canvas = document.getElementById('scenarioCanvas');
+            const ctx = canvas.getContext('2d');
+            const tableBody = document.getElementById('tableBody');
+            const scenarioTitleText = document.getElementById('scenarioTitleText');
+            const scenarioUnitText = document.getElementById('scenarioUnitText');
+            const thAxisX = document.getElementById('thAxisX');
+            const thAxisY = document.getElementById('thAxisY');
+            const trendBadge = document.getElementById('trendBadge');
+            const trendDetailText = document.getElementById('trendDetailText');
+            const crosshairHUD = document.getElementById('crosshairHUD');
+            const hudStatusDesc = document.getElementById('hudStatusDesc');
+            const btnResetScenario = document.getElementById('btnResetScenario');
+
+            let inspectedPoint = null;
+
+            function renderTable() {
+                const sc = scenarios[currentScenarioKey];
+                scenarioTitleText.textContent = sc.title;
+                scenarioUnitText.textContent = `แกน X: ${sc.unitX} | แกน Y: ${sc.unitY}`;
+                thAxisX.textContent = sc.unitX;
+                thAxisY.textContent = sc.unitY;
+
+                tableBody.innerHTML = '';
+                activeData.forEach((row, idx) => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-emerald-50/40 transition";
+                    tr.innerHTML = `
+                        <td class="py-2 px-2 text-left font-sans text-slate-500 font-medium">จุด ${idx + 1}</td>
+                        <td class="py-1 px-2">
+                            <input type="number" step="any" class="w-16 px-1.5 py-1 text-center bg-slate-50 border border-slate-200 rounded font-mono text-xs focus:ring-1 focus:ring-emerald-500 input-x" data-idx="${idx}" value="${row.x}">
+                        </td>
+                        <td class="py-1 px-2">
+                            <input type="number" step="any" class="w-16 px-1.5 py-1 text-center bg-slate-50 border border-slate-200 rounded font-mono text-xs text-emerald-700 font-bold focus:ring-1 focus:ring-emerald-500 input-y" data-idx="${idx}" value="${row.y}">
+                        </td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+
+                // Attach Table Input Listeners
+                document.querySelectorAll('.input-x').forEach(inp => {
+                    inp.addEventListener('input', (e) => {
+                        const idx = parseInt(e.target.getAttribute('data-idx'));
+                        activeData[idx].x = parseFloat(e.target.value) || 0;
+                        updateAnalysis();
+                        drawGraph();
+                    });
+                });
+
+                document.querySelectorAll('.input-y').forEach(inp => {
+                    inp.addEventListener('input', (e) => {
+                        const idx = parseInt(e.target.getAttribute('data-idx'));
+                        activeData[idx].y = parseFloat(e.target.value) || 0;
+                        updateAnalysis();
+                        drawGraph();
+                    });
+                });
+            }
+
+            function updateAnalysis() {
+                if (activeData.length < 2) return;
+                
+                let isIncreasing = true;
+                let isDecreasing = true;
+                let hasConstant = false;
+
+                for (let i = 1; i < activeData.length; i++) {
+                    const dy = activeData[i].y - activeData[i - 1].y;
+                    if (dy > 0) isDecreasing = false;
+                    else if (dy < 0) isIncreasing = false;
+                    else hasConstant = true;
+                }
+
+                if (isIncreasing && !hasConstant) {
+                    trendBadge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300";
+                    trendBadge.innerHTML = '<i class="fa-solid fa-arrow-trend-up mr-1"></i> แนวโน้ม: เพิ่มขึ้นตลอด';
+                } else if (isDecreasing && !hasConstant) {
+                    trendBadge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300";
+                    trendBadge.innerHTML = '<i class="fa-solid fa-arrow-trend-down mr-1"></i> แนวโน้ม: ลดลงตลอด';
+                } else {
+                    trendBadge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300";
+                    trendBadge.innerHTML = '<i class="fa-solid fa-shuffle mr-1"></i> มีการเปลี่ยนแปลงหลายรูปแบบ/มีช่วงพัก';
+                }
+
+                trendDetailText.textContent = scenarios[currentScenarioKey].trendText;
+            }
+
+            // Canvas Math & Drawing
+            function resizeCanvas() {
+                const rect = canvas.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                ctx.scale(dpr, dpr);
+                drawGraph();
+            }
+
+            function getGraphBounds() {
+                const sc = scenarios[currentScenarioKey];
+                const maxDataX = Math.max(...activeData.map(d => d.x), sc.maxX);
+                const maxDataY = Math.max(...activeData.map(d => d.y), sc.maxY);
+                return {
+                    maxX: maxDataX * 1.15,
+                    maxY: maxDataY * 1.15
+                };
+            }
+
+            function toScreen(x, y, w, h, bounds) {
+                const padL = 48;
+                const padR = 24;
+                const padT = 28;
+                const padB = 40;
+
+                const plotW = w - padL - padR;
+                const plotH = h - padT - padB;
+
+                const scrX = padL + (x / bounds.maxX) * plotW;
+                const scrY = h - padB - (y / bounds.maxY) * plotH;
+
+                return { x: scrX, y: scrY };
+            }
+
+            function drawGraph() {
+                const rect = canvas.getBoundingClientRect();
+                const w = rect.width;
+                const h = rect.height;
+                ctx.clearRect(0, 0, w, h);
+
+                const sc = scenarios[currentScenarioKey];
+                const bounds = getGraphBounds();
+
+                const padL = 48;
+                const padR = 24;
+                const padT = 28;
+                const padB = 40;
+
+                // 1. Draw Grid Lines & Numbers
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = '#1e293b'; // slate-800
+                ctx.fillStyle = '#64748b';
+                ctx.font = '10px Inter, sans-serif';
+
+                // Horizontal grid lines
+                const yTicks = 5;
+                for (let i = 0; i <= yTicks; i++) {
+                    const yVal = (bounds.maxY / yTicks) * i;
+                    const pt = toScreen(0, yVal, w, h, bounds);
+
+                    ctx.beginPath();
+                    ctx.moveTo(padL, pt.y);
+                    ctx.lineTo(w - padR, pt.y);
+                    ctx.stroke();
+
+                    ctx.textAlign = 'right';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(Math.round(yVal), padL - 8, pt.y);
+                }
+
+                // Vertical grid lines
+                const xTicks = 5;
+                for (let i = 0; i <= xTicks; i++) {
+                    const xVal = (bounds.maxX / xTicks) * i;
+                    const pt = toScreen(xVal, 0, w, h, bounds);
+
+                    ctx.beginPath();
+                    ctx.moveTo(pt.x, padT);
+                    ctx.lineTo(pt.x, h - padB);
+                    ctx.stroke();
+
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText(Math.round(xVal), pt.x, h - padB + 6);
+                }
+
+                // 2. Axes Lines
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#94a3b8';
+
+                // X-axis
+                ctx.beginPath();
+                ctx.moveTo(padL, h - padB);
+                ctx.lineTo(w - padR, h - padB);
+                ctx.stroke();
+
+                // Y-axis
+                ctx.beginPath();
+                ctx.moveTo(padL, padT);
+                ctx.lineTo(padL, h - padB);
+                ctx.stroke();
+
+                // Axis Labels
+                ctx.fillStyle = '#34d399'; // emerald-400
+                ctx.font = 'bold 11px Prompt, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(sc.unitX, w - padR, h - padB + 22);
+
+                ctx.textAlign = 'left';
+                ctx.fillText(sc.unitY, padL - 10, padT - 12);
+
+                if (activeData.length === 0) return;
+
+                // 3. Draw Line Plot
+                ctx.beginPath();
+                const startPt = toScreen(activeData[0].x, activeData[0].y, w, h, bounds);
+                ctx.moveTo(startPt.x, startPt.y);
+
+                for (let i = 1; i < activeData.length; i++) {
+                    const pt = toScreen(activeData[i].x, activeData[i].y, w, h, bounds);
+                    ctx.lineTo(pt.x, pt.y);
+                }
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#10b981'; // emerald-500
+                ctx.stroke();
+
+                // Soft Fill below line
+                ctx.lineTo(toScreen(activeData[activeData.length - 1].x, 0, w, h, bounds).x, h - padB);
+                ctx.lineTo(startPt.x, h - padB);
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+                ctx.fill();
+
+                // 4. Draw Data Points
+                activeData.forEach((d, idx) => {
+                    const pt = toScreen(d.x, d.y, w, h, bounds);
+                    const isHovered = (inspectedPoint && inspectedPoint.idx === idx);
+
+                    // Outer Halo
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, isHovered ? 13 : 8, 0, Math.PI * 2);
+                    ctx.fillStyle = isHovered ? 'rgba(245, 158, 11, 0.4)' : 'rgba(16, 185, 129, 0.2)';
+                    ctx.fill();
+
+                    // Solid Circle
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, isHovered ? 7 : 5, 0, Math.PI * 2);
+                    ctx.fillStyle = isHovered ? '#f59e0b' : '#34d399';
+                    ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.stroke();
+
+                    // Coordinate Tag
+                    ctx.font = 'bold 10px monospace';
+                    const tag = `(${d.x}, ${d.y})`;
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(tag, pt.x, pt.y - 12);
+                });
+
+                // 5. Draw Crosshair Inspection if active
+                if (inspectedPoint) {
+                    const pt = toScreen(inspectedPoint.x, inspectedPoint.y, w, h, bounds);
+                    ctx.save();
+                    ctx.setLineDash([3, 3]);
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.lineWidth = 1.5;
+
+                    // Vertical to X-axis
+                    ctx.beginPath();
+                    ctx.moveTo(pt.x, pt.y);
+                    ctx.lineTo(pt.x, h - padB);
+                    ctx.stroke();
+
+                    // Horizontal to Y-axis
+                    ctx.beginPath();
+                    ctx.moveTo(pt.x, pt.y);
+                    ctx.lineTo(padL, pt.y);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            // Hover / Touch Inspection Handler
+            function handleCanvasHover(e) {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const mx = clientX - rect.left;
+                const my = clientY - rect.top;
+
+                const bounds = getGraphBounds();
+                const w = rect.width;
+                const h = rect.height;
+
+                let found = null;
+                for (let i = 0; i < activeData.length; i++) {
+                    const pt = toScreen(activeData[i].x, activeData[i].y, w, h, bounds);
+                    const dist = Math.hypot(pt.x - mx, pt.y - my);
+                    if (dist < 24) {
+                        found = { ...activeData[i], idx: i };
+                        break;
+                    }
+                }
+
+                inspectedPoint = found;
+                if (found) {
+                    const sc = scenarios[currentScenarioKey];
+                    crosshairHUD.textContent = `(${found.x}, ${found.y})`;
+                    hudStatusDesc.textContent = `ที่ ${sc.unitX.split(' ')[0]} ${found.x} มี ${sc.unitY.split(' ')[0]} เท่ากับ ${found.y}`;
+                } else {
+                    crosshairHUD.textContent = "--";
+                    hudStatusDesc.textContent = "ชี้ที่จุดเพื่ออ่านความหมาย";
+                }
+                drawGraph();
+            }
+
+            canvas.addEventListener('mousemove', handleCanvasHover);
+            canvas.addEventListener('touchmove', (e) => {
+                handleCanvasHover(e);
+                e.preventDefault();
+            }, { passive: false });
+            canvas.addEventListener('mouseleave', () => {
+                inspectedPoint = null;
+                crosshairHUD.textContent = "--";
+                hudStatusDesc.textContent = "ชี้ที่จุดเพื่ออ่านความหมาย";
+                drawGraph();
+            });
+
+            // Scenario Buttons Click
+            document.querySelectorAll('.scenario-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.getAttribute('data-key');
+                    currentScenarioKey = key;
+                    activeData = JSON.parse(JSON.stringify(scenarios[key].data));
+
+                    document.querySelectorAll('.scenario-btn').forEach(b => {
+                        b.classList.remove('border-emerald-300', 'bg-emerald-50', 'text-emerald-800');
+                        b.classList.add('border-slate-200', 'text-slate-700');
+                    });
+                    btn.classList.add('border-emerald-300', 'bg-emerald-50', 'text-emerald-800');
+                    btn.classList.remove('border-slate-200', 'text-slate-700');
+
+                    renderTable();
+                    updateAnalysis();
+                    drawGraph();
+                    generateDynamicQuestion();
+                });
+            });
+
+            // Reset Scenario
+            btnResetScenario.addEventListener('click', () => {
+                activeData = JSON.parse(JSON.stringify(scenarios[currentScenarioKey].data));
+                renderTable();
+                updateAnalysis();
+                drawGraph();
+            });
+
+
+            /* ========================================================
+               2. Dynamic Question Generator
+               ======================================================== */
+            let currentDynAnswer = 0;
+            const dynQuestionText = document.getElementById('dynQuestionText');
+            const dynAnswerInput = document.getElementById('dynAnswerInput');
+            const btnCheckDynAnswer = document.getElementById('btnCheckDynAnswer');
+            const btnNewQuestion = document.getElementById('btnNewQuestion');
+            const dynAnswerFeedback = document.getElementById('dynAnswerFeedback');
+
+            function generateDynamicQuestion() {
+                if (activeData.length < 2) return;
+                const sc = scenarios[currentScenarioKey];
+                const randIndex = Math.floor(Math.random() * activeData.length);
+                const item = activeData[randIndex];
+
+                const qType = Math.random() > 0.5 ? 1 : 2;
+                dynAnswerFeedback.classList.add('hidden');
+                dynAnswerInput.value = '';
+
+                if (qType === 1) {
+                    dynQuestionText.innerHTML = `จากกราฟนี้ เมื่อ <strong class="text-amber-300">${sc.unitX}</strong> มีค่าเท่ากับ <strong>${item.x}</strong> จะมีค่าของ <strong>${sc.unitY}</strong> เท่าใด?`;
+                    currentDynAnswer = item.y;
+                } else {
+                    dynQuestionText.innerHTML = `จากกราฟนี้ เมื่อ <strong class="text-amber-300">${sc.unitY}</strong> มีค่าเท่ากับ <strong>${item.y}</strong> จะตรงกับค่าของ <strong>${sc.unitX}</strong> เท่าใด?`;
+                    currentDynAnswer = item.x;
+                }
+            }
+
+            btnCheckDynAnswer.addEventListener('click', () => {
+                const userVal = parseFloat(dynAnswerInput.value);
+                dynAnswerFeedback.classList.remove('hidden', 'bg-emerald-800/80', 'text-emerald-200', 'bg-rose-800/80', 'text-rose-200');
+
+                if (isNaN(userVal)) {
+                    dynAnswerFeedback.classList.add('bg-amber-800/80', 'text-amber-200');
+                    dynAnswerFeedback.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i> กรุณาพิมพ์คำตอบเป็นตัวเลขก่อนกดตรวจ';
+                    return;
+                }
+
+                if (Math.abs(userVal - currentDynAnswer) < 0.01) {
+                    dynAnswerFeedback.classList.add('bg-emerald-800/80', 'text-emerald-200');
+                    dynAnswerFeedback.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> ยอดเยี่ยมมาก! คำตอบถูกต้อง คือ <strong>${currentDynAnswer}</strong>`;
+                } else {
+                    dynAnswerFeedback.classList.add('bg-rose-800/80', 'text-rose-200');
+                    dynAnswerFeedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> ยังไม่ถูกต้อง คำตอบที่ถูกต้องคือ <strong>${currentDynAnswer}</strong> ลองสังเกตเส้นกราฟใหม่อีกครั้ง`;
+                }
+            });
+
+            btnNewQuestion.addEventListener('click', generateDynamicQuestion);
+
+
+            /* ========================================================
+               3. Inquiry Questions (Accordion)
+               ======================================================== */
+            const inquiryBtns = document.querySelectorAll('.inquiry-btn');
+            inquiryBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetId = btn.getAttribute('data-target');
+                    const targetEl = document.getElementById(targetId);
+                    const icon = btn.querySelector('.fa-chevron-down');
+
+                    if (targetEl.classList.contains('hidden')) {
+                        targetEl.classList.remove('hidden');
+                        icon.style.transform = 'rotate(180deg)';
+                    } else {
+                        targetEl.classList.add('hidden');
+                        icon.style.transform = 'rotate(0deg)';
+                    }
+                });
+            });
+
+
+            /* ========================================================
+               4. Student Quiz Evaluation & Scoring Logic
+               ======================================================== */
+            const quizKey = {
+                q1: { correct: 'C', text: 'ที่เวลา 0 นาที ปริมาณน้ำในถังมีอยู่เดิม 20 ลิตร ตามพิกัดเริ่มต้น (0, 20)' },
+                q2: { correct: 'B', text: 'อัตราการเพิ่มขึ้น = (35 - 20) / (1 - 0) = 15 ลิตรต่อนาที อย่างสม่ำเสมอ' },
+                q3: { correct: 'B', text: 'เส้นแนวนอนหมายความว่าเวลาเพิ่มขึ้น แต่ระยะทางสะสมไม่เปลี่ยน แปลว่าหยุดอยู่กับที่' },
+                q4: { correct: 'B', text: 'ที่นาทีที่ 4 มีน้ำ 80 ลิตร เพิ่มอีก 2 นาที (นาทีละ 15 ลิตร รวม +30) จะได้ 80 + 30 = 110 ลิตร' },
+                q5: { correct: 'A', text: 'กราฟเส้นมีจุดเด่นที่สุดในการแสดงแนวโน้ม ความต่อเนื่อง และอัตราการเปลี่ยนแปลงตามเวลา' }
+            };
+
+            const btnCheckQuiz = document.getElementById('btnCheckQuiz');
+            const btnResetQuiz = document.getElementById('btnResetQuiz');
+            const quizScoreText = document.getElementById('quizScoreText');
+
+            btnCheckQuiz.addEventListener('click', () => {
+                let score = 0;
+
+                for (let q in quizKey) {
+                    const selected = document.querySelector(`input[name="${q}"]:checked`);
+                    const fb = document.getElementById(`feedback-${q}`);
+                    const st = document.getElementById(`status-${q}`);
+                    const card = document.getElementById(`${q}-box`);
+
+                    fb.className = "mt-3 text-xs sm:text-sm rounded-lg p-3 font-body";
+
+                    if (!selected) {
+                        fb.classList.remove('hidden');
+                        fb.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200');
+                        fb.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> กรุณาตอบข้อนี้ก่อนตรวจ';
+                        st.innerHTML = '<span class="text-amber-600 font-normal">ยังไม่ได้ตอบ</span>';
+                        continue;
+                    }
+
+                    if (selected.value === quizKey[q].correct) {
+                        score++;
+                        fb.classList.remove('hidden');
+                        fb.classList.add('bg-emerald-50', 'text-emerald-900', 'border', 'border-emerald-200');
+                        fb.innerHTML = `<strong><i class="fa-solid fa-check text-emerald-600 mr-1"></i> ถูกต้อง!</strong> ${quizKey[q].text}`;
+                        st.innerHTML = '<span class="text-emerald-600 font-bold"><i class="fa-solid fa-circle-check"></i> ถูก</span>';
+                        card.classList.add('border-emerald-200');
+                    } else {
+                        fb.classList.remove('hidden');
+                        fb.classList.add('bg-rose-50', 'text-rose-900', 'border', 'border-rose-200');
+                        fb.innerHTML = `<strong><i class="fa-solid fa-xmark text-rose-600 mr-1"></i> ยังไม่ถูกต้อง:</strong> ${quizKey[q].text}`;
+                        st.innerHTML = '<span class="text-rose-600 font-bold"><i class="fa-solid fa-circle-xmark"></i> ผิด</span>';
+                        card.classList.add('border-rose-200');
+                    }
+                }
+
+                quizScoreText.textContent = `${score} / 5`;
+                if (score === 5) {
+                    quizScoreText.className = "font-mono text-lg font-bold text-emerald-600 animate-bounce";
+                } else {
+                    quizScoreText.className = "font-mono text-lg font-bold text-emerald-600";
+                }
+            });
+
+            btnResetQuiz.addEventListener('click', () => {
+                document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+                for (let q in quizKey) {
+                    const fb = document.getElementById(`feedback-${q}`);
+                    const st = document.getElementById(`status-${q}`);
+                    const card = document.getElementById(`${q}-box`);
+
+                    fb.classList.add('hidden');
+                    fb.innerHTML = '';
+                    st.innerHTML = '';
+                    card.classList.remove('border-emerald-200', 'border-rose-200');
+                }
+                quizScoreText.textContent = '0 / 5';
+                quizScoreText.className = "font-mono text-lg font-bold text-emerald-600";
+            });
+
+            // Initial Setup
+            window.addEventListener('resize', resizeCanvas);
+            renderTable();
+            updateAnalysis();
+            resizeCanvas();
+            generateDynamicQuestion();
+
+        });
+    </script>
+</body>
+</html>
