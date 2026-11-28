@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เรื่องที่ 5: การเลือกใช้อัตราส่วนตรีโกณมิติและการหาความยาวด้าน</title>
+
+    <!-- Google Fonts: Sarabun & Kanit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Kanit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- KaTeX for crisp mathematical formulas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        .custom-range {
+            accent-color: #4f46e5;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-200 selection:text-indigo-900 min-h-screen">
+
+    <!-- Container ตามสเปกเป๊ะ: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10">
+
+        <!-- HEADER BANNER -->
+        <header class="bg-gradient-to-r from-indigo-800 via-indigo-700 to-violet-800 text-white rounded-3xl p-6 sm:p-10 shadow-xl relative overflow-hidden border border-indigo-600/30">
+            <div class="absolute -right-10 -bottom-14 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="relative z-10">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/30 text-indigo-100 text-xs sm:text-sm font-medium mb-3 backdrop-blur-sm border border-indigo-300/30">
+                    <span class="w-2 h-2 rounded-full bg-indigo-300 animate-pulse"></span>
+                    คณิตศาสตร์ ม.3 • ตรีโกณมิติมุมฉาก
+                </div>
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-display font-bold tracking-tight text-white mb-3">
+                    เรื่องที่ 5 การเลือกใช้อัตราส่วนตรีโกณมิติและการหาความยาวด้าน
+                </h1>
+                <p class="text-indigo-100 text-base sm:text-lg max-w-3xl leading-relaxed">
+                    หลักการวิเคราะห์ข้อมูล เลือกระหว่าง Sin, Cos, Tan ให้เหมาะสมกับโจทย์ และการประยุกต์ใช้ร่วมกับทฤษฎีบทพีทาโกรัสอย่างแม่นยำ
+                </p>
+            </div>
+        </header>
+
+        <!-- 1. วัตถุประสงค์การเรียนรู้ -->
+        <section class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="p-2.5 rounded-xl bg-indigo-50 text-indigo-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-display font-bold text-slate-800">1. วัตถุประสงค์การเรียนรู้</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">ทักษะสำคัญที่นักเรียนจะได้รับหลังศึกษาบทเรียนนี้</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="p-4 rounded-xl bg-gradient-to-br from-indigo-50/60 to-white border border-indigo-100 flex flex-col justify-between">
+                    <div>
+                        <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-display font-bold flex items-center justify-center text-sm mb-3">1</div>
+                        <p class="text-slate-700 font-medium">เลือกใช้อัตราส่วนไซน์ โคไซน์ หรือแทนเจนต์ได้เหมาะสมกับข้อมูล</p>
+                    </div>
+                    <span class="text-xs text-indigo-600 mt-3 font-semibold">การวิเคราะห์เลือกเครื่องมือ</span>
+                </div>
+                <div class="p-4 rounded-xl bg-gradient-to-br from-violet-50/60 to-white border border-violet-100 flex flex-col justify-between">
+                    <div>
+                        <div class="w-7 h-7 rounded-lg bg-violet-600 text-white font-display font-bold flex items-center justify-center text-sm mb-3">2</div>
+                        <p class="text-slate-700 font-medium">คำนวณความยาวด้านของสามเหลี่ยมมุมฉากเมื่อกำหนดมุมและความยาวด้านหนึ่งด้านได้</p>
+                    </div>
+                    <span class="text-xs text-violet-600 mt-3 font-semibold">การคิดคำนวณพีชคณิต</span>
+                </div>
+                <div class="p-4 rounded-xl bg-gradient-to-br from-teal-50/60 to-white border border-teal-100 flex flex-col justify-between">
+                    <div>
+                        <div class="w-7 h-7 rounded-lg bg-teal-600 text-white font-display font-bold flex items-center justify-center text-sm mb-3">3</div>
+                        <p class="text-slate-700 font-medium">ประยุกต์ใช้ทฤษฎีบทพีทาโกรัสร่วมกับอัตราส่วนตรีโกณมิติได้</p>
+                    </div>
+                    <span class="text-xs text-teal-600 mt-3 font-semibold">การเชื่อมโยงองค์ความรู้</span>
+                </div>
+                <div class="p-4 rounded-xl bg-gradient-to-br from-amber-50/60 to-white border border-amber-100 flex flex-col justify-between">
+                    <div>
+                        <div class="w-7 h-7 rounded-lg bg-amber-600 text-white font-display font-bold flex items-center justify-center text-sm mb-3">4</div>
+                        <p class="text-slate-700 font-medium">ตรวจสอบความสมเหตุสมผลของคำตอบได้</p>
+                    </div>
+                    <span class="text-xs text-amber-600 mt-3 font-semibold">การให้เหตุผลและทวนสอบ</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. เนื้อหาหลัก -->
+        <section class="space-y-6">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 rounded-xl bg-indigo-50 text-indigo-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-display font-bold text-slate-800">2. เนื้อหาหลัก</h2>
+                    <p class="text-sm text-slate-500">หลักการทางคณิตศาสตร์และการเลือกสูตร</p>
+                </div>
+            </div>
+
+            <!-- เรื่องที่ 1: ตารางหลักการเลือกใช้อัตราส่วน -->
+            <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="px-2.5 py-1 bg-indigo-100 text-indigo-800 rounded-lg text-xs font-semibold">เรื่องที่ 1</span>
+                    <span class="text-xs text-slate-400 font-mono">Selection Matrix</span>
+                </div>
+                <h3 class="text-lg sm:text-xl font-display font-bold text-slate-800 mb-2">หลักการเลือกใช้อัตราส่วนตรีโกณมิติ</h3>
+                <p class="text-slate-600 text-sm leading-relaxed mb-5">
+                    กุญแจสำคัญคือการจับคู่ระหว่าง <strong>"ด้านที่ทราบค่า (Known)"</strong> กับ <strong>"ด้านที่ต้องการหา (Unknown)"</strong> เทียบกับมุมแหลม \(\theta\) ที่กำหนด:
+                </p>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse border border-slate-200 rounded-xl overflow-hidden text-sm">
+                        <thead class="bg-indigo-50/70 text-indigo-900 font-display font-semibold">
+                            <tr>
+                                <th class="p-3.5 border-b border-slate-200">ข้อมูลที่เกี่ยวข้อง (ด้านที่ทราบ & ด้านที่หา)</th>
+                                <th class="p-3.5 border-b border-slate-200">อัตราส่วนที่ใช้</th>
+                                <th class="p-3.5 border-b border-slate-200">นิยามทางคณิตศาสตร์</th>
+                                <th class="p-3.5 border-b border-slate-200">คำช่วยจำ</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 bg-white">
+                            <tr class="hover:bg-slate-50/70">
+                                <td class="p-3.5 font-medium text-slate-800">ด้านตรงข้ามมุม และ ด้านตรงข้ามมุมฉาก</td>
+                                <td class="p-3.5"><span class="px-2.5 py-1 bg-blue-100 text-blue-800 rounded-lg font-bold">ไซน์ (Sine)</span></td>
+                                <td class="p-3.5 font-mono text-slate-700">\(\sin\theta = \frac{\text{ข้าม}}{\text{ฉาก}}\)</td>
+                                <td class="p-3.5 text-blue-700 font-medium">"ข้าม / ฉาก"</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/70">
+                                <td class="p-3.5 font-medium text-slate-800">ด้านประชิดมุม และ ด้านตรงข้ามมุมฉาก</td>
+                                <td class="p-3.5"><span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-lg font-bold">โคไซน์ (Cosine)</span></td>
+                                <td class="p-3.5 font-mono text-slate-700">\(\cos\theta = \frac{\text{ชิด}}{\text{ฉาก}}\)</td>
+                                <td class="p-3.5 text-emerald-700 font-medium">"ชิด / ฉาก"</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/70">
+                                <td class="p-3.5 font-medium text-slate-800">ด้านตรงข้ามมุม และ ด้านประชิดมุม</td>
+                                <td class="p-3.5"><span class="px-2.5 py-1 bg-teal-100 text-teal-800 rounded-lg font-bold">แทนเจนต์ (Tangent)</span></td>
+                                <td class="p-3.5 font-mono text-slate-700">\(\tan\theta = \frac{\text{ข้าม}}{\text{ชิด}}\)</td>
+                                <td class="p-3.5 text-teal-700 font-medium">"ข้าม / ชิด"</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Visual Step-by-step Card -->
+                <div class="mt-5 p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold shrink-0">1</span>
+                        <span><strong>ระบุมุม:</strong> ดูว่าโจทย์ให้มุมใดเป็นมุมหลัก (\(\theta\))</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold shrink-0">2</span>
+                        <span><strong>ติดป้ายชื่อด้าน:</strong> กำหนด ข้าม, ชิด, หรือ ฉาก ให้ตรงจุด</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold shrink-0">3</span>
+                        <span><strong>จับคู่สูตร:</strong> เชื่อมด้านที่ทราบกับด้านที่ต้องหาเพื่อเลือก Sin, Cos หรือ Tan</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- เรื่องที่ 2, 3, 4, 5 ในแบบ Grid Cards -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- เรื่องที่ 2: การหาด้านตรงข้ามมุม -->
+                <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-2.5 py-1 bg-blue-100 text-blue-800 rounded-lg text-xs font-semibold">เรื่องที่ 2</span>
+                            <span class="text-xs text-slate-400 font-mono">Opposite Side</span>
+                        </div>
+                        <h3 class="text-lg font-display font-bold text-slate-800 mb-2">การหาด้านตรงข้ามมุม (\(x\))</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            กรณีทราบ <strong>ด้านตรงข้ามมุมฉาก (\(h\))</strong> และ <strong>ขนาดมุม (\(\theta\))</strong> เราจะใช้สูตรไซน์:
+                        </p>
+                        <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl text-center mb-3">
+                            $$\sin\theta = \frac{x}{h} \implies x = h \sin\theta$$
+                        </div>
+                        <p class="text-xs text-slate-500">
+                            เช่น หากมุม \(30^\circ\) และด้านตรงข้ามมุมฉากยาว 10 หน่วย จะได้ \(x = 10 \sin 30^\circ = 10(0.5) = 5\) หน่วย
+                        </p>
+                    </div>
+                </div>
+
+                <!-- เรื่องที่ 3: การหาด้านประชิดมุม -->
+                <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-lg text-xs font-semibold">เรื่องที่ 3</span>
+                            <span class="text-xs text-slate-400 font-mono">Adjacent Side</span>
+                        </div>
+                        <h3 class="text-lg font-display font-bold text-slate-800 mb-2">การหาด้านประชิดมุม (\(x\))</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            กรณีทราบ <strong>ด้านตรงข้ามมุมฉาก (\(h\))</strong> และ <strong>ขนาดมุม (\(\theta\))</strong> เราจะใช้สูตรโคไซน์:
+                        </p>
+                        <div class="p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl text-center mb-3">
+                            $$\cos\theta = \frac{x}{h} \implies x = h \cos\theta$$
+                        </div>
+                        <p class="text-xs text-slate-500">
+                            เช่น หากมุม \(60^\circ\) และด้านตรงข้ามมุมฉากยาว 20 ซม. จะได้ \(x = 20 \cos 60^\circ = 20(0.5) = 10\) ซม.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- เรื่องที่ 4: การหาด้านเมื่อทราบอีกด้านหนึ่ง (แทนเจนต์) -->
+                <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-2.5 py-1 bg-teal-100 text-teal-800 rounded-lg text-xs font-semibold">เรื่องที่ 4</span>
+                            <span class="text-xs text-slate-400 font-mono">Between Legs</span>
+                        </div>
+                        <h3 class="text-lg font-display font-bold text-slate-800 mb-2">การหาด้านเมื่อทราบอีกด้านหนึ่ง (ไม่เกี่ยวข้องกับฉาก)</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            กรณีทราบ <strong>ด้านประชิดมุม (\(b\))</strong> และต้องการหา <strong>ด้านตรงข้ามมุม (\(x\))</strong> เราจะใช้สูตรแทนเจนต์:
+                        </p>
+                        <div class="p-3 bg-teal-50/70 border border-teal-200 rounded-xl text-center mb-3">
+                            $$\tan\theta = \frac{x}{b} \implies x = b \tan\theta$$
+                        </div>
+                        <p class="text-xs text-slate-500">
+                            หรือหากต้องการหาด้านชิดเมื่อทราบด้านข้าม: \(b = \frac{x}{\tan\theta}\)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- เรื่องที่ 5: การใช้ทฤษฎีบทพีทาโกรัสร่วมด้วย -->
+                <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-2.5 py-1 bg-amber-100 text-amber-800 rounded-lg text-xs font-semibold">เรื่องที่ 5</span>
+                            <span class="text-xs text-slate-400 font-mono">Pythagorean Theorem</span>
+                        </div>
+                        <h3 class="text-lg font-display font-bold text-slate-800 mb-2">การใช้ทฤษฎีบทพีทาโกรัสร่วมด้วย</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            เมื่อเราใช้ตรีโกณมิติหาความยาวด้านที่สองได้แล้ว เราสามารถเลือกใช้ <strong>ทฤษฎีบทพีทาโกรัส</strong> เพื่อหาด้านที่สาม หรือใช้สำหรับ<strong>ตรวจคำตอบ</strong>:
+                        </p>
+                        <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl text-center mb-3">
+                            $$a^2 + b^2 = c^2 \quad \text{หรือ} \quad c = \sqrt{a^2 + b^2}$$
+                        </div>
+                        <p class="text-xs text-slate-500">
+                            <strong>ข้อควรระวัง:</strong> ด้าน \(c\) ต้องเป็น <em>"ด้านตรงข้ามมุมฉาก"</em> ซึ่งเป็นด้านที่ยาวที่สุดในสามเหลี่ยมมุมฉากเสมอ
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. แบบจำลองโต้ตอบ (Interactive Simulations) -->
+        <section class="space-y-8">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 rounded-xl bg-violet-50 text-violet-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-display font-bold text-slate-800">3. แบบจำลองโต้ตอบ (Interactive Simulations)</h2>
+                    <p class="text-sm text-slate-500">ทดลองฝึกวิเคราะห์และจำลองการคำนวณด้านจริง</p>
+                </div>
+            </div>
+
+            <!-- SIMULATION 1: ฝึกเลือกอัตราส่วนให้เหมาะสม -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="px-2.5 py-1 bg-indigo-100 text-indigo-800 rounded-lg text-xs font-semibold">แบบจำลองที่ 1</span>
+                        <h3 class="text-xl font-display font-bold text-slate-800 mt-1">เลือกอัตราส่วนให้เหมาะสม (Ratio Selection Trainer)</h3>
+                    </div>
+                    <button onclick="newTrainerScenario()" class="px-3.5 py-1.5 text-xs font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        สุ่มสถานการณ์ใหม่
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="p-5 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">สถานการณ์โจทย์จำลอง</span>
+                            <div id="trainer-prompt" class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed">
+                                กำลังโหลดโจทย์...
+                            </div>
+                            <div class="flex flex-wrap gap-2 pt-2">
+                                <span id="trainer-known-badge" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">
+                                    ด้านที่ทราบ: ...
+                                </span>
+                                <span id="trainer-target-badge" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800">
+                                    ด้านที่ต้องการหา: ...
+                                </span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
+                                นักเรียนจะเลือกใช้อัตราส่วนใดในการหาคำตอบ?
+                            </label>
+                            <div class="grid grid-cols-3 gap-3">
+                                <button onclick="selectRatio('sin')" class="ratio-choice-btn py-3 px-4 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 font-display font-semibold text-slate-700 hover:text-indigo-600 transition shadow-sm text-center">
+                                    ไซน์ (Sin)
+                                </button>
+                                <button onclick="selectRatio('cos')" class="ratio-choice-btn py-3 px-4 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 font-display font-semibold text-slate-700 hover:text-indigo-600 transition shadow-sm text-center">
+                                    โคไซน์ (Cos)
+                                </button>
+                                <button onclick="selectRatio('tan')" class="ratio-choice-btn py-3 px-4 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 font-display font-semibold text-slate-700 hover:text-indigo-600 transition shadow-sm text-center">
+                                    แทนเจนต์ (Tan)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Feedback Box -->
+                        <div id="trainer-feedback" class="hidden p-4 rounded-xl text-sm leading-relaxed border transition-all"></div>
+                    </div>
+
+                    <!-- Visual Triangle Guide -->
+                    <div class="lg:col-span-5 bg-slate-50/80 rounded-2xl border border-slate-200 p-4 flex flex-col items-center justify-center min-h-[260px]">
+                        <svg id="trainer-triangle-svg" viewBox="0 0 320 220" class="w-full max-h-56 select-none">
+                            <!-- SVG generated dynamically -->
+                        </svg>
+                        <span class="text-xs text-slate-400 mt-2">แผนภาพแสดงตำแหน่งด้านในโจทย์</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIMULATION 2: ทดลองหาความยาวด้านจริง -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="px-2.5 py-1 bg-violet-100 text-violet-800 rounded-lg text-xs font-semibold">แบบจำลองที่ 2</span>
+                        <h3 class="text-xl font-display font-bold text-slate-800 mt-1">ทดลองหาความยาวด้าน (Interactive Side Calculator)</h3>
+                    </div>
+                    <!-- Presets from curriculum -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-xs text-slate-400 font-medium mr-1">ตัวอย่าง:</span>
+                        <button onclick="setSim2Preset(30, 'hyp', 10)" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-violet-50 hover:text-violet-700 border border-slate-200 rounded-lg transition">มุม 30° ฉาก 10</button>
+                        <button onclick="setSim2Preset(45, 'adj', 8)" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-violet-50 hover:text-violet-700 border border-slate-200 rounded-lg transition">มุม 45° ชิด 8</button>
+                        <button onclick="setSim2Preset(60, 'adj', 5)" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-violet-50 hover:text-violet-700 border border-slate-200 rounded-lg transition">มุม 60° ชิด 5</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Controls -->
+                    <div class="lg:col-span-5 space-y-5">
+                        <div>
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label class="text-sm font-semibold text-slate-700">ปรับขนาดมุม \(\theta\):</label>
+                                <span id="sim2-angle-text" class="font-display font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded text-sm">30°</span>
+                            </div>
+                            <input type="range" id="sim2-angle-input" min="5" max="85" value="30" step="1" class="w-full custom-range cursor-pointer">
+                            <div class="flex justify-between text-xs text-slate-400 mt-1">
+                                <span>5°</span>
+                                <span>45°</span>
+                                <span>85°</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">ด้านที่กำหนดให้ทราบค่า:</label>
+                            <select id="sim2-known-side" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                                <option value="hyp">ด้านตรงข้ามมุมฉาก (Hypotenuse)</option>
+                                <option value="adj">ด้านประชิดมุม (Adjacent)</option>
+                                <option value="opp">ด้านตรงข้ามมุม (Opposite)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label class="text-sm font-semibold text-slate-700">ความยาวของด้านที่ทราบ:</label>
+                                <span id="sim2-length-text" class="font-mono font-bold text-slate-800 text-sm">10.0 หน่วย</span>
+                            </div>
+                            <input type="range" id="sim2-length-input" min="2" max="30" value="10" step="0.5" class="w-full custom-range cursor-pointer">
+                            <div class="flex justify-between text-xs text-slate-400 mt-1">
+                                <span>2 หน่วย</span>
+                                <span>30 หน่วย</span>
+                            </div>
+                        </div>
+
+                        <!-- Calculation Output Table -->
+                        <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5 text-xs sm:text-sm">
+                            <div class="text-xs uppercase font-bold tracking-wider text-slate-400 mb-1">ผลการคำนวณด้านทุกด้าน</div>
+                            <div class="flex justify-between items-center text-slate-700">
+                                <span>ด้านตรงข้ามมุม (ข้าม):</span>
+                                <span id="sim2-opp-res" class="font-mono font-bold text-indigo-700">5.00</span>
+                            </div>
+                            <div class="flex justify-between items-center text-slate-700">
+                                <span>ด้านประชิดมุม (ชิด):</span>
+                                <span id="sim2-adj-res" class="font-mono font-bold text-emerald-700">8.66</span>
+                            </div>
+                            <div class="flex justify-between items-center text-slate-700 border-t border-slate-200 pt-1.5">
+                                <span>ด้านตรงข้ามมุมฉาก (ฉาก):</span>
+                                <span id="sim2-hyp-res" class="font-mono font-bold text-violet-700">10.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic SVG Triangle -->
+                    <div class="lg:col-span-7 bg-slate-50/70 rounded-2xl border border-slate-200 p-4 flex flex-col items-center justify-center min-h-[300px]">
+                        <svg id="sim2-canvas" viewBox="0 0 420 280" class="w-full max-h-72 select-none">
+                            <!-- Dynamic triangle based on calculated sides -->
+                        </svg>
+                        <span class="text-xs text-slate-400 mt-2">สามเหลี่ยมวาดตามสัดส่วนมุมและความยาวที่ได้</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIMULATION 3: ทดลองเปรียบเทียบวิธีคำนวณ (ตรีโกณมิติ VS พีทาโกรัส) -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="px-2.5 py-1 bg-teal-100 text-teal-800 rounded-lg text-xs font-semibold">แบบจำลองที่ 3</span>
+                        <h3 class="text-xl font-display font-bold text-slate-800 mt-1">ทดลองเปรียบเทียบวิธีคำนวณ (Trigonometry vs Pythagoras)</h3>
+                    </div>
+                    <div class="text-xs text-teal-700 bg-teal-50 px-3 py-1.5 rounded-lg border border-teal-200 font-medium">
+                        ตัวอย่างโจทย์: มุม \(A = 30^\circ\), ด้านตรงข้ามมุมฉาก \(c = 12\) ซม.
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex border-b border-slate-200 mb-6">
+                    <button id="tab-trig-btn" onclick="switchSim3Tab('trig')" class="py-2.5 px-5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 transition">
+                        วิธีที่ 1: ตรีโกณมิติล้วน (Trigonometry)
+                    </button>
+                    <button id="tab-pyth-btn" onclick="switchSim3Tab('pyth')" class="py-2.5 px-5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+                        วิธีที่ 2: ตรีโกณมิติร่วมกับพีทาโกรัส (Trig + Pythagoras)
+                    </button>
+                </div>
+
+                <!-- Content Tab 1: Trig Only -->
+                <div id="sim3-tab-trig" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-5 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-4">
+                        <h4 class="font-display font-bold text-indigo-900 text-base">ขั้นตอนที่ 1: หาด้านตรงข้ามมุม \(A\) (ข้าม)</h4>
+                        <p class="text-sm text-slate-600">ใช้สูตรไซน์เนื่องจากทราบด้านตรงข้ามมุมฉาก \(c = 12\):</p>
+                        <div class="p-3 bg-white rounded-xl border border-indigo-200 font-mono text-xs sm:text-sm text-center">
+                            $$\sin 30^\circ = \frac{a}{12} \implies a = 12 \sin 30^\circ = 12(0.5) = 6\text{ ซม.}$$
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-4">
+                        <h4 class="font-display font-bold text-indigo-900 text-base">ขั้นตอนที่ 2: หาด้านประชิดมุม \(A\) (ชิด)</h4>
+                        <p class="text-sm text-slate-600">ใช้สูตรโคไซน์เนื่องจากทราบด้านตรงข้ามมุมฉาก \(c = 12\):</p>
+                        <div class="p-3 bg-white rounded-xl border border-indigo-200 font-mono text-xs sm:text-sm text-center">
+                            $$\cos 30^\circ = \frac{b}{12} \implies b = 12 \cos 30^\circ = 12\left(\frac{\sqrt{3}}{2}\right) = 6\sqrt{3} \approx 10.39\text{ ซม.}$$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Tab 2: Trig + Pythagoras -->
+                <div id="sim3-tab-pyth" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-5 rounded-2xl bg-teal-50/50 border border-teal-100 space-y-4">
+                        <h4 class="font-display font-bold text-teal-900 text-base">ขั้นตอนที่ 1: หาด้านแรกด้วยตรีโกณมิติ</h4>
+                        <p class="text-sm text-slate-600">หาด้านตรงข้ามมุม \(A\) (\(a\)) ด้วยไซน์:</p>
+                        <div class="p-3 bg-white rounded-xl border border-teal-200 font-mono text-xs sm:text-sm text-center">
+                            $$a = 12 \sin 30^\circ = 12(0.5) = 6\text{ ซม.}$$
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-teal-50/50 border border-teal-100 space-y-4">
+                        <h4 class="font-display font-bold text-teal-900 text-base">ขั้นตอนที่ 2: หาด้านที่เหลือด้วยพีทาโกรัส</h4>
+                        <p class="text-sm text-slate-600">เมื่อทราบ \(c = 12\) และ \(a = 6\) ใช้ \(b = \sqrt{c^2 - a^2}\):</p>
+                        <div class="p-3 bg-white rounded-xl border border-teal-200 font-mono text-xs sm:text-sm text-center">
+                            $$b = \sqrt{12^2 - 6^2} = \sqrt{144 - 36} = \sqrt{108} = 6\sqrt{3} \approx 10.39\text{ ซม.}$$
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    💡 <strong>เปรียบเทียบผลลัพธ์:</strong> ทั้งสองวิธีให้คำตอบ <strong>เท่ากันทุกประการ (\(a = 6\) และ \(b \approx 10.39\))</strong> โดยวิธีตรีโกณมิติล้วนจะคำนวณง่ายเมื่อจำค่าฟังก์ชันได้ ส่วนวิธีพีทาโกรัสช่วยตรวจสอบความถูกต้องโดยไม่ต้องพึ่งพาค่ามุมซ้ำสอง
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. คำถามนำเพื่อค้นพบ (Guided Discovery Questions) -->
+        <section class="space-y-6">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 rounded-xl bg-amber-50 text-amber-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-display font-bold text-slate-800">4. คำถามนำเพื่อค้นพบ (Guided Discovery Questions)</h2>
+                    <p class="text-sm text-slate-500">คลิกที่คำถามเพื่อดูแนวคิดและหลักการวิเคราะห์</p>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <!-- Question 1 -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden transition-all shadow-sm">
+                    <button onclick="toggleAccordion('disc-1')" class="w-full text-left p-5 flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <span class="font-display font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                            หากทราบมุมและด้านตรงข้ามมุมฉาก แต่ต้องการหาด้านตรงข้ามมุม ควรเลือกใช้อัตราส่วนใด?
+                        </span>
+                        <svg id="disc-1-icon" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                    </button>
+                    <div id="disc-1-content" class="hidden px-5 pb-5 pt-1 text-sm text-slate-600 border-t border-slate-100 bg-amber-50/20">
+                        <div class="p-4 rounded-xl bg-white border border-amber-100 space-y-1">
+                            <strong>แนวคำตอบ:</strong> ควรเลือกใช้ <strong>อัตราส่วนไซน์ (\(\sin\theta\))</strong>
+                            <p class="text-xs text-slate-500">เพราะ \(\sin\theta = \frac{\text{ด้านตรงข้ามมุม}}{\text{ด้านตรงข้ามมุมฉาก}}\) ซึ่งเชื่อมโยงข้อมูลด้านที่ทราบ (ฉาก) เข้ากับด้านที่ต้องการหา (ข้าม) โดยตรง จะได้สมการ \(\text{ข้าม} = \text{ฉาก} \times \sin\theta\)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden transition-all shadow-sm">
+                    <button onclick="toggleAccordion('disc-2')" class="w-full text-left p-5 flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <span class="font-display font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                            หากทราบมุมและด้านประชิดมุม แต่ต้องการหาด้านตรงข้ามมุม ควรใช้อัตราส่วนใด?
+                        </span>
+                        <svg id="disc-2-icon" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                    </button>
+                    <div id="disc-2-content" class="hidden px-5 pb-5 pt-1 text-sm text-slate-600 border-t border-slate-100 bg-amber-50/20">
+                        <div class="p-4 rounded-xl bg-white border border-amber-100 space-y-1">
+                            <strong>แนวคำตอบ:</strong> ควรเลือกใช้ <strong>อัตราส่วนแทนเจนต์ (\(\tan\theta\))</strong>
+                            <p class="text-xs text-slate-500">เพราะคู่ด้านที่พิจารณาคือ "ข้าม" และ "ชิด" (ไม่มีด้านตรงข้ามมุมฉากเข้ามาเกี่ยวข้อง) จาก \(\tan\theta = \frac{\text{ข้าม}}{\text{ชิด}}\) จะได้ \(\text{ข้าม} = \text{ชิด} \times \tan\theta\)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden transition-all shadow-sm">
+                    <button onclick="toggleAccordion('disc-3')" class="w-full text-left p-5 flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <span class="font-display font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                            การเลือกใช้อัตราส่วนตรีโกณมิติผิดจะส่งผลต่อคำตอบอย่างไร?
+                        </span>
+                        <svg id="disc-3-icon" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                    </button>
+                    <div id="disc-3-content" class="hidden px-5 pb-5 pt-1 text-sm text-slate-600 border-t border-slate-100 bg-amber-50/20">
+                        <div class="p-4 rounded-xl bg-white border border-amber-100 space-y-1">
+                            <strong>แนวคำตอบ:</strong> จะได้<strong>สมการที่มีตัวแปรไม่ทราบค่า 2 ตัว</strong> หรือคำนวณได้<strong>ความยาวด้านที่ผิดตำแหน่ง</strong>
+                            <p class="text-xs text-slate-500">เช่น หากต้องการหาด้านข้ามโดยทราบด้านชิด แต่กลับไปใช้ \(\sin\theta\) จะติดตัวแปรด้านตรงข้ามมุมฉากซึ่งไม่ทราบค่า ทำให้แก้สมการไม่ได้ หรือหากแทนค่าสลับด้าน คำตอบที่ได้จะผิดพลาดอย่างสิ้นเชิง</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden transition-all shadow-sm">
+                    <button onclick="toggleAccordion('disc-4')" class="w-full text-left p-5 flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <span class="font-display font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 text-xs font-bold flex items-center justify-center shrink-0">4</span>
+                            การใช้ทฤษฎีบทพีทาโกรัสแตกต่างจากการใช้อัตราส่วนตรีโกณมิติอย่างไร?
+                        </span>
+                        <svg id="disc-4-icon" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                    </button>
+                    <div id="disc-4-content" class="hidden px-5 pb-5 pt-1 text-sm text-slate-600 border-t border-slate-100 bg-amber-50/20">
+                        <div class="p-4 rounded-xl bg-white border border-amber-100 space-y-1">
+                            <strong>แนวคำตอบ:</strong> ความแตกต่างอยู่ที่<strong>ข้อมูลตั้งต้นที่จำเป็นต้องใช้</strong>:
+                            <ul class="list-disc pl-5 text-xs text-slate-500 space-y-1 mt-1">
+                                <li><strong>ทฤษฎีบทพีทาโกรัส:</strong> ต้องทราบความยาวด้าน <em>2 ด้าน</em> จึงจะหาด้านที่ 3 ได้ (ไม่ต้องทราบขนาดมุมแหลม)</li>
+                                <li><strong>อัตราส่วนตรีโกณมิติ:</strong> ทราบเพียงความยาวด้าน <em>1 ด้าน</em> ร่วมกับ <em>ขนาดของมุมแหลม 1 มุม</em> ก็สามารถหาด้านอื่นๆ ได้ทั้งหมด</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden transition-all shadow-sm">
+                    <button onclick="toggleAccordion('disc-5')" class="w-full text-left p-5 flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <span class="font-display font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 text-xs font-bold flex items-center justify-center shrink-0">5</span>
+                            เราจะตรวจสอบได้อย่างไรว่าความยาวด้านที่คำนวณได้มีความสมเหตุสมผล?
+                        </span>
+                        <svg id="disc-5-icon" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                    </button>
+                    <div id="disc-5-content" class="hidden px-5 pb-5 pt-1 text-sm text-slate-600 border-t border-slate-100 bg-amber-50/20">
+                        <div class="p-4 rounded-xl bg-white border border-amber-100 space-y-1">
+                            <strong>แนวคำตอบ:</strong> ใช้หลักเรขาคณิต 3 ประการ:
+                            <ol class="list-decimal pl-5 text-xs text-slate-500 space-y-1 mt-1">
+                                <li><strong>ด้านตรงข้ามมุมฉากต้องยาวที่สุดเสมอ:</strong> ถ้าคำนวณด้านประกอบมุมฉากแล้วยาวกว่าด้านตรงข้ามมุมฉาก แสดงว่าคิดเลขผิด</li>
+                                <li><strong>มุมที่ใหญ่กว่าจะอยู่ตรงข้ามด้านที่ยาวกว่า:</strong> ในมุมแหลมสองมุม มุมใดโตกว่า ด้านตรงข้ามมุมนั้นต้องยาวกว่า</li>
+                                <li><strong>ตรวจสอบด้วยพีทาโกรัส:</strong> เมื่อได้ครบ 3 ด้าน ลองแทนค่าใน \(a^2 + b^2 = c^2\) ค่าทั้งสองฝั่งต้องใกล้เคียงหรือเท่ากัน</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. แบบฝึกหัดสำหรับนักเรียน (6 ข้อ) -->
+        <section class="space-y-6">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 rounded-xl bg-indigo-50 text-indigo-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-display font-bold text-slate-800">5. แบบฝึกหัดสำหรับนักเรียน (Student Exercises)</h2>
+                    <p class="text-sm text-slate-500">ทดสอบความเข้าใจ 6 ข้อ พร้อมระบบตรวจและเฉลยวิธีทำทีละข้อ</p>
+                </div>
+            </div>
+
+            <div class="space-y-5">
+                <!-- Exercise 1 -->
+                <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-start justify-between gap-4 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-display font-bold flex items-center justify-center text-sm">1</span>
+                            <h3 class="font-display font-semibold text-slate-800">ข้อที่ 1</h3>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md">การหาด้านตรงข้ามมุม</span>
+                    </div>
+                    <p class="text-slate-700 text-sm mb-4">
+                        สามเหลี่ยมมุมฉากมีมุม \(A\) ขนาด \(30^\circ\) และด้านตรงข้ามมุมฉากยาว 12 เซนติเมตร จงหาความยาวของด้านตรงข้ามมุม \(A\)
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3 mb-4">
+                        <div class="relative max-w-xs w-full">
+                            <input type="number" id="ex1-input" placeholder="พิมพ์คำตอบเป็นตัวเลข..." class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <span class="absolute right-3 top-2.5 text-xs text-slate-400">ซม.</span>
+                        </div>
+                        <button onclick="checkEx1()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium rounded-xl transition shadow-sm">
+                            ตรวจคำตอบข้อ 1
+                        </button>
+                    </div>
+                    <div id="ex1-feedback" class="hidden mt-4 p-4 rounded-xl text-sm"></div>
+                </div>
+
+                <!-- Exercise 2 -->
+                <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-start justify-between gap-4 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-display font-bold flex items-center justify-center text-sm">2</span>
+                            <h3 class="font-display font-semibold text-slate-800">ข้อที่ 2</h3>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md">การหาด้านประชิดมุม</span>
+                    </div>
+                    <p class="text-slate-700 text-sm mb-4">
+                        สามเหลี่ยมมุมฉากมีมุม \(B\) ขนาด \(60^\circ\) และด้านตรงข้ามมุมฉากยาว 20 เซนติเมตร จงหาความยาวของด้านประชิดมุม \(B\)
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3 mb-4">
+                        <div class="relative max-w-xs w-full">
+                            <input type="number" id="ex2-input" placeholder="พิมพ์คำตอบเป็นตัวเลข..." class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <span class="absolute right-3 top-2.5 text-xs text-slate-400">ซม.</span>
+                        </div>
+                        <button onclick="checkEx2()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium rounded-xl transition shadow-sm">
+                            ตรวจคำตอบข้อ 2
+                        </button>
+                    </div>
+                    <div id="ex2-feedback" class="hidden mt-4 p-4 rounded-xl text-sm"></div>
+                </div>
+
+                <!-- Exercise 3 -->
+                <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-start justify-between gap-4 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-display font-bold flex items-center justify-center text-sm">3</span>
+                            <h3 class="font-display font-semibold text-slate-800">ข้อที่ 3</h3>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md">มุม 45 องศา</span>
+                    </div>
+                    <p class="text-slate-700 text-sm mb-4">
+                        สามเหลี่ยมมุมฉากมีมุม \(A\) ขนาด \(45^\circ\) และด้านประชิดมุม \(A\) ยาว 7 เซนติเมตร จงหาความยาวของด้านตรงข้ามมุม \(A\)
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3 mb-4">
+                        <div class="relative max-w-xs w-full">
+                            <input type="number" id="ex3-input" placeholder="พิมพ์คำตอบเป็นตัวเลข..." class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <span class="absolute right-3 top-2.5 text-xs text-slate-400">ซม.</span>
+                        </div>
+                        <button onclick="checkEx3()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium rounded-xl transition shadow-sm">
+                            ตรวจคำตอบข้อ 3
+                        </button>
+                    </div>
+                    <div id="ex3-feedback" class="hidden mt-4 p-4 rounded-xl text-sm"></div>
+                </div>
+
+                <!-- Exercise 4 -->
+                <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-start justify-between gap-4 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-display font-bold flex items-center justify-center text-sm">4</span>
+                            <h3 class="font-display font-semibold text-slate-800">ข้อที่ 4</h3>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md">การใช้แทนเจนต์</span>
+                    </div>
+                    <p class="text-slate-700 text-sm mb-4">
+                        สามเหลี่ยมมุมฉากมีมุม \(A\) ขนาด \(30^\circ\) และด้านประชิดมุม \(A\) ยาว 9 เซนติเมตร จงหาความยาวของด้านตรงข้ามมุม \(A\)
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-sm">
+                            <input type="radio" name="q4" value="A" class="text-indigo-600 focus:ring-indigo-500">
+                            <span>ก. \(3\sqrt{3}\) ซม. (\(\approx 5.20\))</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-sm">
+                            <input type="radio" name="q4" value="B" class="text-indigo-600 focus:ring-indigo-500">
+                            <span>ข. \(4.5\) ซม.</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-sm">
+                            <input type="radio" name="q4" value="C" class="text-indigo-600 focus:ring-indigo-500">
+                            <span>ค. \(9\sqrt{3}\) ซม. (\(\approx 15.59\))</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-sm">
+                            <input type="radio" name="q4" value="D" class="text-indigo-600 focus:ring-indigo-500">
+                            <span>ง. 18 ซม.</span>
+                        </label>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <button onclick="checkEx4()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium rounded-xl transition shadow-sm">
+                            ตรวจคำตอบข้อ 4
+                        </button>
+                    </div>
+                    <div id="ex4-feedback" class="hidden mt-4 p-4 rounded-xl text-sm"></div>
+                </div>
+
+                <!-- Exercise 5 -->
+                <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-start justify-between gap-4 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-display font-bold flex items-center justify-center text-sm">5</span>
+                            <h3 class="font-display font-semibold text-slate-800">ข้อที่ 5</h3>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md">การให้เหตุผลเลือกอัตราส่วน</span>
+                    </div>
+                    <p class="text-slate-700 text-sm mb-4">
+                        นักเรียนต้องการหาด้านประชิดมุม โดยทราบด้านตรงข้ามมุมฉากและขนาดมุม นักเรียนควรเลือกใช้อัตราส่วนใด พร้อมเหตุผลที่ถูกต้อง?
+                    </p>
+
+                    <div class="space-y-2.5 mb-4">
+                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-sm">
+                            <input type="radio" name="q5" value="A" class="text-indigo-600 focus:ring-indigo-500">
+                            <span>ก. ใช้ไซน์ (\(\sin\)) เพราะโจทย์มีด้านตรงข้ามมุมฉาก</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-sm">
+                            <input type="radio" name="q5" value="B" class="text-indigo-600 focus:ring-indigo-500">
+                            <span>ข. ใช้โคไซน์ (\(\cos\)) เพราะนิยามคือ ชิด / ฉาก ซึ่งเชื่อมด้านที่ต้องการหากับด้านที่ทราบค่าได้พอดี</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-sm">
+                            <input type="radio" name="q5" value="C" class="text-indigo-600 focus:ring-indigo-500">
+                            <span>ค. ใช้แทนเจนต์ (\(\tan\)) เพราะคำนวณง่ายที่สุด</span>
+                        </label>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <button onclick="checkEx5()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium rounded-xl transition shadow-sm">
+                            ตรวจคำตอบข้อ 5
+                        </button>
+                    </div>
+                    <div id="ex5-feedback" class="hidden mt-4 p-4 rounded-xl text-sm"></div>
+                </div>
+
+                <!-- Exercise 6 -->
+                <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-start justify-between gap-4 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-display font-bold flex items-center justify-center text-sm">6</span>
+                            <h3 class="font-display font-semibold text-slate-800">ข้อที่ 6</h3>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md">การสร้างโจทย์เชิงประยุกต์</span>
+                    </div>
+                    <p class="text-slate-700 text-sm mb-4">
+                        จงสร้างโจทย์สามเหลี่ยมมุมฉากหนึ่งข้อที่<strong>ต้องใช้ค่าแทนเจนต์</strong>ในการหาความยาวด้าน พร้อมศึกษาตัวอย่างโจทย์และการแสดงวิธีทำอย่างละเอียด
+                    </p>
+
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 mb-4 text-sm text-slate-700 space-y-2">
+                        <p class="font-semibold text-indigo-900">เกณฑ์การสร้างโจทย์ที่ต้องใช้แทนเจนต์ (\(\tan\)):</p>
+                        <p class="text-xs text-slate-600">โจทย์จะต้องกำหนดความยาวด้านประกอบมุมฉากด้านหนึ่ง และขนาดมุมแหลมหนึ่งมุม เพื่อให้หาความยาวด้านประกอบมุมฉากอีกด้านหนึ่ง (โดยไม่ทราบและไม่สนใจด้านตรงข้ามมุมฉาก)</p>
+                    </div>
+
+                    <button onclick="toggleEx6Solution()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-medium rounded-xl transition shadow-sm flex items-center gap-2">
+                        <span>ดูตัวอย่างโจทย์และการแสดงวิธีทำมาตรฐาน</span>
+                        <svg id="ex6-arrow" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+
+                    <div id="ex6-solution" class="hidden mt-4 p-5 rounded-xl text-sm bg-indigo-50/70 border border-indigo-200 space-y-3">
+                        <div class="font-bold text-indigo-950 text-base">ตัวอย่างโจทย์ที่สมบูรณ์:</div>
+                        <p class="text-slate-700">
+                            "เสาธงต้นหนึ่งตั้งฉากกับพื้นราบ นักเรียนคนหนึ่งยืนอยู่ห่างจากโคนเสาธงเป็นระยะทาง 15 เมตร มองขึ้นไปยังยอดเสาธงทำมุมเงย \(60^\circ\) จงหาความสูงของเสาธงต้นนี้"
+                        </p>
+                        <div class="pt-2 border-t border-indigo-200/80">
+                            <span class="font-bold text-indigo-900 block mb-1">การแสดงวิธีทำ:</span>
+                            <div class="text-xs sm:text-sm space-y-1 font-mono text-slate-800">
+                                <div>1. ให้ \(h\) เป็นความสูงของเสาธง (ด้านตรงข้ามมุมเงย)</div>
+                                <div>2. ระยะห่าง 15 เมตร คือด้านประชิดมุมเงย</div>
+                                <div>3. ใช้ความสัมพันธ์แทนเจนต์: \(\tan 60^\circ = \frac{\text{ข้าม}}{\text{ชิด}} = \frac{h}{15}\)</div>
+                                <div>4. จะได้ \(h = 15 \times \tan 60^\circ = 15 \times \sqrt{3} \approx 15 \times 1.732 \approx 25.98\text{ เมตร}\)</div>
+                                <div class="text-emerald-700 font-bold mt-1">ตอบ เสาธงมีความสูงประมาณ 25.98 เมตร (หรือ \(15\sqrt{3}\) เมตร)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="text-center pt-8 pb-4 text-xs text-slate-500 border-t border-slate-200">
+            <p>สื่อการเรียนรู้เชิงปฏิสัมพันธ์ วิชาคณิตศาสตร์ เรื่องที่ 5 การเลือกใช้อัตราส่วนตรีโกณมิติและการหาความยาวด้าน</p>
+            <p class="mt-1">พัฒนาตามข้อกำหนดโครงสร้างความกว้างสูงสุด 1,152px (max-w-6xl) พร้อมระบบประมวลผล KaTeX</p>
+        </footer>
+
+    </main>
+
+    <!-- SCRIPTS -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "\\[", right: "\\]", display: true},
+                    {left: "\\(", right: "\\)", display: false},
+                    {left: "$", right: "$", display: false}
+                ],
+                throwOnError: false
+            });
+
+            initTrainer();
+            initSim2();
+        });
+
+        /* ========================================================
+           SIMULATION 1: Trainer Scenario Logic
+           ======================================================== */
+        const scenarios = [
+            {
+                prompt: "กำหนดมุมแหลม \\(\\theta\\) และทราบความยาวของ **ด้านตรงข้ามมุมฉาก** ต้องการหาความยาวของ **ด้านตรงข้ามมุม \\(\\theta\\)**",
+                known: "ด้านตรงข้ามมุมฉาก (ฉาก)",
+                target: "ด้านตรงข้ามมุม (ข้าม)",
+                correct: "sin",
+                explanation: "เมื่อเกี่ยวข้องกับ 'ข้าม' และ 'ฉาก' อัตราส่วนที่ตรงคือนิยามของ **ไซน์ (\\(\\sin\\theta = \\frac{\\text{ข้าม}}{\\text{ฉาก}}\\))** จะได้สูตรคำนวณ \\(\\text{ข้าม} = \\text{ฉาก} \\times \\sin\\theta\\)",
+                angleLabel: "θ",
+                highlight: "opp-hyp"
+            },
+            {
+                prompt: "กำหนดมุมแหลม \\(\\theta\\) และทราบความยาวของ **ด้านตรงข้ามมุมฉาก** ต้องการหาความยาวของ **ด้านประชิดมุม \\(\\theta\\)**",
+                known: "ด้านตรงข้ามมุมฉาก (ฉาก)",
+                target: "ด้านประชิดมุม (ชิด)",
+                correct: "cos",
+                explanation: "เมื่อเกี่ยวข้องกับ 'ชิด' และ 'ฉาก' อัตราส่วนที่ตรงคือนิยามของ **โคไซน์ (\\(\\cos\\theta = \\frac{\\text{ชิด}}{\\text{ฉาก}}\\))** จะได้สูตรคำนวณ \\(\\text{ชิด} = \\text{ฉาก} \\times \\cos\\theta\\)",
+                angleLabel: "θ",
+                highlight: "adj-hyp"
+            },
+            {
+                prompt: "กำหนดมุมแหลม \\(\\theta\\) และทราบความยาวของ **ด้านประชิดมุม** ต้องการหาความยาวของ **ด้านตรงข้ามมุม \\(\\theta\\)**",
+                known: "ด้านประชิดมุม (ชิด)",
+                target: "ด้านตรงข้ามมุม (ข้าม)",
+                correct: "tan",
+                explanation: "เนื่องจากโจทย์ไม่เกี่ยวข้องกับด้านตรงข้ามมุมฉาก คู่ด้าน 'ข้าม' และ 'ชิด' ตรงกับนิยามของ **แทนเจนต์ (\\(\\tan\\theta = \\frac{\\text{ข้าม}}{\\text{ชิด}}\\))** จะได้สูตร \\(\\text{ข้าม} = \\text{ชิด} \\times \\tan\\theta\\)",
+                angleLabel: "θ",
+                highlight: "opp-adj"
+            },
+            {
+                prompt: "กำหนดมุมแหลม \\(\\theta\\) และทราบความยาวของ **ด้านตรงข้ามมุม \\(\\theta\\)** ต้องการหาความยาวของ **ด้านประชิดมุม**",
+                known: "ด้านตรงข้ามมุม (ข้าม)",
+                target: "ด้านประชิดมุม (ชิด)",
+                correct: "tan",
+                explanation: "คู่ด้าน 'ข้าม' และ 'ชิด' อัตราส่วนคือ **แทนเจนต์ (\\(\\tan\\theta = \\frac{\\text{ข้าม}}{\\text{ชิด}}\\))** สามารถย้ายข้างเพื่อหาด้านชิดได้จาก \\(\\text{ชิด} = \\frac{\\text{ข้าม}}{\\tan\\theta}\\)",
+                angleLabel: "θ",
+                highlight: "opp-adj"
+            }
+        ];
+
+        let currentScenarioIndex = 0;
+
+        function initTrainer() {
+            newTrainerScenario();
+        }
+
+        function newTrainerScenario() {
+            currentScenarioIndex = Math.floor(Math.random() * scenarios.length);
+            const sc = scenarios[currentScenarioIndex];
+
+            const promptEl = document.getElementById('trainer-prompt');
+            promptEl.innerHTML = sc.prompt;
+            document.getElementById('trainer-known-badge').innerHTML = `ด้านที่ทราบ: ${sc.known}`;
+            document.getElementById('trainer-target-badge').innerHTML = `ด้านที่ต้องการหา: ${sc.target}`;
+
+            const feedback = document.getElementById('trainer-feedback');
+            feedback.className = "hidden";
+            feedback.innerHTML = "";
+
+            drawTrainerTriangle(sc.highlight);
+            if (window.renderMathInElement) renderMathInElement(promptEl);
+        }
+
+        function selectRatio(choice) {
+            const sc = scenarios[currentScenarioIndex];
+            const feedback = document.getElementById('trainer-feedback');
+            feedback.classList.remove('hidden');
+
+            if (choice === sc.correct) {
+                feedback.className = "p-4 rounded-xl text-sm leading-relaxed border bg-emerald-50 text-emerald-950 border-emerald-200";
+                feedback.innerHTML = `
+                    <div class="font-bold text-emerald-800 flex items-center gap-2 mb-1">
+                        <span>✓ ถูกต้อง สมบูรณ์แบบ!</span>
+                    </div>
+                    <div>${sc.explanation}</div>
+                `;
+            } else {
+                feedback.className = "p-4 rounded-xl text-sm leading-relaxed border bg-rose-50 text-rose-950 border-rose-200";
+                feedback.innerHTML = `
+                    <div class="font-bold text-rose-800 mb-1">✕ ยังไม่ถูกต้อง ลองพิจารณาคู่ด้านอีกครั้ง</div>
+                    <div>คำตอบที่ถูกต้องคือ <strong>${sc.correct.toUpperCase()}</strong>: ${sc.explanation}</div>
+                `;
+            }
+            if (window.renderMathInElement) renderMathInElement(feedback);
+        }
+
+        function drawTrainerTriangle(highlight) {
+            const svg = document.getElementById('trainer-triangle-svg');
+            let oppColor = "#64748b", adjColor = "#64748b", hypColor = "#64748b";
+            let oppWeight = "normal", adjWeight = "normal", hypWeight = "normal";
+
+            if (highlight === "opp-hyp") {
+                oppColor = "#4f46e5"; oppWeight = "bold";
+                hypColor = "#059669"; hypWeight = "bold";
+            } else if (highlight === "adj-hyp") {
+                adjColor = "#4f46e5"; adjWeight = "bold";
+                hypColor = "#059669"; hypWeight = "bold";
+            } else if (highlight === "opp-adj") {
+                oppColor = "#4f46e5"; oppWeight = "bold";
+                adjColor = "#0d9488"; adjWeight = "bold";
+            }
+
+            svg.innerHTML = `
+                <polygon points="40,170 260,170 260,40" fill="#f8fafc" stroke="#334155" stroke-width="2.5" stroke-linejoin="round" />
+                <path d="M 240 170 L 240 150 L 260 150" fill="none" stroke="#94a3b8" stroke-width="2" />
+                <path d="M 75 170 A 35 35 0 0 0 70 155" fill="none" stroke="#d97706" stroke-width="2.5" />
+                <text x="82" y="162" fill="#d97706" font-size="14" font-weight="bold">θ</text>
+
+                <!-- Labels -->
+                <text x="150" y="195" text-anchor="middle" fill="${adjColor}" font-size="13" font-weight="${adjWeight}">ด้านประชิดมุม (ชิด)</text>
+                <text x="272" y="110" fill="${oppColor}" font-size="13" font-weight="${oppWeight}">ด้านตรงข้ามมุม (ข้าม)</text>
+                <text x="135" y="90" text-anchor="middle" fill="${hypColor}" font-size="13" font-weight="${hypWeight}" transform="rotate(-30 135 90)">ด้านตรงข้ามมุมฉาก (ฉาก)</text>
+            `;
+        }
+
+        /* ========================================================
+           SIMULATION 2: Interactive Side Calculator
+           ======================================================== */
+        let sim2Angle = 30;
+        let sim2Known = 'hyp';
+        let sim2Length = 10;
+
+        const sim2AngleInput = document.getElementById('sim2-angle-input');
+        const sim2AngleText = document.getElementById('sim2-angle-text');
+        const sim2KnownSelect = document.getElementById('sim2-known-side');
+        const sim2LengthInput = document.getElementById('sim2-length-input');
+        const sim2LengthText = document.getElementById('sim2-length-text');
+        const sim2OppRes = document.getElementById('sim2-opp-res');
+        const sim2AdjRes = document.getElementById('sim2-adj-res');
+        const sim2HypRes = document.getElementById('sim2-hyp-res');
+        const sim2Canvas = document.getElementById('sim2-canvas');
+
+        function initSim2() {
+            sim2AngleInput.addEventListener('input', (e) => {
+                sim2Angle = parseFloat(e.target.value);
+                updateSim2();
+            });
+            sim2KnownSelect.addEventListener('change', (e) => {
+                sim2Known = e.target.value;
+                updateSim2();
+            });
+            sim2LengthInput.addEventListener('input', (e) => {
+                sim2Length = parseFloat(e.target.value);
+                updateSim2();
+            });
+            updateSim2();
+        }
+
+        function setSim2Preset(angle, known, length) {
+            sim2Angle = angle;
+            sim2Known = known;
+            sim2Length = length;
+
+            sim2AngleInput.value = angle;
+            sim2KnownSelect.value = known;
+            sim2LengthInput.value = length;
+
+            updateSim2();
+        }
+
+        function updateSim2() {
+            sim2AngleText.textContent = sim2Angle + "°";
+            sim2LengthText.textContent = sim2Length.toFixed(1) + " หน่วย";
+
+            const rad = sim2Angle * Math.PI / 180;
+            let opp, adj, hyp;
+
+            if (sim2Known === 'hyp') {
+                hyp = sim2Length;
+                opp = hyp * Math.sin(rad);
+                adj = hyp * Math.cos(rad);
+            } else if (sim2Known === 'adj') {
+                adj = sim2Length;
+                opp = adj * Math.tan(rad);
+                hyp = adj / Math.cos(rad);
+            } else if (sim2Known === 'opp') {
+                opp = sim2Length;
+                adj = opp / Math.tan(rad);
+                hyp = opp / Math.sin(rad);
+            }
+
+            sim2OppRes.textContent = opp.toFixed(2);
+            sim2AdjRes.textContent = adj.toFixed(2);
+            sim2HypRes.textContent = hyp.toFixed(2);
+
+            drawSim2Triangle(opp, adj, hyp, rad);
+        }
+
+        function drawSim2Triangle(opp, adj, hyp, rad) {
+            const originX = 50;
+            const originY = 220;
+            const maxPixelW = 280;
+            const maxPixelH = 170;
+
+            const scale = Math.min(maxPixelW / adj, maxPixelH / opp);
+            const w = adj * scale;
+            const h = opp * scale;
+
+            const cornerX = originX + w;
+            const cornerY = originY;
+            const topX = originX + w;
+            const topY = originY - h;
+
+            sim2Canvas.innerHTML = `
+                <polygon points="${originX},${originY} ${cornerX},${cornerY} ${topX},${topY}" 
+                         fill="#e0e7ff" fill-opacity="0.4" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round" />
+                
+                <path d="M ${cornerX - 16} ${cornerY} L ${cornerX - 16} ${cornerY - 16} L ${cornerX} ${cornerY - 16}" 
+                      fill="none" stroke="#64748b" stroke-width="1.8" />
+
+                <!-- Angle theta arc -->
+                <path d="M ${originX + 35} ${originY} A 35 35 0 0 0 ${originX + 35 * Math.cos(rad)} ${originY - 35 * Math.sin(rad)}" 
+                      fill="none" stroke="#d97706" stroke-width="2.2" />
+                <text x="${originX + 42}" y="${originY - 8}" fill="#d97706" font-size="12" font-weight="bold">${sim2Angle}°</text>
+
+                <!-- Labels -->
+                <text x="${originX + w / 2}" y="${originY + 22}" text-anchor="middle" fill="#047857" font-size="12" font-weight="bold">
+                    ชิด = ${adj.toFixed(2)}
+                </text>
+                <text x="${topX + 10}" y="${originY - h / 2}" fill="#4338ca" font-size="12" font-weight="bold" alignment-baseline="middle">
+                    ข้าม = ${opp.toFixed(2)}
+                </text>
+                <text x="${originX + w / 2 - 10}" y="${originY - h / 2 - 8}" fill="#7c3aed" font-size="12" font-weight="bold" font-style="italic">
+                    ฉาก = ${hyp.toFixed(2)}
+                </text>
+            `;
+        }
+
+        /* ========================================================
+           SIMULATION 3: Comparison Tabs
+           ======================================================== */
+        function switchSim3Tab(mode) {
+            const trigBtn = document.getElementById('tab-trig-btn');
+            const pythBtn = document.getElementById('tab-pyth-btn');
+            const trigTab = document.getElementById('sim3-tab-trig');
+            const pythTab = document.getElementById('sim3-tab-pyth');
+
+            if (mode === 'trig') {
+                trigTab.classList.remove('hidden');
+                pythTab.classList.add('hidden');
+                trigBtn.className = "py-2.5 px-5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 transition";
+                pythBtn.className = "py-2.5 px-5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition";
+            } else {
+                pythTab.classList.remove('hidden');
+                trigTab.classList.add('hidden');
+                pythBtn.className = "py-2.5 px-5 text-sm font-semibold border-b-2 border-teal-600 text-teal-600 transition";
+                trigBtn.className = "py-2.5 px-5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition";
+            }
+        }
+
+        /* ========================================================
+           ACCORDION FOR DISCOVERY QUESTIONS
+           ======================================================== */
+        function toggleAccordion(id) {
+            const content = document.getElementById(`${id}-content`);
+            const icon = document.getElementById(`${id}-icon`);
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                content.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        /* ========================================================
+           EXERCISES CHECKING LOGIC
+           ======================================================== */
+        function checkEx1() {
+            const val = parseFloat(document.getElementById('ex1-input').value);
+            const fb = document.getElementById('ex1-feedback');
+            fb.classList.remove('hidden');
+
+            if (isNaN(val)) {
+                fb.className = "mt-4 p-4 rounded-xl text-sm bg-amber-50 text-amber-800 border border-amber-200";
+                fb.innerHTML = "⚠️ กรุณากรอกตัวเลขคำตอบก่อนตรวจครับ";
+                return;
+            }
+
+            if (Math.abs(val - 6) < 0.05) {
+                fb.className = "mt-4 p-4 rounded-xl text-sm bg-emerald-50 text-emerald-950 border border-emerald-200";
+                fb.innerHTML = `
+                    <div class="font-bold text-emerald-800 mb-1">✓ ถูกต้องยอดเยี่ยม! (คำตอบคือ 6 เซนติเมตร)</div>
+                    <div><strong>วิธีทำ:</strong> จาก \\(\\sin 30^\\circ = \\frac{\\text{ด้านตรงข้ามมุม } A}{\\text{ด้านตรงข้ามมุมฉาก}} = \\frac{x}{12}\\)</div>
+                    <div class="mt-1 font-mono text-xs">\\(x = 12 \\times \\sin 30^\\circ = 12 \\times 0.5 = 6\\text{ ซม.}\\)</div>
+                `;
+            } else {
+                fb.className = "mt-4 p-4 rounded-xl text-sm bg-rose-50 text-rose-950 border border-rose-200";
+                fb.innerHTML = `
+                    <div class="font-bold text-rose-800 mb-1">✕ ยังไม่ถูกต้อง (คำตอบที่ถูกต้องคือ 6 ซม.)</div>
+                    <div>ใช้สูตร \\(x = 12 \\times \\sin 30^\\circ = 12 \\times \\frac{1}{2} = 6\\text{ ซม.}\\)</div>
+                `;
+            }
+            if (window.renderMathInElement) renderMathInElement(fb);
+        }
+
+        function checkEx2() {
+            const val = parseFloat(document.getElementById('ex2-input').value);
+            const fb = document.getElementById('ex2-feedback');
+            fb.classList.remove('hidden');
+
+            if (isNaN(val)) {
+                fb.className = "mt-4 p-4 rounded-xl text-sm bg-amber-50 text-amber-800 border border-amber-200";
+                fb.innerHTML = "⚠️ กรุณากรอกตัวเลขคำตอบก่อนตรวจครับ";
+                return;
+            }
+
+            if (Math.abs(val - 10) < 0.05) {
+                fb.className = "mt-4 p-4 rounded-xl text-sm bg-emerald-50 text-emerald-950 border border-emerald-200";
+                fb.innerHTML = `
+                    <div class="font-bold text-emerald-800 mb-1">✓ ถูกต้อง แม่นยำมาก! (คำตอบคือ 10 เซนติเมตร)</div>
+                    <div><strong>วิธีทำ:</strong> จาก \\(\\cos 60^\\circ = \\frac{\\text{ด้านประชิดมุม } B}{\\text{ด้านตรงข้ามมุมฉาก}} = \\frac{x}{20}\\)</div>
+                    <div class="mt-1 font-mono text-xs">\\(x = 20 \\times \\cos 60^\\circ = 20 \\times 0.5 = 10\\text{ ซม.}\\)</div>
+                `;
+            } else {
+                fb.className = "mt-4 p-4 rounded-xl text-sm bg-rose-50 text-rose-950 border border-rose-200";
+                fb.innerHTML = `
+                    <div class="font-bold text-rose-800 mb-1">✕ ยังไม่ถูกต้อง (คำตอบคือ 10 ซม.)</div>
+                    <div>หาด้านประชิดมุมโดยใช้โคไซน์: \\(x = 20 \\times \\cos 60^\\circ = 20 \\times 0.5 = 10\\text{ ซม.}\\)</div>
+                `;
+            }
+            if (window.renderMathInElement) renderMathInElement(fb);
+        }
+
+        function checkEx3() {
+            const val = parseFloat(document.getElementById('ex3-input').value);
+            const fb = document.getElementById('ex3-feedback');
+            fb.classList.remove('hidden');
+
+            if (isNaN(val)) {
+                fb.className = "mt-4 p-4 rounded-xl text-sm bg-amber-50 text-amber-800 border border-amber-200";
+                fb.innerHTML = "⚠️ กรุณากรอกตัวเลขคำตอบก่อนตรวจครับ";
+                return;
+            }
+
+            if (Math.abs(val - 7) < 0.05) {
+                fb.className = "mt-4 p-4 rounded-xl text-sm bg-emerald-50 text-emerald-950 border border-emerald-200";
+                fb.innerHTML = `
+                    <div class="font-bold text-emerald-800 mb-1">✓ ถูกต้อง เยี่ยมมาก! (คำตอบคือ 7 เซนติเมตร)</div>
+                    <div><strong>วิธีทำ:</strong> เมื่อมุมคือ \\(45^\\circ\\) รูปสามเหลี่ยมมุมฉากจะเป็น<strong>รูปสามเหลี่ยมหน้าจั่ว</strong> ทำให้ด้านประกอบมุมฉากยาวเท่ากัน หรือจาก \\(\\tan 45^\\circ = 1\\) จะได้ \\(\\text{ข้าม} = \\text{ชิด} = 7\\text{ ซม.}\\)</div>
+                `;
+            } else {
+                fb.className = "mt-4 p-4 rounded-xl text-sm bg-rose-50 text-rose-950 border border-rose-200";
+                fb.innerHTML = `
+                    <div class="font-bold text-rose-800 mb-1">✕ ยังไม่ถูกต้อง (คำตอบคือ 7 ซม.)</div>
+                    <div>สังเกตว่า \\(\\tan 45^\\circ = 1 = \\frac{x}{7}\\) ดังนั้น \\(x = 7\\text{ ซม.}\\)</div>
+                `;
+            }
+            if (window.renderMathInElement) renderMathInElement(fb);
+        }
+
+        function checkEx4() {
+            const selected = document.querySelector('input[name="q4"]:checked');
+            const fb = document.getElementById('ex4-feedback');
+            fb.classList.remove('hidden');
+
+            if (!selected) {
+                fb.className = "mt-4 p-4 rounded-xl text-sm bg-amber-50 text-amber-800 border border-amber-200";
+                fb.innerHTML = "⚠️ กรุณาเลือกตัวเลือกคำตอบก่อนตรวจครับ";
+                return;
+            }
+
+            if (selected.value === 'A') {
+                fb.className = "mt-4 p-4 rounded-xl text-sm bg-emerald-50 text-emerald-950 border border-emerald-200";
+                fb.innerHTML = `
+                    <div class="font-bold text-emerald-800 mb-1">✓ ถูกต้องยอดเยี่ยม!</div>
+                    <div><strong>วิธีทำ:</strong> จาก \\(\\tan 30^\\circ = \\frac{\\text{ข้าม}}{\\text{ชิด}} = \\frac{x}{9}\\)</div>
+                    <div class="mt-1 font-mono text-xs">\\(x = 9 \\times \\tan 30^\\circ = 9 \\times \\frac{1}{\\sqrt{3}} = \\frac{9\\sqrt{3}}{3} = 3\\sqrt{3}\\text{ ซม.} \\approx 5.20\\text{ ซม.}\\)</div>
+                `;
+            } else {
+                fb.className = "mt-4 p-4 rounded-xl text-sm bg-rose-50 text-rose-950 border border-rose-200";
+                fb.innerHTML = `
+                    <div class="font-bold text-rose-800 mb-1">✕ ยังไม่ถูกต้อง</div>
+                    <div>คำตอบที่ถูกต้องคือ <strong>ก. \\(3\\sqrt{3}\\) ซม.</strong> จากสมการ \\(x = 9 \\tan 30^\\circ = 9 \\left(\\frac{\\sqrt{3}}{3}\\right) = 3\\sqrt{3}\\)</div>
+                `;
+            }
+            if (window.renderMathInElement) renderMathInElement(fb);
+        }
+
+        function checkEx5() {
+            const selected = document.querySelector('input[name="q5"]:checked');
+            const fb = document.getElementById('ex5-feedback');
+            fb.classList.remove('hidden');
+
+            if (!selected) {
+                fb.className = "mt-4 p-4 rounded-xl text-sm bg-amber-50 text-amber-800 border border-amber-200";
+                fb.innerHTML = "⚠️ กรุณาเลือกตัวเลือกคำตอบก่อนตรวจครับ";
+                return;
+            }
+
+            if (selected.value === 'B') {
+                fb.className = "mt-4 p-4 rounded-xl text-sm bg-emerald-50 text-emerald-950 border border-emerald-200";
+                fb.innerHTML = `
+                    <div class="font-bold text-emerald-800 mb-1">✓ วิเคราะห์หลักการได้ถูกต้องชัดเจน!</div>
+                    <div>เพราะข้อมูลประกอบด้วย <strong>"ด้านประชิดมุม"</strong> (ต้องการหา) และ <strong>"ด้านตรงข้ามมุมฉาก"</strong> (ทราบค่า) ซึ่งตรงกับนิยามของ <strong>โคไซน์ (\\(\\cos\\theta = \\frac{\\text{ชิด}}{\\text{ฉาก}}\\))</strong></div>
+                `;
+            } else {
+                fb.className = "mt-4 p-4 rounded-xl text-sm bg-rose-50 text-rose-950 border border-rose-200";
+                fb.innerHTML = `
+                    <div class="font-bold text-rose-800 mb-1">✕ ยังไม่ถูกต้อง</div>
+                    <div>คำตอบที่ถูกต้องคือ <strong>ข้อ ข.</strong> เพราะด้านประชิดมุมกับด้านตรงข้ามมุมฉากสัมพันธ์กันด้วยอัตราส่วนโคไซน์</div>
+                `;
+            }
+            if (window.renderMathInElement) renderMathInElement(fb);
+        }
+
+        function toggleEx6Solution() {
+            const sol = document.getElementById('ex6-solution');
+            const arrow = document.getElementById('ex6-arrow');
+            if (sol.classList.contains('hidden')) {
+                sol.classList.remove('hidden');
+                arrow.style.transform = 'rotate(180deg)';
+                if (window.renderMathInElement) renderMathInElement(sol);
+            } else {
+                sol.classList.add('hidden');
+                arrow.style.transform = 'rotate(0deg)';
+            }
+        }
+    </script>
+</body>
+</html>

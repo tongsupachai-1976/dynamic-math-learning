@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เรื่องที่ 5: การเลือกวิธีแก้ระบบสมการเชิงเส้นสองตัวแปร (Choosing the Best Method)</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- KaTeX for math typesetting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+    }
+    h1, h2, h3, h4, h5, h6, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+    .transition-all-300 {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+
+  <!-- Main Container strictly following max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10">
+
+    <!-- Header & Hero Section -->
+    <header class="bg-gradient-to-br from-indigo-700 via-violet-600 to-amber-600 text-white rounded-3xl p-6 sm:p-10 shadow-xl relative overflow-hidden">
+      <!-- Background Decorative Blobs -->
+      <div class="absolute -right-8 -bottom-10 w-72 h-72 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -left-10 top-0 w-64 h-64 bg-amber-300/20 rounded-full blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-indigo-100 text-xs sm:text-sm font-medium mb-4 backdrop-blur-sm border border-white/20">
+          <i class="fa-solid fa-compass text-amber-300"></i>
+          คณิตศาสตร์ ม.3 • กลยุทธ์การแก้ระบบสมการ
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-white mb-3">
+          เรื่องที่ 5: การเลือกวิธีแก้ระบบสมการเชิงเส้นสองตัวแปร
+        </h1>
+        <p class="text-indigo-100 text-sm sm:text-base leading-relaxed font-light">
+          "ไม่มีวิธีใดดีที่สุดในทุกสถานการณ์ แต่มีวิธีที่ <strong class="text-white underline decoration-amber-400">เหมาะสม รวดเร็ว และลดข้อผิดพลาดได้มากที่สุด</strong> สำหรับสมการแต่ละรูปแบบ" เรียนรู้การวิเคราะห์โครงสร้างสมการเพื่อเลือกใช้ระหว่าง วิธีกราฟ วิธีแทนค่า และวิธีกำจัดตัวแปรอย่างชาญฉลาด
+        </p>
+      </div>
+    </header>
+
+    <!-- Section 1: Learning Objectives -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+      <div class="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg shadow-sm">
+          1
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-slate-800">วัตถุประสงค์การเรียนรู้</h2>
+          <p class="text-xs sm:text-sm text-slate-500">เป้าหมายสมรรถนะการวิเคราะห์และตัดสินใจทางคณิตศาสตร์</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Objective 1 -->
+        <div class="p-4 rounded-xl bg-slate-50 hover:bg-indigo-50/60 border border-slate-200/70 transition-all-300 flex flex-col justify-between">
+          <div>
+            <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-semibold mb-3">
+              <i class="fa-solid fa-sliders"></i>
+            </div>
+            <h3 class="font-semibold text-slate-800 text-sm mb-1.5">เลือกวิธีได้อย่างเหมาะสม</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              ระบุและเลือกใช้วิธีแก้ระบบสมการที่ประหยัดเวลาและลดการคำนวณที่ซับซ้อนตามรูปแบบของสมการ
+            </p>
+          </div>
+          <div class="mt-3 pt-2 border-t border-slate-200/50 text-[11px] text-indigo-600 font-medium">การตัดสินใจเชิงกลยุทธ์</div>
+        </div>
+
+        <!-- Objective 2 -->
+        <div class="p-4 rounded-xl bg-slate-50 hover:bg-indigo-50/60 border border-slate-200/70 transition-all-300 flex flex-col justify-between">
+          <div>
+            <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm font-semibold mb-3">
+              <i class="fa-solid fa-code-compare"></i>
+            </div>
+            <h3 class="font-semibold text-slate-800 text-sm mb-1.5">เปรียบเทียบทั้ง 3 วิธี</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              เปรียบเทียบความแตกต่างระหว่างวิธีกราฟ วิธีแทนค่า และวิธีกำจัดตัวแปรในระบบสมการเดียวกันได้
+            </p>
+          </div>
+          <div class="mt-3 pt-2 border-t border-slate-200/50 text-[11px] text-amber-600 font-medium">ทักษะการเปรียบเทียบ</div>
+        </div>
+
+        <!-- Objective 3 -->
+        <div class="p-4 rounded-xl bg-slate-50 hover:bg-indigo-50/60 border border-slate-200/70 transition-all-300 flex flex-col justify-between">
+          <div>
+            <div class="w-8 h-8 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center text-sm font-semibold mb-3">
+              <i class="fa-solid fa-scale-balanced"></i>
+            </div>
+            <h3 class="font-semibold text-slate-800 text-sm mb-1.5">อธิบายข้อดีและข้อจำกัด</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              อธิบายได้ว่าแต่ละวิธีมีจุดเด่นในสถานการณ์ใด และมีข้อจำกัดด้านความแม่นยำหรือเศษส่วนอย่างไร
+            </p>
+          </div>
+          <div class="mt-3 pt-2 border-t border-slate-200/50 text-[11px] text-violet-600 font-medium">การคิดอย่างมีวิจารณญาณ</div>
+        </div>
+
+        <!-- Objective 4 -->
+        <div class="p-4 rounded-xl bg-slate-50 hover:bg-indigo-50/60 border border-slate-200/70 transition-all-300 flex flex-col justify-between">
+          <div>
+            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-semibold mb-3">
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h3 class="font-semibold text-slate-800 text-sm mb-1.5">ตรวจสอบความถูกต้อง</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              แก้ระบบสมการจนได้คู่อันดับคำตอบ และแทนค่ากลับเพื่อยืนยันความถูกต้องได้อย่างแม่นยำ
+            </p>
+          </div>
+          <div class="mt-3 pt-2 border-t border-slate-200/50 text-[11px] text-emerald-600 font-medium">การประเมินและทวนสอบ</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Core Content & Decision Framework -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-8">
+      <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg shadow-sm">
+          2
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-slate-800">เนื้อหาหลัก: เกณฑ์การเปรียบเทียบและการเลือกวิธีที่เหมาะสม</h2>
+          <p class="text-xs sm:text-sm text-slate-500">เจาะลึก 3 วิธีการแก้ระบบสมการ พร้อมผังการตัดสินใจเชิงตรรกะ (Decision Framework)</p>
+        </div>
+      </div>
+
+      <!-- 3 Methods Overview Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Method 1: Graphical -->
+        <div class="p-5 rounded-2xl border border-sky-200 bg-gradient-to-b from-white to-sky-50/40 flex flex-col justify-between hover:shadow-md transition-all-300">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold uppercase tracking-wider">
+                <i class="fa-solid fa-chart-line mr-1"></i> 1. วิธีกราฟ
+              </span>
+              <span class="text-xs text-sky-600 font-semibold">Visual</span>
+            </div>
+            <h3 class="font-bold text-slate-800 text-base mb-2">Graphical Method</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3">
+              วาดเส้นตรงของทั้งสองสมการลงบนระนาบพิกัดฉาก จุดตัด \((x, y)\) คือคำตอบของระบบสมการ
+            </p>
+            <div class="space-y-2 text-xs">
+              <div class="p-2.5 bg-emerald-50 rounded-lg border border-emerald-200 text-emerald-900">
+                <strong><i class="fa-solid fa-thumbs-up mr-1 text-emerald-600"></i> ข้อดี:</strong> เห็นภาพชัดเจน ช่วยให้เข้าใจทันทีว่าระบบสมการมี 1 คำตอบ, ขนานกัน (ไม่มีคำตอบ), หรือทับกันสนิท (มีอนันต์คำตอบ)
+              </div>
+              <div class="p-2.5 bg-rose-50 rounded-lg border border-rose-200 text-rose-900">
+                <strong><i class="fa-solid fa-triangle-exclamation mr-1 text-rose-600"></i> ข้อจำกัด:</strong> หากคำตอบเป็นเศษส่วนหรือทศนิยมละเอียด เช่น \((\frac{13}{7}, -\frac{5}{11})\) การอ่านค่าจากสายตาจะคลาดเคลื่อนสูง
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-sky-100 text-xs text-sky-700 font-medium">
+            🎯 <strong>เหมาะเมื่อ:</strong> ต้องการตรวจสอบลักษณะคำตอบเชิงมโนทัศน์ หรือตัวเลขลงตัวง่าย ๆ
+          </div>
+        </div>
+
+        <!-- Method 2: Substitution -->
+        <div class="p-5 rounded-2xl border border-amber-200 bg-gradient-to-b from-white to-amber-50/40 flex flex-col justify-between hover:shadow-md transition-all-300">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider">
+                <i class="fa-solid fa-right-left mr-1"></i> 2. วิธีแทนค่า
+              </span>
+              <span class="text-xs text-amber-600 font-semibold">Algebraic</span>
+            </div>
+            <h3 class="font-bold text-slate-800 text-base mb-2">Substitution Method</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3">
+              จัดรูปสมการหนึ่งให้ตัวแปรหนึ่งอยู่โดดเดี่ยว เช่น \(y = \dots\) แล้วนำไปแทนที่ในอีกสมการ
+            </p>
+            <div class="space-y-2 text-xs">
+              <div class="p-2.5 bg-emerald-50 rounded-lg border border-emerald-200 text-emerald-900">
+                <strong><i class="fa-solid fa-thumbs-up mr-1 text-emerald-600"></i> ข้อดี:</strong> ตรงไปตรงมามากหากมีตัวแปรที่มีสัมประสิทธิ์เป็น \(1\) หรือ \(-1\) หรือสมการถูกจัดรูป \(y = mx + b\) ไว้อยู่แล้ว
+              </div>
+              <div class="p-2.5 bg-rose-50 rounded-lg border border-rose-200 text-rose-900">
+                <strong><i class="fa-solid fa-triangle-exclamation mr-1 text-rose-600"></i> ข้อจำกัด:</strong> หากสัมประสิทธิ์ทุกตัวไม่ใช่ 1 (เช่น \(3x + 7y = 11\)) การจัดรูปจะเกิดเศษส่วนซ้อน ทำให้กระจายพจน์ยากและมักคิดเลขผิด
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-amber-100 text-xs text-amber-700 font-medium">
+            🎯 <strong>เหมาะเมื่อ:</strong> มีตัวแปรใดตัวแปรหนึ่งสัมประสิทธิ์เป็น \(\pm 1\) หรือแยก \(y\) ไว้แล้ว
+          </div>
+        </div>
+
+        <!-- Method 3: Elimination -->
+        <div class="p-5 rounded-2xl border border-purple-200 bg-gradient-to-b from-white to-purple-50/40 flex flex-col justify-between hover:shadow-md transition-all-300">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold uppercase tracking-wider">
+                <i class="fa-solid fa-bolt mr-1"></i> 3. วิธีกำจัดตัวแปร
+              </span>
+              <span class="text-xs text-purple-600 font-semibold">Algebraic</span>
+            </div>
+            <h3 class="font-bold text-slate-800 text-base mb-2">Elimination Method</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3">
+              ปรับสัมประสิทธิ์ของตัวแปรเป้าหมายให้เท่ากันหรือเป็นจำนวนตรงข้าม แล้วนำสมการมาบวกหรือลบกัน
+            </p>
+            <div class="space-y-2 text-xs">
+              <div class="p-2.5 bg-emerald-50 rounded-lg border border-emerald-200 text-emerald-900">
+                <strong><i class="fa-solid fa-thumbs-up mr-1 text-emerald-600"></i> ข้อดี:</strong> ทรงพลังที่สุดเมื่อสัมประสิทธิ์ไม่มี 1 เลย และหลีกเลี่ยงการคำนวณเศษส่วนระหว่างทางได้ดีเยี่ยม เหมาะกับรูปมาตรฐาน \(Ax + By = C\)
+              </div>
+              <div class="p-2.5 bg-rose-50 rounded-lg border border-rose-200 text-rose-900">
+                <strong><i class="fa-solid fa-triangle-exclamation mr-1 text-rose-600"></i> ข้อจำกัด:</strong> ต้องหา ค.ร.น. และอาจต้องคูณตัวเลขทั้งสองสมการ ระวังการลบสมการแล้วลืมกระจายเครื่องหมายลบ
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-purple-100 text-xs text-purple-700 font-medium">
+            🎯 <strong>เหมาะเมื่อ:</strong> สัมประสิทธิ์เท่ากันอยู่แล้ว หรือเป็นรูปทั่วไป \(Ax+By=C\) ที่ไม่มีสัมประสิทธิ์เป็น 1
+          </div>
+        </div>
+      </div>
+
+      <!-- Decision Flowchart Box -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6">
+        <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-diagram-project text-indigo-600"></i>
+          ผังมโนทัศน์ช่วยตัดสินใจ: "เลือกวิธีใดดีที่สุด?" (Decision Flowchart)
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+          <!-- Step 1 -->
+          <div class="bg-white p-3.5 rounded-xl border border-indigo-200 space-y-1.5 shadow-xs">
+            <div class="font-bold text-indigo-700 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px]">1</span>
+              สังเกตเป้าหมายของโจทย์
+            </div>
+            <p class="text-slate-600 leading-relaxed">
+              ต้องการแค่ดูว่า <em>มีคำตอบหรือไม่?</em> หรือ <em>ต้องการเห็นภาพกราฟ?</em>
+            </p>
+            <div class="bg-sky-50 text-sky-800 p-2 rounded-lg font-semibold border border-sky-100">
+              &rarr; เลือก <strong>"วิธีกราฟ"</strong>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="bg-white p-3.5 rounded-xl border border-amber-200 space-y-1.5 shadow-xs">
+            <div class="font-bold text-amber-700 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-amber-600 text-white flex items-center justify-center text-[10px]">2</span>
+              สังเกตสัมประสิทธิ์ตัวแปร
+            </div>
+            <p class="text-slate-600 leading-relaxed">
+              มีตัวแปรใดที่มีสัมประสิทธิ์หน้าตัวแปรเป็น <strong>1 หรือ -1</strong> หรือไม่?
+            </p>
+            <div class="bg-amber-50 text-amber-800 p-2 rounded-lg font-semibold border border-amber-100">
+              &rarr; ถ้ามี เลือก <strong>"วิธีแทนค่า"</strong>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="bg-white p-3.5 rounded-xl border border-purple-200 space-y-1.5 shadow-xs">
+            <div class="font-bold text-purple-700 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-purple-600 text-white flex items-center justify-center text-[10px]">3</span>
+              ตรวจสอบความเท่ากัน
+            </div>
+            <p class="text-slate-600 leading-relaxed">
+              สัมประสิทธิ์หน้า \(x\) หรือ \(y\) <strong>เท่ากันหรือตรงข้ามกัน</strong> พอดีหรือไม่?
+            </p>
+            <div class="bg-purple-50 text-purple-800 p-2 rounded-lg font-semibold border border-purple-100">
+              &rarr; เลือก <strong>"วิธีกำจัดตัวแปร (บวก/ลบทันที)"</strong>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="bg-white p-3.5 rounded-xl border border-emerald-200 space-y-1.5 shadow-xs">
+            <div class="font-bold text-emerald-700 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px]">4</span>
+              กรณีสัมประสิทธิ์ทั่วไป
+            </div>
+            <p class="text-slate-600 leading-relaxed">
+              ไม่มี 1 และไม่เท่ากัน เช่น \(3x + 4y = 10\) และ \(2x + 5y = 9\)
+            </p>
+            <div class="bg-emerald-50 text-emerald-800 p-2 rounded-lg font-semibold border border-emerald-100">
+              &rarr; เลือก <strong>"วิธีกำจัดตัวแปร (คูณ ค.ร.น.)"</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive 3-in-1 Comparison Lab -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg shadow-sm">
+            3
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-slate-800">แบบจำลองโต้ตอบ: ห้องทดลองเปรียบเทียบ 3 วิธี (3-in-1 Comparison Lab)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ป้อนระบบสมการเดียวกัน แล้วสำรวจขั้นตอน การคำนวณ กราฟ และระบบประเมินวิธีที่ดีที่สุด</p>
+          </div>
+        </div>
+
+        <!-- Presets -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs text-slate-400 mr-1 font-medium">ชุดโจทย์ทดสอบ:</span>
+          <button onclick="loadComparisonPreset(1)" class="px-2.5 py-1 text-xs rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 transition">
+            1. เหมาะกับแทนค่า (มี y)
+          </button>
+          <button onclick="loadComparisonPreset(2)" class="px-2.5 py-1 text-xs rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 transition">
+            2. เหมาะกับกำจัด (ไม่มี 1)
+          </button>
+          <button onclick="loadComparisonPreset(3)" class="px-2.5 py-1 text-xs rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 transition">
+            3. กำจัดทันที (ตรงข้าม)
+          </button>
+          <button onclick="loadComparisonPreset(4)" class="px-2.5 py-1 text-xs rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 transition">
+            4. คำตอบเป็นเศษส่วน
+          </button>
+        </div>
+      </div>
+
+      <!-- Controls & Equation Input Form -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 space-y-4">
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center justify-between">
+              <span><i class="fa-solid fa-sliders text-indigo-600 mr-1"></i> ป้อนสัมประสิทธิ์ระบบสมการ</span>
+              <span class="text-[11px] text-slate-400 font-normal">\(ax + by = c\)</span>
+            </h3>
+
+            <!-- Eq 1 -->
+            <div>
+              <div class="flex items-center justify-between text-xs font-bold text-indigo-700 mb-1">
+                <span>สมการที่ (1):</span>
+                <span id="preview-lab-eq1" class="font-mono text-slate-800 font-semibold"></span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="text-[10px] text-slate-500 block">\(a_1\)</label>
+                  <input type="number" id="lab-a1" value="2" step="any" oninput="runMasterComparison()" 
+                         class="w-full px-2 py-1 text-xs font-mono rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none">
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-500 block">\(b_1\)</label>
+                  <input type="number" id="lab-b1" value="1" step="any" oninput="runMasterComparison()" 
+                         class="w-full px-2 py-1 text-xs font-mono rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none">
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-500 block">\(c_1\)</label>
+                  <input type="number" id="lab-c1" value="7" step="any" oninput="runMasterComparison()" 
+                         class="w-full px-2 py-1 text-xs font-mono rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none">
+                </div>
+              </div>
+            </div>
+
+            <!-- Eq 2 -->
+            <div>
+              <div class="flex items-center justify-between text-xs font-bold text-violet-700 mb-1">
+                <span>สมการที่ (2):</span>
+                <span id="preview-lab-eq2" class="font-mono text-slate-800 font-semibold"></span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="text-[10px] text-slate-500 block">\(a_2\)</label>
+                  <input type="number" id="lab-a2" value="3" step="any" oninput="runMasterComparison()" 
+                         class="w-full px-2 py-1 text-xs font-mono rounded border border-slate-300 focus:ring-1 focus:ring-violet-500 outline-none">
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-500 block">\(b_2\)</label>
+                  <input type="number" id="lab-b2" value="-2" step="any" oninput="runMasterComparison()" 
+                         class="w-full px-2 py-1 text-xs font-mono rounded border border-slate-300 focus:ring-1 focus:ring-violet-500 outline-none">
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-500 block">\(c_2\)</label>
+                  <input type="number" id="lab-c2" value="7" step="any" oninput="runMasterComparison()" 
+                         class="w-full px-2 py-1 text-xs font-mono rounded border border-slate-300 focus:ring-1 focus:ring-violet-500 outline-none">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Evaluation & Best Choice Box -->
+          <div id="ai-recommendation-box" class="p-4 rounded-xl border transition-all-300 space-y-2">
+            <!-- Dynamically populated by JS -->
+          </div>
+
+          <!-- Comparison Metrics Dashboard Mini -->
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="p-2.5 rounded-xl border border-sky-200 bg-sky-50/50">
+              <span class="block text-slate-500 text-[10px]">วิธีกราฟ</span>
+              <span id="metric-graph-reading" class="font-bold text-sky-800 mt-0.5 block">อ่านง่าย</span>
+            </div>
+            <div class="p-2.5 rounded-xl border border-amber-200 bg-amber-50/50">
+              <span class="block text-slate-500 text-[10px]">วิธีแทนค่า</span>
+              <span id="metric-sub-steps" class="font-bold text-amber-800 mt-0.5 block">4 ขั้นตอน</span>
+            </div>
+            <div class="p-2.5 rounded-xl border border-purple-200 bg-purple-50/50">
+              <span class="block text-slate-500 text-[10px]">วิธีกำจัดตัวแปร</span>
+              <span id="metric-elim-steps" class="font-bold text-purple-800 mt-0.5 block">5 ขั้นตอน</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: 3-Method Tabs Interface -->
+        <div class="lg:col-span-7 flex flex-col justify-between bg-slate-50/70 p-5 rounded-2xl border border-slate-200">
+          <div>
+            <!-- Tabs Bar -->
+            <div class="flex items-center gap-1 border-b border-slate-200 pb-2 mb-4">
+              <button onclick="switchMethodTab('graph')" id="tab-btn-graph" 
+                      class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1.5 bg-white border-sky-400 text-sky-700 shadow-xs">
+                <i class="fa-solid fa-chart-line text-sky-500"></i> วิธีกราฟ
+              </button>
+              <button onclick="switchMethodTab('sub')" id="tab-btn-sub" 
+                      class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1.5 bg-transparent border-transparent text-slate-600 hover:bg-slate-200/60">
+                <i class="fa-solid fa-right-left text-amber-500"></i> วิธีแทนค่า
+              </button>
+              <button onclick="switchMethodTab('elim')" id="tab-btn-elim" 
+                      class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1.5 bg-transparent border-transparent text-slate-600 hover:bg-slate-200/60">
+                <i class="fa-solid fa-bolt text-purple-500"></i> วิธีกำจัดตัวแปร
+              </button>
+            </div>
+
+            <!-- Tab Content 1: Graph Canvas View -->
+            <div id="tab-view-graph" class="space-y-3">
+              <div class="flex items-center justify-between text-xs text-slate-600">
+                <span>กราฟแสดงเส้นตรงทั้งสองเส้นและจุดตัด:</span>
+                <span id="graph-intersection-badge" class="font-mono font-bold text-sky-800">จุดตัด: (?, ?)</span>
+              </div>
+              <div class="w-full bg-white rounded-xl border border-slate-200 overflow-hidden flex items-center justify-center p-2 relative shadow-inner">
+                <canvas id="systemCanvas" width="480" height="260" class="max-w-full h-auto block"></canvas>
+              </div>
+              <div id="graph-analysis-desc" class="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-600 leading-relaxed">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+
+            <!-- Tab Content 2: Substitution View -->
+            <div id="tab-view-sub" class="hidden space-y-3">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-amber-900">กระบวนการแทนค่าทีละขั้นตอน:</span>
+                <span id="sub-steps-badge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold"></span>
+              </div>
+              <div id="sub-process-card" class="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5 text-xs sm:text-sm">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+
+            <!-- Tab Content 3: Elimination View -->
+            <div id="tab-view-elim" class="hidden space-y-3">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-purple-900">กระบวนการกำจัดตัวแปรทีละขั้นตอน:</span>
+                <span id="elim-steps-badge" class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[11px] font-semibold"></span>
+              </div>
+              <div id="elim-process-card" class="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5 text-xs sm:text-sm">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Unified Answer Bar -->
+          <div class="mt-4 pt-3 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between text-xs gap-2">
+            <span class="text-slate-600">
+              ผลลัพธ์คู่อันดับคำตอบ: <span id="master-solution-text" class="font-bold text-slate-900 text-sm font-mono">(x, y) = (?, ?)</span>
+            </span>
+            <span id="master-status-tag" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-medium text-[11px]">
+              คำตอบเดียวสมบูรณ์
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Guided Discovery Questions -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+      <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg shadow-sm">
+          4
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-slate-800">คำถามนำเพื่อค้นพบ (Guided Discovery Questions)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">ฝึกตั้งคำถามเพื่อตกผลึกความคิดเชิงเปรียบเทียบ (คลิกเพื่อดูแนวคิด)</p>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Question 1 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden transition-all-300">
+          <button onclick="toggleBestMethodInquiry(1)" class="w-full text-left p-4 sm:p-5 bg-slate-50/70 hover:bg-slate-100/70 flex items-center justify-between font-semibold text-slate-800 text-sm sm:text-base focus:outline-none">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">Q1</span>
+              <span>ระบบสมการเดียวกัน สามารถแก้ได้หลายวิธีหรือไม่ และได้คำตอบเท่ากันหรือไม่?</span>
+            </div>
+            <i id="inquiry-caret-1" class="fa-solid fa-chevron-down text-indigo-600 transition-transform duration-200"></i>
+          </button>
+          <div id="inquiry-body-1" class="hidden p-4 sm:p-5 bg-white border-t border-slate-100 text-sm text-slate-600 leading-relaxed space-y-2">
+            <p class="font-medium text-indigo-900">
+              💡 <strong>คำตอบ:</strong> <span class="text-emerald-600 font-bold">สามารถแก้ได้ทุกวิธี และ "ต้องได้คำตอบเท่ากันทุกประการ"</span>
+            </p>
+            <p>
+              เพราะระบบสมการเดียวกันมีความสัมพันธ์ทางคณิตศาสตร์ชุดเดียวกัน จุดตัดของกราฟเส้นตรงย่อมอยู่ที่พิกัดเดิมเสมอ ไม่ว่าจะหาด้วยการพล็อตกราฟ การแยกตัวแปรแทนค่า หรือการทำสัมประสิทธิ์ให้หักล้างกัน สิ่งที่ต่างกันมีเพียง <strong>"จำนวนขั้นตอน ความรวดเร็ว และโอกาสในการเกิดข้อผิดพลาด"</strong> เท่านั้น
+            </p>
+          </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden transition-all-300">
+          <button onclick="toggleBestMethodInquiry(2)" class="w-full text-left p-4 sm:p-5 bg-slate-50/70 hover:bg-slate-100/70 flex items-center justify-between font-semibold text-slate-800 text-sm sm:text-base focus:outline-none">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">Q2</span>
+              <span>ระบบสมการลักษณะใดที่ "เหมาะกับวิธีแทนค่า" มากกว่าวิธีกำจัดตัวแปร?</span>
+            </div>
+            <i id="inquiry-caret-2" class="fa-solid fa-chevron-down text-indigo-600 transition-transform duration-200"></i>
+          </button>
+          <div id="inquiry-body-2" class="hidden p-4 sm:p-5 bg-white border-t border-slate-100 text-sm text-slate-600 leading-relaxed space-y-2">
+            <p class="font-medium text-indigo-900">
+              💡 <strong>ลักษณะที่เหมาะที่สุด:</strong>
+            </p>
+            <ul class="list-disc list-inside space-y-1.5 text-xs sm:text-sm">
+              <li><strong>มีตัวแปรที่มีสัมประสิทธิ์เป็น 1 หรือ -1:</strong> เช่น \(x + 3y = 7\) หรือ \(4x - y = 5\) เพราะย้ายข้างได้ทันทีเป็น \(x = 7 - 3y\) โดยไม่เกิดเศษส่วน</li>
+              <li><strong>โจทย์จัดรูปตัวแปรไว้เรียบร้อยแล้ว:</strong> เช่น \(y = 2x - 3\) สามารถยกก้อน \(2x - 3\) ไปสวมแทนที่ตัวแปร \(y\) ในอีกสมการได้ทันที</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden transition-all-300">
+          <button onclick="toggleBestMethodInquiry(3)" class="w-full text-left p-4 sm:p-5 bg-slate-50/70 hover:bg-slate-100/70 flex items-center justify-between font-semibold text-slate-800 text-sm sm:text-base focus:outline-none">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">Q3</span>
+              <span>ระบบสมการลักษณะใดที่ "เหมาะกับวิธีกำจัดตัวแปร" มากกว่าวิธีแทนค่า?</span>
+            </div>
+            <i id="inquiry-caret-3" class="fa-solid fa-chevron-down text-indigo-600 transition-transform duration-200"></i>
+          </button>
+          <div id="inquiry-body-3" class="hidden p-4 sm:p-5 bg-white border-t border-slate-100 text-sm text-slate-600 leading-relaxed space-y-2">
+            <p class="font-medium text-indigo-900">
+              💡 <strong>ลักษณะที่เหมาะที่สุด:</strong>
+            </p>
+            <ul class="list-disc list-inside space-y-1.5 text-xs sm:text-sm">
+              <li><strong>สัมประสิทธิ์ทุกตัวไม่มี 1 เลย:</strong> เช่น \(3x + 4y = 18\) และ \(2x - 5y = -11\) หากใช้วิธีแทนค่าจะต้องแยกเป็น \(x = \frac{18 - 4y}{3}\) ซึ่งติดเศษส่วนซับซ้อน แต่วิธีกำจัดตัวแปรแค่หา ค.ร.น. คือ 6 แล้วคูณตลอด จะคิดเลขเป็นจำนวนเต็มล้วน</li>
+              <li><strong>มีสัมประสิทธิ์เท่ากันหรือตรงข้ามอยู่แล้ว:</strong> เช่น \(4x + 3y = 10\) และ \(4x - 2y = 5\) นำมาลบกันพจน์ \(x\) จะหายไปในบรรทัดเดียว</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden transition-all-300">
+          <button onclick="toggleBestMethodInquiry(4)" class="w-full text-left p-4 sm:p-5 bg-slate-50/70 hover:bg-slate-100/70 flex items-center justify-between font-semibold text-slate-800 text-sm sm:text-base focus:outline-none">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">Q4</span>
+              <span>วิธีกราฟมีความแม่นยำเทียบเท่ากับวิธีคำนวณทางพีชคณิตหรือไม่?</span>
+            </div>
+            <i id="inquiry-caret-4" class="fa-solid fa-chevron-down text-indigo-600 transition-transform duration-200"></i>
+          </button>
+          <div id="inquiry-body-4" class="hidden p-4 sm:p-5 bg-white border-t border-slate-100 text-sm text-slate-600 leading-relaxed space-y-2">
+            <p class="font-medium text-indigo-900">
+              💡 <strong>ข้อจำกัดที่แท้จริง:</strong> <span class="text-rose-600 font-bold">ไม่เท่ากันในแง่การอ่านค่าทางปฏิบัติ</span>
+            </p>
+            <p>
+              ในทางทฤษฎี กราฟคือตัวแทนของคำตอบเดียวกัน แต่ในทางปฏิบัติเมื่อวาดด้วยมือบนกระดาษกราฟ การประมาณจุดตัดที่ไม่อยู่บนเส้นตาราง เช่น \((2.33, -1.67)\) หรือพิกัดเศษส่วน \((2\frac{1}{3}, -1\frac{2}{3})\) แทบจะเป็นไปไม่ได้ที่จะอ่านค่าได้อย่างแม่นยำ 100% ดังนั้น <strong>วิธีคำนวณทางพีชคณิต (แทนค่าและกำจัดตัวแปร) จึงมีความแม่นยำสูงสุดและเป็นวิธีมาตรฐานในการหาคำตอบที่แท้จริง</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Student Practice & Assessment -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg shadow-sm">
+            5
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-slate-800">แบบฝึกหัดสำหรับนักเรียน (Student Practice & Strategy Evaluation)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ทดสอบทักษะการเลือกวิธีที่คุ้มค่า การวิเคราะห์เปรียบเทียบขั้นตอน และการคำนวณจริง</p>
+          </div>
+        </div>
+        <div id="practice-score-pill" class="hidden sm:flex items-center gap-2 bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl text-indigo-800 text-xs font-semibold">
+          คะแนนรวม: <span id="final-score-text" class="text-sm font-bold text-indigo-600">0 / 4</span>
+        </div>
+      </div>
+
+      <form id="master-quiz-form" onsubmit="event.preventDefault(); gradeMasterQuiz();" class="space-y-6">
+        
+        <!-- Practice 1: Choose best method with justification -->
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+          <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 mb-2 inline-block">ข้อที่ 1 • การเลือกวิธีและอธิบายเหตุผล</span>
+          <p class="text-sm sm:text-base font-semibold text-slate-800 mb-3">
+            กำหนดระบบสมการ \(\begin{cases} y = 3x - 5 & \dots (1) \\ 2x + 3y = 7 & \dots (2) \end{cases}\) วิธีใดเหมาะสมที่สุดในการแก้ระบบสมการนี้ และเพราะเหตุใด?
+          </p>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/30 cursor-pointer transition">
+              <input type="radio" name="mq1" value="a" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+              <span>ก. วิธีกำจัดตัวแปร เพราะเป็นวิธีมาตรฐานที่ใช้ได้กับทุกสมการ</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/30 cursor-pointer transition">
+              <input type="radio" name="mq1" value="b" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+              <span>ข. วิธีแทนค่า เพราะสมการที่ (1) จัดรูป \(y\) โดดเดี่ยวไว้แล้ว สามารถนำ \(3x - 5\) ไปแทนใน \(y\) ของสมการ (2) ได้ทันที</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/30 cursor-pointer transition">
+              <input type="radio" name="mq1" value="c" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+              <span>ค. วิธีกราฟ เพราะหาคำตอบได้รวดเร็วกว่าการคิดเลข</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/30 cursor-pointer transition">
+              <input type="radio" name="mq1" value="d" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+              <span>ง. ทั้งสามวิธีใช้เวลาและขั้นตอนเท่ากันทุกประการ</span>
+            </label>
+          </div>
+          <div id="feedback-mq1" class="hidden mt-3 p-3 rounded-lg text-xs leading-relaxed"></div>
+        </div>
+
+        <!-- Practice 2: Comparing steps complexity -->
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+          <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 mb-2 inline-block">ข้อที่ 2 • เปรียบเทียบขั้นตอนความยาวของแต่ละวิธี</span>
+          <p class="text-sm sm:text-base font-semibold text-slate-800 mb-3">
+            พิจารณาระบบสมการ \(\begin{cases} 4x + 3y = 11 \\ 5x - 3y = 7 \end{cases}\) ข้อความใดเปรียบเทียบขั้นตอนได้อย่างถูกต้องที่สุด?
+          </p>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/30 cursor-pointer transition">
+              <input type="radio" name="mq2" value="a" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+              <span>ก. วิธีกำจัดตัวแปรสั้นที่สุด เพราะนำสองสมการมาบวกกัน พจน์ \(y\) จะหายไปทันทีโดยไม่ต้องคูณตัวเลขใด ๆ</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/30 cursor-pointer transition">
+              <input type="radio" name="mq2" value="b" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+              <span>ข. วิธีแทนค่าสั้นกว่า เพราะจัดรูป \(x = \frac{11 - 3y}{4}\) ได้ง่าย</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/30 cursor-pointer transition">
+              <input type="radio" name="mq2" value="c" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+              <span>ค. วิธีกราฟสั้นที่สุด เพราะไม่ต้องคำนวณตัวเลข</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/30 cursor-pointer transition">
+              <input type="radio" name="mq2" value="d" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+              <span>ง. ไม่สามารถแก้วิธีนี้ด้วยวิธีกำจัดตัวแปรได้</span>
+            </label>
+          </div>
+          <div id="feedback-mq2" class="hidden mt-3 p-3 rounded-lg text-xs leading-relaxed"></div>
+        </div>
+
+        <!-- Practice 3: Solve System with Chosen Method (Numerical) -->
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+          <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 mb-2 inline-block">ข้อที่ 3 • แก้ระบบสมการด้วยวิธีที่เลือก</span>
+          <p class="text-sm sm:text-base font-semibold text-slate-800 mb-2">
+            จงหาคำตอบของระบบสมการ \(\begin{cases} x + 2y = 8 \\ 3x - 2y = 0 \end{cases}\)
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md my-3">
+            <div>
+              <label class="text-xs font-semibold text-slate-700 block mb-1">ค่า \(x\):</label>
+              <input type="number" id="practice-ans-x" placeholder="เช่น 2" step="any"
+                     class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-700 block mb-1">ค่า \(y\):</label>
+              <input type="number" id="practice-ans-y" placeholder="เช่น 3" step="any"
+                     class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+          </div>
+          <div id="feedback-mq3" class="hidden mt-3 p-3 rounded-lg text-xs leading-relaxed"></div>
+        </div>
+
+        <!-- Practice 4: Graphical Limitation Analysis -->
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+          <span class="text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800 mb-2 inline-block">ข้อที่ 4 • การวิเคราะห์ข้อจำกัดของวิธีกราฟ</span>
+          <p class="text-sm sm:text-base font-semibold text-slate-800 mb-3">
+            ระบบสมการคู่ใดต่อไปนี้ <strong>"ไม่ควรใช้การวาดกราฟด้วยมือ"</strong> ในการหาคำตอบเดี่ยวมากที่สุด?
+          </p>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/30 cursor-pointer transition">
+              <input type="radio" name="mq4" value="a" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+              <span>ก. \(\begin{cases} x + y = 6 \\ x - y = 2 \end{cases}\) (คำตอบคือ \((4, 2)\))</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/30 cursor-pointer transition">
+              <input type="radio" name="mq4" value="b" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+              <span>ข. \(\begin{cases} 7x + 3y = 10 \\ 5x - 4y = 1 \end{cases}\) (คำตอบคือ \((1, 1)\))</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/30 cursor-pointer transition">
+              <input type="radio" name="mq4" value="c" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+              <span>ค. \(\begin{cases} 3x + 7y = 11 \\ 2x - 5y = 4 \end{cases}\) (คำตอบคือ \((\frac{83}{29}, -\frac{10}{29})\))</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/30 cursor-pointer transition">
+              <input type="radio" name="mq4" value="d" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+              <span>ง. \(\begin{cases} x = 3 \\ y = 5 \end{cases}\) (คำตอบคือ \((3, 5)\))</span>
+            </label>
+          </div>
+          <div id="feedback-mq4" class="hidden mt-3 p-3 rounded-lg text-xs leading-relaxed"></div>
+        </div>
+
+        <!-- Submit & Reset Buttons -->
+        <div class="flex flex-col sm:flex-row items-center gap-3 pt-2">
+          <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl shadow-sm hover:shadow transition-all-300 text-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-paper-plane"></i> ส่งและตรวจคำตอบ
+          </button>
+          <button type="button" onclick="resetMasterQuiz()" class="w-full sm:w-auto px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition text-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-rotate-right"></i> ล้างคำตอบเพื่อทำใหม่
+          </button>
+        </div>
+      </form>
+
+      <!-- Overall Feedback Summary Card -->
+      <div id="practice-summary-box" class="hidden p-4 rounded-xl border transition-all-300">
+        <h4 id="practice-summary-title" class="font-bold text-base mb-1"></h4>
+        <p id="practice-summary-desc" class="text-xs sm:text-sm"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer strictly matching container standards -->
+  <footer class="bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+      <p>สื่อการเรียนรู้วิชาคณิตศาสตร์ ม.3 เรื่องการเลือกวิธีแก้ระบบสมการเชิงเส้นสองตัวแปร</p>
+      <p class="text-slate-400 mt-1">เปรียบเทียบวิธีกราฟ วิธีแทนค่า และวิธีกำจัดตัวแปร เพื่อการตัดสินใจอย่างมีประสิทธิภาพ</p>
+    </div>
+  </footer>
+
+  <!-- Application Logic JavaScript -->
+  <script>
+    let activeTab = 'graph'; // 'graph', 'sub', 'elim'
+
+    document.addEventListener("DOMContentLoaded", function() {
+      loadComparisonPreset(1);
+      renderAllFormulas();
+    });
+
+    function renderAllFormulas() {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '\\(', right: '\\)', display: false},
+            {left: '$', right: '$', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // Helper: format standard linear equation string
+    function formatEqText(a, b, c) {
+      let s = "";
+      if (a === 1) s += "x";
+      else if (a === -1) s += "-x";
+      else if (a !== 0) s += a + "x";
+
+      if (b !== 0) {
+        if (s !== "") {
+          s += (b > 0 ? ` + ${b === 1 ? '' : b}y` : ` - ${Math.abs(b) === 1 ? '' : Math.abs(b)}y`);
+        } else {
+          s += (b === 1 ? "y" : (b === -1 ? "-y" : b + "y"));
+        }
+      }
+      return `${s || "0"} = ${c}`;
+    }
+
+    function formatFractionOrDecimal(n) {
+      if (Number.isInteger(n)) return n.toString();
+      // Round to 2 decimal places for clean reading
+      return n.toFixed(2);
+    }
+
+    // Tab Switching
+    function switchMethodTab(tab) {
+      activeTab = tab;
+      const tabGraph = document.getElementById('tab-view-graph');
+      const tabSub = document.getElementById('tab-view-sub');
+      const tabElim = document.getElementById('tab-view-elim');
+
+      const btnGraph = document.getElementById('tab-btn-graph');
+      const btnSub = document.getElementById('tab-btn-sub');
+      const btnElim = document.getElementById('tab-btn-elim');
+
+      // Hide all
+      tabGraph.classList.add('hidden');
+      tabSub.classList.add('hidden');
+      tabElim.classList.add('hidden');
+
+      // Reset button styles
+      [btnGraph, btnSub, btnElim].forEach(b => {
+        b.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1.5 bg-transparent border-transparent text-slate-600 hover:bg-slate-200/60";
+      });
+
+      if (tab === 'graph') {
+        tabGraph.classList.remove('hidden');
+        btnGraph.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1.5 bg-white border-sky-400 text-sky-700 shadow-xs";
+        drawSystemGraph();
+      } else if (tab === 'sub') {
+        tabSub.classList.remove('hidden');
+        btnSub.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1.5 bg-white border-amber-400 text-amber-700 shadow-xs";
+      } else if (tab === 'elim') {
+        tabElim.classList.remove('hidden');
+        btnElim.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1.5 bg-white border-purple-400 text-purple-700 shadow-xs";
+      }
+    }
+
+    // Comparison Presets
+    function loadComparisonPreset(num) {
+      if (num === 1) {
+        // Ideal for Substitution: 2x + y = 7, 3x - 2y = 7 => y = 7 - 2x
+        setInputs(2, 1, 7, 3, -2, 7);
+      } else if (num === 2) {
+        // Ideal for Elimination: 3x + 4y = 18, 2x - 5y = -11 (no 1 coeff)
+        setInputs(3, 4, 18, 2, -5, -11);
+      } else if (num === 3) {
+        // Ideal for Instant Elimination: 4x + 3y = 17, 2x - 3y = 1
+        setInputs(4, 3, 17, 2, -3, 1);
+      } else if (num === 4) {
+        // Fraction Answer: 2x + 3y = 8, 3x - 4y = 5 => (47/17, 14/17)
+        setInputs(2, 3, 8, 3, -4, 5);
+      }
+      runMasterComparison();
+    }
+
+    function setInputs(a1, b1, c1, a2, b2, c2) {
+      document.getElementById('lab-a1').value = a1;
+      document.getElementById('lab-b1').value = b1;
+      document.getElementById('lab-c1').value = c1;
+      document.getElementById('lab-a2').value = a2;
+      document.getElementById('lab-b2').value = b2;
+      document.getElementById('lab-c2').value = c2;
+    }
+
+    // Main Engine for 3-in-1 Comparison
+    function runMasterComparison() {
+      const a1 = parseFloat(document.getElementById('lab-a1').value) || 0;
+      const b1 = parseFloat(document.getElementById('lab-b1').value) || 0;
+      const c1 = parseFloat(document.getElementById('lab-c1').value) || 0;
+
+      const a2 = parseFloat(document.getElementById('lab-a2').value) || 0;
+      const b2 = parseFloat(document.getElementById('lab-b2').value) || 0;
+      const c2 = parseFloat(document.getElementById('lab-c2').value) || 0;
+
+      // Update previews
+      document.getElementById('preview-lab-eq1').textContent = formatEqText(a1, b1, c1);
+      document.getElementById('preview-lab-eq2').textContent = formatEqText(a2, b2, c2);
+
+      const D = (a1 * b2) - (a2 * b1);
+      const isParallel = Math.abs(D) < 0.000001;
+
+      let solX = 0, solY = 0;
+      const masterSol = document.getElementById('master-solution-text');
+      const masterTag = document.getElementById('master-status-tag');
+
+      if (!isParallel) {
+        solX = ((c1 * b2) - (c2 * b1)) / D;
+        solY = ((a1 * c2) - (a2 * c1)) / D;
+        masterSol.textContent = `(x, y) = (${formatFractionOrDecimal(solX)}, ${formatFractionOrDecimal(solY)})`;
+        masterTag.className = "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-medium text-[11px]";
+        masterTag.textContent = "มีคำตอบเดียวสมบูรณ์";
+      } else {
+        masterSol.textContent = "ไม่มีคำตอบเดียว";
+        masterTag.className = "px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 font-medium text-[11px]";
+        masterTag.textContent = "เส้นขนานหรือทับกัน";
+      }
+
+      // Check coefficients properties
+      const hasUnitCoeff = (Math.abs(a1) === 1 || Math.abs(b1) === 1 || Math.abs(a2) === 1 || Math.abs(b2) === 1);
+      const hasMatchingCoeff = (a1 === a2 || a1 === -a2 || b1 === b2 || b1 === -b2);
+      const isCleanInteger = Number.isInteger(solX) && Number.isInteger(solY);
+
+      // AI Recommendation Logic
+      const aiBox = document.getElementById('ai-recommendation-box');
+      let bestMethod = "";
+      let bestReason = "";
+
+      if (hasMatchingCoeff) {
+        bestMethod = "วิธีกำจัดตัวแปร (Elimination)";
+        bestReason = "สัมประสิทธิ์มีขนาดเท่ากันหรือเป็นจำนวนตรงข้ามกันอยู่แล้ว นำมาบวกหรือลบกันได้ทันทีใน 1-2 ขั้นตอน";
+        aiBox.className = "p-4 rounded-xl border bg-purple-50/80 border-purple-300 text-purple-950 space-y-1.5";
+      } else if (hasUnitCoeff) {
+        bestMethod = "วิธีแทนค่า (Substitution)";
+        bestReason = "มีตัวแปรที่มีสัมประสิทธิ์เป็น 1 หรือ -1 ทำให้ย้ายข้างแยกตัวแปรได้สะดวก ไม่เกิดพจน์เศษส่วน";
+        aiBox.className = "p-4 rounded-xl border bg-amber-50/80 border-amber-300 text-amber-950 space-y-1.5";
+      } else {
+        bestMethod = "วิธีกำจัดตัวแปร (Elimination ด้วย ค.ร.น.)";
+        bestReason = "สัมประสิทธิ์ทุกตัวไม่ใช่ ±1 การใช้วิธีกำจัดตัวแปรโดยหา ค.ร.น. จะช่วยหลีกเลี่ยงการคิดเลขเศษส่วนซ้อนได้อย่างดีที่สุด";
+        aiBox.className = "p-4 rounded-xl border bg-indigo-50/80 border-indigo-300 text-indigo-950 space-y-1.5";
+      }
+
+      aiBox.innerHTML = `
+        <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> ระบบแนะนำวิธีที่ดีที่สุด:
+        </div>
+        <div class="text-sm font-bold">${bestMethod}</div>
+        <p class="text-xs leading-relaxed text-slate-700">${bestReason}</p>
+      `;
+
+      // Update Dashboard Metrics
+      document.getElementById('metric-graph-reading').textContent = isCleanInteger ? "อ่านค่าง่าย (จำนวนเต็ม)" : "อ่านยาก (ทศนิยม/เศษส่วน)";
+      document.getElementById('metric-sub-steps').textContent = hasUnitCoeff ? "4 ขั้นตอน (แนะนำ)" : "6 ขั้นตอน (เศษส่วน)";
+      document.getElementById('metric-elim-steps').textContent = hasMatchingCoeff ? "3 ขั้นตอน (แนะนำ)" : "5 ขั้นตอน";
+
+      // Render View 1: Graph
+      renderGraphAnalysis(a1, b1, c1, a2, b2, c2, solX, solY, isParallel, isCleanInteger);
+      if (activeTab === 'graph') {
+        drawSystemGraph();
+      }
+
+      // Render View 2: Substitution
+      renderSubstitutionView(a1, b1, c1, a2, b2, c2, solX, solY, hasUnitCoeff);
+
+      // Render View 3: Elimination
+      renderEliminationView(a1, b1, c1, a2, b2, c2, solX, solY, hasMatchingCoeff);
+
+      renderAllFormulas();
+    }
+
+    // Render Tab 1 Analysis
+    function renderGraphAnalysis(a1, b1, c1, a2, b2, c2, solX, solY, isParallel, isCleanInteger) {
+      const badge = document.getElementById('graph-intersection-badge');
+      const desc = document.getElementById('graph-analysis-desc');
+
+      if (isParallel) {
+        badge.textContent = "ไม่มีจุดตัดเดี่ยว";
+        desc.innerHTML = `
+          <strong>วิเคราะห์วิธีกราฟ:</strong> เส้นตรงทั้งสองขนานกันหรือเป็นเส้นเดียวกัน ทำให้วิธีกราฟบอกได้ชัดเจนว่าระบบสมการนี้ <em>ไม่มีคำตอบ</em> หรือ <em>มีคำตอบนับไม่ถ้วน</em>
+        `;
+      } else {
+        badge.textContent = `จุดตัด: (${formatFractionOrDecimal(solX)}, ${formatFractionOrDecimal(solY)})`;
+        if (isCleanInteger) {
+          desc.innerHTML = `
+            <div class="text-emerald-700 font-semibold mb-1"><i class="fa-solid fa-circle-check"></i> วิธีกราฟใช้งานได้ดีในข้อนี้!</div>
+            พิกัดจุดตัดอยู่ที่คู่จำนวนเต็ม \\((${solX}, ${solY})\\) พอดี ทำให้สามารถพลอตเส้นตรงและอ่านค่าได้อย่างแม่นยำจากจุดตัดของแกนกริด
+          `;
+        } else {
+          desc.innerHTML = `
+            <div class="text-rose-700 font-semibold mb-1"><i class="fa-solid fa-triangle-exclamation"></i> วิธีกราฟมีข้อจำกัดสูงในข้อนี้!</div>
+            พิกัดจุดตัดเป็นค่าเศษส่วน/ทศนิยมละเอียด \\((${formatFractionOrDecimal(solX)}, ${formatFractionOrDecimal(solY)})\\) หากวาดกราฟด้วยมือจะแทบไม่สามารถประมาณค่าได้อย่างถูกต้อง 100% จึงควรเลือกใช้วิธีคำนวณทางพีชคณิตแทน
+          `;
+        }
+      }
+    }
+
+    // Draw Interactive Graph on Canvas
+    function drawSystemGraph() {
+      const canvas = document.getElementById('systemCanvas');
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext('2d');
+
+      const a1 = parseFloat(document.getElementById('lab-a1').value) || 0;
+      const b1 = parseFloat(document.getElementById('lab-b1').value) || 0;
+      const c1 = parseFloat(document.getElementById('lab-c1').value) || 0;
+
+      const a2 = parseFloat(document.getElementById('lab-a2').value) || 0;
+      const b2 = parseFloat(document.getElementById('lab-b2').value) || 0;
+      const c2 = parseFloat(document.getElementById('lab-c2').value) || 0;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Coordinate scaling
+      const originX = w / 2;
+      const originY = h / 2;
+      const scale = 22; // 22px per 1 unit
+
+      // Draw Grid Lines
+      ctx.strokeStyle = '#f1f5f9';
+      ctx.lineWidth = 1;
+      for (let x = originX % scale; x < w; x += scale) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = originY % scale; y < h; y += scale) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      // Draw Axes
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+
+      // X Axis
+      ctx.beginPath();
+      ctx.moveTo(0, originY);
+      ctx.lineTo(w, originY);
+      ctx.stroke();
+
+      // Y Axis
+      ctx.beginPath();
+      ctx.moveTo(originX, 0);
+      ctx.lineTo(originX, h);
+      ctx.stroke();
+
+      // Axis Labels
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px Sarabun';
+      ctx.fillText('x', w - 12, originY - 6);
+      ctx.fillText('y', originX + 6, 12);
+
+      // Helper to convert math coord to canvas coord
+      function toCanvasX(x) { return originX + (x * scale); }
+      function toCanvasY(y) { return originY - (y * scale); }
+
+      // Helper to draw a line: a*x + b*y = c => y = (c - ax)/b or x = c/a
+      function drawLine(a, b, c, strokeStyle) {
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+
+        if (Math.abs(b) > 0.0001) {
+          const xMin = -15;
+          const xMax = 15;
+          const y1 = (c - (a * xMin)) / b;
+          const y2 = (c - (a * xMax)) / b;
+          ctx.moveTo(toCanvasX(xMin), toCanvasY(y1));
+          ctx.lineTo(toCanvasX(xMax), toCanvasY(y2));
+        } else if (Math.abs(a) > 0.0001) {
+          const xFix = c / a;
+          ctx.moveTo(toCanvasX(xFix), 0);
+          ctx.lineTo(toCanvasX(xFix), h);
+        }
+        ctx.stroke();
+      }
+
+      // Draw Line 1 (Indigo)
+      drawLine(a1, b1, c1, '#4f46e5');
+
+      // Draw Line 2 (Violet)
+      drawLine(a2, b2, c2, '#7c3aed');
+
+      // Draw Intersection Point if exists
+      const D = (a1 * b2) - (a2 * b1);
+      if (Math.abs(D) > 0.000001) {
+        const solX = ((c1 * b2) - (c2 * b1)) / D;
+        const solY = ((a1 * c2) - (a2 * c1)) / D;
+
+        const cx = toCanvasX(solX);
+        const cy = toCanvasY(solY);
+
+        // Draw Dot
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Label Tag
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 11px Sarabun';
+        ctx.fillText(`(${formatFractionOrDecimal(solX)}, ${formatFractionOrDecimal(solY)})`, cx + 8, cy - 8);
+      }
+    }
+
+    // Render Tab 2 Substitution View
+    function renderSubstitutionView(a1, b1, c1, a2, b2, c2, solX, solY, hasUnitCoeff) {
+      const badge = document.getElementById('sub-steps-badge');
+      const card = document.getElementById('sub-process-card');
+
+      badge.textContent = hasUnitCoeff ? "คำนวณง่าย (4 ขั้น)" : "ซับซ้อน (ติดเศษส่วน)";
+
+      let isolateEq = 1;
+      let isolateVar = 'y';
+
+      if (Math.abs(b1) === 1) { isolateEq = 1; isolateVar = 'y'; }
+      else if (Math.abs(a1) === 1) { isolateEq = 1; isolateVar = 'x'; }
+      else if (Math.abs(b2) === 1) { isolateEq = 2; isolateVar = 'y'; }
+      else if (Math.abs(a2) === 1) { isolateEq = 2; isolateVar = 'x'; }
+
+      card.innerHTML = `
+        <div class="p-2.5 rounded-lg bg-amber-50/70 border border-amber-200">
+          <strong class="text-amber-900 block mb-1">ขั้นที่ 1: จัดรูปแยกตัวแปร</strong>
+          <span class="text-slate-600">
+            เลือกจัดรูปสมการ (${isolateEq}) เพื่อแยกตัวแปร <strong>${isolateVar}</strong>
+            ${hasUnitCoeff ? '<span class="text-emerald-700 font-semibold">(เพราะสัมประสิทธิ์เป็น ±1 ย้ายข้างได้ทันที)</span>' : '<span class="text-rose-600 font-semibold">(ต้องนำสัมประสิทธิ์ไปหาร ทำให้เกิดพจน์เศษส่วน)</span>'}
+          </span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+          <strong class="text-slate-800 block mb-1">ขั้นที่ 2: แทนค่าลงในอีกสมการ</strong>
+          <span class="text-slate-600">นำก้อนนิพจน์ของ ${isolateVar} ไปแทนที่ในสมการที่ (${isolateEq === 1 ? 2 : 1}) แล้วกระจายพจน์เพื่อรวมตัวแปร</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+          <strong class="text-slate-800 block mb-1">ขั้นที่ 3: แก้สมการตัวแปรเดียว</strong>
+          <span class="text-slate-600">แก้หาค่าตัวแปรแรก ได้ผลลัพธ์ชัดเจน</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+          <strong class="text-slate-800 block mb-1">ขั้นที่ 4: แทนค่ากลับเพื่อหาตัวแปรที่เหลือ</strong>
+          <span class="text-slate-600">นำค่าแรกแทนกลับในสมการที่จัดรูปไว้ จะได้คำตอบ \\((x, y) = (${formatFractionOrDecimal(solX)}, ${formatFractionOrDecimal(solY)})\\)</span>
+        </div>
+      `;
+    }
+
+    // Render Tab 3 Elimination View
+    function renderEliminationView(a1, b1, c1, a2, b2, c2, solX, solY, hasMatchingCoeff) {
+      const badge = document.getElementById('elim-steps-badge');
+      const card = document.getElementById('elim-process-card');
+
+      badge.textContent = hasMatchingCoeff ? "รวดเร็วมาก (3 ขั้น)" : "ปานกลาง (คูณ ค.ร.น. 5 ขั้น)";
+
+      card.innerHTML = `
+        <div class="p-2.5 rounded-lg bg-purple-50/70 border border-purple-200">
+          <strong class="text-purple-900 block mb-1">ขั้นที่ 1: ปรับสัมประสิทธิ์ให้เท่ากัน</strong>
+          <span class="text-slate-600">
+            ${hasMatchingCoeff ? '<span class="text-emerald-700 font-semibold">สัมประสิทธิ์มีตัวที่เท่ากันหรือตรงข้ามอยู่แล้ว ข้ามขั้นตอนการคูณได้ทันที!</span>' : 'หา ค.ร.น. ของสัมประสิทธิ์หน้าตัวแปรเป้าหมาย แล้วคูณตลอดทั้งสมการเพื่อปรับตัวเลขให้ตรงกัน'}
+          </span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+          <strong class="text-slate-800 block mb-1">ขั้นที่ 2: ดำเนินการบวกหรือลบสมการ</strong>
+          <span class="text-slate-600">นำสมการทั้งสองมาบวกกัน (ถ้าเครื่องหมายตรงข้าม) หรือลบกัน (ถ้าเครื่องหมายเหมือนกัน) ตัวแปรหนึ่งจะหายไปกลายเป็น 0</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+          <strong class="text-slate-800 block mb-1">ขั้นที่ 3: แก้สมการตัวแปรเดียวและแทนค่ากลับ</strong>
+          <span class="text-slate-600">หาค่าตัวแปรแรก แล้วนำกลับไปแทนในสมการเดิมเพื่อหาอีกตัวแปร ได้ \\((x, y) = (${formatFractionOrDecimal(solX)}, ${formatFractionOrDecimal(solY)})\\)</span>
+        </div>
+      `;
+    }
+
+    // Guided Discovery Accordion Toggle
+    function toggleBestMethodInquiry(id) {
+      const el = document.getElementById(`inquiry-body-${id}`);
+      const icon = document.getElementById(`inquiry-caret-${id}`);
+      if (el.classList.contains('hidden')) {
+        el.classList.remove('hidden');
+        icon.style.transform = 'rotate(180deg)';
+      } else {
+        el.classList.add('hidden');
+        icon.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    // Master Practice Quiz Grading Logic
+    function gradeMasterQuiz() {
+      const keys = {
+        mq1: 'b', // substitution is best because y = 3x - 5 is already isolated
+        mq2: 'a', // elimination is shortest (+3y and -3y cancel directly)
+        mq4: 'c'  // 3x+7y=11 and 2x-5y=4 results in ugly fractions (83/29)
+      };
+
+      const explanations = {
+        mq1: "<strong>เฉลยข้อ ข.</strong> เพราะสมการ (1) แยก y ไว้เรียบร้อยแล้ว การยกก้อน 3x - 5 ไปสวมแทนที่ y ในสมการที่สองจะทำได้ทันที ไม่ต้องจัดรูปใหม่",
+        mq2: "<strong>เฉลยข้อ ก.</strong> สัมประสิทธิ์ของ y คือ +3 และ -3 มีขนาดเท่ากันเครื่องหมายตรงข้าม นำสมการมาบวกกัน พจน์ y จะหายไปทันทีในบรรทัดเดียว เป็นวิธีที่สั้นและประหยัดเวลาที่สุด",
+        mq3: "<strong>เฉลยข้อ 3: (x, y) = (2, 3)</strong> นำสองสมการมาบวกกันได้ (x+3x) + (2y-2y) = 8+0 ได้ 4x = 8 ดังนั้น x = 2 แทนค่าในสมการแรก 2 + 2y = 8 ได้ 2y = 6 ดังนั้น y = 3",
+        mq4: "<strong>เฉลยข้อ ค.</strong> ระบบสมการข้อนี้มีคำตอบเป็นเศษส่วนละเอียด \\((\\frac{83}{29}, -\\frac{10}{29})\\) การวาดกราฟด้วยมือบนกระดาษกราฟจะไม่สามารถอ่านค่าตำแหน่งที่แน่นอนได้"
+      };
+
+      let score = 0;
+
+      // Grade Multiple Choices Q1, Q2, Q4
+      ['mq1', 'mq2', 'mq4'].forEach(q => {
+        const selected = document.querySelector(`input[name="${q}"]:checked`);
+        const fb = document.getElementById(`feedback-${q}`);
+        fb.classList.remove('hidden');
+
+        if (selected) {
+          if (selected.value === keys[q]) {
+            score++;
+            fb.className = "mt-3 p-3 rounded-lg text-xs leading-relaxed bg-emerald-50 border border-emerald-200 text-emerald-800";
+            fb.innerHTML = `✓ <strong>ถูกต้อง!</strong> ` + explanations[q];
+          } else {
+            fb.className = "mt-3 p-3 rounded-lg text-xs leading-relaxed bg-rose-50 border border-rose-200 text-rose-800";
+            fb.innerHTML = `✗ <strong>ยังไม่ถูกต้อง</strong> ` + explanations[q];
+          }
+        } else {
+          fb.className = "mt-3 p-3 rounded-lg text-xs leading-relaxed bg-amber-50 border border-amber-200 text-amber-800";
+          fb.innerHTML = `⚠️ <em>ยังไม่ได้เลือกคำตอบ</em> ` + explanations[q];
+        }
+      });
+
+      // Grade Numeric Inputs Q3
+      const userX = parseFloat(document.getElementById('practice-ans-x').value);
+      const userY = parseFloat(document.getElementById('practice-ans-y').value);
+      const fbQ3 = document.getElementById('feedback-mq3');
+      fbQ3.classList.remove('hidden');
+
+      if (!isNaN(userX) && !isNaN(userY)) {
+        if (Math.abs(userX - 2) < 0.01 && Math.abs(userY - 3) < 0.01) {
+          score++;
+          fbQ3.className = "mt-3 p-3 rounded-lg text-xs leading-relaxed bg-emerald-50 border border-emerald-200 text-emerald-800";
+          fbQ3.innerHTML = `✓ <strong>ถูกต้องแม่นยำ!</strong> ` + explanations.mq3;
+        } else {
+          fbQ3.className = "mt-3 p-3 rounded-lg text-xs leading-relaxed bg-rose-50 border border-rose-200 text-rose-800";
+          fbQ3.innerHTML = `✗ <strong>ยังไม่ถูกต้อง</strong> ค่าที่คุณตอบคือ (${userX}, ${userY}) ` + explanations.mq3;
+        }
+      } else {
+        fbQ3.className = "mt-3 p-3 rounded-lg text-xs leading-relaxed bg-amber-50 border border-amber-200 text-amber-800";
+        fbQ3.innerHTML = `⚠️ <em>กรุณากรอกทั้งค่า x และ y</em> ` + explanations.mq3;
+      }
+
+      // Show summary score
+      const scorePill = document.getElementById('practice-score-pill');
+      scorePill.classList.remove('hidden');
+      document.getElementById('final-score-text').textContent = `${score} / 4`;
+
+      const summaryBox = document.getElementById('practice-summary-box');
+      const title = document.getElementById('practice-summary-title');
+      const desc = document.getElementById('practice-summary-desc');
+      summaryBox.classList.remove('hidden');
+
+      if (score === 4) {
+        summaryBox.className = "p-4 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-900";
+        title.textContent = "🏆 ยอดเยี่ยมสมบูรณ์แบบ! ได้คะแนนเต็ม 4 / 4";
+        desc.textContent = "คุณมีทักษะการวิเคราะห์เชิงกลยุทธ์ที่เฉียบคม สามารถเลือกวิธีที่ประหยัดเวลาและลดข้อผิดพลาดในการคำนวณได้อย่างมืออาชีพ";
+      } else if (score >= 2) {
+        summaryBox.className = "p-4 rounded-xl border bg-indigo-50 border-indigo-300 text-indigo-900";
+        title.textContent = `ทำได้ดีมาก! ได้คะแนน ${score} / 4`;
+        desc.textContent = "ลองทบทวนผังการตัดสินใจในส่วนที่ 2 เพิ่มเติม เพื่อเพิ่มความแม่นยำในการเลือกวิธี";
+      } else {
+        summaryBox.className = "p-4 rounded-xl border bg-slate-100 border-slate-300 text-slate-800";
+        title.textContent = `คะแนนที่ได้: ${score} / 4`;
+        desc.textContent = "ทดลองเปลี่ยนชุดโจทย์ในแบบจำลองส่วนที่ 3 เพื่อสังเกตจำนวนขั้นตอนของแต่ละวิธี แล้วลองทำใหม่อีกครั้ง";
+      }
+
+      renderAllFormulas();
+    }
+
+    function resetMasterQuiz() {
+      document.getElementById('master-quiz-form').reset();
+      ['mq1', 'mq2', 'mq3', 'mq4'].forEach(q => {
+        const fb = document.getElementById(`feedback-${q}`);
+        fb.classList.add('hidden');
+        fb.innerHTML = "";
+      });
+      document.getElementById('practice-summary-box').classList.add('hidden');
+      document.getElementById('practice-score-pill').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>

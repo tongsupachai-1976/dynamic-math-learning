@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สื่อการสอนคณิตศาสตร์ มัธยมศึกษาปีที่ 3 - Dynamic Math Sheets</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #059669;
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Prompt', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-wrapper {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    /* แบนเนอร์หัวข้อ */
+    .hero-header {
+      background: linear-gradient(135deg, #064e3b, #059669, #34d399);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 28px 32px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 20px rgba(5, 150, 105, 0.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-header::after {
+      content: 'M.3';
+      position: absolute;
+      right: 24px;
+      bottom: -18px;
+      font-size: 6rem;
+      font-weight: 700;
+      opacity: 0.12;
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+      backdrop-filter: blur(4px);
+    }
+
+    .hero-header h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .hero-header p {
+      font-size: 0.95rem;
+      opacity: 0.92;
+    }
+
+    /* แถบปุ่มย้อนกลับ + ข้อมูลผู้ใช้ + ปุ่มออกจากระบบ */
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+      transition: all 0.2s;
+    }
+
+    .btn-back:hover {
+      background: #ecfdf5;
+      color: var(--primary);
+      border-color: #a7f3d0;
+    }
+
+    /* กลุ่มข้อมูลผู้ใช้และปุ่มออกจากระบบด้านขวา */
+    .user-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 6px 8px 6px 14px;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+      font-size: 0.85rem;
+    }
+
+    .user-info-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-sub);
+    }
+
+    .user-name-text {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .user-role-badge {
+      background: #ecfdf5;
+      color: var(--primary);
+      border: 1px solid #a7f3d0;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .user-expire-text {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+    }
+
+    .divider-dot {
+      color: #cbd5e1;
+    }
+
+    .btn-logout {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-logout:hover {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+
+    /* Grid การ์ดบทเรียน */
+    .lesson-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 18px;
+    }
+
+    .lesson-card {
+      --accent: #059669;
+      background: var(--card-bg);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 22px 24px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* แถบสีด้านซ้ายของการ์ด */
+    .lesson-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 6px;
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s;
+    }
+
+    .lesson-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+      border-color: var(--accent);
+    }
+
+    .lesson-card:hover::before {
+      width: 8px;
+    }
+
+    .lesson-title {
+      font-size: 1.18rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.4;
+      margin-bottom: 8px;
+      transition: color 0.2s;
+    }
+
+    .lesson-card:hover .lesson-title {
+      color: var(--accent);
+    }
+
+    .lesson-desc {
+      font-size: 0.88rem;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+
+    /* ชุดสีเฉพาะตัวของแต่ละการ์ด */
+    .c-emerald { --accent: #059669; }
+    .c-teal    { --accent: #0d9488; }
+    .c-cyan    { --accent: #0891b2; }
+    .c-blue    { --accent: #2563eb; }
+    .c-indigo  { --accent: #4f46e5; }
+    .c-violet  { --accent: #7c3aed; }
+    .c-purple  { --accent: #9333ea; }
+    .c-pink    { --accent: #db2777; }
+    .c-rose    { --accent: #e11d48; }
+    .c-amber   { --accent: #d97706; }
+    .c-lime    { --accent: #65a30d; }
+
+    footer {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+      margin-top: auto;
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-sub);
+    }
+
+    .footer-inner a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+
+    .footer-inner a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+      .nav-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn-back {
+        justify-content: center;
+      }
+      .user-status-bar {
+        justify-content: space-between;
+        padding: 10px 12px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero-header {
+        padding: 22px 20px;
+      }
+      .hero-header h1 {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzMTcNMCGOaldgK9D-HB3fRzl0xVCW92Rnhrx8gRpn49gdIvbhD0-2ZwW5_fK3MSHs4/exec";
+    const token = localStorage.getItem("dms_m3_token");
+    const userEmail = localStorage.getItem("dms_m3_user_email");
+
+    // 1. ถ้าไม่มี Token หรืออีเมลในเครื่อง ดีดกลับทันที
+    if (!token || token === "undefined" || !userEmail) {
+      window.location.replace("login.html");
+    } else {
+      // 2. ส่งไปเช็กกับ Google Sheet ว่า Token ตรงกับคอลัมน์ Q หรือไม่
+      const cb = "verify_cb_" + Math.round(100000 * Math.random());
+      const script = document.createElement("script");
+
+      window[cb] = (res) => {
+        delete window[cb];
+        if (script.parentNode) script.parentNode.removeChild(script);
+
+        // ถ้า Token ปลอม หรือโดนล็อกอินซ้อนจากเครื่องอื่น ให้ล้างค่าและดีดออก
+        if (!res || res.status !== "valid") {
+          localStorage.removeItem("dms_m3_token");
+          localStorage.removeItem("dms_m3_user_email");
+          localStorage.removeItem("dms_m3_user_name");
+          localStorage.removeItem("dms_m3_user_role");
+          localStorage.removeItem("dms_m3_expire_date");
+          window.location.replace("login.html");
+        }
+      };
+
+      script.src = `${SCRIPT_URL}?action=verify&email=${encodeURIComponent(userEmail)}&token=${encodeURIComponent(token)}&callback=${cb}`;
+      document.head.appendChild(script);
+    }
+  </script>
+</head>
+<body>
+
+  <div class="app-wrapper">
+
+    <!-- แบนเนอร์หัวข้อ -->
+    <div class="hero-header">
+      <div class="hero-badge">Dynamic Math Sheets • ระดับมัธยมศึกษาตอนต้น</div>
+      <h1>สื่อการสอนคณิตศาสตร์ มัธยมศึกษาปีที่ 3</h1>
+      <p>คลิกเลือกเรื่องที่ต้องการ เพื่อเข้าสู่หน้าเมนูสื่อและกิจกรรมการเรียนรู้</p>
+    </div>
+
+    <!-- แถวปุ่มย้อนกลับ + ข้อมูลผู้ใช้ + ปุ่มออกจากระบบ -->
+    <div class="nav-bar">
+      <span></span>
+
+      <div class="user-status-bar">
+        <div class="user-info-group">
+          <span>👤 <span id="displayUserName" class="user-name-text">-</span></span>
+          <span id="displayUserRole" class="user-role-badge">-</span>
+          <span class="divider-dot">|</span>
+          <span class="user-expire-text">หมดอายุ: <strong id="displayExpireDate">-</strong></span>
+        </div>
+        <button type="button" class="btn-logout" onclick="logoutM3()">ออกจากระบบ</button>
+      </div>
+    </div>
+
+    <!-- รายการการ์ดบทเรียนทั้งหมด -->
+    <div class="lesson-grid">
+      <a href="M3-1-1 อสมการเชิงเส้นตัวแปรเดียว/index.html" class="lesson-card c-emerald">
+        <h3 class="lesson-title">อสมการเชิงเส้นตัวแปรเดียว</h3>
+        <p class="lesson-desc">แนะนำอสมการเชิงเส้นตัวแปรเดียว คำตอบและกราฟแสดงคำตอบ การแก้อสมการ และโจทย์ปัญหา</p>
+      </a>
+
+      <a href="M3-1-2 การแยกตัวประกอบของพหุนามที่มีดีกรีสูงกว่าสอง/index.html" class="lesson-card c-teal">
+        <h3 class="lesson-title">การแยกตัวประกอบของพหุนามที่มีดีกรีสูงกว่าสอง</h3>
+        <p class="lesson-desc">การแยกตัวประกอบของพหุนามที่อยู่ในรูปผลบวกและผลต่างของกำลังสาม และพหุนามดีกรีสูงกว่าสาม</p>
+      </a>
+
+      <a href="M3-1-3 สมการกำลังสองตัวแปรเดียว/index.html" class="lesson-card c-cyan">
+        <h3 class="lesson-title">สมการกำลังสองตัวแปรเดียว</h3>
+        <p class="lesson-desc">การแก้สมการกำลังสองตัวแปรเดียวโดยวิธีแยกตัวประกอบ การทำเป็นกำลังสองสมบูรณ์ และการใช้สูตร</p>
+      </a>
+
+      <a href="M3-1-4 ความคล้าย/index.html" class="lesson-card c-blue">
+        <h3 class="lesson-title">ความคล้าย</h3>
+        <p class="lesson-desc">รูปเรขาคณิตที่คล้ายกัน รูปสามเหลี่ยมที่คล้ายกัน และการนำสมบัติของความคล้ายไปใช้แก้ปัญหา</p>
+      </a>
+
+      <a href="M3-1-5 กราฟของฟังก์ชันกำลังสอง/index.html" class="lesson-card c-indigo">
+        <h3 class="lesson-title">กราฟของฟังก์ชันกำลังสอง</h3>
+        <p class="lesson-desc">แนะนำฟังก์ชัน ลักษณะของกราฟพาราโบลา จุดยอด แกนสมมาตร ค่าสูงสุดหรือต่ำสุด และการประยุกต์ใช้</p>
+      </a>
+
+      <a href="M3-1-6 สถิติ(3)/index.html" class="lesson-card c-violet">
+        <h3 class="lesson-title">สถิติ(3)</h3>
+        <p class="lesson-desc">แผนภาพกล่อง การอ่านและแปลความหมายผลลัพธ์จากแผนภาพกล่อง รวมถึงการเปรียบเทียบชุดข้อมูล</p>
+      </a>
+
+      <a href="M3-2-1 ระบบสมการเชิงเส้นสองตัวแปร/index.html" class="lesson-card c-purple">
+        <h3 class="lesson-title">ระบบสมการเชิงเส้นสองตัวแปร</h3>
+        <p class="lesson-desc">แนะนำระบบสมการเชิงเส้นสองตัวแปร การแก้ระบบสมการโดยการกำจัดตัวแปร การแทนค่า และโจทย์ปัญหา</p>
+      </a>
+
+      <a href="M3-2-2 วงกลม/index.html" class="lesson-card c-pink">
+        <h3 class="lesson-title">วงกลม</h3>
+        <p class="lesson-desc">มุมที่จุดศูนย์กลางและมุมในส่วนโค้งของวงกลม คอร์ดของวงกลม และเส้นสัมผัสวงกลม</p>
+      </a>
+
+      <a href="M3-2-3 พีระมิด กรวย และทรงกลม/index.html" class="lesson-card c-rose">
+        <h3 class="lesson-title">พีระมิด กรวย และทรงกลม</h3>
+        <p class="lesson-desc">ลักษณะและส่วนประกอบ การหาพื้นที่ผิวและปริมาตรของพีระมิด กรวย และทรงกลม</p>
+      </a>
+
+      <a href="M3-2-4 ความน่าจะเป็น/index.html" class="lesson-card c-amber">
+        <h3 class="lesson-title">ความน่าจะเป็น</h3>
+        <p class="lesson-desc">โอกาสของเหตุการณ์ ปริภูมิตัวอย่าง การหาความน่าจะเป็นของเหตุการณ์ และการนำไปใช้ตัดสินใจ</p>
+      </a>
+
+      <a href="M3-2-5 อัตราส่วนตรีโกณมิติ/index.html" class="lesson-card c-lime">
+        <h3 class="lesson-title">อัตราส่วนตรีโกณมิติ</h3>
+        <p class="lesson-desc">ความหมายของไซน์ โคไซน์ และแทนเจนต์ อัตราส่วนตรีโกณมิติของมุมแหลม และการประยุกต์ใช้</p>
+      </a>
+    </div>
+
+  </div>
+
+  <!-- ส่วนท้าย Footer -->
+  <footer>
+    <div class="footer-inner">
+      <div><strong>ติดต่อเรา Email :</strong> dynamic.mathsheets@gmail.com</div>
+      <div><strong>เพจ :</strong> <a href="https://www.facebook.com/profile.php?id=61577190162363" target="_blank" rel="noopener noreferrer">Dynamic Mathsheets Facebook Page</a></div>
+    </div>
+  </footer>
+
+  <script>
+    // ดึงข้อมูลผู้ใช้จาก localStorage มาแสดงบนแถบด้านบน
+    document.addEventListener("DOMContentLoaded", () => {
+      const userName = localStorage.getItem("dms_m3_user_name") || localStorage.getItem("dms_m3_user_email") || "ผู้ใช้งาน";
+      const userRole = localStorage.getItem("dms_m3_user_role") || "สมาชิก";
+      const expireDate = localStorage.getItem("dms_m3_expire_date") || "ตลอดชีพ";
+
+      document.getElementById("displayUserName").textContent = userName;
+      document.getElementById("displayUserRole").textContent = userRole;
+      document.getElementById("displayExpireDate").textContent = expireDate;
+    });
+
+    // ฟังก์ชันออกจากระบบ (ลบเฉพาะค่าของ ม.3 เพื่อไม่ให้กระทบระบบอื่น)
+    function logoutM3() {
+      const email = localStorage.getItem("dms_m3_user_email") || "";
+      
+      // ลบข้อมูลในเบราว์เซอร์
+      localStorage.removeItem("dms_m3_token");
+      localStorage.removeItem("dms_m3_user_email");
+      localStorage.removeItem("dms_m3_user_name");
+      localStorage.removeItem("dms_m3_user_role");
+      localStorage.removeItem("dms_m3_expire_date");
+
+      // ส่งสัญญาณไปบอก Google Sheet ให้ปรับสถานะ Col M เป็น F และล้าง Token
+      const script = document.createElement("script");
+      script.src = `${SCRIPT_URL}?action=logout&email=${encodeURIComponent(email)}`;
+      document.body.appendChild(script);
+
+      // หน่วงเวลา 0.3 วินาทีให้คำสั่งวิ่งออกไปแล้วค่อยเปลี่ยนหน้า
+      setTimeout(() => {
+        window.location.replace("../../index.html");
+      }, 300);
+    }
+  </script>
+
+</body>
+</html>

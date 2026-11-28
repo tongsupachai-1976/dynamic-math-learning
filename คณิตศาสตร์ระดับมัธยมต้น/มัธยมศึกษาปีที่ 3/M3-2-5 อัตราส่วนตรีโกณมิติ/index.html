@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>อัตราส่วนตรีโกณมิติ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #f4f7f6;
+        }
+
+        /* ส่วนหัวทั้งหมด */
+        header {
+            background-color: #1e293b;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* แถวบน: ชื่อเรื่อง (ซ้าย) และ ปุ่มกลับหน้าหลัก (ขวา) */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 18px;
+            border-bottom: 1px solid #334155;
+            gap: 12px;
+        }
+
+        .course-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ปุ่มกลับหน้าหลักด้านขวา */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #ef4444;
+            color: white;
+            text-decoration: none;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: background-color 0.2s, transform 0.1s;
+            flex-shrink: 0;
+        }
+
+        .back-btn:hover {
+            background-color: #dc2626;
+        }
+
+        .back-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* แถวล่าง: เมนูบาร์แนวนอนพร้อม Scrollbar */
+        .nav-scroll-container {
+            display: flex;
+            align-items: center;
+            overflow-x: auto;
+            gap: 8px;
+            padding: 10px 18px 8px 18px;
+            background-color: #0f172a;
+        }
+
+        /* ตกแต่ง Scrollbar แนวนอนให้ชัดเจนและเลื่อนง่าย */
+        .nav-scroll-container::-webkit-scrollbar {
+            height: 7px;
+        }
+
+        .nav-scroll-container::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+
+        .nav-scroll-container::-webkit-scrollbar-thumb {
+            background: #64748b;
+            border-radius: 4px;
+        }
+
+        .nav-scroll-container::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* ปุ่มเลือกบทเรียน */
+        .nav-btn {
+            background-color: #334155;
+            color: #e2e8f0;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background-color: #475569;
+            color: #ffffff;
+        }
+
+        .nav-btn.active {
+            background-color: #3b82f6;
+            color: #ffffff;
+            font-weight: 500;
+            box-shadow: 0 2px 4px rgba(59, 130, 246, 0.4);
+        }
+
+        /* ปุ่มแบบทดสอบ */
+        .nav-btn.quiz-btn {
+            background-color: #0f766e;
+            color: #ffffff;
+        }
+
+        .nav-btn.quiz-btn:hover {
+            background-color: #115e59;
+        }
+
+        .nav-btn.quiz-btn.active {
+            background-color: #10b981;
+            box-shadow: 0 2px 4px rgba(16, 185, 129, 0.4);
+        }
+
+        /* พื้นที่แสดงผล Iframe */
+        main {
+            flex-grow: 1;
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+            background-color: #ffffff;
+        }
+    </style>
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzMTcNMCGOaldgK9D-HB3fRzl0xVCW92Rnhrx8gRpn49gdIvbhD0-2ZwW5_fK3MSHs4/exec";
+    const token = localStorage.getItem("dms_m3_token");
+    const userEmail = localStorage.getItem("dms_m3_user_email");
+
+    // 1. ถ้าไม่มี Token หรืออีเมลในเครื่อง ดีดกลับทันที
+    if (!token || token === "undefined" || !userEmail) {
+      window.location.replace("../login.html");
+    } else {
+      // 2. ส่งไปเช็กกับ Google Sheet ว่า Token ตรงกับคอลัมน์ Q หรือไม่
+      const cb = "verify_cb_" + Math.round(100000 * Math.random());
+      const script = document.createElement("script");
+
+      window[cb] = (res) => {
+        delete window[cb];
+        if (script.parentNode) script.parentNode.removeChild(script);
+
+        // ถ้า Token ปลอม หรือโดนล็อกอินซ้อนจากเครื่องอื่น ให้ล้างค่าและดีดออก
+        if (!res || res.status !== "valid") {
+          localStorage.removeItem("dms_m3_token");
+          localStorage.removeItem("dms_m3_user_email");
+          localStorage.removeItem("dms_m3_user_name");
+          localStorage.removeItem("dms_m3_user_role");
+          localStorage.removeItem("dms_m3_expire_date");
+          window.location.replace("login.html");
+        }
+      };
+
+      script.src = `${SCRIPT_URL}?action=verify&email=${encodeURIComponent(userEmail)}&token=${encodeURIComponent(token)}&callback=${cb}`;
+      document.head.appendChild(script);
+    }
+  </script>
+
+</head>
+<body>
+
+    <header>
+        <!-- แถวบน: ชื่อเรื่อง + ปุ่มกลับหน้าหลักด้านขวา -->
+        <div class="top-bar">
+            <h1 class="course-title">📘 เรื่อง อัตราส่วนตรีโกณมิติ</h1>
+            <a href="../index.html" class="back-btn">
+                กลับหน้าหลัก &#8594;
+            </a>
+        </div>
+
+        <!-- แถวล่าง: เมนูบาร์แนวนอนพร้อม Scrollbar -->
+        <nav class="nav-scroll-container" id="menuBar">
+            <button class="nav-btn active" onclick="loadPage('1ความรู้พื้นฐานเกี่ยวกับสามเหลี่ยมมุมฉากและด้านที่สัมพันธ์กับมุม.html', this)">
+                1. ความรู้พื้นฐานเกี่ยวกับสามเหลี่ยมมุมฉากและด้านที่สัมพันธ์กับมุม
+            </button>
+            <button class="nav-btn" onclick="loadPage('2อัตราส่วนไซน์.html', this)">
+                2. อัตราส่วนไซน์
+            </button>
+            <button class="nav-btn" onclick="loadPage('3อัตราส่วนโคไซน์.html', this)">
+                3. อัตราส่วนโคไซน์
+            </button>
+            <button class="nav-btn" onclick="loadPage('4อัตราส่วนแทนเจนต์.html', this)">
+                4. อัตราส่วนแทนเจนต์
+            </button>
+            <button class="nav-btn" onclick="loadPage('5การเลือกใช้อัตราส่วนตรีโกณมิติและการหาความยาวด้าน.html', this)">
+                5. การเลือกใช้อัตราส่วนตรีโกณมิติและการหาความยาวด้าน
+            </button>
+            <button class="nav-btn" onclick="loadPage('6การหาขนาดมุมและการใช้เครื่องคำนวณตรีโกณมิติ.html', this)">
+                6. การหาขนาดมุมและการใช้เครื่องคำนวณตรีโกณมิติ
+            </button>
+            <button class="nav-btn" onclick="loadPage('7การประยุกต์ใช้อัตราส่วนตรีโกณมิติในชีวิตประจำวัน.html', this)">
+                7. การประยุกต์ใช้อัตราส่วนตรีโกณมิติในชีวิตประจำวัน
+            </button>
+            <button class="nav-btn quiz-btn" onclick="loadPage('แบบทดสอบ.html', this)">
+                📝 แบบทดสอบ
+            </button>
+        </nav>
+    </header>
+
+    <!-- ส่วนแสดงเนื้อหาไฟล์ที่เลือก -->
+    <main>
+        <iframe id="contentFrame" src="1ความรู้พื้นฐานเกี่ยวกับสามเหลี่ยมมุมฉากและด้านที่สัมพันธ์กับมุม.html" title="เนื้อหาบทเรียน"></iframe>
+    </main>
+
+    <script>
+        function loadPage(fileUrl, clickedButton) {
+            document.getElementById('contentFrame').src = fileUrl;
+
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            clickedButton.classList.add('active');
+
+            clickedButton.scrollIntoView({
+                behavior: 'smooth',
+                block: 'nearest',
+                inline: 'center'
+            });
+        }
+
+        // รองรับการเลื่อนเมนูด้วยลูกกลิ้งเมาส์
+        const menuBar = document.getElementById('menuBar');
+        menuBar.addEventListener('wheel', (evt) => {
+            if (evt.deltaY !== 0) {
+                evt.preventDefault();
+                menuBar.scrollLeft += evt.deltaY;
+            }
+        });
+    </script>
+
+</body>
+</html>

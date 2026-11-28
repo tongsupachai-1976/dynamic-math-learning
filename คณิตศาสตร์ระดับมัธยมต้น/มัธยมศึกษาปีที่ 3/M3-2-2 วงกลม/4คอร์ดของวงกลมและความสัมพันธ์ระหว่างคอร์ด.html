@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เรื่องที่ 4: คอร์ดของวงกลมและความสัมพันธ์ระหว่างคอร์ด</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- KaTeX CDN for Crisp Mathematical Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" 
+          onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <style>
+    body {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-sarabun {
+      font-family: 'Sarabun', sans-serif;
+    }
+    .draggable-point {
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.1s ease;
+    }
+    .draggable-point:active {
+      cursor: grabbing;
+      transform: scale(1.2);
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Main Container: Constant Layout constraint (max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8) -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 sm:space-y-12">
+
+    <!-- HEADER / HERO BANNER -->
+    <header class="bg-gradient-to-br from-indigo-950 via-indigo-850 to-blue-700 rounded-3xl p-6 sm:p-10 text-white shadow-xl shadow-indigo-100 relative overflow-hidden">
+      <!-- Ambient Background Orbs -->
+      <div class="absolute -right-16 -top-16 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute right-32 -bottom-24 w-80 h-80 bg-blue-400/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-indigo-100 text-xs sm:text-sm font-medium mb-4">
+          <i class="fa-solid fa-shapes text-amber-300"></i>
+          <span>คณิตศาสตร์ เรขาคณิต • มัธยมศึกษาตอนต้น</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight">
+          เรื่องที่ 4: คอร์ดของวงกลมและความสัมพันธ์ระหว่างคอร์ด
+        </h1>
+        <p class="text-indigo-100 text-sm sm:text-base mt-3 sm:mt-4 leading-relaxed font-light font-sarabun">
+          สำรวจสมบัติของคอร์ด เส้นตั้งฉากจากจุดศูนย์กลางที่แบ่งครึ่งคอร์ด ความสัมพันธ์ระหว่างความยาวคอร์ดกับระยะห่างจากจุดศูนย์กลาง และการประยุกต์ทฤษฎีบทพีทาโกรัสผ่านแบบจำลองอินเทอร์แอ็กทีฟ
+        </p>
+
+        <!-- Quick Navigation -->
+        <div class="flex flex-wrap gap-2.5 mt-6 pt-3 border-t border-white/20 text-xs sm:text-sm font-medium">
+          <a href="#objectives" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-2">
+            <i class="fa-solid fa-bullseye text-xs text-sky-300"></i> วัตถุประสงค์
+          </a>
+          <a href="#content" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-2">
+            <i class="fa-solid fa-book-open text-xs text-sky-300"></i> เนื้อหาหลัก
+          </a>
+          <a href="#simulator" class="px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-900 hover:bg-amber-300 transition flex items-center gap-2 font-semibold shadow-sm">
+            <i class="fa-solid fa-ruler-combined text-xs"></i> แบบจำลองโต้ตอบ
+          </a>
+          <a href="#discovery" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-2">
+            <i class="fa-solid fa-lightbulb text-xs text-amber-300"></i> คำถามนำคิด
+          </a>
+          <a href="#exercises" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-2">
+            <i class="fa-solid fa-clipboard-check text-xs text-emerald-300"></i> แบบฝึกหัด
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: LEARNING OBJECTIVES -->
+    <section id="objectives" class="space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg shadow-xs">
+          <i class="fa-solid fa-bullseye"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">1. วัตถุประสงค์การเรียนรู้</h2>
+          <p class="text-xs sm:text-sm text-slate-500 font-sarabun">เป้าหมายการเรียนรู้ที่นักเรียนสามารถปฏิบัติได้หลังจบบทเรียนนี้</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- 1 -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-indigo-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 font-bold flex items-center justify-center text-sm border border-indigo-100">1</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">อธิบายความหมายและสมบัติคอร์ด</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">อธิบายนิยามของคอร์ดในฐานะส่วนของเส้นตรงที่เชื่อมจุด 2 จุดบนวงกลม และบอกสมบัติพื้นฐานได้</p>
+          </div>
+        </div>
+
+        <!-- 2 -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-indigo-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 font-bold flex items-center justify-center text-sm border border-indigo-100">2</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">ความสัมพันธ์คอร์ดกับระยะศูนย์กลาง</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">อธิบายความสัมพันธ์แบบผกผันได้ว่า คอร์ดที่อยู่ใกล้จุดศูนย์กลางมากกว่าจะมีความยาวมากกว่า</p>
+          </div>
+        </div>
+
+        <!-- 3 -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-indigo-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 font-bold flex items-center justify-center text-sm border border-indigo-100">3</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">ใช้สมบัติเส้นตั้งฉากแบ่งครึ่งคอร์ด</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">อธิบายและนำสมบัติที่ว่าเส้นตั้งฉากจากจุดศูนย์กลางไปยังคอร์ดจะแบ่งครึ่งคอร์ดนั้นไปใช้คำนวณ</p>
+          </div>
+        </div>
+
+        <!-- 4 -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-indigo-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 font-bold flex items-center justify-center text-sm border border-indigo-100">4</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">คอร์ดที่ยาวเท่ากันอยู่ห่างเท่ากัน</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">เชื่อมโยงว่าคอร์ดสองเส้นที่มีความยาวเท่ากันในวงกลมเดียวกัน จะอยู่ห่างจากจุดศูนย์กลางเท่ากันเสมอ</p>
+          </div>
+        </div>
+
+        <!-- 5 -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-indigo-300 hover:shadow-md transition flex items-start gap-4 md:col-span-2 lg:col-span-2">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 font-bold flex items-center justify-center text-sm border border-indigo-100">5</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">ประยุกต์พีทาโกรัสแก้ปัญหาคอร์ด</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">ประยุกต์สร้างสามเหลี่ยมมุมฉากจากรัศมี ($r$), ระยะห่าง ($d$) และครึ่งคอร์ด ($L/2$) เพื่อหาคำตอบทางเรขาคณิต</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: CORE CONTENT -->
+    <section id="content" class="space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg shadow-xs">
+          <i class="fa-solid fa-book-open"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">2. เนื้อหาหลัก (Core Content)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 font-sarabun">มโนทัศน์สำคัญและทฤษฎีบทว่าด้วยคอร์ดของวงกลม</p>
+        </div>
+      </div>
+
+      <!-- Core Formula Spotlight -->
+      <div class="bg-gradient-to-r from-blue-50 via-indigo-50 to-sky-50 border-2 border-indigo-200/80 rounded-3xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col md:flex-row gap-6 items-center justify-between">
+          <div class="space-y-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-semibold">
+              <i class="fa-solid fa-star text-amber-300 text-[10px]"></i> ทฤษฎีบทความสัมพันธ์หลัก (Pythagorean Chord Formula)
+            </span>
+            <h3 class="text-lg sm:text-2xl font-bold text-slate-900">
+              ความสัมพันธ์ระหว่าง รัศมี ($r$), ระยะห่างจากศูนย์กลาง ($d$), และความยาวคอร์ด ($L$)
+            </h3>
+            <p class="text-slate-700 font-sarabun leading-relaxed text-xs sm:text-sm max-w-2xl">
+              เมื่อลากเส้นตั้งฉากจากจุดศูนย์กลาง $O$ ไปยังคอร์ด $AB$ ที่จุดกึ่งกลาง $M$ จะเกิดสามเหลี่ยมมุมฉาก $OMA$ ที่มีด้านตรงข้ามมุมฉากเป็นรัศมี ($r$) ด้านประกอบมุมฉากคือระยะห่าง ($d$) และครึ่งหนึ่งของคอร์ด ($\frac{L}{2}$)
+            </p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-indigo-100 shadow-md flex-shrink-0 text-center min-w-[260px]">
+            <div class="text-xs text-slate-500 font-semibold mb-1">สมการพีทาโกรัสของคอร์ด</div>
+            <div class="text-lg sm:text-xl font-bold text-indigo-700 font-mono">
+              $$r^2 = d^2 + \left(\frac{L}{2}\right)^2$$
+            </div>
+            <div class="text-xs text-slate-600 mt-2 font-mono bg-slate-50 p-2 rounded-xl border border-slate-100">
+              $$L = 2\sqrt{r^2 - d^2}$$
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Concept Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        
+        <!-- 1 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-arrows-left-right"></i>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">1. นิยามของคอร์ด (Chord)</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun leading-relaxed">
+              ส่วนของเส้นตรงที่เชื่อมจุดสองจุดใด ๆ บนเส้นรอบวงของวงกลม โดย <strong>คอร์ดที่ยาวที่สุด</strong> คือคอร์ดที่ลากผ่านจุดศูนย์กลาง นั่นคือ <strong>เส้นผ่านศูนย์กลาง ($d = 0$, $L = 2r$)</strong>
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-purple-600 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-purple-500"></span> คอร์ดแบ่งวงกลมออกเป็น 2 ส่วนโค้ง
+          </div>
+        </div>
+
+        <!-- 2 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-arrows-split-up-and-left"></i>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">2. เส้นตั้งฉากแบ่งครึ่งคอร์ด</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun leading-relaxed">
+              เส้นตรงที่ลากจากจุดศูนย์กลางมา <strong>ตั้งฉากกับคอร์ด</strong> จะ <strong>แบ่งครึ่งคอร์ดนั้นเสมอ</strong> (ถ้า $OM \perp AB$ แล้ว $AM = MB = \frac{1}{2}AB$) และในทางกลับกัน เส้นที่แบ่งครึ่งคอร์ดย่อมผ่านจุดศูนย์กลาง
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-blue-600 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-blue-500"></span> จุด $M$ คือจุดกึ่งกลางของคอร์ด
+          </div>
+        </div>
+
+        <!-- 3 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-equals"></i>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">3. คอร์ดที่ยาวเท่ากัน</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun leading-relaxed">
+              ในวงกลมวงเดียวกัน (หรือวงกลมที่เท่ากันทุกประการ) คอร์ดที่มี <strong>ความยาวเท่ากัน</strong> จะอยู่ <strong>ห่างจากจุดศูนย์กลางเท่ากัน</strong> ($AB = CD \iff d_1 = d_2$)
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-emerald-600 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> ระยะห่างเท่ากัน $\iff$ คอร์ดยาวเท่ากัน
+          </div>
+        </div>
+
+        <!-- 4 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-compress"></i>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">4. ใกล้ศูนย์กลาง $\iff$ คอร์ดยาวกว่า</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun leading-relaxed">
+              คอร์ดที่อยู่ <strong>ใกล้จุดศูนย์กลางมากกว่า</strong> (ระยะ $d$ น้อยกว่า) จะมี <strong>ความยาวมากกว่า</strong> คอร์ดที่อยู่ไกลออกไป (ถ้า $d_1 < d_2$ แล้ว $L_1 > L_2$)
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-amber-600 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span> ความสัมพันธ์แบบแปรผกผัน
+          </div>
+        </div>
+
+        <!-- 5 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-shapes"></i>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">5. สามเหลี่ยมหน้าจั่วของคอร์ด</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun leading-relaxed">
+              เมื่อลากรัศมี $OA$ และ $OB$ จะเกิด $\triangle OAB$ เป็น <strong>สามเหลี่ยมหน้าจั่ว</strong> เสมอ ($OA = OB = r$) โดยเส้นตั้งฉาก $OM$ ทำหน้าที่เป็นทั้งเส้นแบ่งครึ่งมุมยอด เส้นมัธยฐาน และส่วนสูง
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-rose-600 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span> $\triangle OMA \cong \triangle OMB$ (เท่ากันทุกประการ)
+          </div>
+        </div>
+
+        <!-- 6 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-calculator"></i>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">6. คอร์ดที่ขนานกัน</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun leading-relaxed">
+              ถ้าคอร์ดสองเส้นขนานกัน เส้นตรงที่ผ่านจุดศูนย์กลางและตั้งฉากกับคอร์ดหนึ่งจะตั้งฉากกับอีกคอร์ดหนึ่งด้วย ระยะห่างระหว่างคอร์ดทั้งสองคือ $|d_1 - d_2|$ (ฝั่งเดียวกัน) หรือ $d_1 + d_2$ (คนละฝั่ง)
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-teal-600 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-teal-500"></span> หัวใจสำคัญของโจทย์ประยุกต์
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE SIMULATOR -->
+    <section id="simulator" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shadow-xs">
+            <i class="fa-solid fa-ruler-combined"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">3. แบบจำลองโต้ตอบ (Interactive Chord Simulator)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 font-sarabun">ปรับรัศมี เลื่อนระยะห่างของคอร์ด และเปรียบเทียบคอร์ดสองเส้นแบบเรียลไทม์</p>
+          </div>
+        </div>
+
+        <!-- Quick Reset Button -->
+        <button id="btnResetSim" class="px-3.5 py-1.5 text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition flex items-center gap-1.5 self-start sm:self-auto">
+          <i class="fa-solid fa-rotate-left text-xs"></i> รีเซ็ตค่าเริ่มต้น
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Interactive SVG Canvas Column (8 Cols) -->
+        <div class="lg:col-span-8 flex flex-col gap-4">
+          <div class="bg-white rounded-3xl border border-slate-200 p-2 sm:p-4 shadow-sm relative overflow-hidden select-none">
+            
+            <!-- Tip Overlay Badge -->
+            <div class="absolute top-4 left-4 z-10 bg-slate-900/85 backdrop-blur-sm text-white text-[11px] sm:text-xs py-1.5 px-3 rounded-xl pointer-events-none flex items-center gap-2 shadow">
+              <i class="fa-solid fa-hand-pointer text-amber-300"></i>
+              <span>คลิกลากจุดกึ่งกลาง <strong class="text-purple-300">M1</strong> เพื่อเลื่อนคอร์ดเข้า-ออกจากจุดศูนย์กลาง</span>
+            </div>
+
+            <!-- SVG Container -->
+            <svg id="chordCanvas" viewBox="0 0 640 480" class="w-full h-auto bg-slate-50/70 rounded-2xl border border-slate-100" style="touch-action: none;">
+              <defs>
+                <pattern id="chordGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+                  <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#e2e8f0" stroke-width="0.8" />
+                </pattern>
+              </defs>
+
+              <rect width="100%" height="100%" fill="url(#chordGrid)" />
+
+              <g id="simGraphics">
+                <!-- Main Circle -->
+                <circle id="svgCircle" cx="320" cy="240" r="160" fill="#ffffff" fill-opacity="0.85" stroke="#475569" stroke-width="2.5" />
+
+                <!-- Center Point O -->
+                <circle cx="320" cy="240" r="5" fill="#0284c7" />
+                <circle cx="320" cy="240" r="9" fill="none" stroke="#0284c7" stroke-width="1.5" opacity="0.4" />
+                <text id="lblCenterO" x="328" y="255" fill="#0369a1" font-size="14" font-weight="bold">O</text>
+
+                <!-- ================= CHORD 2 (CD) (COMPARE LAYER) ================= -->
+                <g id="grpChord2Layer" style="display: block;">
+                  <!-- Chord 2 Line CD -->
+                  <line id="lineChord2" x1="0" y1="0" x2="0" y2="0" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" opacity="0.9" />
+                  <!-- Perpendicular OM2 -->
+                  <line id="linePerp2" x1="320" y1="240" x2="0" y2="0" stroke="#059669" stroke-width="2" stroke-dasharray="4,4" />
+                  <!-- Right Angle Mark M2 -->
+                  <polygon id="perpMark2" points="" fill="#10b981" fill-opacity="0.3" stroke="#059669" stroke-width="1.5" />
+                  <!-- Endpoints C and D -->
+                  <circle id="ptC" cx="0" cy="0" r="6" fill="#10b981" stroke="#ffffff" stroke-width="2" />
+                  <circle id="ptD" cx="0" cy="0" r="6" fill="#10b981" stroke="#ffffff" stroke-width="2" />
+                  <text id="lblC" fill="#047857" font-size="13" font-weight="bold">C</text>
+                  <text id="lblD" fill="#047857" font-size="13" font-weight="bold">D</text>
+                  <!-- Midpoint M2 -->
+                  <circle id="ptM2" cx="0" cy="0" r="7" fill="#059669" stroke="#ffffff" stroke-width="2" />
+                  <text id="lblM2" fill="#065f46" font-size="13" font-weight="bold">M2</text>
+                  <!-- Length Label 2 -->
+                  <text id="txtChord2Len" fill="#047857" font-size="12" font-weight="bold" text-anchor="middle">CD</text>
+                </g>
+
+                <!-- ================= CHORD 1 (AB) (MAIN LAYER) ================= -->
+                <g id="grpChord1Layer">
+                  <!-- Shaded Right Triangle O-M1-A (Pythagorean) -->
+                  <polygon id="polyPythagoras" points="" fill="#818cf8" fill-opacity="0.18" stroke="none" />
+
+                  <!-- Radii OA and OB -->
+                  <line id="lineRadiusOA" x1="320" y1="240" x2="0" y2="0" stroke="#4f46e5" stroke-width="2" stroke-dasharray="5,4" />
+                  <line id="lineRadiusOB" x1="320" y1="240" x2="0" y2="0" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="3,3" opacity="0.6" />
+
+                  <!-- Perpendicular OM1 (Distance d1) -->
+                  <line id="linePerp1" x1="320" y1="240" x2="0" y2="0" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5,3" />
+
+                  <!-- Chord 1 Line AB -->
+                  <line id="lineChord1" x1="0" y1="0" x2="0" y2="0" stroke="#9333ea" stroke-width="4" stroke-linecap="round" />
+
+                  <!-- Equal Half Mark Ticks on AM1 and M1B -->
+                  <line id="tickAM" x1="0" y1="0" x2="0" y2="0" stroke="#9333ea" stroke-width="2" />
+                  <line id="tickMB" x1="0" y1="0" x2="0" y2="0" stroke="#9333ea" stroke-width="2" />
+
+                  <!-- Right Angle Mark M1 -->
+                  <polygon id="perpMark1" points="" fill="#ef4444" fill-opacity="0.25" stroke="#dc2626" stroke-width="1.8" />
+
+                  <!-- Endpoints A and B -->
+                  <circle id="ptA" cx="0" cy="0" r="7" fill="#9333ea" stroke="#ffffff" stroke-width="2.5" />
+                  <circle id="ptB" cx="0" cy="0" r="7" fill="#9333ea" stroke="#ffffff" stroke-width="2.5" />
+                  <text id="lblA" fill="#7e22ce" font-size="14" font-weight="bold">A</text>
+                  <text id="lblB" fill="#7e22ce" font-size="14" font-weight="bold">B</text>
+
+                  <!-- Draggable Midpoint M1 -->
+                  <g id="grpM1" class="draggable-point">
+                    <circle id="ptM1" cx="0" cy="0" r="9" fill="#dc2626" stroke="#ffffff" stroke-width="3" />
+                    <text id="lblM1" fill="#b91c1c" font-size="14" font-weight="bold">M1</text>
+                  </g>
+
+                  <!-- Chord 1 Length Label -->
+                  <text id="txtChord1Len" fill="#7e22ce" font-size="13" font-weight="bold" text-anchor="middle">AB</text>
+                  <!-- Distance d1 Label -->
+                  <text id="txtDist1" fill="#dc2626" font-size="12" font-weight="bold">d1</text>
+                  <!-- Radius r Label -->
+                  <text id="txtRadiusLabel" fill="#4338ca" font-size="12" font-weight="bold">r</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Realtime Discovery Dynamic Alert -->
+          <div id="discoveryBanner" class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-sm border border-indigo-800/40 flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-bold text-lg flex-shrink-0 mt-0.5">
+              <i class="fa-solid fa-sparkles"></i>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs uppercase font-bold tracking-wider text-amber-300" id="discoveryTitle">ข้อค้นพบเชิงประจักษ์: คอร์ดและระยะห่าง</span>
+                <span class="px-2 py-0.5 bg-indigo-800 text-indigo-200 rounded text-[11px] font-mono">Real-time Telemetry</span>
+              </div>
+              <p id="discoveryStatement" class="text-xs sm:text-sm font-sarabun text-slate-200 leading-relaxed">
+                เส้นตั้งฉากจากจุดศูนย์กลาง $OM_1$ แบ่งครึ่งคอร์ด $AB$ ออกเป็นสองส่วนเท่ากันเสมอ ($AM_1 = M_1B$) และเมื่อคอร์ดอยู่ใกล้จุดศูนย์กลางมากขึ้น ความยาวคอร์ดจะยาวขึ้น
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls & Telemetry Column (4 Cols) -->
+        <div class="lg:col-span-4 space-y-4">
+          
+          <!-- Live Telemetry Card -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                <i class="fa-solid fa-chart-line text-indigo-600"></i> แผงวิเคราะห์และคำนวณสด
+              </h3>
+              <span id="badgeCompare" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">คอร์ด 1 ยาวกว่า</span>
+            </div>
+
+            <!-- Chord 1 Metrics -->
+            <div class="bg-purple-50/80 p-3.5 rounded-xl border border-purple-200 space-y-2">
+              <div class="flex justify-between items-center text-xs">
+                <span class="font-bold text-purple-900 flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span> คอร์ด 1 (AB)
+                </span>
+                <span class="font-mono text-purple-700 font-semibold" id="valChord1Len">24.0 ซม.</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-[11px] font-sarabun">
+                <div class="bg-white/80 p-2 rounded-lg border border-purple-100">
+                  <span class="text-slate-500 block">ระยะห่าง ($d_1$):</span>
+                  <span class="font-bold font-mono text-purple-800 text-sm" id="valDist1">6.0 ซม.</span>
+                </div>
+                <div class="bg-white/80 p-2 rounded-lg border border-purple-100">
+                  <span class="text-slate-500 block">ครึ่งคอร์ด ($AM_1$):</span>
+                  <span class="font-bold font-mono text-purple-800 text-sm" id="valHalfChord1">12.0 ซม.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chord 2 Metrics -->
+            <div id="cardChord2Metrics" class="bg-emerald-50/80 p-3.5 rounded-xl border border-emerald-200 space-y-2">
+              <div class="flex justify-between items-center text-xs">
+                <span class="font-bold text-emerald-900 flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> คอร์ด 2 (CD)
+                </span>
+                <span class="font-mono text-emerald-700 font-semibold" id="valChord2Len">20.0 ซม.</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-[11px] font-sarabun">
+                <div class="bg-white/80 p-2 rounded-lg border border-emerald-100">
+                  <span class="text-slate-500 block">ระยะห่าง ($d_2$):</span>
+                  <span class="font-bold font-mono text-emerald-800 text-sm" id="valDist2">8.0 ซม.</span>
+                </div>
+                <div class="bg-white/80 p-2 rounded-lg border border-emerald-100">
+                  <span class="text-slate-500 block">ครึ่งคอร์ด ($CM_2$):</span>
+                  <span class="font-bold font-mono text-emerald-800 text-sm" id="valHalfChord2">10.0 ซม.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pythagorean Breakdown Box -->
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs font-sarabun space-y-1.5">
+              <span class="font-semibold text-slate-700 block flex items-center gap-1.5">
+                <i class="fa-solid fa-calculator text-indigo-500"></i> ตรวจสอบทฤษฎีบทพีทาโกรัส ($\triangle OMA$):
+              </span>
+              <div class="font-mono text-slate-800 text-[11px] bg-white p-2 rounded-lg border border-slate-200 leading-relaxed" id="pythagorasProof">
+                $r^2 = d_1^2 + (L_1/2)^2$<br>
+                $10.0^2 = 6.0^2 + 8.0^2 \Rightarrow 100 = 36 + 64$
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls Sliders Card -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
+            <h4 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-slate-500"></i> แถบปรับละเอียดค่าตัวแปร
+            </h4>
+
+            <!-- Radius Slider (r) -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-600">รัศมีของวงกลม ($r$):</span>
+                <span class="font-bold font-mono text-indigo-700" id="dispRadius">10.0 ซม.</span>
+              </div>
+              <input type="range" id="sliderRadius" min="6" max="15" step="0.5" value="10" 
+                     class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+            </div>
+
+            <!-- Distance d1 Slider -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-purple-700 font-semibold">ระยะห่างคอร์ด 1 ($d_1$):</span>
+                <span class="font-bold font-mono text-purple-700" id="dispDist1">6.0 ซม.</span>
+              </div>
+              <input type="range" id="sliderDist1" min="0" max="9.8" step="0.2" value="6.0" 
+                     class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-purple-600">
+            </div>
+
+            <!-- Distance d2 Slider -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-emerald-700 font-semibold">ระยะห่างคอร์ด 2 ($d_2$):</span>
+                <span class="font-bold font-mono text-emerald-700" id="dispDist2">8.0 ซม.</span>
+              </div>
+              <input type="range" id="sliderDist2" min="0" max="9.8" step="0.2" value="8.0" 
+                     class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600">
+            </div>
+
+            <!-- Toggle Chord 2 & Presets -->
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold text-slate-700 flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="chkShowChord2" checked class="w-4 h-4 accent-emerald-600 rounded">
+                  <span>แสดงคอร์ดที่ 2 เพื่อเปรียบเทียบ</span>
+                </label>
+              </div>
+
+              <!-- Quick Presets -->
+              <div class="grid grid-cols-3 gap-1.5 pt-1 text-xs">
+                <button onclick="setPreset('equal')" class="py-1.5 px-2 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium transition text-center border border-slate-200/60">
+                  คอร์ดยาวเท่ากัน
+                </button>
+                <button onclick="setPreset('diameter')" class="py-1.5 px-2 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium transition text-center border border-slate-200/60 font-semibold text-indigo-700">
+                  คอร์ดผ่านศูนย์กลาง ($d=0$)
+                </button>
+                <button onclick="setPreset('compare')" class="py-1.5 px-2 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium transition text-center border border-slate-200/60">
+                  ใกล้ vs ไกล
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 4: INQUIRY QUESTIONS (ACCORDIONS) -->
+    <section id="discovery" class="space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-lg shadow-xs">
+          <i class="fa-solid fa-lightbulb"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">4. คำถามนำเพื่อค้นพบ (Inquiry Questions)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 font-sarabun">คลิกที่แต่ละคำถามเพื่อคิดวิเคราะห์และเปิดดูข้อสรุปพร้อมบทพิสูจน์</p>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+
+        <!-- Question 1 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold flex-shrink-0">1</span>
+              เมื่อเลื่อนคอร์ดเข้าใกล้จุดศูนย์กลาง ความยาวของคอร์ดเปลี่ยนแปลงอย่างไร?
+            </span>
+            <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-1.5">
+              <strong class="text-indigo-700 block">ข้อค้นพบสำคัญ:</strong>
+              <p>ความยาวของคอร์ดจะมีขนาด <strong>ยาวขึ้นเรื่อยๆ</strong> เมื่อคอร์ดเคลื่อนที่เข้าใกล้จุดศูนย์กลาง (ระยะ $d$ ลดลง)</p>
+              <p>ตามสูตรพีทาโกรัส $L = 2\sqrt{r^2 - d^2}$ เมื่อระยะ $d$ มีค่าน้อยลง ตัวหักลบ $d^2$ ย่อมน้อยลง ส่งผลให้ค่าใต้เครื่องหมายกรณฑ์มีค่ามากขึ้น คอร์ดจึงยาวขึ้น</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold flex-shrink-0">2</span>
+              หากลากเส้นตั้งฉากจากจุดศูนย์กลางไปยังคอร์ด จะเกิดความสัมพันธ์อย่างไร?
+            </span>
+            <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-2">
+              <strong class="text-indigo-700 block">บทพิสูจน์ทางเรขาคณิต:</strong>
+              <p>เส้นตั้งฉากจากจุดศูนย์กลางจะ <strong>แบ่งครึ่งคอร์ดนั้นออกเป็นสองส่วนเท่ากันเสมอ</strong> ($AM = MB$)</p>
+              <p><strong>การพิสูจน์:</strong> พิจารณา $\triangle OMA$ และ $\triangle OMB$</p>
+              <ul class="list-disc list-inside space-y-1 text-xs">
+                <li>$OA = OB = r$ (รัศมีของวงกลม)</li>
+                <li>$OM = OM$ (ด้านร่วม)</li>
+                <li>$\angle OMA = \angle OMB = 90^\circ$ (มุมฉาก)</li>
+              </ul>
+              <p>จากความเท่ากันทุกประการแบบ <strong>ฉาก-ด้าน-ด้าน (RHS)</strong> จะได้ว่า $\triangle OMA \cong \triangle OMB$ ส่งผลให้ด้าน $AM = MB$ เสมอ</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold flex-shrink-0">3</span>
+              คอร์ดที่มีความยาวเท่ากันจะอยู่ห่างจากจุดศูนย์กลางเท่ากันหรือไม่?
+            </span>
+            <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-1.5">
+              <strong class="text-indigo-700 block">ความสัมพันธ์แบบก็ต่อเมื่อ ($\iff$):</strong>
+              <p><strong>อยู่ห่างจากจุดศูนย์กลางเท่ากันแน่นอน 100%!</strong> และข้อความนี้เป็นจริงทั้งสองทาง:</p>
+              <ul class="list-disc list-inside space-y-1 text-xs">
+                <li>ถ้าคอร์ดยาวเท่ากัน ($AB = CD$) แล้วระยะห่างจากศูนย์กลางย่อมเท่ากัน ($d_1 = d_2$)</li>
+                <li>ถ้าคอร์ดสองเส้นอยู่ห่างจากศูนย์กลางเท่ากัน ($d_1 = d_2$) แล้วคอร์ดทั้งสองย่อมยาวเท่ากัน ($AB = CD$)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold flex-shrink-0">4</span>
+              คอร์ดที่ยาวที่สุดของวงกลมมีความสัมพันธ์กับจุดศูนย์กลางอย่างไร?
+            </span>
+            <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-1.5">
+              <strong class="text-indigo-700 block">คอร์ดที่ยาวที่สุด:</strong>
+              <p>คอร์ดที่ยาวที่สุดของวงกลมคือคอร์ดที่มีระยะห่างจากจุดศูนย์กลางเป็น <strong>ศูนย์ ($d = 0$)</strong> ซึ่งหมายถึงคอร์ดที่ <strong>ลากผ่านจุดศูนย์กลางพอดี</strong></p>
+              <p>คอร์ดนี้มีชื่อเรียกเฉพาะว่า <strong>"เส้นผ่านศูนย์กลาง (Diameter)"</strong> และมีความยาวสูงสุดเท่ากับ $2r$</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 5 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold flex-shrink-0">5</span>
+              เราสามารถใช้ทฤษฎีบทพีทาโกรัสหาความยาวคอร์ดได้อย่างไร?
+            </span>
+            <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-2">
+              <strong class="text-indigo-700 block">ขั้นตอนการคำนวณ 3 ขั้นตอน:</strong>
+              <ol class="list-decimal list-inside space-y-1.5 text-xs">
+                <li><strong>สร้างสามเหลี่ยมมุมฉาก:</strong> ลากส่วนของเส้นตรงจากจุดศูนย์กลางไปยังจุดปลายคอร์ด (รัศมี $r$) และลากเส้นตั้งฉากไปยังจุดกึ่งกลางคอร์ด (ระยะห่าง $d$)</li>
+                <li><strong>หาความยาวครึ่งคอร์ด:</strong> ใช้พีทาโกรัส $\text{ครึ่งคอร์ด} = \sqrt{r^2 - d^2}$</li>
+                <li><strong>คูณด้วย 2 เพื่อได้คอร์ดเต็ม:</strong> $\text{ความยาวคอร์ด } AB = 2 \times \sqrt{r^2 - d^2}$</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 5: INTERACTIVE EXERCISES -->
+    <section id="exercises" class="space-y-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shadow-xs">
+            <i class="fa-solid fa-clipboard-check"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">5. แบบฝึกหัดสำหรับนักเรียน (Student Exercises)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 font-sarabun">ทดสอบความเข้าใจ 5 ข้อ พร้อมระบบตรวจคำตอบและเฉลยวิธีคิดทีละขั้นตอน</p>
+          </div>
+        </div>
+        <!-- Live Score Widget -->
+        <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-2xl text-right">
+          <span class="text-[11px] text-emerald-600 font-semibold block uppercase">คะแนนสะสม</span>
+          <span id="scoreDisplay" class="text-lg font-bold text-emerald-700 font-mono">0 / 5</span>
+        </div>
+      </div>
+
+      <div class="space-y-5">
+
+        <!-- Question 1: Find chord length given r=10, d=6 -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="0">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-emerald-600 font-bold mr-1.5 font-prompt">ข้อ 1.</span>
+              วงกลมวงหนึ่งมีรัศมียาว $10$ เซนติเมตร ถ้าคอร์ดเส้นหนึ่งอยู่ห่างจากจุดศูนย์กลางเป็นระยะ $6$ เซนติเมตร คอร์ดเส้นนี้จะมีความยาวกี่เซนติเมตร?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <button onclick="checkChoice(0, 0, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-center text-slate-700 transition">
+              8 ซม.
+            </button>
+            <button onclick="checkChoice(0, 1, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-center text-slate-700 transition">
+              12 ซม.
+            </button>
+            <button onclick="checkChoice(0, 2, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-center text-slate-700 transition">
+              16 ซม.
+            </button>
+            <button onclick="checkChoice(0, 3, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-center text-slate-700 transition">
+              20 ซม.
+            </button>
+          </div>
+
+          <div id="quizExplain0" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 2: Find distance given chord=24, r=13 (Numeric Input) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="1">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-emerald-600 font-bold mr-1.5 font-prompt">ข้อ 2.</span>
+              ในวงกลมที่มีรัศมียาว $13$ เซนติเมตร มีคอร์ดเส้นหนึ่งยาว $24$ เซนติเมตร จงหาระยะห่างจากจุดศูนย์กลางถึงคอร์ดเส้นนี้ (ในหน่วยเซนติเมตร)?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <div class="relative flex-1 max-w-xs">
+              <input type="number" step="0.5" id="inputQ2" placeholder="พิมพ์ตัวเลขคำตอบ..." 
+                     class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-mono">
+              <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-mono">ซม.</span>
+            </div>
+            <button onclick="checkNumericQ2()" id="btnSubmitQ2" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm rounded-xl transition shadow-xs">
+              ส่งคำตอบ
+            </button>
+          </div>
+
+          <div id="quizExplain1" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 3: Perpendicular bisects chord: r=25, d=7 -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-emerald-600 font-bold mr-1.5 font-prompt">ข้อ 3.</span>
+              วงกลมรัศมี $25$ เซนติเมตร มีคอร์ด $AB$ อยู่ห่างจากจุดศูนย์กลาง $7$ เซนติเมตร ถ้าลากเส้นตั้งฉากจากจุดศูนย์กลางมายังคอร์ดที่จุด $M$ ความยาวของส่วนของคอร์ด $AM$ มีค่าเท่ากับกี่เซนติเมตร?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <button onclick="checkChoice(2, 0, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-center text-slate-700 transition">
+              18 ซม.
+            </button>
+            <button onclick="checkChoice(2, 1, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-center text-slate-700 transition">
+              24 ซม.
+            </button>
+            <button onclick="checkChoice(2, 2, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-center text-slate-700 transition">
+              32 ซม.
+            </button>
+            <button onclick="checkChoice(2, 3, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-center text-slate-700 transition">
+              48 ซม.
+            </button>
+          </div>
+
+          <div id="quizExplain2" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 4: Compare two chords analysis -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-emerald-600 font-bold mr-1.5 font-prompt">ข้อ 4.</span>
+              ในวงกลมวงเดียวกัน มีคอร์ด $AB$ และคอร์ด $CD$ โดยคอร์ด $AB$ อยู่ห่างจากจุดศูนย์กลาง $5$ เซนติเมตร และคอร์ด $CD$ อยู่ห่างจากจุดศูนย์กลาง $8$ เซนติเมตร ข้อสรุปใดถูกต้องที่สุด?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button onclick="checkChoice(3, 0, this)" class="quiz-btn text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-slate-700 transition flex items-center justify-between">
+              <span>ก. คอร์ด $AB$ ยาวกว่าคอร์ด $CD$</span>
+            </button>
+            <button onclick="checkChoice(3, 1, this)" class="quiz-btn text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-slate-700 transition flex items-center justify-between">
+              <span>ข. คอร์ด $CD$ ยาวกว่าคอร์ด $AB$</span>
+            </button>
+            <button onclick="checkChoice(3, 2, this)" class="quiz-btn text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-slate-700 transition flex items-center justify-between">
+              <span>ค. คอร์ดทั้งสองมีความยาวเท่ากัน</span>
+            </button>
+            <button onclick="checkChoice(3, 3, this)" class="quiz-btn text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-slate-700 transition flex items-center justify-between">
+              <span>ง. ไม่สามารถสรุปได้จนกว่าจะทราบรัศมีของวงกลม</span>
+            </button>
+          </div>
+
+          <div id="quizExplain3" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 5: Parallel Chords Application (Numeric Input) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="4">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-emerald-600 font-bold mr-1.5 font-prompt">ข้อ 5.</span>
+              วงกลมรัศมี $10$ เซนติเมตร มีคอร์ดขนานกันสองเส้นยาว $16$ เซนติเมตร และ $12$ เซนติเมตร ถ้าคอร์ดทั้งสองเส้นอยู่ <strong>ฝั่งเดียวกัน</strong> ของจุดศูนย์กลาง จงหาระยะห่างระหว่างคอร์ดทั้งสองเส้นนี้ (ในหน่วยเซนติเมตร)?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <div class="relative flex-1 max-w-xs">
+              <input type="number" step="0.5" id="inputQ5" placeholder="พิมพ์ตัวเลขคำตอบ..." 
+                     class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-mono">
+              <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-mono">ซม.</span>
+            </div>
+            <button onclick="checkNumericQ5()" id="btnSubmitQ5" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm rounded-xl transition shadow-xs">
+              ส่งคำตอบ
+            </button>
+          </div>
+
+          <div id="quizExplain4" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+      </div>
+
+      <!-- Quiz Final Completion Card -->
+      <div id="quizCompletionCard" class="hidden bg-gradient-to-r from-emerald-700 via-teal-700 to-indigo-850 text-white p-6 sm:p-8 rounded-3xl text-center space-y-3 shadow-xl">
+        <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md text-amber-300 flex items-center justify-center text-2xl mx-auto shadow-inner">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <h3 class="text-xl sm:text-2xl font-bold">ยอดเยี่ยมมาก! คุณทำแบบฝึกหัดครบทั้ง 5 ข้อแล้ว</h3>
+        <p class="text-emerald-100 text-sm sm:text-base font-sarabun max-w-xl mx-auto" id="completionSummaryText">
+          คุณเข้าใจความสัมพันธ์ของคอร์ด เส้นตั้งฉากแบ่งครึ่งคอร์ด และการประยุกต์ทฤษฎีบทพีทาโกรัสได้อย่างถ่องแท้!
+        </p>
+        <button onclick="resetAllExercises()" class="mt-2 px-5 py-2.5 bg-white text-emerald-900 font-semibold rounded-xl text-sm hover:bg-emerald-50 transition shadow">
+          <i class="fa-solid fa-rotate-left mr-1.5"></i> ทำแบบฝึกหัดใหม่อีกครั้ง
+        </button>
+      </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="text-center pt-8 border-t border-slate-200 text-xs sm:text-sm text-slate-500 space-y-2 font-sarabun">
+      <p>สื่อการเรียนรู้คณิตศาสตร์ เรื่องที่ 4: คอร์ดของวงกลมและความสัมพันธ์ระหว่างคอร์ด</p>
+      <p class="text-slate-400 text-xs">ออกแบบและพัฒนาเพื่อการจัดการเรียนรู้เชิงรุก (Active Learning) ตามแนวทาง Constructivism</p>
+    </footer>
+
+  </main>
+
+  <!-- JAVASCRIPT SIMULATOR & QUIZ ENGINE -->
+  <script>
+    /* ==========================================================================
+       SIMULATOR STATE & ENGINE
+       ========================================================================== */
+    const sim = {
+      cx: 320,
+      cy: 240,
+      scale: 16, // 1 cm = 16 SVG pixels
+      r_cm: 10.0,
+      d1_cm: 6.0,
+      d2_cm: 8.0,
+      showChord2: true,
+      activeDrag: null
+    };
+
+    // DOM Elements
+    const svgEl = document.getElementById('chordCanvas');
+    const svgCircle = document.getElementById('svgCircle');
+
+    // Chord 1 Elements
+    const lineChord1 = document.getElementById('lineChord1');
+    const linePerp1 = document.getElementById('linePerp1');
+    const polyPythagoras = document.getElementById('polyPythagoras');
+    const lineRadiusOA = document.getElementById('lineRadiusOA');
+    const lineRadiusOB = document.getElementById('lineRadiusOB');
+    const ptA = document.getElementById('ptA');
+    const ptB = document.getElementById('ptB');
+    const ptM1 = document.getElementById('ptM1');
+    const lblA = document.getElementById('lblA');
+    const lblB = document.getElementById('lblB');
+    const lblM1 = document.getElementById('lblM1');
+    const txtChord1Len = document.getElementById('txtChord1Len');
+    const txtDist1 = document.getElementById('txtDist1');
+    const txtRadiusLabel = document.getElementById('txtRadiusLabel');
+    const perpMark1 = document.getElementById('perpMark1');
+    const tickAM = document.getElementById('tickAM');
+    const tickMB = document.getElementById('tickMB');
+
+    // Chord 2 Elements
+    const grpChord2Layer = document.getElementById('grpChord2Layer');
+    const lineChord2 = document.getElementById('lineChord2');
+    const linePerp2 = document.getElementById('linePerp2');
+    const ptC = document.getElementById('ptC');
+    const ptD = document.getElementById('ptD');
+    const ptM2 = document.getElementById('ptM2');
+    const lblC = document.getElementById('lblC');
+    const lblD = document.getElementById('lblD');
+    const lblM2 = document.getElementById('lblM2');
+    const txtChord2Len = document.getElementById('txtChord2Len');
+    const perpMark2 = document.getElementById('perpMark2');
+
+    // Telemetry & Controls
+    const sliderRadius = document.getElementById('sliderRadius');
+    const sliderDist1 = document.getElementById('sliderDist1');
+    const sliderDist2 = document.getElementById('sliderDist2');
+    const dispRadius = document.getElementById('dispRadius');
+    const dispDist1 = document.getElementById('dispDist1');
+    const dispDist2 = document.getElementById('dispDist2');
+    const valChord1Len = document.getElementById('valChord1Len');
+    const valDist1 = document.getElementById('valDist1');
+    const valHalfChord1 = document.getElementById('valHalfChord1');
+    const valChord2Len = document.getElementById('valChord2Len');
+    const valDist2 = document.getElementById('valDist2');
+    const valHalfChord2 = document.getElementById('valHalfChord2');
+    const badgeCompare = document.getElementById('badgeCompare');
+    const pythagorasProof = document.getElementById('pythagorasProof');
+    const chkShowChord2 = document.getElementById('chkShowChord2');
+    const cardChord2Metrics = document.getElementById('cardChord2Metrics');
+    const discoveryStatement = document.getElementById('discoveryStatement');
+
+    function updateSimulator() {
+      const { cx, cy, scale, r_cm, d1_cm, d2_cm } = sim;
+      const r_px = r_cm * scale;
+
+      // Update main circle radius
+      svgCircle.setAttribute('r', r_px);
+
+      // Clamp distances so they do not exceed radius
+      const safeD1 = Math.min(d1_cm, r_cm - 0.1);
+      const safeD2 = Math.min(d2_cm, r_cm - 0.1);
+
+      // ================= CHORD 1 (AB) =================
+      // Chord 1 placed horizontally above the center (cy - d1_px)
+      const d1_px = safeD1 * scale;
+      const half1_cm = Math.sqrt(Math.max(0, r_cm * r_cm - safeD1 * safeD1));
+      const half1_px = half1_cm * scale;
+      const len1_cm = 2 * half1_cm;
+
+      const y1 = cy - d1_px;
+      const ax = cx - half1_px;
+      const bx = cx + half1_px;
+
+      // Position Points A, B, M1
+      ptA.setAttribute('cx', ax); ptA.setAttribute('cy', y1);
+      lblA.setAttribute('x', ax - 16); lblA.setAttribute('y', y1 + 5);
+
+      ptB.setAttribute('cx', bx); ptB.setAttribute('cy', y1);
+      lblB.setAttribute('x', bx + 10); lblB.setAttribute('y', y1 + 5);
+
+      ptM1.setAttribute('cx', cx); ptM1.setAttribute('cy', y1);
+      lblM1.setAttribute('x', cx + 8); lblM1.setAttribute('y', y1 - 8);
+
+      // Lines for Chord 1
+      lineChord1.setAttribute('x1', ax); lineChord1.setAttribute('y1', y1);
+      lineChord1.setAttribute('x2', bx); lineChord1.setAttribute('y2', y1);
+
+      linePerp1.setAttribute('x1', cx); linePerp1.setAttribute('y1', cy);
+      linePerp1.setAttribute('x2', cx); linePerp1.setAttribute('y2', y1);
+
+      lineRadiusOA.setAttribute('x1', cx); lineRadiusOA.setAttribute('y1', cy);
+      lineRadiusOA.setAttribute('x2', ax); lineRadiusOA.setAttribute('y2', y1);
+
+      lineRadiusOB.setAttribute('x1', cx); lineRadiusOB.setAttribute('y1', cy);
+      lineRadiusOB.setAttribute('x2', bx); lineRadiusOB.setAttribute('y2', y1);
+
+      polyPythagoras.setAttribute('points', `${cx},${cy} ${cx},${y1} ${ax},${y1}`);
+
+      // Equal ticks on AM1 and M1B
+      const midLeft = (cx + ax) / 2;
+      const midRight = (cx + bx) / 2;
+      tickAM.setAttribute('x1', midLeft); tickAM.setAttribute('y1', y1 - 4);
+      tickAM.setAttribute('x2', midLeft); tickAM.setAttribute('y2', y1 + 4);
+
+      tickMB.setAttribute('x1', midRight); tickMB.setAttribute('y1', y1 - 4);
+      tickMB.setAttribute('x2', midRight); tickMB.setAttribute('y2', y1 + 4);
+
+      // Right angle marker at M1 (size 12px)
+      const box = 10;
+      perpMark1.setAttribute('points', `${cx},${y1} ${cx - box},${y1} ${cx - box},${y1 + box} ${cx},${y1 + box}`);
+
+      // Labels on Canvas
+      txtChord1Len.setAttribute('x', cx);
+      txtChord1Len.setAttribute('y', y1 - 10);
+      txtChord1Len.textContent = `AB = ${len1_cm.toFixed(1)} cm`;
+
+      txtDist1.setAttribute('x', cx - 24);
+      txtDist1.setAttribute('y', cy - d1_px / 2 + 4);
+      txtDist1.textContent = `d1 = ${safeD1.toFixed(1)}`;
+
+      txtRadiusLabel.setAttribute('x', (cx + ax) / 2 - 12);
+      txtRadiusLabel.setAttribute('y', (cy + y1) / 2 + 14);
+      txtRadiusLabel.textContent = `r = ${r_cm.toFixed(1)}`;
+
+      // ================= CHORD 2 (CD) =================
+      // Chord 2 placed horizontally below center (cy + d2_px)
+      if (sim.showChord2) {
+        grpChord2Layer.style.display = 'block';
+        cardChord2Metrics.style.display = 'block';
+
+        const d2_px = safeD2 * scale;
+        const half2_cm = Math.sqrt(Math.max(0, r_cm * r_cm - safeD2 * safeD2));
+        const half2_px = half2_cm * scale;
+        const len2_cm = 2 * half2_cm;
+
+        const y2 = cy + d2_px;
+        const c_x = cx - half2_px;
+        const d_x = cx + half2_px;
+
+        ptC.setAttribute('cx', c_x); ptC.setAttribute('cy', y2);
+        lblC.setAttribute('x', c_x - 16); lblC.setAttribute('y', y2 + 5);
+
+        ptD.setAttribute('cx', d_x); ptD.setAttribute('cy', y2);
+        lblD.setAttribute('x', d_x + 10); lblD.setAttribute('y', y2 + 5);
+
+        ptM2.setAttribute('cx', cx); ptM2.setAttribute('cy', y2);
+        lblM2.setAttribute('x', cx + 8); lblM2.setAttribute('y', y2 + 14);
+
+        lineChord2.setAttribute('x1', c_x); lineChord2.setAttribute('y1', y2);
+        lineChord2.setAttribute('x2', d_x); lineChord2.setAttribute('y2', y2);
+
+        linePerp2.setAttribute('x1', cx); linePerp2.setAttribute('y1', cy);
+        linePerp2.setAttribute('x2', cx); linePerp2.setAttribute('y2', y2);
+
+        perpMark2.setAttribute('points', `${cx},${y2} ${cx - box},${y2} ${cx - box},${y2 - box} ${cx},${y2 - box}`);
+
+        txtChord2Len.setAttribute('x', cx);
+        txtChord2Len.setAttribute('y', y2 + 18);
+        txtChord2Len.textContent = `CD = ${len2_cm.toFixed(1)} cm (d2 = ${safeD2.toFixed(1)})`;
+
+        // Telemetry Chord 2
+        valChord2Len.textContent = `${len2_cm.toFixed(1)} ซม.`;
+        valDist2.textContent = `${safeD2.toFixed(1)} ซม.`;
+        valHalfChord2.textContent = `${half2_cm.toFixed(1)} ซม.`;
+
+        // Comparison Badge & Text
+        const diff = Math.abs(len1_cm - len2_cm);
+        if (safeD1 === 0) {
+          badgeCompare.textContent = "คอร์ด 1 เป็นเส้นผ่านศูนย์กลาง (ยาวสุด)";
+          badgeCompare.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800";
+        } else if (diff < 0.1) {
+          badgeCompare.textContent = "คอร์ดทั้งสองยาวเท่ากัน (d1 = d2)";
+          badgeCompare.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800";
+        } else if (len1_cm > len2_cm) {
+          badgeCompare.textContent = "คอร์ด 1 อยู่ใกล้ศูนย์กลางกว่า จึงยาวกว่า";
+          badgeCompare.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-800";
+        } else {
+          badgeCompare.textContent = "คอร์ด 2 อยู่ใกล้ศูนย์กลางกว่า จึงยาวกว่า";
+          badgeCompare.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800";
+        }
+
+        discoveryStatement.innerHTML = `
+          คอร์ด $AB = ${len1_cm.toFixed(1)}$ ซม. (ระยะ $d_1 = ${safeD1.toFixed(1)}$ ซม.) 
+          และคอร์ด $CD = ${len2_cm.toFixed(1)}$ ซม. (ระยะ $d_2 = ${safeD2.toFixed(1)}$ ซม.) 
+          ${diff < 0.1 ? '<strong>ทั้งสองคอร์ดอยู่ห่างจากศูนย์กลางเท่ากัน จึงมีความยาวเท่ากันพอดี!</strong>' : (len1_cm > len2_cm ? '<strong>คอร์ด 1 อยู่ใกล้จุดศูนย์กลางมากกว่า จึงมีความยาวมากกว่าคอร์ด 2</strong>' : '<strong>คอร์ด 2 อยู่ใกล้จุดศูนย์กลางมากกว่า จึงมีความยาวมากกว่าคอร์ด 1</strong>')}
+        `;
+
+      } else {
+        grpChord2Layer.style.display = 'none';
+        cardChord2Metrics.style.display = 'none';
+        badgeCompare.textContent = safeD1 === 0 ? "เส้นผ่านศูนย์กลาง (d=0)" : "โหมดสำรวจคอร์ดเดียว";
+        badgeCompare.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700";
+
+        discoveryStatement.innerHTML = `
+          เส้นตั้งฉากจากจุดศูนย์กลาง $OM_1$ แบ่งครึ่งคอร์ด $AB$ พอดี ($AM_1 = M_1B = ${half1_cm.toFixed(1)}$ ซม.) 
+          โดยมีความยาวเต็มคอร์ด $= ${len1_cm.toFixed(1)}$ ซม.
+        `;
+      }
+
+      // Telemetry Chord 1
+      valChord1Len.textContent = `${len1_cm.toFixed(1)} ซม.`;
+      valDist1.textContent = `${safeD1.toFixed(1)} ซม.`;
+      valHalfChord1.textContent = `${half1_cm.toFixed(1)} ซม.`;
+
+      // Slider Display values
+      dispRadius.textContent = `${r_cm.toFixed(1)} ซม.`;
+      dispDist1.textContent = `${safeD1.toFixed(1)} ซม.`;
+      dispDist2.textContent = `${safeD2.toFixed(1)} ซม.`;
+
+      // Pythagoras Breakdown text
+      const r2 = (r_cm * r_cm).toFixed(1);
+      const d1_sq = (safeD1 * safeD1).toFixed(1);
+      const half1_sq = (half1_cm * half1_cm).toFixed(1);
+      pythagorasProof.innerHTML = `
+        $r^2 = d_1^2 + (\\text{ครึ่งคอร์ด})^2$<br>
+        $${r_cm.toFixed(1)}^2 = ${safeD1.toFixed(1)}^2 + ${half1_cm.toFixed(1)}^2$<br>
+        $${r2} = ${d1_sq} + ${half1_sq} \\checkmark$
+      `;
+
+      if (window.renderMathInElement) {
+        renderMathInElement(pythagorasProof, {delimiters: [{left: '$', right: '$', display: false}]});
+        renderMathInElement(discoveryStatement, {delimiters: [{left: '$', right: '$', display: false}]});
+      }
+    }
+
+    // Pointer Dragging for M1
+    function getPointerPos(evt) {
+      const CTM = svgEl.getScreenCTM();
+      let clientY;
+      if (evt.touches && evt.touches.length > 0) {
+        clientY = evt.touches[0].clientY;
+      } else {
+        clientY = evt.clientY;
+      }
+      return (clientY - CTM.f) / CTM.d;
+    }
+
+    document.getElementById('grpM1').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sim.activeDrag = 'M1';
+    });
+
+    window.addEventListener('pointermove', (evt) => {
+      if (sim.activeDrag !== 'M1') return;
+      const y = getPointerPos(evt);
+      const dy = Math.abs(sim.cy - y);
+      const d_cm = Math.min(sim.r_cm - 0.2, dy / sim.scale);
+      sim.d1_cm = Math.round(d_cm * 10) / 10;
+      sliderDist1.value = sim.d1_cm;
+      updateSimulator();
+    });
+
+    window.addEventListener('pointerup', () => {
+      sim.activeDrag = null;
+    });
+
+    // Slider Event Listeners
+    sliderRadius.addEventListener('input', (e) => {
+      sim.r_cm = parseFloat(e.target.value);
+      sliderDist1.max = (sim.r_cm - 0.2).toFixed(1);
+      sliderDist2.max = (sim.r_cm - 0.2).toFixed(1);
+      if (sim.d1_cm >= sim.r_cm) sim.d1_cm = sim.r_cm - 0.5;
+      if (sim.d2_cm >= sim.r_cm) sim.d2_cm = sim.r_cm - 0.5;
+      updateSimulator();
+    });
+
+    sliderDist1.addEventListener('input', (e) => {
+      sim.d1_cm = parseFloat(e.target.value);
+      updateSimulator();
+    });
+
+    sliderDist2.addEventListener('input', (e) => {
+      sim.d2_cm = parseFloat(e.target.value);
+      updateSimulator();
+    });
+
+    chkShowChord2.addEventListener('change', (e) => {
+      sim.showChord2 = e.target.checked;
+      updateSimulator();
+    });
+
+    // Preset Scenarios
+    function setPreset(type) {
+      if (type === 'equal') {
+        sim.showChord2 = true;
+        chkShowChord2.checked = true;
+        sim.r_cm = 10.0;
+        sim.d1_cm = 6.0;
+        sim.d2_cm = 6.0;
+        sliderRadius.value = 10;
+        sliderDist1.value = 6;
+        sliderDist2.value = 6;
+      } else if (type === 'diameter') {
+        sim.showChord2 = false;
+        chkShowChord2.checked = false;
+        sim.r_cm = 10.0;
+        sim.d1_cm = 0.0;
+        sliderRadius.value = 10;
+        sliderDist1.value = 0;
+      } else if (type === 'compare') {
+        sim.showChord2 = true;
+        chkShowChord2.checked = true;
+        sim.r_cm = 10.0;
+        sim.d1_cm = 3.0;
+        sim.d2_cm = 8.0;
+        sliderRadius.value = 10;
+        sliderDist1.value = 3;
+        sliderDist2.value = 8;
+      }
+      updateSimulator();
+    }
+
+    // Reset All Simulator values
+    document.getElementById('btnResetSim').addEventListener('click', () => {
+      sim.r_cm = 10.0;
+      sim.d1_cm = 6.0;
+      sim.d2_cm = 8.0;
+      sim.showChord2 = true;
+      chkShowChord2.checked = true;
+      sliderRadius.value = 10;
+      sliderDist1.value = 6;
+      sliderDist2.value = 8;
+      updateSimulator();
+    });
+
+    /* ==========================================================================
+       SECTION 4: ACCORDIONS
+       ========================================================================== */
+    document.querySelectorAll('.accordion-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const content = btn.nextElementSibling;
+        const icon = btn.querySelector('.chevron-icon');
+        const isClosed = content.classList.contains('hidden');
+
+        if (isClosed) {
+          content.classList.remove('hidden');
+          icon.style.transform = 'rotate(180deg)';
+        } else {
+          content.classList.add('hidden');
+          icon.style.transform = 'rotate(0deg)';
+        }
+      });
+    });
+
+    /* ==========================================================================
+       SECTION 5: EXERCISES & QUIZ LOGIC
+       ========================================================================== */
+    const quizState = {
+      score: 0,
+      answered: [false, false, false, false, false],
+      correctAnswers: [2, 5, 1, 0, 2] // Q1=16 (idx 2), Q2=5 (numeric), Q3=24 (idx 1), Q4=ก (idx 0), Q5=2 (numeric)
+    };
+
+    const quizSolutions = [
+      '<strong>คำอธิบาย:</strong> จากทฤษฎีบทพีทาโกรัส ครึ่งหนึ่งของคอร์ด $AM = \\sqrt{r^2 - d^2} = \\sqrt{10^2 - 6^2} = \\sqrt{100 - 36} = \\sqrt{64} = 8$ ซม. ดังนั้นความยาวคอร์ดเต็ม $AB = 2 \\times 8 = 16$ เซนติเมตร',
+      '<strong>คำอธิบาย:</strong> คอร์ดยาว $24$ ซม. จะได้ครึ่งคอร์ด $= 24 / 2 = 12$ ซม. จากทฤษฎีบทพีทาโกรัส $d = \\sqrt{r^2 - (\\text{ครึ่งคอร์ด})^2} = \\sqrt{13^2 - 12^2} = \\sqrt{169 - 144} = \\sqrt{25} = 5$ เซนติเมตร',
+      '<strong>คำอธิบาย:</strong> เส้นตั้งฉากจากจุดศูนย์กลางจะแบ่งครึ่งคอร์ดพอดี ดังนั้น $AM = \\sqrt{r^2 - d^2} = \\sqrt{25^2 - 7^2} = \\sqrt{625 - 49} = \\sqrt{576} = 24$ เซนติเมตร',
+      '<strong>คำอธิบาย:</strong> คอร์ดที่อยู่ใกล้จุดศูนย์กลางมากกว่า (ระยะห่างน้อยกว่า) จะมีความยาวมากกว่าเสมอ ในที่นี้ $AB$ อยู่ห่าง $5$ ซม. ซึ่งใกล้กว่า $CD$ ที่อยู่ห่าง $8$ ซม. ดังนั้นคอร์ด $AB$ จึงยาวกว่าคอร์ด $CD$',
+      '<strong>คำอธิบาย:</strong> <br>1) คอร์ดยาว $16$ ซม. มีครึ่งคอร์ด $= 8$ ซม. ระยะห่างจากศูนย์กลาง $d_1 = \\sqrt{10^2 - 8^2} = 6$ ซม.<br>2) คอร์ดยาว $12$ ซม. มีครึ่งคอร์ด $= 6$ ซม. ระยะห่างจากศูนย์กลาง $d_2 = \\sqrt{10^2 - 6^2} = 8$ ซม.<br>เนื่องจากคอร์ดทั้งสองอยู่ <strong>ฝั่งเดียวกัน</strong> ของจุดศูนย์กลาง ระยะห่างระหว่างคอร์ดคือ $d_2 - d_1 = 8 - 6 = 2$ เซนติเมตร'
+    ];
+
+    function updateScoreUI() {
+      const count = quizState.answered.filter(Boolean).length;
+      document.getElementById('scoreDisplay').textContent = `${quizState.score} / 5`;
+
+      if (count === 5) {
+        const card = document.getElementById('quizCompletionCard');
+        card.classList.remove('hidden');
+        document.getElementById('completionSummaryText').textContent = 
+          `คุณทำคะแนนได้ ${quizState.score} จาก 5 คะแนน (${(quizState.score/5)*100}%) ยอดเยี่ยมมาก!`;
+      }
+    }
+
+    // Check Multiple Choice Questions (Q1, Q3, Q4)
+    function checkChoice(qIndex, choiceIdx, btn) {
+      if (quizState.answered[qIndex]) return;
+      quizState.answered[qIndex] = true;
+
+      const parent = btn.closest('[data-quiz-item]');
+      const allBtns = parent.querySelectorAll('.quiz-btn');
+      const isCorrect = choiceIdx === quizState.correctAnswers[qIndex];
+
+      if (isCorrect) quizState.score++;
+
+      allBtns.forEach((b, idx) => {
+        b.classList.add('cursor-default');
+        if (idx === quizState.correctAnswers[qIndex]) {
+          b.className = 'quiz-btn p-3 rounded-xl border border-emerald-500 bg-emerald-100 text-emerald-900 font-bold text-sm text-center';
+        } else if (idx === choiceIdx && !isCorrect) {
+          b.className = 'quiz-btn p-3 rounded-xl border border-rose-400 bg-rose-100 text-rose-900 text-sm text-center';
+        } else {
+          b.classList.add('opacity-40');
+        }
+      });
+
+      const explainEl = document.getElementById(`quizExplain${qIndex}`);
+      explainEl.classList.remove('hidden');
+      explainEl.innerHTML = (isCorrect ? '✅ <strong>ถูกต้องยอดเยี่ยม!</strong> ' : '❌ <strong>ยังไม่ถูกต้อง:</strong> ') + quizSolutions[qIndex];
+      explainEl.className = `p-3.5 rounded-xl text-xs sm:text-sm border leading-relaxed font-sarabun ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+
+      if (window.renderMathInElement) renderMathInElement(explainEl);
+      updateScoreUI();
+    }
+
+    // Check Numeric Input Q2 (d = 5)
+    function checkNumericQ2() {
+      if (quizState.answered[1]) return;
+      const input = document.getElementById('inputQ2');
+      const val = parseFloat(input.value);
+      if (isNaN(val)) { input.focus(); return; }
+
+      quizState.answered[1] = true;
+      input.disabled = true;
+      document.getElementById('btnSubmitQ2').disabled = true;
+      document.getElementById('btnSubmitQ2').classList.add('opacity-50', 'cursor-not-allowed');
+
+      const isCorrect = Math.abs(val - 5) < 0.1;
+      if (isCorrect) quizState.score++;
+
+      const explainEl = document.getElementById('quizExplain1');
+      explainEl.classList.remove('hidden');
+      explainEl.innerHTML = (isCorrect ? '✅ <strong>ถูกต้อง (5 ซม.)!</strong> ' : `❌ <strong>ยังไม่ถูกต้อง (คุณตอบ ${val} ซม.):</strong> `) + quizSolutions[1];
+      explainEl.className = `p-3.5 rounded-xl text-xs sm:text-sm border leading-relaxed font-sarabun ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+
+      if (window.renderMathInElement) renderMathInElement(explainEl);
+      updateScoreUI();
+    }
+
+    // Check Numeric Input Q5 (diff = 2)
+    function checkNumericQ5() {
+      if (quizState.answered[4]) return;
+      const input = document.getElementById('inputQ5');
+      const val = parseFloat(input.value);
+      if (isNaN(val)) { input.focus(); return; }
+
+      quizState.answered[4] = true;
+      input.disabled = true;
+      document.getElementById('btnSubmitQ5').disabled = true;
+      document.getElementById('btnSubmitQ5').classList.add('opacity-50', 'cursor-not-allowed');
+
+      const isCorrect = Math.abs(val - 2) < 0.1;
+      if (isCorrect) quizState.score++;
+
+      const explainEl = document.getElementById('quizExplain4');
+      explainEl.classList.remove('hidden');
+      explainEl.innerHTML = (isCorrect ? '✅ <strong>ถูกต้อง (2 ซม.)!</strong> ' : `❌ <strong>ยังไม่ถูกต้อง (คุณตอบ ${val} ซม.):</strong> `) + quizSolutions[4];
+      explainEl.className = `p-3.5 rounded-xl text-xs sm:text-sm border leading-relaxed font-sarabun ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+
+      if (window.renderMathInElement) renderMathInElement(explainEl);
+      updateScoreUI();
+    }
+
+    // Reset All Exercises
+    function resetAllExercises() {
+      quizState.score = 0;
+      quizState.answered = [false, false, false, false, false];
+
+      document.querySelectorAll('.quiz-btn').forEach(b => {
+        b.className = 'quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-center text-slate-700 transition';
+      });
+
+      for (let i = 0; i < 5; i++) {
+        const el = document.getElementById(`quizExplain${i}`);
+        if (el) el.classList.add('hidden');
+      }
+
+      const in2 = document.getElementById('inputQ2');
+      in2.value = '';
+      in2.disabled = false;
+      document.getElementById('btnSubmitQ2').disabled = false;
+      document.getElementById('btnSubmitQ2').classList.remove('opacity-50', 'cursor-not-allowed');
+
+      const in5 = document.getElementById('inputQ5');
+      in5.value = '';
+      in5.disabled = false;
+      document.getElementById('btnSubmitQ5').disabled = false;
+      document.getElementById('btnSubmitQ5').classList.remove('opacity-50', 'cursor-not-allowed');
+
+      document.getElementById('quizCompletionCard').classList.add('hidden');
+      updateScoreUI();
+    }
+
+    // Window Load Trigger
+    window.onload = function() {
+      updateSimulator();
+    };
+  </script>
+</body>
+</html>

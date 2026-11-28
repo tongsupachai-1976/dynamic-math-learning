@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เรื่องที่ 2: พื้นที่ผิวของพีระมิด (Surface Area of a Pyramid)</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Three.js (r128) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- MathJax 3 Configuration & CDN -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    body {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-sarabun {
+      font-family: 'Sarabun', sans-serif;
+    }
+    #threeCanvasContainer canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 1rem;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-amber-500 selection:text-white">
+
+  <!-- Main Container: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 (Max 1,152px strictly applied) -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 sm:space-y-12">
+
+    <!-- HEADER / HERO BANNER -->
+    <header class="bg-gradient-to-br from-amber-950 via-amber-900 to-slate-950 rounded-3xl p-6 sm:p-10 text-white shadow-xl shadow-amber-950/20 relative overflow-hidden">
+      <div class="absolute -right-16 -top-16 w-80 h-80 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute right-32 -bottom-24 w-80 h-80 bg-orange-400/15 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-3xl space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md text-amber-200 text-xs sm:text-sm font-medium">
+          <i class="fa-solid fa-layer-group text-amber-300"></i>
+          <span>คณิตศาสตร์ เรขาคณิต 3 มิติ • หน่วยการเรียนรู้พีระมิด</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight">
+          เรื่องที่ 2: พื้นที่ผิวของพีระมิด (Surface Area of a Pyramid)
+        </h1>
+        <p class="text-amber-100 text-xs sm:text-sm sm:text-base font-sarabun leading-relaxed font-light">
+          สำรวจการหาพื้นที่ผิวข้าง ($A_{\text{ข้าง}} = \frac{1}{2}Pl$) และพื้นที่ผิวทั้งหมด ($A_{\text{ทั้งหมด}} = A_{\text{ฐาน}} + A_{\text{ข้าง}}$) เชื่อมโยงความสูงเอียง ($l$) ความยาวรอบฐาน ($P$) กับการคลี่รูปคลี่สองมิติ (Unfolded Net) ผ่านแบบจำลอง 3 มิติแบบโต้ตอบ
+        </p>
+
+        <!-- Quick Jump Navigation -->
+        <div class="flex flex-wrap gap-2.5 pt-3 text-xs sm:text-sm font-medium border-t border-white/15">
+          <a href="#objectives" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-bullseye text-xs text-amber-300"></i> วัตถุประสงค์
+          </a>
+          <a href="#content" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-book-open text-xs text-amber-300"></i> เนื้อหา & สูตร
+          </a>
+          <a href="#simulator" class="px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-900 hover:bg-amber-300 transition flex items-center gap-1.5 font-semibold shadow-sm">
+            <i class="fa-solid fa-cube text-xs"></i> 3D Net Simulator
+          </a>
+          <a href="#discovery" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-lightbulb text-xs text-amber-300"></i> คำถามนำคิด
+          </a>
+          <a href="#exercises" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-clipboard-check text-xs text-emerald-300"></i> แบบฝึกหัด
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: LEARNING OBJECTIVES -->
+    <section id="objectives" class="space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-lg shadow-xs">
+          <i class="fa-solid fa-bullseye"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">1. วัตถุประสงค์การเรียนรู้</h2>
+          <p class="text-xs sm:text-sm text-slate-500 font-sarabun">สิ่งที่นักเรียนสามารถเข้าใจ คำนวณ และประยุกต์ใช้ได้หลังจบบทเรียนนี้</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-amber-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-amber-50 text-amber-700 font-bold flex items-center justify-center text-sm border border-amber-200">1</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">ความหมายของพื้นที่ผิว</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">อธิบายความหมายของพื้นที่ผิวทั้งหมดในฐานะผลรวมของพื้นที่ฐานและพื้นที่หน้าข้างทุกหน้ารวมกัน</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-amber-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-amber-50 text-amber-700 font-bold flex items-center justify-center text-sm border border-amber-200">2</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">หาพื้นที่ฐานและหน้าข้าง</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">คำนวณพื้นที่รูปหลายเหลี่ยมที่เป็นฐาน และพื้นที่รูปสามเหลี่ยมแต่ละหน้าที่เป็นหน้าข้างของพีระมิดได้</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-amber-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-amber-50 text-amber-700 font-bold flex items-center justify-center text-sm border border-amber-200">3</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">ความสัมพันธ์ความสูงเอียง</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">อธิบายความสัมพันธ์ระหว่างความสูงเอียง ($l$) ความยาวรอบฐาน ($P$) กับสูตรพื้นที่ผิวข้าง $A_{\text{ข้าง}} = \frac{1}{2}Pl$</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-amber-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-amber-50 text-amber-700 font-bold flex items-center justify-center text-sm border border-amber-200">4</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">คำนวณพื้นที่ผิวทั้งหมด</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">คำนวณพื้นที่ผิวทั้งหมดของพีระมิดตรงฐานสามเหลี่ยม สี่เหลี่ยม และหลายเหลี่ยมได้อย่างคล่องแคล่ว</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-amber-300 hover:shadow-md transition flex items-start gap-4 md:col-span-2 lg:col-span-2">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-amber-50 text-amber-700 font-bold flex items-center justify-center text-sm border border-amber-200">5</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">ประยุกต์ใช้ในสถานการณ์จริง</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">แก้ปัญหาการคำนวณวัสดุ ค่าใช้จ่ายในการทาสี หุ้มกระดาษ หรือมุงหลังคาทรงพีระมิดในชีวิตจริงอย่างสมเหตุสมผล</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: CORE CONTENT & FORMULAS -->
+    <section id="content" class="space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg shadow-xs">
+          <i class="fa-solid fa-book-open"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">2. เนื้อหาหลักและสูตรคณิตศาสตร์ (Core Content & Formulas)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 font-sarabun">สูตรการคำนวณพื้นที่ผิวข้าง พื้นที่ฐาน และพื้นที่ผิวทั้งหมดของพีระมิดตรง</p>
+        </div>
+      </div>
+
+      <!-- Core Formula Spotlight Card -->
+      <div class="bg-gradient-to-r from-amber-50 via-orange-50 to-indigo-50 border-2 border-amber-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col md:flex-row gap-6 items-center justify-between">
+          <div class="space-y-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-600 text-white text-xs font-semibold">
+              <i class="fa-solid fa-star text-amber-200 text-[10px]"></i> สูตรหลักสำหรับพีระมิดตรงฐานด้านเท่ามุมเท่า
+            </span>
+            <h3 class="text-lg sm:text-2xl font-bold text-slate-900">
+              พื้นที่ผิวข้างและพื้นที่ผิวทั้งหมดของพีระมิด
+            </h3>
+            <p class="text-slate-700 font-sarabun leading-relaxed text-xs sm:text-sm max-w-2xl">
+              เมื่อคลี่พีระมิดตรงออก หน้าข้างทุกหน้าจะเป็นรูปสามเหลี่ยมหน้าจั่วที่มีความสูงเท่ากับ <strong>ความสูงเอียง ($l$)</strong> และฐานของแต่ละรูปคือด้านของฐาน ($a$) เมื่อรวมหน้าข้างทั้งหมด $n$ รูป จะได้สูตรกระชับผ่าน <strong>ความยาวรอบฐาน ($P = n \times a$)</strong>
+            </p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-md flex-shrink-0 text-center min-w-[270px] space-y-2">
+            <div class="text-xs text-slate-500 font-semibold">สูตรพื้นที่ผิวข้าง ($A_{\text{ข้าง}}$)</div>
+            <div class="text-xl font-bold text-amber-700 font-mono">
+              $$A_{\text{ข้าง}} = \frac{1}{2} P l$$
+            </div>
+            <div class="text-xs text-slate-500 font-semibold pt-1 border-t border-slate-100">สูตรพื้นที่ผิวทั้งหมด ($A_{\text{ทั้งหมด}}$)</div>
+            <div class="text-lg font-bold text-indigo-700 font-mono">
+              $$A_{\text{ทั้งหมด}} = A_{\text{ฐาน}} + A_{\text{ข้าง}}$$
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Conceptual Breakdown Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- 1. Base Area -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm mb-3">
+              $A_{\text{ฐาน}}$
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">1. พื้นที่ฐาน ($A_{\text{ฐาน}}$)</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun mt-2 leading-relaxed">
+              คิดตามรูปหลายเหลี่ยมที่เป็นฐาน:
+              <br>• สี่เหลี่ยมจัตุรัส: $a^2$
+              <br>• สามเหลี่ยมด้านเท่า: $\frac{\sqrt{3}}{4} a^2$
+              <br>• หกเหลี่ยมด้านเท่า: $6 \times \frac{\sqrt{3}}{4} a^2$
+            </p>
+          </div>
+          <span class="mt-4 inline-block text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-1 rounded-md w-fit">ฐานล่าง 1 หน้า</span>
+        </div>
+
+        <!-- 2. Single Face Area -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm mb-3">
+              $\triangle$
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">2. หน้าข้าง 1 หน้า</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun mt-2 leading-relaxed">
+              หน้าข้างแต่ละหน้าเป็นรูปสามเหลี่ยม:
+              <br>$$\text{พื้นที่หน้าข้าง 1 หน้า} = \frac{1}{2} \times a \times l$$
+              เมื่อ $a$ คือความยาวด้านฐาน และ $l$ คือความสูงเอียง
+            </p>
+          </div>
+          <span class="mt-4 inline-block text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-1 rounded-md w-fit">รูปสามเหลี่ยม $n$ รูป</span>
+        </div>
+
+        <!-- 3. Lateral Area -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm mb-3">
+              $A_{\text{ข้าง}}$
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">3. พื้นที่ผิวข้าง ($A_{\text{ข้าง}}$)</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun mt-2 leading-relaxed">
+              ผลบวกพื้นที่หน้าข้างทั้งหมด:
+              <br>$$A_{\text{ข้าง}} = n \times \left(\frac{1}{2}al\right) = \frac{1}{2}(na)l = \frac{1}{2}Pl$$
+              เมื่อ $P = na$ คือความยาวรอบฐาน
+            </p>
+          </div>
+          <span class="mt-4 inline-block text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md w-fit">รอบฐาน $\times$ สูงเอียง $\div 2$</span>
+        </div>
+
+        <!-- 4. Total Area -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm mb-3">
+              $A_{\text{รวม}}$
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">4. พื้นที่ผิวทั้งหมด</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun mt-2 leading-relaxed">
+              พื้นที่ของรูปคลี่ระนาบทั้งหมด:
+              <br>$$A_{\text{ทั้งหมด}} = A_{\text{ฐาน}} + A_{\text{ข้าง}}$$
+              เท่ากับพื้นที่ผิวที่ต้องใช้ในการปิดคลุมรูปทรงพีระมิด 100%
+            </p>
+          </div>
+          <span class="mt-4 inline-block text-[11px] font-semibold text-rose-700 bg-rose-50 px-2 py-1 rounded-md w-fit">ฐาน + ผิวข้างทั้งหมด</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE 3D & NET SURFACE AREA SIMULATOR -->
+    <section id="simulator" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shadow-xs">
+            <i class="fa-solid fa-cube"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">3. แบบจำลองโต้ตอบพื้นที่ผิวและรูปคลี่ (3D & Net Simulator)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 font-sarabun">ปรับขนาดด้านฐาน ($a$) ความสูงเอียง ($l$) และลากสไลเดอร์เพื่อคลี่รูปคลี่ดูการประกอบพื้นที่ผิว</p>
+          </div>
+        </div>
+
+        <button onclick="resetSimView()" class="px-3.5 py-1.5 text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition flex items-center gap-1.5 self-start sm:self-auto">
+          <i class="fa-solid fa-arrows-rotate text-xs"></i> รีเซ็ตมุมมอง 3D
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- 3D Canvas Column (7 Cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div class="bg-slate-900 rounded-3xl p-2 sm:p-3 shadow-lg relative overflow-hidden select-none border border-slate-800">
+            <!-- Tip Overlay Badge -->
+            <div class="absolute top-4 left-4 z-10 bg-slate-900/90 backdrop-blur-sm text-white text-[11px] sm:text-xs py-1.5 px-3 rounded-xl pointer-events-none flex items-center gap-2 border border-slate-700/60 shadow">
+              <i class="fa-solid fa-hand text-amber-400"></i>
+              <span>คลิกลากหมุน 3 มิติ • ล้อเมาส์ซูมเข้า/ออก</span>
+            </div>
+
+            <!-- Auto Rotate Toggle -->
+            <button id="btnToggleRotate" onclick="toggleSimRotate()" class="absolute top-4 right-4 z-10 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-300 font-medium text-xs border border-slate-700 shadow flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-rotate text-[11px]" id="simRotateIcon"></i>
+              <span id="simRotateText">หมุนอัตโนมัติ</span>
+            </button>
+
+            <!-- Three.js Canvas Container -->
+            <div id="threeCanvasContainer" class="w-full h-[400px] sm:h-[480px] bg-slate-950 rounded-2xl relative cursor-grab active:cursor-grabbing"></div>
+
+            <!-- 3D Overlay Status Bar -->
+            <div class="absolute bottom-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/85 backdrop-blur-md border border-slate-800 text-[11px] sm:text-xs text-slate-300">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <span>รูปทรง: <strong class="text-white" id="overlayBaseName">พีระมิดตรงฐานสี่เหลี่ยมจัตุรัส</strong></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                <span>การคลี่รูปคลี่: <strong class="text-cyan-300 font-mono" id="overlayUnfoldText">0% (ประกอบรูปทรง)</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Color Legend Bar -->
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-around gap-2 text-xs font-sarabun">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-indigo-600"></span> พื้นที่ฐาน ($A_{\text{ฐาน}}$)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-amber-500"></span> หน้าข้าง $n$ หน้า ($A_{\text{ข้าง}}$)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-cyan-400 border-t border-dashed"></span> ความสูงเอียง ($l$)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-yellow-300"></span> ขอบสันฐาน ($a$)</span>
+          </div>
+
+          <!-- Live Conclusion Banner -->
+          <div class="bg-gradient-to-r from-amber-50 via-orange-50 to-indigo-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-sm flex-shrink-0 mt-0.5">
+              <i class="fa-solid fa-calculator"></i>
+            </div>
+            <div class="space-y-1 font-sarabun text-xs sm:text-sm">
+              <span class="font-bold text-slate-800 block font-prompt">ข้อค้นพบเชิงประจักษ์:</span>
+              <p id="dynamicConclusionText" class="text-slate-700 leading-relaxed">
+                พื้นที่ผิวทั้งหมดของพีระมิด ($A_{\text{ทั้งหมด}}$) มีค่าเท่ากับผลบวกของพื้นที่ฐานกับพื้นที่ผิวข้างเสมอ และเมื่อความสูงเอียงหรือความยาวรอบฐานเพิ่มขึ้น พื้นที่ผิวข้างจะขยายตัวเป็นสัดส่วนโดยตรงตามสูตร $A_{\text{ข้าง}} = \frac{1}{2}Pl$
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls & Live Area Dashboard Column (5 Cols) -->
+        <div class="lg:col-span-5 space-y-4">
+          
+          <!-- Live Realtime Area Telemetry Dashboard -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                <i class="fa-solid fa-chart-pie text-amber-600"></i> แผงคำนวณพื้นที่ผิวแบบเรียลไทม์
+              </h3>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800" id="badgeShapeN">ฐาน 4 เหลี่ยม</span>
+            </div>
+
+            <!-- Total Area Metric Highlight -->
+            <div class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white p-4 rounded-2xl space-y-1.5 shadow-sm">
+              <div class="flex justify-between items-center text-xs text-slate-300">
+                <span>พื้นที่ผิวทั้งหมด ($A_{\text{ทั้งหมด}} = A_{\text{ฐาน}} + A_{\text{ข้าง}}$):</span>
+                <span class="font-mono text-amber-300">ตร.ซม.</span>
+              </div>
+              <div class="text-3xl font-bold font-mono text-amber-400" id="statTotalArea">136.00</div>
+              <div class="text-[11px] text-slate-300 font-sarabun flex items-center justify-between pt-1 border-t border-slate-800">
+                <span id="statBasePct">ฐาน: 36.00 (26.5%)</span>
+                <span id="statLateralPct">ผิวข้าง: 100.00 (73.5%)</span>
+              </div>
+            </div>
+
+            <!-- Base vs Lateral Area Split Tiles -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-indigo-50/70 p-3 rounded-xl border border-indigo-200/80">
+                <span class="text-[11px] text-indigo-800 font-semibold block">พื้นที่ฐาน ($A_{\text{ฐาน}}$)</span>
+                <span class="text-xl font-bold font-mono text-indigo-900" id="statBaseArea">36.00</span>
+                <span class="text-[10px] text-indigo-700/80 block mt-0.5">ตร.ซม.</span>
+              </div>
+              <div class="bg-amber-50/70 p-3 rounded-xl border border-amber-200/80">
+                <span class="text-[11px] text-amber-800 font-semibold block">พื้นที่ผิวข้าง ($A_{\text{ข้าง}}$)</span>
+                <span class="text-xl font-bold font-mono text-amber-900" id="statLateralArea">100.00</span>
+                <span class="text-[10px] text-amber-700/80 block mt-0.5">$\frac{1}{2} P l$ ตร.ซม.</span>
+              </div>
+            </div>
+
+            <!-- Parameters Telemetry Summary -->
+            <div class="grid grid-cols-3 gap-2 text-center text-xs font-sarabun bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <div>
+                <span class="text-slate-500 block text-[10px]">ความยาวด้าน ($a$)</span>
+                <strong class="font-mono text-slate-800 text-sm" id="dispSideA">6.0 ซม.</strong>
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[10px]">ความยาวรอบฐาน ($P$)</span>
+                <strong class="font-mono text-slate-800 text-sm" id="dispPerimeterP">24.0 ซม.</strong>
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[10px]">ความสูงเอียง ($l$)</span>
+                <strong class="font-mono text-cyan-700 text-sm" id="dispSlantL">8.3 ซม.</strong>
+              </div>
+            </div>
+
+            <!-- Face Breakdown Table -->
+            <div class="pt-2 border-t border-slate-100 space-y-1.5">
+              <span class="text-xs font-semibold text-slate-700 block">แจกแจงพื้นที่รายหน้า (Face-by-Face Breakdown):</span>
+              <div class="max-h-36 overflow-y-auto rounded-xl border border-slate-200 text-xs font-sarabun">
+                <table class="w-full text-left">
+                  <thead class="bg-slate-100 text-slate-600 font-semibold">
+                    <tr>
+                      <th class="p-2">ชิ้นส่วนหน้า</th>
+                      <th class="p-2 text-right">รูปทรง</th>
+                      <th class="p-2 text-right">พื้นที่ (ตร.ซม.)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="faceBreakdownTbody" class="divide-y divide-slate-100 text-slate-700">
+                    <!-- Populated via JavaScript -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Parameter Controls Card -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
+            <h4 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-slate-500"></i> แถบปรับค่าตัวแปรพีระมิด
+            </h4>
+
+            <!-- Base Sides Selector (n) -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-700 font-medium">รูปฐานของพีระมิด ($n$ เหลี่ยม):</span>
+                <span class="font-bold font-mono text-amber-700" id="labelBaseSides">ฐานสี่เหลี่ยม (n = 4)</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 text-xs">
+                <button onclick="setBaseN(3)" id="btnBaseN3" class="py-1.5 bg-slate-100 hover:bg-amber-100 text-slate-700 rounded-lg font-medium transition text-center">3 เหลี่ยม</button>
+                <button onclick="setBaseN(4)" id="btnBaseN4" class="py-1.5 bg-amber-500 text-white rounded-lg font-medium transition text-center shadow-xs">4 เหลี่ยม</button>
+                <button onclick="setBaseN(5)" id="btnBaseN5" class="py-1.5 bg-slate-100 hover:bg-amber-100 text-slate-700 rounded-lg font-medium transition text-center">5 เหลี่ยม</button>
+                <button onclick="setBaseN(6)" id="btnBaseN6" class="py-1.5 bg-slate-100 hover:bg-amber-100 text-slate-700 rounded-lg font-medium transition text-center">6 เหลี่ยม</button>
+              </div>
+            </div>
+
+            <!-- Base Side Length Slider (a) -->
+            <div class="space-y-1.5 pt-1">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-700 font-medium">ความยาวด้านของฐาน ($a$):</span>
+                <span class="font-bold font-mono text-amber-700" id="labelSideA">6.0 ซม.</span>
+              </div>
+              <input type="range" id="sliderSideA" min="2.0" max="12.0" value="6.0" step="0.5" 
+                     class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-600"
+                     oninput="onSideASlider(this.value)">
+              <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                <span>2.0 ซม.</span>
+                <span>6.0 ซม.</span>
+                <span>12.0 ซม.</span>
+              </div>
+            </div>
+
+            <!-- Slant Height Slider (l) -->
+            <div class="space-y-1.5 pt-1">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-700 font-medium">ความสูงเอียง ($l$):</span>
+                <span class="font-bold font-mono text-cyan-700" id="labelSlantL">8.0 ซม.</span>
+              </div>
+              <input type="range" id="sliderSlantL" min="4.0" max="15.0" value="8.0" step="0.5" 
+                     class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-cyan-600"
+                     oninput="onSlantLSlider(this.value)">
+              <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                <span>4.0 ซม.</span>
+                <span>8.0 ซม.</span>
+                <span>15.0 ซม.</span>
+              </div>
+            </div>
+
+            <!-- Unfold Net Slider -->
+            <div class="space-y-1.5 pt-1 border-t border-slate-100">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-700 font-medium flex items-center gap-1.5">
+                  <i class="fa-solid fa-box-open text-sky-500"></i> คลี่รูปคลี่พีระมิด (Unfold Net):
+                </span>
+                <span class="font-bold font-mono text-sky-600" id="labelNetPct">0%</span>
+              </div>
+              <input type="range" id="sliderNet" min="0" max="100" value="0" step="1" 
+                     class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sky-600"
+                     oninput="onNetSlider(this.value)">
+              <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                <span>0% (รูปทรง 3D)</span>
+                <span>50%</span>
+                <span>100% (รูปคลี่ระนาบ 2D)</span>
+              </div>
+            </div>
+
+            <!-- Visibility Checkboxes -->
+            <div class="pt-2 border-t border-slate-100 space-y-2 text-xs font-sarabun">
+              <span class="font-semibold text-slate-700 block">เลือกแสดงส่วนประกอบย่อย:</span>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="chkShowBaseArea" checked onchange="toggleAreaLayer('base', this.checked)" class="w-4 h-4 accent-indigo-600 rounded">
+                  <span>แรเงาฐาน ($A_{\text{ฐาน}}$)</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="chkShowLateralArea" checked onchange="toggleAreaLayer('lateral', this.checked)" class="w-4 h-4 accent-amber-600 rounded">
+                  <span>แรเงาหน้าข้าง ($A_{\text{ข้าง}}$)</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="chkShowSlantLine" checked onchange="toggleAreaLayer('slant', this.checked)" class="w-4 h-4 accent-cyan-600 rounded">
+                  <span>เส้นความสูงเอียง ($l$)</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="chkShowEdges" checked onchange="toggleAreaLayer('edges', this.checked)" class="w-4 h-4 accent-yellow-500 rounded">
+                  <span>เส้นขอบสัน (Edges)</span>
+                </label>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 4: GUIDED DISCOVERY QUESTIONS (ACCORDIONS) -->
+    <section id="discovery" class="space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-lg shadow-xs">
+          <i class="fa-solid fa-lightbulb"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">4. คำถามนำเพื่อค้นพบ (Guided Discovery Questions)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 font-sarabun">คลิกที่แต่ละคำถามเพื่อคิดวิเคราะห์และเปิดดูข้อสรุปพร้อมคำอธิบายประกอบ</p>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+
+        <!-- Question 1 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold flex-shrink-0">1</span>
+              พื้นที่ผิวทั้งหมดของพีระมิดประกอบด้วยพื้นที่ส่วนใดบ้าง?
+            </span>
+            <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-2">
+              <strong class="text-amber-800 block">ข้อสรุปทางเรขาคณิต:</strong>
+              <p>พื้นที่ผิวทั้งหมดของพีระมิดประกอบด้วย 2 ส่วนหลักเสมอ คือ:</p>
+              <ol class="list-decimal list-inside space-y-1">
+                <li><strong>พื้นที่ฐาน ($A_{\text{ฐาน}}$):</strong> พื้นที่ของรูปหลายเหลี่ยมที่อยู่ด้านล่าง (มีเพียง 1 หน้า)</li>
+                <li><strong>พื้นที่ผิวข้าง ($A_{\text{ข้าง}}$):</strong> ผลรวมของพื้นที่รูปสามเหลี่ยมที่เป็นหน้าข้างทั้งหมด $n$ หน้า</li>
+              </ol>
+              <div class="p-2 bg-amber-50 rounded-lg text-amber-900 font-mono text-center font-bold">
+                $A_{\text{ทั้งหมด}} = A_{\text{ฐาน}} + A_{\text{ข้าง}}$
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold flex-shrink-0">2</span>
+              เหตุใดหน้าข้างของพีระมิดจึงเป็นรูปสามเหลี่ยมเสมอ?
+            </span>
+            <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-1.5">
+              <strong class="text-amber-800 block">เหตุผลเชิงโครงสร้าง 3 มิติ:</strong>
+              <p>ตามนิยามทางเรขาคณิต พีระมิดมี <strong>จุดยอดแหลมเพียงจุดเดียว</strong> ซึ่งอยู่นอกระนาบฐาน เมื่อลากส่วนของเส้นตรงจากจุดยอดนั้นไปยังจุดปลายทั้งสองข้างของสันฐานแต่ละเส้น รูปปิดที่เกิดขึ้นจากจุด 3 จุดที่ไม่อยู่บนเส้นตรงเดียวกัน ย่อมเป็น <strong>รูปสามเหลี่ยม</strong> เสมอ</p>
+              <p class="text-slate-500 text-xs">แตกต่างจากปริซึมที่มีฐานคู่ขนาน 2 หน้า ทำให้หน้าข้างเชื่อมจุด 4 จุดกลายเป็นรูปสี่เหลี่ยมด้านขนาน</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold flex-shrink-0">3</span>
+              เมื่อเพิ่มความสูงเอียง ($l$) โดยคงความยาวรอบฐานไว้ พื้นที่ผิวข้างเปลี่ยนแปลงอย่างไร?
+            </span>
+            <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-1.5">
+              <strong class="text-amber-800 block">ความสัมพันธ์แบบแปรผันตรง:</strong>
+              <p>พื้นที่ผิวข้างจะ <strong>เพิ่มขึ้นเป็นสัดส่วนโดยตรง</strong> กับความสูงเอียง ($l$)</p>
+              <p class="text-slate-600 text-xs">เนื่องจาก $A_{\text{ข้าง}} = \frac{1}{2} P l$ เมื่อ $P$ คงที่ หากเพิ่ม $l$ เป็น 2 เท่า พื้นที่ผิวข้างก็จะเพิ่มขึ้นเป็น 2 เท่าตามไปด้วยอย่างแม่นยำ</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold flex-shrink-0">4</span>
+              พีระมิดสองรูปที่มีฐานเหมือนกันทุกประการ แต่มีความสูงเอียงต่างกัน จะมีพื้นที่ผิวเท่ากันหรือไม่?
+            </span>
+            <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-1.5">
+              <strong class="text-amber-800 block">การวิเคราะห์เปรียบเทียบ:</strong>
+              <p><strong>ไม่เท่ากันอย่างแน่นอน!</strong> แม้ว่าพีระมิดทั้งสองรูปจะมีพื้นที่ฐาน ($A_{\text{ฐาน}}$) เท่ากัน แต่รูปที่มีความสูงเอียง ($l$) มากกว่าจะมีพื้นที่ผิวข้าง ($A_{\text{ข้าง}}$) มากกว่า ส่งผลให้พื้นที่ผิวทั้งหมด ($A_{\text{ทั้งหมด}}$) ย่อมมากกว่าด้วย</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 5 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold flex-shrink-0">5</span>
+              การคลี่พีระมิดออกเป็นรูปคลี่สองมิติ ช่วยให้หาพื้นที่ผิวได้อย่างไร?
+            </span>
+            <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-1.5">
+              <strong class="text-amber-800 block">การแปลงมิติทางเรขาคณิต:</strong>
+              <p>การคลี่รูปคลี่ช่วยเปลี่ยนปัญหาการคำนวณพื้นที่บนรูปทรง 3 มิติที่เอียงลาด ให้กลายเป็นการหาพื้นที่ของ <strong>รูปเรขาคณิต 2 มิติบนระนาบแบน</strong> ซึ่งมองเห็นได้ชัดเจนว่าประกอบด้วยรูปหลายเหลี่ยมฐาน 1 รูป และรูปสามเหลี่ยมหน้าข้าง $n$ รูป การรวมพื้นที่ของชิ้นส่วนระนาบเหล่านี้เข้าด้วยกันจึงได้พื้นที่ผิวทั้งหมดอย่างสมบูรณ์</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 5: STUDENT INTERACTIVE EXERCISES -->
+    <section id="exercises" class="space-y-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shadow-xs">
+            <i class="fa-solid fa-clipboard-check"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">5. แบบฝึกหัดสำหรับนักเรียน (Student Exercises)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 font-sarabun">ทดสอบความเข้าใจ 6 ข้อ พร้อมระบบตรวจคะแนนอัตโนมัติและเฉลยวิธีคิดทีละขั้นตอน</p>
+          </div>
+        </div>
+        <!-- Live Score Widget -->
+        <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-2xl text-right">
+          <span class="text-[11px] text-emerald-600 font-semibold block uppercase">คะแนนสะสม</span>
+          <span id="quizScoreDisplay" class="text-lg font-bold text-emerald-700 font-mono">0 / 6</span>
+        </div>
+      </div>
+
+      <div class="space-y-5">
+
+        <!-- Question 1: Base Area of Square Pyramid -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="0">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-amber-700 font-bold mr-1.5 font-prompt">ข้อ 1.</span>
+              พีระมิดตรงฐานสี่เหลี่ยมจัตุรัสมีความยาวด้านละ $9\text{ ซม.}$ พื้นที่ฐานของพีระมิดนี้มีค่าเท่ากับกี่ตารางเซนติเมตร?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <button onclick="checkQuizChoice(0, 0, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $36\text{ ตร.ซม.}$
+            </button>
+            <button onclick="checkQuizChoice(0, 1, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $81\text{ ตร.ซม.}$
+            </button>
+            <button onclick="checkQuizChoice(0, 2, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $162\text{ ตร.ซม.}$
+            </button>
+            <button onclick="checkQuizChoice(0, 3, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $324\text{ ตร.ซม.}$
+            </button>
+          </div>
+
+          <div id="quizExplain0" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 2: Single Face Area (Numeric Input) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="1">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-amber-700 font-bold mr-1.5 font-prompt">ข้อ 2.</span>
+              พีระมิดตรงมีฐานยาวด้านละ $8\text{ ซม.}$ และมีความสูงเอียง $l = 10\text{ ซม.}$ พื้นที่ของหน้าข้าง <strong>เพียง 1 หน้า</strong> มีค่ากี่ตารางเซนติเมตร?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <div class="relative flex-1 max-w-xs">
+              <input type="number" step="1" id="inputQ2" placeholder="พิมพ์ตัวเลขคำตอบ..." 
+                     class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-mono">
+              <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-mono">ตร.ซม.</span>
+            </div>
+            <button onclick="checkNumericQ2()" id="btnSubmitQ2" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-medium text-sm rounded-xl transition shadow-xs">
+              ส่งคำตอบ
+            </button>
+          </div>
+
+          <div id="quizExplain1" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 3: Lateral Area given P and l (Multiple Choice) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-amber-700 font-bold mr-1.5 font-prompt">ข้อ 3.</span>
+              พีระมิดตรงฐานหกเหลี่ยมด้านเท่า มีความยาวรอบฐาน $P = 36\text{ ซม.}$ และมีความสูงเอียง $l = 12\text{ ซม.}$ พื้นที่ผิวข้าง ($A_{\text{ข้าง}}$) ของพีระมิดนี้มีค่าเท่าใด?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <button onclick="checkQuizChoice(2, 0, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $144\text{ ตร.ซม.}$
+            </button>
+            <button onclick="checkQuizChoice(2, 1, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $216\text{ ตร.ซม.}$
+            </button>
+            <button onclick="checkQuizChoice(2, 2, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $432\text{ ตร.ซม.}$
+            </button>
+            <button onclick="checkQuizChoice(2, 3, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $864\text{ ตร.ซม.}$
+            </button>
+          </div>
+
+          <div id="quizExplain2" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 4: Total Surface Area Square Pyramid (Numeric Input) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-amber-700 font-bold mr-1.5 font-prompt">ข้อ 4.</span>
+              พีระมิดตรงฐานสี่เหลี่ยมจัตุรัสมีความยาวด้านละ $10\text{ ซม.}$ และมีความสูงเอียง $l = 13\text{ ซม.}$ จงหา <strong>พื้นที่ผิวทั้งหมด</strong> ของพีระมิดนี้ (ในหน่วยตารางเซนติเมตร)?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <div class="relative flex-1 max-w-xs">
+              <input type="number" step="1" id="inputQ4" placeholder="พิมพ์ตัวเลขคำตอบ..." 
+                     class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-mono">
+              <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-mono">ตร.ซม.</span>
+            </div>
+            <button onclick="checkNumericQ4()" id="btnSubmitQ4" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-medium text-sm rounded-xl transition shadow-xs">
+              ส่งคำตอบ
+            </button>
+          </div>
+
+          <div id="quizExplain3" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 5: Equilateral Triangle Base Pyramid (Multiple Choice) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="4">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-amber-700 font-bold mr-1.5 font-prompt">ข้อ 5.</span>
+              พีระมิดตรงฐานสามเหลี่ยมด้านเท่า มีด้านฐานยาวด้านละ $6\text{ ซม.}$ และมีความสูงเอียง $l = 8\text{ ซม.}$ พื้นที่ผิวข้าง ($A_{\text{ข้าง}}$) มีค่าเท่าใด?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <button onclick="checkQuizChoice(4, 0, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $24\text{ ตร.ซม.}$
+            </button>
+            <button onclick="checkQuizChoice(4, 1, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $48\text{ ตร.ซม.}$
+            </button>
+            <button onclick="checkQuizChoice(4, 2, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $72\text{ ตร.ซม.}$
+            </button>
+            <button onclick="checkQuizChoice(4, 3, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $96\text{ ตร.ซม.}$
+            </button>
+          </div>
+
+          <div id="quizExplain4" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 6: Real-World Material Application (Numeric Input) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-amber-700 font-bold mr-1.5 font-prompt">ข้อ 6.</span>
+              ช่างต้องการทาสีหลังคาทรงพีระมิดตรงฐานสี่เหลี่ยมจัตุรัสที่มีความยาวด้านละ $6\text{ เมตร}$ และมีความสูงเอียง $l = 5\text{ เมตร}$ (ทาเฉพาะ <strong>ผิวข้างทั้ง 4 ด้าน</strong> โดยไม่ทาพื้นฐาน) ถ้าค่าจ้างทาสีตารางเมตรละ $80\text{ บาท}$ จะต้องจ่ายเงินค่าจ้างทาสีทั้งหมดกี่บาท?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <div class="relative flex-1 max-w-xs">
+              <input type="number" step="10" id="inputQ6" placeholder="พิมพ์จำนวนเงินบาท..." 
+                     class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-mono">
+              <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-mono">บาท</span>
+            </div>
+            <button onclick="checkNumericQ6()" id="btnSubmitQ6" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-medium text-sm rounded-xl transition shadow-xs">
+              ส่งคำตอบ
+            </button>
+          </div>
+
+          <div id="quizExplain5" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+      </div>
+
+      <!-- Completion Banner -->
+      <div id="quizCompletionBanner" class="hidden bg-gradient-to-r from-emerald-800 via-teal-800 to-slate-900 text-white p-6 sm:p-8 rounded-3xl text-center space-y-3 shadow-xl">
+        <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md text-amber-300 flex items-center justify-center text-2xl mx-auto shadow-inner">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <h3 class="text-xl sm:text-2xl font-bold font-prompt">ยินดีด้วย! คุณทำแบบฝึกหัดครบทั้ง 6 ข้อแล้ว</h3>
+        <p class="text-emerald-100 text-xs sm:text-sm font-sarabun max-w-xl mx-auto" id="quizSummaryText">
+          คุณเข้าใจการคำนวณพื้นที่ฐาน พื้นที่ผิวข้าง และพื้นที่ผิวทั้งหมดของพีระมิดได้อย่างยอดเยี่ยม!
+        </p>
+        <button onclick="resetAllQuiz()" class="mt-2 px-5 py-2.5 bg-white text-emerald-950 font-semibold rounded-xl text-xs sm:text-sm hover:bg-emerald-50 transition shadow">
+          <i class="fa-solid fa-rotate-left mr-1.5"></i> ทำแบบฝึกหัดใหม่อีกครั้ง
+        </button>
+      </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="text-center pt-8 border-t border-slate-200 text-xs sm:text-sm text-slate-500 space-y-2 font-sarabun">
+      <p>สื่อการเรียนรู้คณิตศาสตร์ เรื่องที่ 2: พื้นที่ผิวของพีระมิด (Surface Area of a Pyramid)</p>
+      <p class="text-slate-400 text-xs">ออกแบบและพัฒนาเพื่อการจัดการเรียนรู้เชิงรุก (Active Learning) • แสดงผลสูตรคณิตศาสตร์คมชัดด้วย MathJax 3</p>
+    </footer>
+
+  </main>
+
+  <!-- JAVASCRIPT: THREE.JS 3D ENGINE & INTERACTION LOGIC -->
+  <script>
+    /* ==========================================================================
+       THREE.JS 3D PYRAMID & SURFACE AREA SIMULATOR STATE
+       ========================================================================== */
+    const simState = {
+      n: 4,               // Base sides: 3, 4, 5, 6
+      sideA: 6.0,         // Base side length (cm)
+      slantL: 8.0,        // Slant height (cm)
+      unfoldPct: 0.0,     // 0.0 to 1.0
+      showBaseArea: true,
+      showLateralArea: true,
+      showSlantLine: true,
+      showEdges: true,
+      autoRotate: false
+    };
+
+    let scene, camera, renderer;
+    let pyramidGroup;
+    let isMouseDown = false, prevMouseX = 0, prevMouseY = 0;
+
+    function initThree() {
+      const container = document.getElementById('threeCanvasContainer');
+      const width = container.clientWidth;
+      const height = container.clientHeight || 450;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0a0f1d);
+
+      camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+      camera.position.set(10, 11, 15);
+      camera.lookAt(0, 2, 0);
+
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+      scene.add(ambientLight);
+
+      const dirLight1 = new THREE.DirectionalLight(0xffeedd, 0.85);
+      dirLight1.position.set(15, 20, 12);
+      scene.add(dirLight1);
+
+      const dirLight2 = new THREE.DirectionalLight(0x88bbff, 0.4);
+      dirLight2.position.set(-12, -6, -10);
+      scene.add(dirLight2);
+
+      const gridHelper = new THREE.GridHelper(20, 20, 0x334155, 0x1e293b);
+      gridHelper.position.y = -0.05;
+      scene.add(gridHelper);
+
+      pyramidGroup = new THREE.Group();
+      scene.add(pyramidGroup);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      setupOrbitEvents(container);
+      rebuildPyramid3D();
+
+      window.addEventListener('resize', onWindowResize);
+      animate();
+    }
+
+    function onWindowResize() {
+      const container = document.getElementById('threeCanvasContainer');
+      if (!container || !renderer) return;
+      const width = container.clientWidth;
+      const height = container.clientHeight || 450;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    }
+
+    function setupOrbitEvents(elem) {
+      elem.addEventListener('mousedown', (e) => {
+        isMouseDown = true;
+        prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
+      });
+
+      window.addEventListener('mouseup', () => { isMouseDown = false; });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isMouseDown) return;
+        const deltaX = e.clientX - prevMouseX;
+        const deltaY = e.clientY - prevMouseY;
+        prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
+
+        pyramidGroup.rotation.y += deltaX * 0.008;
+        pyramidGroup.rotation.x += deltaY * 0.006;
+      });
+
+      elem.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          isMouseDown = true;
+          prevMouseX = e.touches[0].clientX;
+          prevMouseY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchend', () => { isMouseDown = false; });
+
+      window.addEventListener('touchmove', (e) => {
+        if (!isMouseDown || e.touches.length !== 1) return;
+        const deltaX = e.touches[0].clientX - prevMouseX;
+        const deltaY = e.touches[0].clientY - prevMouseY;
+        prevMouseX = e.touches[0].clientX;
+        prevMouseY = e.touches[0].clientY;
+
+        pyramidGroup.rotation.y += deltaX * 0.008;
+        pyramidGroup.rotation.x += deltaY * 0.006;
+      }, { passive: true });
+
+      elem.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camera.position.multiplyScalar(e.deltaY > 0 ? 1.05 : 0.95);
+        camera.position.clampLength(6, 45);
+      }, { passive: false });
+    }
+
+    function resetSimView() {
+      pyramidGroup.rotation.set(0, 0, 0);
+      camera.position.set(10, 11, 15);
+      camera.lookAt(0, 2, 0);
+    }
+
+    function toggleSimRotate() {
+      simState.autoRotate = !simState.autoRotate;
+      const icon = document.getElementById('simRotateIcon');
+      const text = document.getElementById('simRotateText');
+      if (simState.autoRotate) {
+        icon.className = 'fa-solid fa-pause text-[11px]';
+        text.textContent = 'หยุดหมุน';
+      } else {
+        icon.className = 'fa-solid fa-rotate text-[11px]';
+        text.textContent = 'หมุนอัตโนมัติ';
+      }
+    }
+
+    // Geometry & Area Calculator
+    function rebuildPyramid3D() {
+      while (pyramidGroup.children.length > 0) {
+        const obj = pyramidGroup.children[0];
+        if (obj.geometry) obj.geometry.dispose();
+        pyramidGroup.remove(obj);
+      }
+
+      const { n, sideA, slantL, unfoldPct } = simState;
+
+      // Regular polygon base: circumradius R and inradius r_in
+      // a = 2 * R * sin(PI / n) => R = a / (2 * sin(PI / n))
+      const R = sideA / (2 * Math.sin(Math.PI / n));
+      const r_in = sideA / (2 * Math.tan(Math.PI / n));
+
+      // Calculate vertical height h using Pythagorean theorem: h = sqrt(slantL^2 - r_in^2)
+      // Clamped to at least 0.5 to keep pyramid valid
+      const effectiveSlantL = Math.max(slantL, r_in + 0.5);
+      const heightH = Math.sqrt(Math.max(0.25, effectiveSlantL * effectiveSlantL - r_in * r_in));
+
+      // 1. Calculate base vertices
+      const baseVertices = [];
+      for (let i = 0; i < n; i++) {
+        const angle = (i / n) * Math.PI * 2 + (Math.PI / n);
+        const vx = Math.cos(angle) * R;
+        const vz = Math.sin(angle) * R;
+        baseVertices.push(new THREE.Vector3(vx, 0, vz));
+      }
+
+      const baseCenter = new THREE.Vector3(0, 0, 0);
+      const closedApex = new THREE.Vector3(0, heightH, 0);
+
+      // 2. Base Mesh (Indigo tinted)
+      if (simState.showBaseArea) {
+        const baseShape = new THREE.Shape();
+        baseShape.moveTo(baseVertices[0].x, -baseVertices[0].z);
+        for (let i = 1; i < n; i++) {
+          baseShape.lineTo(baseVertices[i].x, -baseVertices[i].z);
+        }
+        baseShape.closePath();
+
+        const baseGeo = new THREE.ShapeGeometry(baseShape);
+        baseGeo.rotateX(-Math.PI / 2);
+        const baseMat = new THREE.MeshStandardMaterial({
+          color: 0x4f46e5, // Indigo Base
+          side: THREE.DoubleSide,
+          roughness: 0.35,
+          metalness: 0.1
+        });
+        const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+        pyramidGroup.add(baseMesh);
+      }
+
+      // 3. Lateral Faces with Folding/Unfolding animation
+      const facesGroup = new THREE.Group();
+      const edgesGroup = new THREE.Group();
+      const auxGroup = new THREE.Group();
+
+      const faceMat = new THREE.MeshStandardMaterial({
+        color: 0xf59e0b, // Amber lateral face
+        side: THREE.DoubleSide,
+        roughness: 0.3,
+        metalness: 0.1,
+        transparent: true,
+        opacity: simState.showLateralArea ? 0.92 : 0.2
+      });
+
+      const edgeLineMat = new THREE.LineBasicMaterial({ color: 0xfef08a, linewidth: 2 });
+      const baseEdgeLineMat = new THREE.LineBasicMaterial({ color: 0x818cf8, linewidth: 3 });
+
+      for (let i = 0; i < n; i++) {
+        const vA = baseVertices[i];
+        const vB = baseVertices[(i + 1) % n];
+
+        const edgeMid = new THREE.Vector3().addVectors(vA, vB).multiplyScalar(0.5);
+        const outwardNorm = new THREE.Vector3().subVectors(edgeMid, baseCenter).normalize();
+
+        // Unfolded flat apex on X-Z ground plane
+        const flatApex = new THREE.Vector3().copy(edgeMid).addScaledVector(outwardNorm, effectiveSlantL);
+        flatApex.y = 0;
+
+        const currentApex = new THREE.Vector3();
+        if (unfoldPct === 0) {
+          currentApex.copy(closedApex);
+        } else {
+          currentApex.lerpVectors(closedApex, flatApex, unfoldPct);
+          currentApex.y = THREE.MathUtils.lerp(closedApex.y, 0, Math.sin(unfoldPct * Math.PI * 0.5));
+        }
+
+        // Triangular lateral face
+        const triGeo = new THREE.BufferGeometry();
+        const positions = new Float32Array([
+          vA.x, vA.y, vA.z,
+          vB.x, vB.y, vB.z,
+          currentApex.x, currentApex.y, currentApex.z
+        ]);
+        triGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        triGeo.computeVertexNormals();
+
+        const faceMesh = new THREE.Mesh(triGeo, faceMat);
+        facesGroup.add(faceMesh);
+
+        // Edges
+        if (simState.showEdges) {
+          const edgeGeo1 = new THREE.BufferGeometry().setFromPoints([vA, currentApex]);
+          const edgeGeo2 = new THREE.BufferGeometry().setFromPoints([vB, currentApex]);
+          edgesGroup.add(new THREE.Line(edgeGeo1, edgeLineMat));
+          edgesGroup.add(new THREE.Line(edgeGeo2, edgeLineMat));
+
+          const baseEdgeGeo = new THREE.BufferGeometry().setFromPoints([vA, vB]);
+          edgesGroup.add(new THREE.Line(baseEdgeGeo, baseEdgeLineMat));
+        }
+
+        // Slant Height Line (l) on Face 0
+        if (i === 0 && simState.showSlantLine) {
+          const slantGeo = new THREE.BufferGeometry().setFromPoints([edgeMid, currentApex]);
+          const slantMat = new THREE.LineDashedMaterial({ color: 0x22d3ee, dashSize: 0.35, gapSize: 0.15 });
+          const slantLine = new THREE.Line(slantGeo, slantMat);
+          slantLine.computeLineDistances();
+          auxGroup.add(slantLine);
+
+          // Marker sphere at edge midpoint
+          const markGeo = new THREE.SphereGeometry(0.15, 8, 8);
+          const markMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+          const markMesh = new THREE.Mesh(markGeo, markMat);
+          markMesh.position.copy(edgeMid);
+          auxGroup.add(markMesh);
+        }
+      }
+
+      pyramidGroup.add(facesGroup);
+      pyramidGroup.add(edgesGroup);
+      pyramidGroup.add(auxGroup);
+
+      // Apex marker
+      if (unfoldPct === 0) {
+        const apexGeo = new THREE.SphereGeometry(0.2, 16, 16);
+        const apexMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+        const apexMesh = new THREE.Mesh(apexGeo, apexMat);
+        apexMesh.position.copy(closedApex);
+        pyramidGroup.add(apexMesh);
+      }
+
+      updateCalculations(effectiveSlantL);
+    }
+
+    // Precise Area Math Calculations & Dashboard Update
+    function updateCalculations(effectiveSlantL) {
+      const { n, sideA, unfoldPct } = simState;
+
+      // Base Area Formula: A_base = (n * a^2) / (4 * tan(PI / n))
+      const baseArea = (n * sideA * sideA) / (4 * Math.tan(Math.PI / n));
+      const perimeter = n * sideA;
+
+      // Single lateral face: 1/2 * a * l
+      const singleFaceArea = 0.5 * sideA * effectiveSlantL;
+
+      // Total lateral area: 1/2 * P * l
+      const lateralArea = 0.5 * perimeter * effectiveSlantL;
+
+      // Total Surface Area: A_total = A_base + A_lateral
+      const totalArea = baseArea + lateralArea;
+
+      // Update UI Elements
+      document.getElementById('statTotalArea').textContent = totalArea.toFixed(2);
+      document.getElementById('statBaseArea').textContent = baseArea.toFixed(2);
+      document.getElementById('statLateralArea').textContent = lateralArea.toFixed(2);
+
+      const basePct = ((baseArea / totalArea) * 100).toFixed(1);
+      const lateralPct = ((lateralArea / totalArea) * 100).toFixed(1);
+      document.getElementById('statBasePct').textContent = `ฐาน: ${baseArea.toFixed(2)} (${basePct}%)`;
+      document.getElementById('statLateralPct').textContent = `ผิวข้าง: ${lateralArea.toFixed(2)} (${lateralPct}%)`;
+
+      document.getElementById('dispSideA').textContent = `${sideA.toFixed(1)} ซม.`;
+      document.getElementById('dispPerimeterP').textContent = `${perimeter.toFixed(1)} ซม.`;
+      document.getElementById('dispSlantL').textContent = `${effectiveSlantL.toFixed(1)} ซม.`;
+
+      document.getElementById('labelSideA').textContent = `${sideA.toFixed(1)} ซม.`;
+      document.getElementById('labelSlantL').textContent = `${effectiveSlantL.toFixed(1)} ซม.`;
+      document.getElementById('labelNetPct').textContent = `${Math.round(unfoldPct * 100)}%`;
+
+      const shapeNames = { 3: "พีระมิดฐานสามเหลี่ยมด้านเท่า", 4: "พีระมิดฐานสี่เหลี่ยมจัตุรัส", 5: "พีระมิดฐานห้าเหลี่ยมด้านเท่า", 6: "พีระมิดฐานหกเหลี่ยมด้านเท่า" };
+      document.getElementById('overlayBaseName').textContent = shapeNames[n] || `พีระมิดฐาน ${n} เหลี่ยม`;
+      document.getElementById('badgeShapeN').textContent = `ฐาน ${n} เหลี่ยม`;
+      document.getElementById('labelBaseSides').textContent = `ฐาน ${n} เหลี่ยม (n = ${n})`;
+
+      document.getElementById('overlayUnfoldText').textContent = `${Math.round(unfoldPct * 100)}% (${unfoldPct === 0 ? 'ประกอบรูปทรง 3D' : (unfoldPct >= 0.98 ? 'รูปคลี่ 2D ระนาบ' : 'กำลังคลี่')})`;
+
+      // Update Breakdown Table
+      const tbody = document.getElementById('faceBreakdownTbody');
+      let tableRows = `
+        <tr class="bg-indigo-50/50 font-medium">
+          <td class="p-2 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span> ฐาน (Base)</td>
+          <td class="p-2 text-right">${n} เหลี่ยมด้านเท่า</td>
+          <td class="p-2 text-right font-mono font-bold text-indigo-700">${baseArea.toFixed(2)}</td>
+        </tr>
+      `;
+
+      for (let i = 1; i <= n; i++) {
+        tableRows += `
+          <tr>
+            <td class="p-2 pl-4 flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-amber-500"></span> หน้าข้างที่ ${i}</td>
+            <td class="p-2 text-right text-slate-500">สามเหลี่ยมหน้าจั่ว</td>
+            <td class="p-2 text-right font-mono text-amber-800">${singleFaceArea.toFixed(2)}</td>
+          </tr>
+        `;
+      }
+
+      tableRows += `
+        <tr class="bg-amber-50/60 font-semibold border-t border-amber-200">
+          <td class="p-2">รวมหน้าข้างทั้ง ${n} หน้า ($A_{\\text{ข้าง}}$)</td>
+          <td class="p-2 text-right text-xs">$\\frac{1}{2}Pl$</td>
+          <td class="p-2 text-right font-mono font-bold text-amber-900">${lateralArea.toFixed(2)}</td>
+        </tr>
+        <tr class="bg-slate-900 text-white font-bold border-t-2 border-slate-700">
+          <td class="p-2">พื้นที่ผิวทั้งหมด ($A_{\\text{ทั้งหมด}}$)</td>
+          <td class="p-2 text-right text-xs text-amber-300">ฐาน + ผิวข้าง</td>
+          <td class="p-2 text-right font-mono text-amber-400 text-sm">${totalArea.toFixed(2)}</td>
+        </tr>
+      `;
+      tbody.innerHTML = tableRows;
+
+      // Dynamic Conclusion statement
+      document.getElementById('dynamicConclusionText').innerHTML = `
+        เมื่อ $n = ${n}$, ความยาวด้าน $a = ${sideA.toFixed(1)}$ ซม., และความสูงเอียง $l = ${effectiveSlantL.toFixed(1)}$ ซม.<br>
+        • ความยาวรอบฐาน $P = ${perimeter.toFixed(1)}$ ซม. &rarr; พื้นที่ผิวข้าง $A_{\\text{ข้าง}} = \\frac{1}{2}(${perimeter.toFixed(1)})(${effectiveSlantL.toFixed(1)}) = ${lateralArea.toFixed(2)}$ ตร.ซม.<br>
+        • พื้นที่ฐาน $A_{\\text{ฐาน}} = ${baseArea.toFixed(2)}$ ตร.ซม. &rarr; พื้นที่ผิวทั้งหมด $A_{\\text{ทั้งหมด}} = ${baseArea.toFixed(2)} + ${lateralArea.toFixed(2)} = <strong>${totalArea.toFixed(2)} ตร.ซม.</strong>
+      `;
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([tbody, document.getElementById('dynamicConclusionText')]);
+      }
+    }
+
+    // Interactive Slider Handlers
+    function setBaseN(val) {
+      simState.n = val;
+      [3, 4, 5, 6].forEach(k => {
+        const btn = document.getElementById(`btnBaseN${k}`);
+        if (btn) {
+          if (k === val) {
+            btn.className = "py-1.5 bg-amber-500 text-white rounded-lg font-medium transition text-center shadow-xs";
+          } else {
+            btn.className = "py-1.5 bg-slate-100 hover:bg-amber-100 text-slate-700 rounded-lg font-medium transition text-center";
+          }
+        }
+      });
+      rebuildPyramid3D();
+    }
+
+    function onSideASlider(val) {
+      simState.sideA = parseFloat(val);
+      rebuildPyramid3D();
+    }
+
+    function onSlantLSlider(val) {
+      simState.slantL = parseFloat(val);
+      rebuildPyramid3D();
+    }
+
+    function onNetSlider(val) {
+      simState.unfoldPct = parseFloat(val) / 100;
+      rebuildPyramid3D();
+    }
+
+    function toggleAreaLayer(layer, checked) {
+      if (layer === 'base') simState.showBaseArea = checked;
+      if (layer === 'lateral') simState.showLateralArea = checked;
+      if (layer === 'slant') simState.showSlantLine = checked;
+      if (layer === 'edges') simState.showEdges = checked;
+      rebuildPyramid3D();
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (simState.autoRotate && !isMouseDown) {
+        pyramidGroup.rotation.y += 0.007;
+      }
+      renderer.render(scene, camera);
+    }
+
+    /* ==========================================================================
+       SECTION 4: ACCORDIONS
+       ========================================================================== */
+    document.querySelectorAll('.accordion-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const content = btn.nextElementSibling;
+        const icon = btn.querySelector('.chevron-icon');
+        const isClosed = content.classList.contains('hidden');
+
+        if (isClosed) {
+          content.classList.remove('hidden');
+          icon.style.transform = 'rotate(180deg)';
+        } else {
+          content.classList.add('hidden');
+          icon.style.transform = 'rotate(0deg)';
+        }
+      });
+    });
+
+    /* ==========================================================================
+       SECTION 5: EXERCISE & QUIZ CONTROLLER (6 ITEMS)
+       ========================================================================== */
+    const quizState = {
+      score: 0,
+      answered: [false, false, false, false, false, false],
+      correctAnswers: [1, 40, 1, 360, 2, 4800] // Q1: 81 (1), Q2: 40 (numeric), Q3: 216 (1), Q4: 360 (numeric), Q5: 72 (2), Q6: 4800 (numeric)
+    };
+
+    const quizSolutions = [
+      '<strong>คำอธิบาย:</strong> พื้นที่ฐานสี่เหลี่ยมจัตุรัส $= \\text{ด้าน} \\times \\text{ด้าน} = 9 \\times 9 = 81\\text{ ตารางเซนติเมตร}$',
+      '<strong>คำอธิบาย:</strong> พื้นที่หน้าข้าง 1 หน้าของพีระมิดเป็นรูปสามเหลี่ยม<br>$\\text{พื้นที่หน้าข้าง 1 หน้า} = \\frac{1}{2} \\times \\text{ฐาน} \\times \\text{สูงเอียง} = \\frac{1}{2} \\times 8 \\times 10 = 40\\text{ ตารางเซนติเมตร}$',
+      '<strong>คำอธิบาย:</strong> จากสูตรพื้นที่ผิวข้างของพีระมิดตรง:<br>$A_{\\text{ข้าง}} = \\frac{1}{2} P l = \\frac{1}{2} \\times 36 \\times 12 = 216\\text{ ตารางเซนติเมตร}$',
+      '<strong>คำอธิบาย:</strong><br>1) พื้นที่ฐานสี่เหลี่ยมจัตุรัส $A_{\\text{ฐาน}} = 10 \\times 10 = 100\\text{ ตร.ซม.}$<br>2) ความยาวรอบฐาน $P = 4 \\times 10 = 40\\text{ ซม.}$<br>3) พื้นที่ผิวข้าง $A_{\\text{ข้าง}} = \\frac{1}{2} P l = \\frac{1}{2} \\times 40 \\times 13 = 260\\text{ ตร.ซม.}$<br>4) พื้นที่ผิวทั้งหมด $A_{\\text{ทั้งหมด}} = A_{\\text{ฐาน}} + A_{\\text{ข้าง}} = 100 + 260 = 360\\text{ ตารางเซนติเมตร}$',
+      '<strong>คำอธิบาย:</strong> พีระมิดฐานสามเหลี่ยมด้านเท่ามี 3 หน้าข้าง ความยาวรอบฐาน $P = 3 \\times 6 = 18\\text{ ซม.}$<br>พื้นที่ผิวข้าง $A_{\\text{ข้าง}} = \\frac{1}{2} P l = \\frac{1}{2} \\times 18 \\times 8 = 72\\text{ ตารางเซนติเมตร}$ (หรือคิดจาก $3 \\times (\\frac{1}{2} \\times 6 \\times 8) = 3 \\times 24 = 72$)',
+      '<strong>คำอธิบาย:</strong><br>1) หลังคาทรงพีระมิดฐานสี่เหลี่ยมจัตุรัสมี 4 หน้าข้าง ความยาวรอบฐาน $P = 4 \\times 6 = 24\\text{ เมตร}$<br>2) พื้นที่ผิวข้างหลังคา $= \\frac{1}{2} P l = \\frac{1}{2} \\times 24 \\times 5 = 60\\text{ ตารางเมตร}$<br>3) ค่าจ้างทาสีตารางเมตรละ $80\\text{ บาท}$ &rarr; ค่าจ้างทั้งหมด $= 60 \\times 80 = 4,800\\text{ บาท}$'
+    ];
+
+    function updateQuizScoreUI() {
+      const total = quizState.answered.filter(Boolean).length;
+      document.getElementById('quizScoreDisplay').textContent = `${quizState.score} / 6`;
+
+      if (total === 6) {
+        const banner = document.getElementById('quizCompletionBanner');
+        banner.classList.remove('hidden');
+        document.getElementById('quizSummaryText').textContent = 
+          `คุณทำคะแนนได้ ${quizState.score} จาก 6 คะแนน (${Math.round((quizState.score/6)*100)}%) ยอดเยี่ยมมาก!`;
+      }
+    }
+
+    function checkQuizChoice(qIdx, choiceIdx, btn) {
+      if (quizState.answered[qIdx]) return;
+      quizState.answered[qIdx] = true;
+
+      const parent = btn.closest('[data-quiz-item]');
+      const allBtns = parent.querySelectorAll('.quiz-btn');
+      const isCorrect = choiceIdx === quizState.correctAnswers[qIdx];
+
+      if (isCorrect) quizState.score++;
+
+      allBtns.forEach((b, idx) => {
+        b.classList.add('cursor-default');
+        if (idx === quizState.correctAnswers[qIdx]) {
+          b.className = 'quiz-btn p-3 rounded-xl border border-emerald-500 bg-emerald-100 text-emerald-900 font-bold text-xs sm:text-sm text-center';
+        } else if (idx === choiceIdx && !isCorrect) {
+          b.className = 'quiz-btn p-3 rounded-xl border border-rose-400 bg-rose-100 text-rose-900 text-xs sm:text-sm text-center';
+        } else {
+          b.classList.add('opacity-40');
+        }
+      });
+
+      const explainEl = document.getElementById(`quizExplain${qIdx}`);
+      explainEl.classList.remove('hidden');
+      explainEl.innerHTML = (isCorrect ? '✅ <strong>ถูกต้องยอดเยี่ยม!</strong> ' : '❌ <strong>ยังไม่ถูกต้อง:</strong> ') + quizSolutions[qIdx];
+      explainEl.className = `p-3.5 rounded-xl text-xs sm:text-sm border leading-relaxed font-sarabun ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([explainEl]);
+      }
+      updateQuizScoreUI();
+    }
+
+    function checkNumericQ2() {
+      if (quizState.answered[1]) return;
+      const input = document.getElementById('inputQ2');
+      const val = parseFloat(input.value);
+      if (isNaN(val)) { input.focus(); return; }
+
+      quizState.answered[1] = true;
+      input.disabled = true;
+      document.getElementById('btnSubmitQ2').disabled = true;
+      document.getElementById('btnSubmitQ2').classList.add('opacity-50', 'cursor-not-allowed');
+
+      const isCorrect = Math.abs(val - 40) < 0.1;
+      if (isCorrect) quizState.score++;
+
+      const explainEl = document.getElementById('quizExplain1');
+      explainEl.classList.remove('hidden');
+      explainEl.innerHTML = (isCorrect ? '✅ <strong>ถูกต้อง (40 ตร.ซม.)!</strong> ' : `❌ <strong>ยังไม่ถูกต้อง (คุณตอบ ${val} ตร.ซม.):</strong> `) + quizSolutions[1];
+      explainEl.className = `p-3.5 rounded-xl text-xs sm:text-sm border leading-relaxed font-sarabun ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([explainEl]);
+      }
+      updateQuizScoreUI();
+    }
+
+    function checkNumericQ4() {
+      if (quizState.answered[3]) return;
+      const input = document.getElementById('inputQ4');
+      const val = parseFloat(input.value);
+      if (isNaN(val)) { input.focus(); return; }
+
+      quizState.answered[3] = true;
+      input.disabled = true;
+      document.getElementById('btnSubmitQ4').disabled = true;
+      document.getElementById('btnSubmitQ4').classList.add('opacity-50', 'cursor-not-allowed');
+
+      const isCorrect = Math.abs(val - 360) < 0.1;
+      if (isCorrect) quizState.score++;
+
+      const explainEl = document.getElementById('quizExplain3');
+      explainEl.classList.remove('hidden');
+      explainEl.innerHTML = (isCorrect ? '✅ <strong>ถูกต้อง (360 ตร.ซม.)!</strong> ' : `❌ <strong>ยังไม่ถูกต้อง (คุณตอบ ${val} ตร.ซม.):</strong> `) + quizSolutions[3];
+      explainEl.className = `p-3.5 rounded-xl text-xs sm:text-sm border leading-relaxed font-sarabun ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([explainEl]);
+      }
+      updateQuizScoreUI();
+    }
+
+    function checkNumericQ6() {
+      if (quizState.answered[5]) return;
+      const input = document.getElementById('inputQ6');
+      const val = parseFloat(input.value);
+      if (isNaN(val)) { input.focus(); return; }
+
+      quizState.answered[5] = true;
+      input.disabled = true;
+      document.getElementById('btnSubmitQ6').disabled = true;
+      document.getElementById('btnSubmitQ6').classList.add('opacity-50', 'cursor-not-allowed');
+
+      const isCorrect = Math.abs(val - 4800) < 0.1;
+      if (isCorrect) quizState.score++;
+
+      const explainEl = document.getElementById('quizExplain5');
+      explainEl.classList.remove('hidden');
+      explainEl.innerHTML = (isCorrect ? '✅ <strong>ถูกต้อง (4,800 บาท)!</strong> ' : `❌ <strong>ยังไม่ถูกต้อง (คุณตอบ ${val} บาท):</strong> `) + quizSolutions[5];
+      explainEl.className = `p-3.5 rounded-xl text-xs sm:text-sm border leading-relaxed font-sarabun ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([explainEl]);
+      }
+      updateQuizScoreUI();
+    }
+
+    function resetAllQuiz() {
+      quizState.score = 0;
+      quizState.answered = [false, false, false, false, false, false];
+
+      document.querySelectorAll('.quiz-btn').forEach(b => {
+        b.className = 'quiz-btn p-3 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 text-xs sm:text-sm text-center text-slate-700 transition';
+      });
+
+      for (let i = 0; i < 6; i++) {
+        const el = document.getElementById(`quizExplain${i}`);
+        if (el) el.classList.add('hidden');
+      }
+
+      const in2 = document.getElementById('inputQ2');
+      in2.value = '';
+      in2.disabled = false;
+      document.getElementById('btnSubmitQ2').disabled = false;
+      document.getElementById('btnSubmitQ2').classList.remove('opacity-50', 'cursor-not-allowed');
+
+      const in4 = document.getElementById('inputQ4');
+      in4.value = '';
+      in4.disabled = false;
+      document.getElementById('btnSubmitQ4').disabled = false;
+      document.getElementById('btnSubmitQ4').classList.remove('opacity-50', 'cursor-not-allowed');
+
+      const in6 = document.getElementById('inputQ6');
+      in6.value = '';
+      in6.disabled = false;
+      document.getElementById('btnSubmitQ6').disabled = false;
+      document.getElementById('btnSubmitQ6').classList.remove('opacity-50', 'cursor-not-allowed');
+
+      document.getElementById('quizCompletionBanner').classList.add('hidden');
+      updateQuizScoreUI();
+    }
+
+    window.onload = function() {
+      initThree();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เรื่องที่ 5: ปริมาตรของกรวย (Volume of a Cone)</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Three.js (r128) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- MathJax 3 Configuration & CDN -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    body {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-sarabun {
+      font-family: 'Sarabun', sans-serif;
+    }
+    #threeCanvasContainer canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 1rem;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-cyan-500 selection:text-white">
+
+  <!-- Main Container: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 (Max 1,152px strictly applied) -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 sm:space-y-12">
+
+    <!-- HEADER / HERO BANNER -->
+    <header class="bg-gradient-to-br from-slate-950 via-indigo-950 to-cyan-950 rounded-3xl p-6 sm:p-10 text-white shadow-xl shadow-cyan-950/25 relative overflow-hidden">
+      <!-- Ambient Lighting Orbs -->
+      <div class="absolute -right-16 -top-16 w-80 h-80 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute right-32 -bottom-24 w-80 h-80 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-3xl space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md text-cyan-200 text-xs sm:text-sm font-medium">
+          <i data-lucide="flask-conical" class="w-4 h-4 text-cyan-300"></i>
+          <span>คณิตศาสตร์ เรขาคณิต 3 มิติ • หน่วยการเรียนรู้กรวย (Cone)</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight">
+          เรื่องที่ 5: ปริมาตรของกรวย (Volume of a Cone)
+        </h1>
+        <p class="text-cyan-100 text-xs sm:text-sm sm:text-base font-sarabun leading-relaxed font-light">
+          ค้นพบที่มาของสูตร $V = \frac{1}{3}\pi r^2 h$ ผ่านการทดลองเทน้ำจำลอง 3 มิติจากกรวยลงในทรงกระบอกที่มีฐานและส่วนสูงเท่ากัน สังเกตอัตราส่วนความจุ $1:3$ พร้อมวิเคราะห์ผลกระทบเมื่อปรับเปลี่ยนรัศมีและส่วนสูง
+        </p>
+
+        <!-- Navigation Buttons -->
+        <div class="flex flex-wrap gap-2.5 pt-3 text-xs sm:text-sm font-medium border-t border-white/15">
+          <a href="#objectives" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-1.5">
+            <i data-lucide="target" class="w-4 h-4 text-cyan-300"></i> วัตถุประสงค์
+          </a>
+          <a href="#content" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-1.5">
+            <i data-lucide="book-open" class="w-4 h-4 text-cyan-300"></i> เนื้อหา & สูตร
+          </a>
+          <a href="#simulator" class="px-3.5 py-1.5 rounded-xl bg-cyan-400 text-slate-900 hover:bg-cyan-300 transition flex items-center gap-1.5 font-semibold shadow-sm">
+            <i data-lucide="waves" class="w-4 h-4"></i> 3D Pouring Simulator
+          </a>
+          <a href="#discovery" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-1.5">
+            <i data-lucide="help-circle" class="w-4 h-4 text-amber-300"></i> คำถามนำคิด
+          </a>
+          <a href="#exercises" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-1.5">
+            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-300"></i> แบบฝึกหัด
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: LEARNING OBJECTIVES -->
+    <section id="objectives" class="space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-cyan-100 text-cyan-800 flex items-center justify-center text-lg shadow-xs">
+          <i data-lucide="target" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">1. วัตถุประสงค์การเรียนรู้</h2>
+          <p class="text-xs sm:text-sm text-slate-500 font-sarabun">สิ่งที่นักเรียนสามารถอธิบาย สำรวจ คำนวณ และประยุกต์ใช้ได้หลังจบบทเรียนนี้</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-cyan-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-cyan-50 text-cyan-700 font-bold flex items-center justify-center text-sm border border-cyan-200">1</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">ความหมายของปริมาตรกรวย</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">อธิบายความหมายของปริมาตรและความจุของกรวยในฐานะปริภูมิสามมิติที่ปิดล้อมด้วยฐานวงกลมและผิวโค้งลู่หายอด</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-cyan-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-cyan-50 text-cyan-700 font-bold flex items-center justify-center text-sm border border-cyan-200">2</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">สำรวจความสัมพันธ์กับทรงกระบอก</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">อธิบายความสัมพันธ์เชิงปริมาตรได้ว่า กรวยมีปริมาตรเป็น $\frac{1}{3}$ ของทรงกระบอกที่มีรัศมีฐานและความสูงเท่ากัน</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-cyan-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-cyan-50 text-cyan-700 font-bold flex items-center justify-center text-sm border border-cyan-200">3</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">อธิบายที่มาของสูตรปริมาตร</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">เข้าใจที่มาของสูตร $V = \frac{1}{3}\pi r^2 h$ จากการทดลองเติมของเหลวหรือทราย 3 ครั้งจนเต็มทรงกระบอกพอดี</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-cyan-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-cyan-50 text-cyan-700 font-bold flex items-center justify-center text-sm border border-cyan-200">4</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">คำนวณปริมาตรกรวย</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">คำนวณปริมาตรของกรวยเมื่อกำหนดรัศมีและความสูง หรือคำนวณหารัศมี/ความสูงเมื่อกำหนดปริมาตรมาให้</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-cyan-300 hover:shadow-md transition flex items-start gap-4 md:col-span-2 lg:col-span-2">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-cyan-50 text-cyan-700 font-bold flex items-center justify-center text-sm border border-cyan-200">5</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">แก้โจทย์ปัญหาในชีวิตจริง</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">วิเคราะห์และแก้โจทย์ปัญหาเกี่ยวกับภาชนะรูปกรวย กรวยไอศกรีม กองดิน/ทรายทรงกรวย การแปลงหน่วย และอัตราการไหลของน้ำ</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: CORE CONTENT & FORMULAS -->
+    <section id="content" class="space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg shadow-xs">
+          <i data-lucide="book-open" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">2. เนื้อหาหลักและสูตรคณิตศาสตร์ (Core Content & Formulas)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 font-sarabun">มโนทัศน์เรื่องปริมาตรกรวย การพิสูจน์ความสัมพันธ์กับทรงกระบอก และการแปลงหน่วย</p>
+        </div>
+      </div>
+
+      <!-- Core Formula Spotlight Card -->
+      <div class="bg-gradient-to-r from-cyan-50 via-blue-50 to-indigo-50 border-2 border-cyan-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col md:flex-row gap-6 items-center justify-between">
+          <div class="space-y-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-700 text-white text-xs font-semibold">
+              <i data-lucide="award" class="w-3.5 h-3.5 text-amber-300"></i> สูตรการคำนวณปริมาตรกรวย
+            </span>
+            <h3 class="text-lg sm:text-2xl font-bold text-slate-900">
+              ปริมาตรของกรวย (Volume of a Cone)
+            </h3>
+            <p class="text-slate-700 font-sarabun leading-relaxed text-xs sm:text-sm max-w-2xl">
+              ปริมาตรของกรวย คือ ปริมาณความจุของรูปทรงสามมิติที่มีฐานเป็นรูปวงกลมพื้นที่ $B = \pi r^2$ และมีความสูงตรง $h$ โดยมีค่าเท่ากับ <strong>หนึ่งในสาม ($\frac{1}{3}$)</strong> ของปริมาตรทรงกระบอกที่มีรัศมีฐานและความสูงเท่ากัน
+            </p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-cyan-200 shadow-md flex-shrink-0 text-center min-w-[270px] space-y-2">
+            <div class="text-xs text-slate-500 font-semibold">สูตรปริมาตรกรวย ($V$)</div>
+            <div class="text-2xl font-bold text-cyan-800 font-mono">
+              $$V = \frac{1}{3}\pi r^2 h$$
+            </div>
+            <div class="text-[11px] text-slate-500 font-sarabun border-t border-slate-100 pt-1">
+              $r$ คือ รัศมีฐาน, $h$ คือ ความสูงตั้งฉาก
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Conceptual Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- 1. Cylinder vs Cone -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="w-9 h-9 rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center font-bold text-sm mb-3">
+              $1:3$
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">1. อัตราส่วน $1 : 3$</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun mt-2 leading-relaxed">
+              เมื่อกรวยและทรงกระบอกมี $r$ และ $h$ เท่ากัน:
+              $$V_{\text{cylinder}} = \pi r^2 h$$
+              $$V_{\text{cone}} = \frac{1}{3}V_{\text{cylinder}}$$
+              ต้องเทน้ำจากกรวยเต็ม 3 ครั้งจึงจะเต็ม 1 ทรงกระบอก
+            </p>
+          </div>
+          <span class="mt-4 inline-block text-[11px] font-semibold text-cyan-700 bg-cyan-50 px-2 py-1 rounded-md w-fit">ความจุ 1 ใน 3</span>
+        </div>
+
+        <!-- 2. Radius vs Height Effect -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm mb-3">
+              $r^2$
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">2. กำลังสองของรัศมี</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun mt-2 leading-relaxed">
+              เนื่องจาก $r$ ถูกยกกำลังสองในสูตร:
+              <br>• เพิ่ม $r$ เป็น $2$ เท่า &rarr; ปริมาตรเพิ่มเป็น $2^2 = 4$ เท่า
+              <br>• เพิ่ม $h$ เป็น $2$ เท่า &rarr; ปริมาตรเพิ่มเป็น $2$ เท่า
+            </p>
+          </div>
+          <span class="mt-4 inline-block text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded-md w-fit">แปรผันตาม $r^2$ และ $h$</span>
+        </div>
+
+        <!-- 3. Vertical Height Requirement -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm mb-3">
+              $h \perp r$
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">3. ความสูงตั้งฉาก ($h$)</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun mt-2 leading-relaxed">
+              สูตรปริมาตร <strong>ต้องใช้ความสูงตรง ($h$) เท่านั้น</strong> หากโจทย์ให้ความสูงเอียง ($l$) มา ต้องแปลงเป็นความสูงตรงก่อนด้วยพีทาโกรัส:
+              $$h = \sqrt{l^2 - r^2}$$
+            </p>
+          </div>
+          <span class="mt-4 inline-block text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-1 rounded-md w-fit">ห้ามใช้ $l$ โดยตรง</span>
+        </div>
+
+        <!-- 4. Unit Conversion -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm mb-3">
+              $\text{mL}$
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">4. การแปลงหน่วยปริมาตร</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun mt-2 leading-relaxed">
+              • $1\text{ cm}^3 = 1\text{ มิลลิลิตร (mL)}$
+              <br>• $1,000\text{ cm}^3 = 1\text{ ลิตร (L)}$
+              <br>• $1\text{ m}^3 = 1,000,000\text{ cm}^3 = 1,000\text{ ลิตร}$
+            </p>
+          </div>
+          <span class="mt-4 inline-block text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md w-fit">หน่วยความจุมาตรฐาน</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE 3D WATER POURING SIMULATOR -->
+    <section id="simulator" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-cyan-100 text-cyan-800 flex items-center justify-center text-lg shadow-xs">
+            <i data-lucide="waves" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">3. แบบจำลองโต้ตอบ 3 มิติ: การเทน้ำทดลองปริมาตร (3D Water Pouring Simulator)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 font-sarabun">ทดลองเทน้ำจำลองจากกรวยลงในทรงกระบอกที่มีฐานและส่วนสูงเท่ากัน สังเกตการเติมเต็มทีละ 1 ใน 3</p>
+          </div>
+        </div>
+
+        <button onclick="resetCameraView()" class="px-3.5 py-1.5 text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition flex items-center gap-1.5 self-start sm:self-auto">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> รีเซ็ตมุมมอง 3D
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- 3D Canvas Column (7 Cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div class="bg-slate-950 rounded-3xl p-2 sm:p-3 shadow-lg relative overflow-hidden select-none border border-slate-800">
+            <!-- Tip Overlay Badge -->
+            <div class="absolute top-4 left-4 z-10 bg-slate-900/90 backdrop-blur-sm text-white text-[11px] sm:text-xs py-1.5 px-3 rounded-xl pointer-events-none flex items-center gap-2 border border-slate-700/60 shadow">
+              <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <span>คลิกลากหมุน 3 มิติ • ล้อเมาส์ซูมเข้า/ออก</span>
+            </div>
+
+            <!-- Auto Rotate Toggle Button -->
+            <button id="btnToggleRotate" onclick="toggleAutoRotate()" class="absolute top-4 right-4 z-10 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-cyan-300 font-medium text-xs border border-slate-700 shadow flex items-center gap-1.5 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="rotateIcon"></i>
+              <span id="rotateText">หมุนอัตโนมัติ</span>
+            </button>
+
+            <!-- Three.js Canvas Container -->
+            <div id="threeCanvasContainer" class="w-full h-[400px] sm:h-[480px] bg-slate-950 rounded-2xl relative cursor-grab active:cursor-grabbing"></div>
+
+            <!-- Overlay Water Pouring Progress Bar -->
+            <div class="absolute bottom-4 left-4 right-4 z-10 p-3 rounded-xl bg-slate-900/90 backdrop-blur-md border border-slate-800 space-y-2 text-xs">
+              <div class="flex items-center justify-between text-slate-200">
+                <span class="font-semibold flex items-center gap-2">
+                  <i data-lucide="droplet" class="w-4 h-4 text-cyan-400"></i>
+                  <span>ระดับน้ำในทรงกระบอก: <strong id="overlayPourStatusText" class="text-cyan-300 font-mono">0 / 3 (ว่างเปล่า)</strong></span>
+                </span>
+                <span id="overlayFillPctText" class="font-mono text-cyan-400 font-bold">0%</span>
+              </div>
+              <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden border border-slate-700">
+                <div id="waterProgressBar" class="h-full bg-gradient-to-r from-cyan-500 to-blue-500 w-0 transition-all duration-500"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Simulation Pouring Action Panel -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button onclick="pourWaterStep()" id="btnPour" class="px-5 py-2.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-semibold text-xs sm:text-sm rounded-xl transition shadow-xs flex items-center gap-2">
+                <i data-lucide="waves" class="w-4 h-4"></i>
+                <span id="btnPourText">เทน้ำจากกรวยลงทรงกระบอก (ครั้งที่ 1/3)</span>
+              </button>
+              <button onclick="resetWater()" class="px-4 py-2.5 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-700 font-medium text-xs sm:text-sm rounded-xl transition flex items-center gap-1.5">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> ล้างน้ำออก
+              </button>
+            </div>
+            <div class="text-xs text-slate-500 font-sarabun">
+              *เทน้ำเต็มกรวย 1 ครั้ง จะเติมเต็มทรงกระบอกได้ $\frac{1}{3}$ ส่วนพอดี
+            </div>
+          </div>
+
+          <!-- Color Legend Bar -->
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-around gap-2 text-xs font-sarabun">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-emerald-500/80 border border-emerald-400"></span> กรวย (ซ้าย: $V = \frac{1}{3}\pi r^2 h$)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-blue-500/80 border border-blue-400"></span> ทรงกระบอก (ขวา: $V = \pi r^2 h$)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-cyan-400"></span> ระดับน้ำจำลอง</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-amber-400 border-t border-dashed"></span> รัศมี $r$</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-emerald-400 border-t border-dashed"></span> ส่วนสูง $h$</span>
+          </div>
+        </div>
+
+        <!-- Controls & Live Calculation Dashboard Column (5 Cols) -->
+        <div class="lg:col-span-5 space-y-4">
+          
+          <!-- Live Telemetry Dashboard -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                <i data-lucide="bar-chart-3" class="w-4 h-4 text-cyan-600"></i> แผงเปรียบเทียบปริมาตรเรียลไทม์
+              </h3>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-50 text-cyan-800 font-mono">$\pi \approx 3.14159$</span>
+            </div>
+
+            <!-- Volume Contrast Tiles -->
+            <div class="grid grid-cols-2 gap-3">
+              <!-- Cone Volume -->
+              <div class="bg-gradient-to-br from-emerald-50 to-teal-50 p-4 rounded-2xl border border-emerald-200 space-y-1">
+                <span class="text-xs text-emerald-800 font-semibold block">ปริมาตรกรวย ($V_{\text{cone}}$)</span>
+                <div class="text-2xl font-bold font-mono text-emerald-900" id="statVolCone">56.55</div>
+                <span class="text-[10px] text-emerald-700/90 block font-mono">$\frac{1}{3}\pi r^2 h \text{ cm}^3$</span>
+              </div>
+
+              <!-- Cylinder Volume -->
+              <div class="bg-gradient-to-br from-blue-50 to-indigo-50 p-4 rounded-2xl border border-blue-200 space-y-1">
+                <span class="text-xs text-blue-800 font-semibold block">ปริมาตรทรงกระบอก ($V_{\text{cyl}}$)</span>
+                <div class="text-2xl font-bold font-mono text-blue-900" id="statVolCylinder">169.65</div>
+                <span class="text-[10px] text-blue-700/90 block font-mono">$\pi r^2 h \text{ cm}^3$</span>
+              </div>
+            </div>
+
+            <!-- Ratio Highlight Box -->
+            <div class="bg-gradient-to-r from-slate-900 to-cyan-950 text-white p-3.5 rounded-2xl flex items-center justify-between text-xs">
+              <div>
+                <span class="text-slate-300 block text-[11px]">อัตราส่วนปริมาตร (Cone : Cylinder):</span>
+                <span class="font-bold font-mono text-amber-300 text-sm">$1 : 3$ (เป็นหนึ่งในสามพอดี)</span>
+              </div>
+              <div class="text-right font-mono">
+                <span class="text-cyan-400 font-bold text-base" id="statRatioText">33.33%</span>
+                <span class="text-[10px] text-slate-400 block">ของทรงกระบอก</span>
+              </div>
+            </div>
+
+            <!-- Dimensions Telemetry Summary -->
+            <div class="grid grid-cols-3 gap-2 text-center text-xs font-sarabun bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <div>
+                <span class="text-slate-500 block text-[10px]">พื้นที่ฐาน ($B$)</span>
+                <strong class="font-mono text-slate-800 text-sm" id="statBaseArea">28.27 ตร.ซม.</strong>
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[10px]">ส่วนสูงตรง ($h$)</span>
+                <strong class="font-mono text-emerald-700 text-sm" id="statHeightH">6.00 ซม.</strong>
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[10px]">สูงเอียง ($l$)</span>
+                <strong class="font-mono text-cyan-700 text-sm" id="statSlantL">6.71 ซม.</strong>
+              </div>
+            </div>
+
+            <!-- Live Calculation Statement -->
+            <div class="p-3 bg-cyan-50/70 border border-cyan-100 rounded-xl text-xs font-sarabun text-cyan-950 space-y-1">
+              <span class="font-bold block font-prompt">การคำนวณสด:</span>
+              <div id="statMathFormulaLive" class="leading-relaxed">
+                $$V_{\text{cone}} = \frac{1}{3} \times \pi \times 3.0^2 \times 6.0 = 56.55\text{ cm}^3$$
+              </div>
+            </div>
+          </div>
+
+          <!-- Parameter Controllers Card -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
+            <h4 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+              <i data-lucide="sliders" class="w-4 h-4 text-slate-500"></i> ปรับแต่งตัวแปรทรงเรขาคณิต
+            </h4>
+
+            <!-- Radius Slider (r) -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-700 font-medium">รัศมีของฐาน ($r$):</span>
+                <span class="font-bold font-mono text-amber-700" id="dispRadiusVal">3.0 ซม.</span>
+              </div>
+              <input type="range" id="sliderRadiusR" min="2.0" max="10.0" value="3.0" step="0.5" 
+                     class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-600"
+                     oninput="onRadiusChange(this.value)">
+              <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                <span>2.0 ซม.</span>
+                <span>6.0 ซม.</span>
+                <span>10.0 ซม.</span>
+              </div>
+            </div>
+
+            <!-- Height Slider (h) -->
+            <div class="space-y-1.5 pt-1">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-700 font-medium">ความสูงตั้งฉาก ($h$):</span>
+                <span class="font-bold font-mono text-emerald-700" id="dispHeightVal">6.0 ซม.</span>
+              </div>
+              <input type="range" id="sliderHeightH" min="4.0" max="18.0" value="6.0" step="0.5" 
+                     class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
+                     oninput="onHeightChange(this.value)">
+              <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                <span>4.0 ซม.</span>
+                <span>10.0 ซม.</span>
+                <span>18.0 ซม.</span>
+              </div>
+            </div>
+
+            <!-- Variable Experiment Testing Buttons -->
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+              <span class="text-xs font-semibold text-slate-700 block">การทดลองความสัมพันธ์เชิงตัวแปร:</span>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <button onclick="testDoubleRadius()" class="p-2 bg-slate-100 hover:bg-amber-50 hover:text-amber-800 rounded-xl font-medium transition text-left border border-slate-200/70">
+                  <strong class="block text-amber-700 font-bold">รัศมี $\times 2$ ($r \to 2r$)</strong>
+                  <span class="text-[11px] text-slate-500">ปริมาตรเพิ่มเป็น $4$ เท่า ($2^2$)</span>
+                </button>
+                <button onclick="testDoubleHeight()" class="p-2 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 rounded-xl font-medium transition text-left border border-slate-200/70">
+                  <strong class="block text-emerald-700 font-bold">ส่วนสูง $\times 2$ ($h \to 2h$)</strong>
+                  <span class="text-[11px] text-slate-500">ปริมาตรเพิ่มเป็น $2$ เท่า</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Presets -->
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+              <span class="text-xs font-semibold text-slate-700 block">ชุดตัวเลขตัวอย่างที่น่าสนใจ:</span>
+              <div class="grid grid-cols-3 gap-1.5 text-xs">
+                <button onclick="setPreset(3, 4)" class="py-1.5 px-2 bg-slate-100 hover:bg-cyan-50 hover:text-cyan-800 rounded-lg font-medium transition text-center border border-slate-200/60 font-mono">
+                  $r=3, h=4$
+                </button>
+                <button onclick="setPreset(6, 8)" class="py-1.5 px-2 bg-slate-100 hover:bg-cyan-50 hover:text-cyan-800 rounded-lg font-medium transition text-center border border-slate-200/60 font-mono">
+                  $r=6, h=8$
+                </button>
+                <button onclick="setPreset(7, 12)" class="py-1.5 px-2 bg-slate-100 hover:bg-cyan-50 hover:text-cyan-800 rounded-lg font-medium transition text-center border border-slate-200/60 font-mono">
+                  $r=7, h=12$
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 4: GUIDED DISCOVERY QUESTIONS (ACCORDIONS) -->
+    <section id="discovery" class="space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-lg shadow-xs">
+          <i data-lucide="help-circle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">4. คำถามนำเพื่อค้นพบ (Guided Discovery Questions)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 font-sarabun">คลิกที่แต่ละคำถามเพื่อคิดวิเคราะห์และเปิดดูข้อสรุปพร้อมคำอธิบายประกอบ</p>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+
+        <!-- Question 1 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-cyan-100 text-cyan-800 flex items-center justify-center text-xs font-bold flex-shrink-0">1</span>
+              กรวยและทรงกระบอกที่มีฐานและความสูงเท่ากัน มีปริมาตรสัมพันธ์กันอย่างไร?
+            </span>
+            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-1.5">
+              <strong class="text-cyan-800 block">ข้อสรุปทางเรขาคณิต:</strong>
+              <p>กรวยจะมีปริมาตรเป็น <strong>หนึ่งในสาม ($\frac{1}{3}$)</strong> ของปริมาตรทรงกระบอกที่มีรัศมีฐานและความสูงเท่ากันเสมอ หรือกล่าวอีกนัยหนึ่งคือ <em>ทรงกระบอกจะมีปริมาตรเป็น $3$ เท่าของกรวย</em></p>
+              <div class="p-2 bg-cyan-50 rounded-lg text-cyan-950 font-mono text-center font-bold">
+                $$V_{\text{cone}} = \frac{1}{3} V_{\text{cylinder}} = \frac{1}{3}\pi r^2 h$$
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-cyan-100 text-cyan-800 flex items-center justify-center text-xs font-bold flex-shrink-0">2</span>
+              ต้องเติมน้ำจากกรวยกี่ครั้งจึงจะทำให้ทรงกระบอกเต็มพอดี?
+            </span>
+            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-1.5">
+              <strong class="text-cyan-800 block">ผลการทดลองเชิงประจักษ์:</strong>
+              <p>จะต้องตักน้ำหรือทรายเต็มกรวยไปเทใส่ทรงกระบอก <strong>พอดี 3 ครั้ง</strong> เสมอ:</p>
+              <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm">
+                <li>เทครั้งที่ 1 &rarr; ได้ระดับน้ำ $\frac{1}{3}$ ของความสูงทรงกระบอก</li>
+                <li>เทครั้งที่ 2 &rarr; ได้ระดับน้ำ $\frac{2}{3}$ ของความสูงทรงกระบอก</li>
+                <li>เทครั้งที่ 3 &rarr; ได้ระดับน้ำเต็ม $\frac{3}{3}$ (เต็มความจุ $100\%$) ของทรงกระบอกพอดี</li>
+              </ul>
+              <p class="text-slate-500 text-xs">สามารถทดลองกดปุ่ม "เทน้ำจากกรวยลงทรงกระบอก" ในแบบจำลอง 3 มิติด้านบนเพื่อสังเกตผลการทดลองจริงได้ทันที</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-cyan-100 text-cyan-800 flex items-center justify-center text-xs font-bold flex-shrink-0">3</span>
+              หากเพิ่มรัศมีฐานเป็นสองเท่า ปริมาตรจะเปลี่ยนแปลงกี่เท่าเมื่อความสูงคงที่?
+            </span>
+            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-1.5">
+              <strong class="text-cyan-800 block">การวิเคราะห์เชิงสัดส่วน:</strong>
+              <p>ปริมาตรของกรวยจะ <strong>เพิ่มขึ้นเป็น 4 เท่า</strong> ของปริมาตรเดิม</p>
+              <p class="text-slate-600 text-xs">เนื่องจากในสูตรปริมาตร $V = \frac{1}{3}\pi r^2 h$ ค่ารัศมี $r$ ถูกยกกำลังสอง:
+              $$V_{\text{ใหม่}} = \frac{1}{3}\pi (2r)^2 h = \frac{1}{3}\pi (4r^2) h = 4\left(\frac{1}{3}\pi r^2 h\right) = 4 V_{\text{เดิม}}$$</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-cyan-100 text-cyan-800 flex items-center justify-center text-xs font-bold flex-shrink-0">4</span>
+              หากเพิ่มความสูงเป็นสองเท่า ปริมาตรเปลี่ยนแปลงอย่างไรเมื่อรัศมีคงที่?
+            </span>
+            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-1.5">
+              <strong class="text-cyan-800 block">การวิเคราะห์เชิงสัดส่วน:</strong>
+              <p>ปริมาตรของกรวยจะ <strong>เพิ่มขึ้นเป็น 2 เท่า</strong> ของปริมาตรเดิม</p>
+              <p class="text-slate-600 text-xs">เพราะ $V$ แปรผันตรงกับความสูง $h$ ในกำลังหนึ่ง:
+              $$V_{\text{ใหม่}} = \frac{1}{3}\pi r^2 (2h) = 2\left(\frac{1}{3}\pi r^2 h\right) = 2 V_{\text{เดิม}}$$</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 5 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-cyan-100 text-cyan-800 flex items-center justify-center text-xs font-bold flex-shrink-0">5</span>
+              เหตุใดปริมาตรกรวยจึงมีตัวคูณเป็น "หนึ่งในสาม ($\frac{1}{3}$)" เสมอ?
+            </span>
+            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-2">
+              <strong class="text-cyan-800 block">การอธิบายเชิงแคลคูลัสและหลักการของคาวาเลียรี:</strong>
+              <p>กรวยสามารถมองเป็นพีระมิดฐานรูปหลายเหลี่ยมด้านเท่าที่มีจำนวนด้าน $n$ เพิ่มขึ้นอย่างไม่สิ้นสุด ($n \to \infty$) ซึ่งพีระมิดทุกชนิดมีปริมาตรเป็น $\frac{1}{3}Bh$</p>
+              <p class="text-slate-600 text-xs">ในเชิงการอินทิเกรต พื้นที่หน้าตัดรูปวงกลมที่ระดับความสูง $y$ จากยอดมีรัศมี $r(y) = \frac{y}{h}r$ ทำให้ได้พื้นที่หน้าตัด $A(y) = \pi \left(\frac{y}{h}r\right)^2 = \frac{\pi r^2}{h^2} y^2$ เมื่ออินทิเกรตจาก $y=0$ ถึง $y=h$ จะได้ $\int_0^h \frac{\pi r^2}{h^2} y^2 dy = \frac{\pi r^2}{h^2} \left[\frac{y^3}{3}\right]_0^h = \frac{1}{3}\pi r^2 h$ เสมอ</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 6 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-cyan-100 text-cyan-800 flex items-center justify-center text-xs font-bold flex-shrink-0">6</span>
+              ความสูงเอียง ($l$) สามารถใช้แทนความสูงตั้งฉาก ($h$) ในการคำนวณปริมาตรได้หรือไม่?
+            </span>
+            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-1.5">
+              <strong class="text-rose-700 block">ข้อควรระวังสำคัญ:</strong>
+              <p><strong>ไม่ได้เด็ดขาด!</strong> เพราะความสูงเอียง $l$ วัดอยู่บนผิวโค้งด้านนอกของกรวย และเป็นด้านตรงข้ามมุมฉากของสามเหลี่ยมมุมฉาก ($l = \sqrt{r^2 + h^2}$) ซึ่งมีความยาวมากกว่าความสูงตรง $h$ เสมอ</p>
+              <p class="text-slate-600 text-xs">หากนำ $l$ ไปแทน $h$ โดยตรง จะทำให้คำนวณปริมาตรได้เกินความเป็นจริง หากโจทย์กำหนด $l$ และ $r$ มาให้ จะต้องใช้พีทาโกรัสหา $h = \sqrt{l^2 - r^2}$ ก่อนนำไปแทนในสูตรปริมาตรเสมอ</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 5: STUDENT INTERACTIVE EXERCISES -->
+    <section id="exercises" class="space-y-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shadow-xs">
+            <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">5. แบบฝึกหัดสำหรับนักเรียน (Student Exercises)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 font-sarabun">ทดสอบความเข้าใจ 6 ข้อ พร้อมระบบตรวจคะแนนและเฉลยวิธีคิดทีละขั้นตอน</p>
+          </div>
+        </div>
+        <!-- Live Score Widget -->
+        <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-2xl text-right">
+          <span class="text-[11px] text-emerald-600 font-semibold block uppercase">คะแนนสะสม</span>
+          <span id="quizScoreDisplay" class="text-lg font-bold text-emerald-700 font-mono">0 / 6</span>
+        </div>
+      </div>
+
+      <div class="space-y-5">
+
+        <!-- Question 1: Basic Volume (Multiple Choice) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="0">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-cyan-700 font-bold mr-1.5 font-prompt">ข้อ 1.</span>
+              กรวยตรงมีรัศมีฐาน $r = 7\text{ ซม.}$ และมีความสูงตรง $h = 9\text{ ซม.}$ จงหาปริมาตรของกรวยนี้? (กำหนดให้ $\pi \approx \frac{22}{7}$)
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <button onclick="checkQuizChoice(0, 0, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-cyan-500 hover:bg-cyan-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $154\text{ cm}^3$
+            </button>
+            <button onclick="checkQuizChoice(0, 1, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-cyan-500 hover:bg-cyan-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $462\text{ cm}^3$
+            </button>
+            <button onclick="checkQuizChoice(0, 2, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-cyan-500 hover:bg-cyan-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $924\text{ cm}^3$
+            </button>
+            <button onclick="checkQuizChoice(0, 3, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-cyan-500 hover:bg-cyan-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $1,386\text{ cm}^3$
+            </button>
+          </div>
+
+          <div id="quizExplain0" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 2: Find Radius given Volume and Height (Numeric Input) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="1">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-cyan-700 font-bold mr-1.5 font-prompt">ข้อ 2.</span>
+              กรวยอันหนึ่งมีปริมาตร $300\pi\text{ ลูกบาศก์เซนติเมตร}$ และมีความสูงตรง $h = 9\text{ เซนติเมตร}$ จงหารัศมีของฐานกรวยนี้ (ในหน่วยเซนติเมตร)?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <div class="relative flex-1 max-w-xs">
+              <input type="number" step="1" id="inputQ2" placeholder="พิมพ์ตัวเลขรัศมี..." 
+                     class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm font-mono">
+              <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-mono">ซม.</span>
+            </div>
+            <button onclick="checkNumericQ2()" id="btnSubmitQ2" class="px-5 py-2.5 bg-cyan-700 hover:bg-cyan-800 text-white font-medium text-sm rounded-xl transition shadow-xs">
+              ส่งคำตอบ
+            </button>
+          </div>
+
+          <div id="quizExplain1" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 3: Find Height given Volume and Radius (Multiple Choice) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-cyan-700 font-bold mr-1.5 font-prompt">ข้อ 3.</span>
+              กรวยมีเส้นผ่านศูนย์กลางของฐาน $12\text{ ซม.}$ และมีปริมาตร $120\pi\text{ ลูกบาศก์เซนติเมตร}$ ความสูงตั้งฉาก ($h$) ของกรวยนี้มีค่าเท่ากับกี่เซนติเมตร?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <button onclick="checkQuizChoice(2, 0, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-cyan-500 hover:bg-cyan-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $5\text{ ซม.}$
+            </button>
+            <button onclick="checkQuizChoice(2, 1, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-cyan-500 hover:bg-cyan-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $10\text{ ซม.}$
+            </button>
+            <button onclick="checkQuizChoice(2, 2, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-cyan-500 hover:bg-cyan-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $15\text{ ซม.}$
+            </button>
+            <button onclick="checkQuizChoice(2, 3, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-cyan-500 hover:bg-cyan-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $20\text{ ซม.}$
+            </button>
+          </div>
+
+          <div id="quizExplain2" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 4: Cylinder comparison (Multiple Choice) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-cyan-700 font-bold mr-1.5 font-prompt">ข้อ 4.</span>
+              ถังน้ำทรงกระบอกมีปริมาตร $720\text{ มิลลิลิตร}$ ถ้าต้องการใช้แก้วกระดาษรูปกรวยที่มีรัศมีฐานและความสูงเท่ากับถังใบนี้มาตักน้ำใส่ถังจนเต็ม จะต้องตักน้ำทั้งหมดกี่แก้ว และแก้วแต่ละใบมีความจุกี่มิลลิลิตร?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <button onclick="checkQuizChoice(3, 0, this)" class="quiz-btn w-full text-left p-3 rounded-xl border border-slate-200 hover:border-cyan-500 hover:bg-cyan-50/40 text-xs sm:text-sm text-slate-700 transition">
+              ก. ตัก $2$ แก้ว, แก้วละ $360\text{ มิลลิลิตร}$
+            </button>
+            <button onclick="checkQuizChoice(3, 1, this)" class="quiz-btn w-full text-left p-3 rounded-xl border border-slate-200 hover:border-cyan-500 hover:bg-cyan-50/40 text-xs sm:text-sm text-slate-700 transition">
+              ข. ตัก $3$ แก้ว, แก้วละ $240\text{ มิลลิลิตร}$
+            </button>
+            <button onclick="checkQuizChoice(3, 2, this)" class="quiz-btn w-full text-left p-3 rounded-xl border border-slate-200 hover:border-cyan-500 hover:bg-cyan-50/40 text-xs sm:text-sm text-slate-700 transition">
+              ค. ตัก $4$ แก้ว, แก้วละ $180\text{ มิลลิลิตร}$
+            </button>
+            <button onclick="checkQuizChoice(3, 3, this)" class="quiz-btn w-full text-left p-3 rounded-xl border border-slate-200 hover:border-cyan-500 hover:bg-cyan-50/40 text-xs sm:text-sm text-slate-700 transition">
+              ง. ตัก $3$ แก้ว, แก้วละ $360\text{ มิลลิลิตร}$
+            </button>
+          </div>
+
+          <div id="quizExplain3" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 5: Slant Height to Volume via Pythagoras (Multiple Choice) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="4">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-cyan-700 font-bold mr-1.5 font-prompt">ข้อ 5.</span>
+              กรวยตรงมีรัศมีฐาน $r = 5\text{ ซม.}$ และมีความสูงเอียง $l = 13\text{ ซม.}$ จงหาปริมาตรของกรวยนี้ในรูปติดค่า $\pi$?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <button onclick="checkQuizChoice(4, 0, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-cyan-500 hover:bg-cyan-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $65\pi\text{ cm}^3$
+            </button>
+            <button onclick="checkQuizChoice(4, 1, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-cyan-500 hover:bg-cyan-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $100\pi\text{ cm}^3$
+            </button>
+            <button onclick="checkQuizChoice(4, 2, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-cyan-500 hover:bg-cyan-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $120\pi\text{ cm}^3$
+            </button>
+            <button onclick="checkQuizChoice(4, 3, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-cyan-500 hover:bg-cyan-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $300\pi\text{ cm}^3$
+            </button>
+          </div>
+
+          <div id="quizExplain4" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 6: Real-World Container Problem (Numeric Input) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-cyan-700 font-bold mr-1.5 font-prompt">ข้อ 6.</span>
+              กรวยกระดาษใส่น้ำดื่มมีรัศมีปากกรวย $3\text{ ซม.}$ และลึก $14\text{ ซม.}$ ถ้ามีน้ำบรรจุอยู่เต็มกรวย จะมีน้ำอยู่กี่ลูกบาศก์เซนติเมตร? (กำหนดให้ $\pi \approx \frac{22}{7}$)
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <div class="relative flex-1 max-w-xs">
+              <input type="number" step="1" id="inputQ6" placeholder="พิมพ์ตัวเลขคำตอบ..." 
+                     class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm font-mono">
+              <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-mono">ลบ.ซม.</span>
+            </div>
+            <button onclick="checkNumericQ6()" id="btnSubmitQ6" class="px-5 py-2.5 bg-cyan-700 hover:bg-cyan-800 text-white font-medium text-sm rounded-xl transition shadow-xs">
+              ส่งคำตอบ
+            </button>
+          </div>
+
+          <div id="quizExplain5" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+      </div>
+
+      <!-- Completion Banner -->
+      <div id="quizCompletionBanner" class="hidden bg-gradient-to-r from-emerald-800 via-teal-800 to-slate-900 text-white p-6 sm:p-8 rounded-3xl text-center space-y-3 shadow-xl">
+        <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md text-amber-300 flex items-center justify-center text-2xl mx-auto shadow-inner">
+          <i data-lucide="trophy" class="w-7 h-7"></i>
+        </div>
+        <h3 class="text-xl sm:text-2xl font-bold font-prompt">ยินดีด้วย! คุณทำแบบฝึกหัดครบทั้ง 6 ข้อแล้ว</h3>
+        <p class="text-emerald-100 text-xs sm:text-sm font-sarabun max-w-xl mx-auto" id="quizSummaryText">
+          คุณเข้าใจความสัมพันธ์ของปริมาตรกรวยและทรงกระบอก รวมทั้งสูตร $V = \frac{1}{3}\pi r^2 h$ อย่างถ่องแท้!
+        </p>
+        <button onclick="resetAllQuiz()" class="mt-2 px-5 py-2.5 bg-white text-emerald-950 font-semibold rounded-xl text-xs sm:text-sm hover:bg-emerald-50 transition shadow">
+          <i data-lucide="rotate-ccw" class="w-4 h-4 inline-block mr-1"></i> ทำแบบฝึกหัดใหม่อีกครั้ง
+        </button>
+      </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="text-center pt-8 border-t border-slate-200 text-xs sm:text-sm text-slate-500 space-y-2 font-sarabun">
+      <p>สื่อการเรียนรู้คณิตศาสตร์ เรื่องที่ 5: ปริมาตรของกรวย (Volume of a Cone)</p>
+      <p class="text-slate-400 text-xs">ออกแบบและพัฒนาเพื่อการจัดการเรียนรู้เชิงรุก (Active Learning) • จำลอง 3 มิติด้วย Three.js และสูตรคำนวณด้วย MathJax 3</p>
+    </footer>
+
+  </main>
+
+  <!-- JAVASCRIPT: THREE.JS 3D POURING ENGINE, WEB AUDIO SYNTH & QUIZ LOGIC -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    /* ==========================================================================
+       THREE.JS 3D CONE & CYLINDER POURING SIMULATOR
+       ========================================================================== */
+    const simState = {
+      radiusR: 3.0,       // Base radius r (cm)
+      heightH: 6.0,       // Vertical height h (cm)
+      waterStep: 0,       // 0, 1, 2, 3 (each step = 1/3 of cylinder volume)
+      cylinderWater: 0.0, // 0.0 to 1.0 (level in cylinder)
+      autoRotate: false
+    };
+
+    let scene, camera, renderer;
+    let mainGroup;
+    let isMouseDown = false, prevMouseX = 0, prevMouseY = 0;
+
+    // Web Audio API Synthesizer for Water Pouring sound
+    let audioCtx = null;
+    function playWaterPourSound() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        // Pitch rises as water rises
+        const baseFreq = 220 + simState.waterStep * 90;
+        osc.frequency.setValueAtTime(baseFreq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq + 140, audioCtx.currentTime + 0.6);
+
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.65);
+      } catch (e) {
+        // Audio might be blocked on first load; handle gracefully
+      }
+    }
+
+    function initThree() {
+      const container = document.getElementById('threeCanvasContainer');
+      const width = container.clientWidth;
+      const height = container.clientHeight || 450;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0a0f1d);
+
+      camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+      camera.position.set(0, 10, 24);
+      camera.lookAt(0, 3, 0);
+
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+      scene.add(ambientLight);
+
+      const dirLight1 = new THREE.DirectionalLight(0xa5f3fc, 0.9);
+      dirLight1.position.set(15, 25, 15);
+      scene.add(dirLight1);
+
+      const dirLight2 = new THREE.DirectionalLight(0x60a5fa, 0.5);
+      dirLight2.position.set(-15, -5, -10);
+      scene.add(dirLight2);
+
+      const gridHelper = new THREE.GridHelper(28, 28, 0x1e293b, 0x0f172a);
+      gridHelper.position.y = -0.05;
+      scene.add(gridHelper);
+
+      mainGroup = new THREE.Group();
+      scene.add(mainGroup);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      setupOrbitEvents(container);
+      rebuild3DModels();
+
+      window.addEventListener('resize', onWindowResize);
+      animate();
+    }
+
+    function onWindowResize() {
+      const container = document.getElementById('threeCanvasContainer');
+      if (!container || !renderer) return;
+      const width = container.clientWidth;
+      const height = container.clientHeight || 450;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    }
+
+    function setupOrbitEvents(elem) {
+      elem.addEventListener('mousedown', (e) => {
+        isMouseDown = true;
+        prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
+      });
+
+      window.addEventListener('mouseup', () => { isMouseDown = false; });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isMouseDown) return;
+        const deltaX = e.clientX - prevMouseX;
+        const deltaY = e.clientY - prevMouseY;
+        prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
+
+        mainGroup.rotation.y += deltaX * 0.008;
+        mainGroup.rotation.x += deltaY * 0.006;
+      });
+
+      elem.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          isMouseDown = true;
+          prevMouseX = e.touches[0].clientX;
+          prevMouseY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchend', () => { isMouseDown = false; });
+
+      window.addEventListener('touchmove', (e) => {
+        if (!isMouseDown || e.touches.length !== 1) return;
+        const deltaX = e.touches[0].clientX - prevMouseX;
+        const deltaY = e.touches[0].clientY - prevMouseY;
+        prevMouseX = e.touches[0].clientX;
+        prevMouseY = e.touches[0].clientY;
+
+        mainGroup.rotation.y += deltaX * 0.008;
+        mainGroup.rotation.x += deltaY * 0.006;
+      }, { passive: true });
+
+      elem.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camera.position.multiplyScalar(e.deltaY > 0 ? 1.05 : 0.95);
+        camera.position.clampLength(8, 50);
+      }, { passive: false });
+    }
+
+    function resetCameraView() {
+      mainGroup.rotation.set(0, 0, 0);
+      camera.position.set(0, 10, 24);
+      camera.lookAt(0, 3, 0);
+    }
+
+    function toggleAutoRotate() {
+      simState.autoRotate = !simState.autoRotate;
+      const text = document.getElementById('rotateText');
+      if (simState.autoRotate) {
+        text.textContent = 'หยุดหมุน';
+      } else {
+        text.textContent = 'หมุนอัตโนมัติ';
+      }
+    }
+
+    // Rebuild 3D Cone (Left) and Cylinder (Right)
+    function rebuild3DModels() {
+      while (mainGroup.children.length > 0) {
+        const obj = mainGroup.children[0];
+        if (obj.geometry) obj.geometry.dispose();
+        mainGroup.remove(obj);
+      }
+
+      const { radiusR, heightH, cylinderWater, waterStep } = simState;
+      const slantL = Math.hypot(radiusR, heightH);
+
+      // Spacing: Cone on Left (x = -7), Cylinder on Right (x = +7)
+      const posX_Cone = -7.0;
+      const posX_Cylinder = 7.0;
+      const segments = 64;
+
+      // ==========================================
+      // A. LEFT MODEL: CONE (Transparent Glass)
+      // ==========================================
+      const coneContainer = new THREE.Group();
+      coneContainer.position.set(posX_Cone, 0, 0);
+
+      // Glass Cone Shell
+      const coneGeo = new THREE.ConeGeometry(radiusR, heightH, segments, 1, true);
+      // Three.js Cone geometry centers at (0, 0, 0); shift upward so base rests on y = 0
+      coneGeo.translate(0, heightH * 0.5, 0);
+
+      const coneMat = new THREE.MeshStandardMaterial({
+        color: 0x10b981, // Emerald Glass
+        transparent: true,
+        opacity: 0.35,
+        roughness: 0.1,
+        metalness: 0.1,
+        side: THREE.DoubleSide
+      });
+      coneContainer.add(new THREE.Mesh(coneGeo, coneMat));
+
+      // Base Circle Rim Wire
+      const rimPts = [];
+      for (let i = 0; i <= segments; i++) {
+        const a = (i / segments) * Math.PI * 2;
+        rimPts.push(new THREE.Vector3(Math.cos(a) * radiusR, 0.01, Math.sin(a) * radiusR));
+      }
+      const rimGeo = new THREE.BufferGeometry().setFromPoints(rimPts);
+      const rimMat = new THREE.LineBasicMaterial({ color: 0x34d399, linewidth: 2 });
+      coneContainer.add(new THREE.Line(rimGeo, rimMat));
+
+      // Slant edge lines (Left & Right generators)
+      const slantLineMat = new THREE.LineBasicMaterial({ color: 0x6ee7b7, linewidth: 2 });
+      const gen1Geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-radiusR, 0, 0), new THREE.Vector3(0, heightH, 0)]);
+      const gen2Geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(radiusR, 0, 0), new THREE.Vector3(0, heightH, 0)]);
+      coneContainer.add(new THREE.Line(gen1Geo, slantLineMat));
+      coneContainer.add(new THREE.Line(gen2Geo, slantLineMat));
+
+      // Base circular face
+      const baseGeo = new THREE.CircleGeometry(radiusR, segments);
+      baseGeo.rotateX(-Math.PI / 2);
+      const baseMat = new THREE.MeshStandardMaterial({ color: 0x047857, side: THREE.DoubleSide });
+      coneContainer.add(new THREE.Mesh(baseGeo, baseMat));
+
+      // Height dashed line h
+      const hLineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, heightH, 0), new THREE.Vector3(0, 0, 0)]);
+      const hLineMat = new THREE.LineDashedMaterial({ color: 0x38bdf8, dashSize: 0.4, gapSize: 0.2 });
+      const hLine = new THREE.Line(hLineGeo, hLineMat);
+      hLine.computeLineDistances();
+      coneContainer.add(hLine);
+
+      // Water Inside Cone (Ready to pour: full when waterStep < 3, or flashes during pouring)
+      const coneHasWater = waterStep < 3;
+      if (coneHasWater) {
+        const waterConeGeo = new THREE.ConeGeometry(radiusR * 0.98, heightH * 0.98, segments, 1, false);
+        waterConeGeo.translate(0, heightH * 0.49, 0);
+        const waterConeMat = new THREE.MeshStandardMaterial({
+          color: 0x06b6d4, // Cyan Liquid
+          roughness: 0.15,
+          transparent: true,
+          opacity: 0.8,
+          side: THREE.DoubleSide
+        });
+        coneContainer.add(new THREE.Mesh(waterConeGeo, waterConeMat));
+      }
+
+      mainGroup.add(coneContainer);
+
+      // ==========================================
+      // B. RIGHT MODEL: CYLINDER (Transparent Glass)
+      // ==========================================
+      const cylinderContainer = new THREE.Group();
+      cylinderContainer.position.set(posX_Cylinder, 0, 0);
+
+      // Glass Cylinder Shell
+      const cylGeo = new THREE.CylinderGeometry(radiusR, radiusR, heightH, segments, 1, true);
+      cylGeo.translate(0, heightH * 0.5, 0);
+
+      const cylMat = new THREE.MeshStandardMaterial({
+        color: 0x3b82f6, // Blue Glass
+        transparent: true,
+        opacity: 0.35,
+        roughness: 0.1,
+        metalness: 0.1,
+        side: THREE.DoubleSide
+      });
+      cylinderContainer.add(new THREE.Mesh(cylGeo, cylMat));
+
+      // Top & Bottom circular rims
+      const topRimPts = rimPts.map(p => new THREE.Vector3(p.x, heightH, p.z));
+      const topRimGeo = new THREE.BufferGeometry().setFromPoints(topRimPts);
+      const cylRimMat = new THREE.LineBasicMaterial({ color: 0x60a5fa, linewidth: 2 });
+      cylinderContainer.add(new THREE.Line(rimGeo, cylRimMat));
+      cylinderContainer.add(new THREE.Line(topRimGeo, cylRimMat));
+
+      // Vertical side lines
+      const cylSide1 = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-radiusR, 0, 0), new THREE.Vector3(-radiusR, heightH, 0)]);
+      const cylSide2 = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(radiusR, 0, 0), new THREE.Vector3(radiusR, heightH, 0)]);
+      cylinderContainer.add(new THREE.Line(cylSide1, cylRimMat));
+      cylinderContainer.add(new THREE.Line(cylSide2, cylRimMat));
+
+      // Base bottom face
+      cylinderContainer.add(new THREE.Mesh(baseGeo, new THREE.MeshStandardMaterial({ color: 0x1d4ed8, side: THREE.DoubleSide })));
+
+      // Water Inside Cylinder (Rises up to heightH * cylinderWater)
+      if (cylinderWater > 0.005) {
+        const curWaterH = heightH * cylinderWater;
+        const waterCylGeo = new THREE.CylinderGeometry(radiusR * 0.98, radiusR * 0.98, curWaterH, segments, 1, false);
+        waterCylGeo.translate(0, curWaterH * 0.5, 0);
+
+        const waterCylMat = new THREE.MeshStandardMaterial({
+          color: 0x06b6d4, // Cyan Liquid
+          roughness: 0.15,
+          transparent: true,
+          opacity: 0.85,
+          side: THREE.DoubleSide
+        });
+        cylinderContainer.add(new THREE.Mesh(waterCylGeo, waterCylMat));
+      }
+
+      // Height dashed line h in cylinder
+      const cylHLine = new THREE.Line(hLineGeo, hLineMat);
+      cylHLine.computeLineDistances();
+      cylinderContainer.add(cylHLine);
+
+      // Thirds Marker Rings on Cylinder (1/3 and 2/3 heights)
+      const markLineMat = new THREE.LineDashedMaterial({ color: 0x38bdf8, dashSize: 0.3, gapSize: 0.15 });
+      [1 / 3, 2 / 3].forEach(ratio => {
+        const ringH = heightH * ratio;
+        const ringPts = rimPts.map(p => new THREE.Vector3(p.x, ringH, p.z));
+        const ringGeo = new THREE.BufferGeometry().setFromPoints(ringPts);
+        const ringLine = new THREE.Line(ringGeo, markLineMat);
+        ringLine.computeLineDistances();
+        cylinderContainer.add(ringLine);
+      });
+
+      mainGroup.add(cylinderContainer);
+
+      updateDashboardTelemetry();
+    }
+
+    // Telemetry & Arithmetic Dashboard Update
+    function updateDashboardTelemetry() {
+      const { radiusR, heightH, cylinderWater, waterStep } = simState;
+      const slantL = Math.hypot(radiusR, heightH);
+
+      const baseArea = Math.PI * radiusR * radiusR;
+      const cylinderVol = baseArea * heightH;
+      const coneVol = cylinderVol / 3;
+
+      // Update UI displays
+      document.getElementById('statVolCone').textContent = coneVol.toFixed(2);
+      document.getElementById('statVolCylinder').textContent = cylinderVol.toFixed(2);
+      document.getElementById('statBaseArea').textContent = `${baseArea.toFixed(2)} ตร.ซม.`;
+      document.getElementById('statHeightH').textContent = `${heightH.toFixed(2)} ซม.`;
+      document.getElementById('statSlantL').textContent = `${slantL.toFixed(2)} ซม.`;
+
+      document.getElementById('dispRadiusVal').textContent = `${radiusR.toFixed(1)} ซม.`;
+      document.getElementById('dispHeightVal').textContent = `${heightH.toFixed(1)} ซม.`;
+
+      // Live formula update
+      document.getElementById('statMathFormulaLive').innerHTML = `
+        $$V_{\\text{cone}} = \\frac{1}{3} \\times \\pi \\times ${radiusR.toFixed(1)}^2 \\times ${heightH.toFixed(1)} = \\frac{1}{3} \\times ${(baseArea).toFixed(2)} \\times ${heightH.toFixed(1)} = ${coneVol.toFixed(2)}\\text{ cm}^3$$
+      `;
+
+      // Water Pouring Status
+      const fillPct = Math.round(cylinderWater * 100);
+      document.getElementById('waterProgressBar').style.width = `${fillPct}%`;
+      document.getElementById('overlayFillPctText').textContent = `${fillPct}%`;
+      document.getElementById('overlayPourStatusText').textContent = `${waterStep} / 3 (${waterStep === 0 ? 'ว่างเปล่า' : (waterStep === 3 ? 'เต็มบริบูรณ์ 100%' : `เทแล้ว ${waterStep} ส่วน`)})`;
+
+      const btnText = document.getElementById('btnPourText');
+      if (waterStep === 0) {
+        btnText.textContent = "เทน้ำจากกรวยลงทรงกระบอก (ครั้งที่ 1/3)";
+      } else if (waterStep === 1) {
+        btnText.textContent = "เทน้ำครั้งที่ 2 (เพิ่มเป็น 2/3)";
+      } else if (waterStep === 2) {
+        btnText.textContent = "เทน้ำครั้งที่ 3 (เต็มทรงกระบอก 3/3)";
+      } else {
+        btnText.textContent = "ทรงกระบอกเต็มแล้ว (กดล้างน้ำเพื่อเริ่มใหม่)";
+      }
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([document.getElementById('statMathFormulaLive')]);
+      }
+    }
+
+    // Step-by-Step Water Pouring Animation
+    let isPouringAnim = false;
+    function pourWaterStep() {
+      if (isPouringAnim) return;
+      if (simState.waterStep >= 3) {
+        resetWater();
+        return;
+      }
+
+      isPouringAnim = true;
+      simState.waterStep++;
+      playWaterPourSound();
+
+      const targetWater = simState.waterStep / 3;
+      const startWater = simState.cylinderWater;
+      let progress = 0;
+
+      function animPour() {
+        progress += 0.04;
+        if (progress < 1.0) {
+          simState.cylinderWater = THREE.MathUtils.lerp(startWater, targetWater, progress);
+          rebuild3DModels();
+          requestAnimationFrame(animPour);
+        } else {
+          simState.cylinderWater = targetWater;
+          isPouringAnim = false;
+          rebuild3DModels();
+        }
+      }
+      animPour();
+    }
+
+    function resetWater() {
+      simState.waterStep = 0;
+      simState.cylinderWater = 0.0;
+      rebuild3DModels();
+    }
+
+    // Interactive Slider Handlers
+    function onRadiusChange(val) {
+      simState.radiusR = parseFloat(val);
+      rebuild3DModels();
+    }
+
+    function onHeightChange(val) {
+      simState.heightH = parseFloat(val);
+      rebuild3DModels();
+    }
+
+    function setPreset(r, h) {
+      simState.radiusR = r;
+      simState.heightH = h;
+      document.getElementById('sliderRadiusR').value = r;
+      document.getElementById('sliderHeightH').value = h;
+      rebuild3DModels();
+    }
+
+    function testDoubleRadius() {
+      if (simState.radiusR <= 5.0) {
+        setPreset(simState.radiusR * 2, simState.heightH);
+      } else {
+        setPreset(simState.radiusR / 2, simState.heightH);
+      }
+    }
+
+    function testDoubleHeight() {
+      if (simState.heightH <= 9.0) {
+        setPreset(simState.radiusR, simState.heightH * 2);
+      } else {
+        setPreset(simState.radiusR, simState.heightH / 2);
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (simState.autoRotate && !isMouseDown) {
+        mainGroup.rotation.y += 0.007;
+      }
+      renderer.render(scene, camera);
+    }
+
+    /* ==========================================================================
+       SECTION 4: ACCORDIONS
+       ========================================================================== */
+    document.querySelectorAll('.accordion-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const content = btn.nextElementSibling;
+        const icon = btn.querySelector('.chevron-icon');
+        const isClosed = content.classList.contains('hidden');
+
+        if (isClosed) {
+          content.classList.remove('hidden');
+          icon.style.transform = 'rotate(180deg)';
+        } else {
+          content.classList.add('hidden');
+          icon.style.transform = 'rotate(0deg)';
+        }
+      });
+    });
+
+    /* ==========================================================================
+       SECTION 5: EXERCISE & QUIZ CONTROLLER (6 ITEMS)
+       ========================================================================== */
+    const quizState = {
+      score: 0,
+      answered: [false, false, false, false, false, false],
+      correctAnswers: [1, 10, 1, 1, 1, 132] // Q1: 462 (1), Q2: 10 (numeric), Q3: 10 (1), Q4: ข (1), Q5: 100pi (1), Q6: 132 (numeric)
+    };
+
+    const quizSolutions = [
+      '<strong>คำอธิบาย:</strong><br>จากสูตรปริมาตรกรวย $V = \\frac{1}{3}\\pi r^2 h$<br>$$V = \\frac{1}{3} \\times \\frac{22}{7} \\times 7^2 \\times 9 = \\frac{1}{3} \\times \\frac{22}{7} \\times 49 \\times 9 = 22 \\times 7 \\times 3 = 462\\text{ ลูกบาศก์เซนติเมตร}$$',
+      '<strong>คำอธิบาย:</strong><br>จากสูตร $V = \\frac{1}{3}\\pi r^2 h$<br>$$300\\pi = \\frac{1}{3}\\pi r^2 (9)$$<br>$$300\\pi = 3\\pi r^2 \\implies r^2 = \\frac{300\\pi}{3\\pi} = 100 \\implies r = \\sqrt{100} = 10\\text{ เซนติเมตร}$$',
+      '<strong>คำอธิบาย:</strong><br>1) เส้นผ่านศูนย์กลาง $12\\text{ ซม.}$ &rarr; รัศมี $r = 6\\text{ ซม.}$<br>2) จากสูตร $V = \\frac{1}{3}\\pi r^2 h$:<br>$$120\\pi = \\frac{1}{3}\\pi (6^2) h = \\frac{1}{3}\\pi (36) h = 12\\pi h$$<br>$$h = \\frac{120\\pi}{12\\pi} = 10\\text{ เซนติเมตร}$$',
+      '<strong>คำอธิบาย:</strong><br>กรวยมีปริมาตรเป็น $\\frac{1}{3}$ ของทรงกระบอกที่มีฐานและส่วนสูงเท่ากันเสมอ<br>1) ปริมาตรของแก้วกรวย $= \\frac{720}{3} = 240\\text{ มิลลิลิตร}$<br>2) จำนวนแก้วที่ต้องตัก $= \\frac{720}{240} = 3\\text{ แก้วพอดี}$',
+      '<strong>คำอธิบาย:</strong><br>1) หาความสูงตรง $h$ ด้วยทฤษฎีบทพีทาโกรัส ($r=5, l=13$):<br>$$h = \\sqrt{l^2 - r^2} = \\sqrt{13^2 - 5^2} = \\sqrt{169 - 25} = \\sqrt{144} = 12\\text{ ซม.}$$<br>2) คำนวณปริมาตรกรวย:<br>$$V = \\frac{1}{3}\\pi r^2 h = \\frac{1}{3}\\pi (5^2)(12) = \\frac{1}{3}\\pi (25)(12) = 100\\pi\\text{ ลูกบาศก์เซนติเมตร}$$',
+      '<strong>คำอธิบาย:</strong><br>คำนวณปริมาตรกรวยกระดาษใส่น้ำ:<br>$$V = \\frac{1}{3}\\pi r^2 h = \\frac{1}{3} \\times \\frac{22}{7} \\times 3^2 \\times 14 = \\frac{1}{3} \\times \\frac{22}{7} \\times 9 \\times 14 = 22 \\times 3 \\times 2 = 132\\text{ ลูกบาศก์เซนติเมตร}$$'
+    ];
+
+    function updateQuizScoreUI() {
+      const total = quizState.answered.filter(Boolean).length;
+      document.getElementById('quizScoreDisplay').textContent = `${quizState.score} / 6`;
+
+      if (total === 6) {
+        const banner = document.getElementById('quizCompletionBanner');
+        banner.classList.remove('hidden');
+        document.getElementById('quizSummaryText').textContent = 
+          `คุณทำคะแนนได้ ${quizState.score} จาก 6 คะแนน (${Math.round((quizState.score / 6) * 100)}%) ยอดเยี่ยมมาก!`;
+      }
+    }
+
+    function checkQuizChoice(qIdx, choiceIdx, btn) {
+      if (quizState.answered[qIdx]) return;
+      quizState.answered[qIdx] = true;
+
+      const parent = btn.closest('[data-quiz-item]');
+      const allBtns = parent.querySelectorAll('.quiz-btn');
+      const isCorrect = choiceIdx === quizState.correctAnswers[qIdx];
+
+      if (isCorrect) quizState.score++;
+
+      allBtns.forEach((b, idx) => {
+        b.classList.add('cursor-default');
+        if (idx === quizState.correctAnswers[qIdx]) {
+          b.className = 'quiz-btn p-3 rounded-xl border border-emerald-500 bg-emerald-100 text-emerald-900 font-bold text-xs sm:text-sm text-center';
+        } else if (idx === choiceIdx && !isCorrect) {
+          b.className = 'quiz-btn p-3 rounded-xl border border-rose-400 bg-rose-100 text-rose-900 text-xs sm:text-sm text-center';
+        } else {
+          b.classList.add('opacity-40');
+        }
+      });
+
+      const explainEl = document.getElementById(`quizExplain${qIdx}`);
+      explainEl.classList.remove('hidden');
+      explainEl.innerHTML = (isCorrect ? '✅ <strong>ถูกต้องยอดเยี่ยม!</strong> ' : '❌ <strong>ยังไม่ถูกต้อง:</strong> ') + quizSolutions[qIdx];
+      explainEl.className = `p-3.5 rounded-xl text-xs sm:text-sm border leading-relaxed font-sarabun ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([explainEl]);
+      }
+      updateQuizScoreUI();
+    }
+
+    function checkNumericQ2() {
+      if (quizState.answered[1]) return;
+      const input = document.getElementById('inputQ2');
+      const val = parseFloat(input.value);
+      if (isNaN(val)) { input.focus(); return; }
+
+      quizState.answered[1] = true;
+      input.disabled = true;
+      document.getElementById('btnSubmitQ2').disabled = true;
+      document.getElementById('btnSubmitQ2').classList.add('opacity-50', 'cursor-not-allowed');
+
+      const isCorrect = Math.abs(val - 10) < 0.1;
+      if (isCorrect) quizState.score++;
+
+      const explainEl = document.getElementById('quizExplain1');
+      explainEl.classList.remove('hidden');
+      explainEl.innerHTML = (isCorrect ? '✅ <strong>ถูกต้อง (10 ซม.)!</strong> ' : `❌ <strong>ยังไม่ถูกต้อง (คุณตอบ ${val} ซม.):</strong> `) + quizSolutions[1];
+      explainEl.className = `p-3.5 rounded-xl text-xs sm:text-sm border leading-relaxed font-sarabun ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([explainEl]);
+      }
+      updateQuizScoreUI();
+    }
+
+    function checkNumericQ6() {
+      if (quizState.answered[5]) return;
+      const input = document.getElementById('inputQ6');
+      const val = parseFloat(input.value);
+      if (isNaN(val)) { input.focus(); return; }
+
+      quizState.answered[5] = true;
+      input.disabled = true;
+      document.getElementById('btnSubmitQ6').disabled = true;
+      document.getElementById('btnSubmitQ6').classList.add('opacity-50', 'cursor-not-allowed');
+
+      const isCorrect = Math.abs(val - 132) < 0.1;
+      if (isCorrect) quizState.score++;
+
+      const explainEl = document.getElementById('quizExplain5');
+      explainEl.classList.remove('hidden');
+      explainEl.innerHTML = (isCorrect ? '✅ <strong>ถูกต้อง (132 ลบ.ซม.)!</strong> ' : `❌ <strong>ยังไม่ถูกต้อง (คุณตอบ ${val} ลบ.ซม.):</strong> `) + quizSolutions[5];
+      explainEl.className = `p-3.5 rounded-xl text-xs sm:text-sm border leading-relaxed font-sarabun ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([explainEl]);
+      }
+      updateQuizScoreUI();
+    }
+
+    function resetAllQuiz() {
+      quizState.score = 0;
+      quizState.answered = [false, false, false, false, false, false];
+
+      document.querySelectorAll('.quiz-btn').forEach(b => {
+        b.className = 'quiz-btn p-3 rounded-xl border border-slate-200 hover:border-cyan-500 hover:bg-cyan-50/40 text-xs sm:text-sm text-center text-slate-700 transition';
+      });
+
+      for (let i = 0; i < 6; i++) {
+        const el = document.getElementById(`quizExplain${i}`);
+        if (el) el.classList.add('hidden');
+      }
+
+      const in2 = document.getElementById('inputQ2');
+      in2.value = '';
+      in2.disabled = false;
+      document.getElementById('btnSubmitQ2').disabled = false;
+      document.getElementById('btnSubmitQ2').classList.remove('opacity-50', 'cursor-not-allowed');
+
+      const in6 = document.getElementById('inputQ6');
+      in6.value = '';
+      in6.disabled = false;
+      document.getElementById('btnSubmitQ6').disabled = false;
+      document.getElementById('btnSubmitQ6').classList.remove('opacity-50', 'cursor-not-allowed');
+
+      document.getElementById('quizCompletionBanner').classList.add('hidden');
+      updateQuizScoreUI();
+    }
+
+    window.onload = function() {
+      initThree();
+    };
+  </script>
+</body>
+</html>

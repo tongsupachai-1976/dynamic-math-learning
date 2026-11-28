@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เรื่องที่ 3 อัตราส่วนโคไซน์ (Cosine) - สื่อการเรียนรู้คณิตศาสตร์</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- MathJax 3 Configuration & CDN -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        input[type=range] {
+            accent-color: #0284c7;
+        }
+        .triangle-canvas {
+            transition: all 0.25s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-sky-100 selection:text-sky-900">
+
+    <!-- Main Container: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10">
+
+        <!-- Header Banner -->
+        <header class="bg-gradient-to-r from-sky-700 via-indigo-700 to-teal-700 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden">
+            <div class="absolute -right-12 -bottom-12 opacity-15 pointer-events-none">
+                <i class="fa-solid fa-draw-polygon text-[160px]"></i>
+            </div>
+            <div class="relative z-10 space-y-3">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-xs sm:text-sm font-medium tracking-wide">
+                    <i class="fa-solid fa-shapes"></i> สื่อการเรียนรู้คณิตศาสตร์พื้นฐาน ม.3 &bull; ตรีโกณมิติ
+                </div>
+                <h1 class="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
+                    เรื่องที่ 3: อัตราส่วนโคไซน์ (Cosine)
+                </h1>
+                <p class="text-sky-100 text-sm sm:text-base max-w-2xl font-normal leading-relaxed">
+                    เรียนรู้ความหมายของอัตราส่วนโคไซน์ สมบัติการลดลงของค่าโคไซน์เมื่อมุมโตขึ้น และการค้นพบความสัมพันธ์มุมประกอบมุมฉาก (\(\sin A = \cos B\)) ผ่านแบบจำลองเชิงโต้ตอบ
+                </p>
+            </div>
+        </header>
+
+        <!-- 1. วัตถุประสงค์การเรียนรู้ -->
+        <section class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 transition-all hover:shadow-md">
+            <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+                <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-lg">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800">1. วัตถุประสงค์การเรียนรู้</h2>
+            </div>
+            <div class="text-slate-600 mb-4 font-medium">เมื่อศึกษาจบหน่วยการเรียนรู้นี้แล้ว นักเรียนสามารถ:</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="flex items-start gap-3 p-4 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="flex-shrink-0 w-7 h-7 rounded-full bg-sky-600 text-white text-xs font-semibold flex items-center justify-center mt-0.5">1</span>
+                    <p class="text-slate-700 text-sm sm:text-base leading-snug">อธิบายความหมายของอัตราส่วนโคไซน์ได้ถูกต้อง</p>
+                </div>
+                <div class="flex items-start gap-3 p-4 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="flex-shrink-0 w-7 h-7 rounded-full bg-sky-600 text-white text-xs font-semibold flex items-center justify-center mt-0.5">2</span>
+                    <p class="text-slate-700 text-sm sm:text-base leading-snug">เขียนอัตราส่วนโคไซน์จากรูปสามเหลี่ยมมุมฉากได้ถูกต้อง</p>
+                </div>
+                <div class="flex items-start gap-3 p-4 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="flex-shrink-0 w-7 h-7 rounded-full bg-sky-600 text-white text-xs font-semibold flex items-center justify-center mt-0.5">3</span>
+                    <p class="text-slate-700 text-sm sm:text-base leading-snug">คำนวณค่าโคไซน์ของมุมจากความยาวด้านที่กำหนดให้ได้</p>
+                </div>
+                <div class="flex items-start gap-3 p-4 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="flex-shrink-0 w-7 h-7 rounded-full bg-sky-600 text-white text-xs font-semibold flex items-center justify-center mt-0.5">4</span>
+                    <p class="text-slate-700 text-sm sm:text-base leading-snug">เปรียบเทียบความสัมพันธ์ระหว่างค่าไซน์และค่าโคไซน์ (\(\sin A = \cos B\)) ได้</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. เนื้อหาหลัก -->
+        <section class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+            <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800">2. เนื้อหาหลัก</h2>
+            </div>
+
+            <div class="space-y-6">
+                <!-- เรื่องที่ 1 -->
+                <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-slate-50 to-sky-50/50 border border-sky-100">
+                    <h3 class="text-lg sm:text-xl font-bold text-sky-900 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass text-sky-600"></i> เรื่องที่ 1: การค้นพบอัตราส่วนโคไซน์
+                    </h3>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed mb-4">
+                        ในรูปสามเหลี่ยมมุมฉากที่มีมุมแหลม \(\theta\) อัตราส่วนระหว่าง <strong>ความยาวของด้านประชิดมุม \(\theta\)</strong> ต่อ <strong>ความยาวของด้านตรงข้ามมุมฉาก</strong> เรียกว่า <strong>อัตราส่วนโคไซน์ของมุม \(\theta\)</strong> (Cosine of \(\theta\)) เขียนแทนด้วยสัญลักษณ์ \(\cos\theta\)
+                    </p>
+                    <div class="bg-white p-4 rounded-xl shadow-xs border border-sky-200/70 text-center overflow-x-auto">
+                        <div class="text-base sm:text-lg text-slate-900 font-medium">
+                            \[ \cos\theta = \frac{\text{ความยาวของด้านประชิดมุม }\theta}{\text{ความยาวของด้านตรงข้ามมุมฉาก}} = \frac{\text{ชิด}}{\text{ฉาก}} \]
+                        </div>
+                    </div>
+                </div>
+
+                <!-- เรื่องที่ 2 -->
+                <div class="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-calculator text-indigo-600"></i> เรื่องที่ 2: การคำนวณค่าโคไซน์
+                    </h3>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed mb-3">
+                        <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-semibold text-xs mr-1">ตัวอย่าง</span>
+                        สามเหลี่ยมมุมฉากรูปหนึ่งมีด้านประชิดมุม \(A\) ยาว \(4\) หน่วย และด้านตรงข้ามมุมฉากยาว \(5\) หน่วย
+                    </p>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 text-center">
+                        <div class="text-base sm:text-lg font-medium text-slate-900">
+                            \[ \cos A = \frac{4}{5} = 0.8 \]
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-2">
+                            หมายความว่า ด้านประชิดมุม A จะมีความยาวคิดเป็น 0.8 เท่า (หรือ 80%) ของความยาวด้านตรงข้ามมุมฉากเสมอ
+                        </p>
+                    </div>
+                </div>
+
+                <!-- เรื่องที่ 3 & 4 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- เรื่องที่ 3 -->
+                    <div class="p-5 sm:p-6 rounded-2xl bg-amber-50/50 border border-amber-200/80 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-amber-900 mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-arrow-trend-down text-amber-600"></i> เรื่องที่ 3: สมบัติของค่าโคไซน์
+                            </h3>
+                            <p class="text-slate-700 text-sm sm:text-base leading-relaxed mb-3">
+                                เมื่อมุมแหลมมีขนาดเพิ่มขึ้น ค่าโคไซน์จะ <strong>มีค่าลดลง</strong> (ตรงข้ามกับค่าไซน์) เพราะด้านประชิดมุมจะหดสั้นลง และเนื่องจากด้านประชิดสั้นกว่าด้านตรงข้ามมุมฉากเสมอ:
+                            </p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-amber-200 text-center text-amber-950 font-semibold">
+                            \[ 0 < \cos\theta < 1 \quad (\text{สำหรับมุมแหลม } 0^\circ < \theta < 90^\circ) \]
+                        </div>
+                    </div>
+
+                    <!-- เรื่องที่ 4 -->
+                    <div class="p-5 sm:p-6 rounded-2xl bg-teal-50/50 border border-teal-200/80 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-teal-900 mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-arrows-split-up-and-left text-teal-600"></i> เรื่องที่ 4: ความสัมพันธ์ระหว่างมุมสองมุม
+                            </h3>
+                            <p class="text-slate-700 text-sm sm:text-base leading-relaxed mb-3">
+                                ถ้าสามเหลี่ยมมุมฉากมีมุมแหลมสองมุมคือ \(A\) และ \(B\) จะได้ \(A + B = 90^\circ\) (มุมประกอบมุมฉาก หรือ Cofunction) จะมีความสัมพันธ์สำคัญว่า:
+                            </p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-teal-200 text-center text-teal-900 font-semibold">
+                            \[ \sin A = \cos B \quad \text{และ} \quad \cos A = \sin B \]
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. แบบจำลองโต้ตอบ (Interactive Simulations) -->
+        <section class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-8">
+            <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+                <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-lg">
+                    <i class="fa-solid fa-sliders"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">3. แบบจำลองโต้ตอบ (Interactive Simulations)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">ทดลองปรับค่า สังเกตการเปลี่ยนแปลงอัตราส่วนโคไซน์ และตรวจดูพฤติกรรมของมุม</p>
+                </div>
+            </div>
+
+            <!-- แบบจำลองที่ 1: ทดลองเปลี่ยนความยาวด้าน -->
+            <div class="border border-slate-200 rounded-2xl p-5 sm:p-6 bg-slate-50/60">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <span class="inline-block px-2.5 py-1 rounded bg-sky-100 text-sky-800 font-bold text-xs uppercase tracking-wide mb-1">แบบจำลองที่ 1</span>
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-800">ทดลองเปลี่ยนความยาวด้าน (สัดส่วนคงที่)</h3>
+                    </div>
+                    <div class="text-xs text-slate-500 italic">เลือกชุดตัวอย่างหรือระบุค่าด้วยตนเอง</div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- Controls & Result -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="setCosSim1(4, 5)" class="sim1-btn px-4 py-2 text-sm font-semibold rounded-xl bg-sky-600 text-white shadow hover:bg-sky-700 transition">
+                                ชุดที่ 1: 4 และ 5 หน่วย
+                            </button>
+                            <button type="button" onclick="setCosSim1(8, 10)" class="sim1-btn px-4 py-2 text-sm font-semibold rounded-xl bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition">
+                                ชุดที่ 2: 8 และ 10 หน่วย
+                            </button>
+                            <button type="button" onclick="setCosSim1(12, 15)" class="sim1-btn px-4 py-2 text-sm font-semibold rounded-xl bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition">
+                                ชุดที่ 3: 12 และ 15 หน่วย
+                            </button>
+                        </div>
+
+                        <!-- Manual Custom Inputs -->
+                        <div class="grid grid-cols-2 gap-3 bg-white p-3.5 rounded-xl border border-slate-200 text-sm">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">ด้านประชิดมุม (ชิด)</label>
+                                <input type="number" id="c-sim1-adj-input" value="4" min="1" max="50" step="0.5" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-slate-800 font-semibold focus:ring-2 focus:ring-sky-500 outline-none" oninput="updateCosSim1FromInput()">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">ด้านตรงข้ามมุมฉาก (ฉาก)</label>
+                                <input type="number" id="c-sim1-hyp-input" value="5" min="1" max="50" step="0.5" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-slate-800 font-semibold focus:ring-2 focus:ring-sky-500 outline-none" oninput="updateCosSim1FromInput()">
+                            </div>
+                        </div>
+
+                        <!-- Calculation Box -->
+                        <div class="bg-sky-50 border border-sky-200 rounded-xl p-4">
+                            <div class="text-xs text-sky-700 font-semibold mb-1 uppercase tracking-wider">ผลลัพธ์การคำนวณโคไซน์</div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-base font-medium text-slate-700">\(\cos A =\)</span>
+                                <span id="c-sim1-fraction" class="text-lg font-bold text-sky-700 font-mono">4 / 5</span>
+                                <span class="text-slate-400">=</span>
+                                <span id="c-sim1-simplified" class="text-xs sm:text-sm font-semibold text-indigo-700 font-mono">(ตัดทอนอย่างต่ำ 4/5)</span>
+                                <span class="text-slate-400">=</span>
+                                <span id="c-sim1-decimal" class="text-xl font-black text-emerald-600 font-mono">0.8000</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs sm:text-sm text-emerald-800 flex items-start gap-2">
+                            <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i>
+                            <div>
+                                <strong>ข้อค้นพบ:</strong> แม้ว่าความยาวด้านจะเพิ่มขึ้นจาก 4 เป็น 8 หรือ 12 แต่อัตราส่วน \(\frac{\text{ชิด}}{\text{ฉาก}}\) ยังคงเท่ากับ <strong>0.8</strong> เสมอ เพราะสามเหลี่ยมทุกรูปเป็นสามเหลี่ยมที่คล้ายกัน
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual SVG Triangle -->
+                    <div class="lg:col-span-6 bg-white rounded-xl p-4 border border-slate-200 flex flex-col items-center justify-center">
+                        <div class="text-xs font-medium text-slate-500 mb-2">ภาพจำลองรูปสามเหลี่ยมมุมฉาก (โฟกัสที่ด้านประชิดมุม A)</div>
+                        <svg id="c-sim1-svg" class="w-full h-56 max-w-sm" viewBox="0 0 320 220">
+                            <!-- Drawn by JS -->
+                        </svg>
+                        <div class="text-[11px] text-slate-400 mt-1">เส้นหนาสีฟ้าแสดงด้านประชิดมุม A (ฐาน)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- แบบจำลองที่ 2: ทดลองเปลี่ยนขนาดมุม -->
+            <div class="border border-slate-200 rounded-2xl p-5 sm:p-6 bg-slate-50/60">
+                <div class="mb-4">
+                    <span class="inline-block px-2.5 py-1 rounded bg-indigo-100 text-indigo-800 font-bold text-xs uppercase tracking-wide mb-1">แบบจำลองที่ 2</span>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-800">ทดลองเปลี่ยนขนาดมุม (\(\theta\)) กับการลดลงของค่าโคไซน์</h3>
+                    <p class="text-xs sm:text-sm text-slate-600">ปรับมุม \(\theta\) ตั้งแต่ \(1^\circ\) ถึง \(89^\circ\) สังเกตความยาวด้านประชิด (ฐาน) และค่า \(\cos\theta\)</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-7 space-y-4">
+                        <!-- Slider -->
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="c-sim2-slider" class="text-sm font-semibold text-slate-700">ขนาดมุม \(\theta\):</label>
+                                <span class="px-3 py-1 bg-sky-600 text-white rounded-lg text-lg font-bold font-mono">
+                                    <span id="c-sim2-angle-val">60</span>°
+                                </span>
+                            </div>
+                            <input type="range" id="c-sim2-slider" min="1" max="89" value="60" class="w-full h-2 bg-slate-200 rounded-lg cursor-pointer">
+                            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                                <span>1° (ค่าเกือบเป็น 1)</span>
+                                <span>45°</span>
+                                <span>89° (ค่าเกือบเป็น 0)</span>
+                            </div>
+                        </div>
+
+                        <!-- Real-time values & Comparison Gauge -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="p-3.5 bg-white rounded-xl border border-slate-200">
+                                <div class="text-xs text-slate-500 font-medium">ค่าของ \(\cos\theta\) (ชิด/ฉาก)</div>
+                                <div class="text-2xl font-black text-sky-600 font-mono mt-1" id="c-sim2-cos-val">0.5000</div>
+                                <div class="text-[11px] text-slate-400 mt-1">เมื่อมุมโตขึ้น ค่าจะลดลง</div>
+                            </div>
+                            <div class="p-3.5 bg-white rounded-xl border border-slate-200">
+                                <div class="text-xs text-slate-500 font-medium">เปรียบเทียบกับ \(\sin\theta\) (ข้าม/ฉาก)</div>
+                                <div class="text-2xl font-black text-indigo-600 font-mono mt-1" id="c-sim2-sin-val">0.8660</div>
+                                <div class="text-[11px] text-slate-400 mt-1">เมื่อมุมโตขึ้น ค่าจะเพิ่มขึ้น</div>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Table of standard cosine values -->
+                        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden text-xs sm:text-sm">
+                            <div class="bg-slate-100/80 px-3.5 py-2 font-semibold text-slate-700 border-b border-slate-200 flex justify-between">
+                                <span>ตารางค่าโคไซน์ของมุมสำคัญ</span>
+                                <span class="text-xs text-sky-600 font-normal">แถบสีฟ้า = มุมที่กำลังเลือก</span>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-center">
+                                    <thead>
+                                        <tr class="border-b border-slate-200 text-slate-500 bg-slate-50">
+                                            <th class="py-2 px-3">มุม (\(\theta\))</th>
+                                            <th class="py-2 px-3">ค่า \(\cos\theta\) (ค่าแท้จริง)</th>
+                                            <th class="py-2 px-3">ค่าทศนิยมประมาณ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="c-sim2-angle-table" class="divide-y divide-slate-100">
+                                        <!-- Populated by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SVG Triangle -->
+                    <div class="lg:col-span-5 bg-white rounded-xl p-4 border border-slate-200 flex flex-col items-center justify-center">
+                        <svg id="c-sim2-svg" class="w-full h-64 max-w-sm" viewBox="0 0 300 240">
+                            <!-- Dynamic SVG Triangle -->
+                        </svg>
+                        <div class="text-xs text-slate-500 text-center mt-2">
+                            สังเกต: เมื่อ \(\theta\) กว้างขึ้น ฐาน (ด้านประชิดมุม) จะยิ่งสั้นลง ทำให้ค่า \(\cos\theta = \frac{\text{ชิด}}{\text{ฉาก}}\) ลดต่ำลงเรื่อย ๆ
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- แบบจำลองที่ 3: เปรียบเทียบมุมประกอบกันเป็น 90 องศา -->
+            <div class="border border-slate-200 rounded-2xl p-5 sm:p-6 bg-slate-50/60">
+                <div class="mb-4">
+                    <span class="inline-block px-2.5 py-1 rounded bg-teal-100 text-teal-800 font-bold text-xs uppercase tracking-wide mb-1">แบบจำลองที่ 3</span>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-800">เปรียบเทียบมุมประกอบกันเป็น 90 องศา (\(A + B = 90^\circ\))</h3>
+                    <p class="text-xs sm:text-sm text-slate-600">ปรับมุม \(A\) แล้วระบบจะคำนวณมุม \(B\) อัตโนมัติ เพื่อพิสูจน์ว่า \(\sin A = \cos B\) และ \(\cos A = \sin B\)</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-6 space-y-4">
+                        <!-- Dual Angle Sliders -->
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm font-semibold text-slate-700">มุม \(A\): <span id="c-sim3-angleA-disp" class="text-sky-600 font-bold text-base">30°</span></span>
+                                <span class="text-sm font-semibold text-slate-700">มุม \(B = 90^\circ - A\): <span id="c-sim3-angleB-disp" class="text-teal-600 font-bold text-base">60°</span></span>
+                            </div>
+                            <input type="range" id="c-sim3-slider" min="1" max="89" value="30" class="w-full h-2 bg-slate-200 rounded-lg cursor-pointer">
+                        </div>
+
+                        <!-- Comparison Matrix -->
+                        <div class="bg-gradient-to-br from-white to-teal-50/50 p-4 rounded-xl border border-teal-200 space-y-3">
+                            <div class="text-xs text-teal-800 font-bold uppercase tracking-wider flex items-center gap-2">
+                                <i class="fa-solid fa-equals"></i> ตรวจสอบความเท่ากันของสัดส่วน
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3 text-center">
+                                <div class="bg-white p-3 rounded-xl border border-teal-100 shadow-xs">
+                                    <div class="text-xs text-slate-500 font-semibold">คู่ที่ 1</div>
+                                    <div class="text-sm font-bold text-slate-700 mt-1">\(\sin A = \cos B\)</div>
+                                    <div class="text-lg font-black text-teal-700 font-mono mt-1" id="c-sim3-pair1-val">0.5000</div>
+                                    <div class="text-[11px] text-slate-400 mt-0.5">\(\sin 30^\circ = \cos 60^\circ\)</div>
+                                </div>
+                                <div class="bg-white p-3 rounded-xl border border-teal-100 shadow-xs">
+                                    <div class="text-xs text-slate-500 font-semibold">คู่ที่ 2</div>
+                                    <div class="text-sm font-bold text-slate-700 mt-1">\(\cos A = \sin B\)</div>
+                                    <div class="text-lg font-black text-sky-700 font-mono mt-1" id="c-sim3-pair2-val">0.8660</div>
+                                    <div class="text-[11px] text-slate-400 mt-0.5">\(\cos 30^\circ = \sin 60^\circ\)</div>
+                                </div>
+                            </div>
+
+                            <div class="p-3 bg-teal-100/60 rounded-lg text-xs text-teal-900 leading-relaxed">
+                                <strong>เหตุผลทางเรขาคณิต:</strong> "ด้านตรงข้ามมุม A" ก็คือ "ด้านประชิดมุม B" เดียวกัน เมื่อหารด้วยด้านตรงข้ามมุมฉากอันเดียวกัน อัตราส่วนจึงได้ค่าเท่ากันทุกประการ
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Triangle Illustration for A and B -->
+                    <div class="lg:col-span-6 bg-white rounded-xl p-4 border border-slate-200 flex flex-col items-center justify-center">
+                        <svg id="c-sim3-svg" class="w-full h-60 max-w-sm" viewBox="0 0 320 220">
+                            <!-- Visual of both angles -->
+                        </svg>
+                        <div class="text-[11px] text-slate-400 mt-1">แสดงมุม A (ล่างซ้าย) และมุม B (บนขวา) ภายในสามเหลี่ยมมุมฉากเดียวกัน</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. คำถามนำเพื่อค้นพบ -->
+        <section class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+            <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-lg">
+                    <i class="fa-solid fa-lightbulb"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">4. คำถามนำเพื่อค้นพบ (Inquiry Questions)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">ฝึกคิด ตั้งข้อสังเกต และกดเปิดดูแนวคิดเพื่อสรุปองค์ความรู้</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Question 1 -->
+                <div class="border border-slate-200 rounded-xl p-4 sm:p-5 bg-slate-50/50 hover:bg-slate-50 transition">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-md bg-amber-500 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+                            <div class="font-medium text-slate-800 text-sm sm:text-base">
+                                เมื่อมุมมีขนาดเพิ่มขึ้น ค่าโคไซน์เปลี่ยนแปลงอย่างไร เพราะเหตุใด?
+                            </div>
+                        </div>
+                        <button onclick="toggleCosAnswer('cq1-ans', this)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 flex-shrink-0 transition">
+                            <i class="fa-regular fa-eye mr-1"></i> <span>ดูแนวคิด</span>
+                        </button>
+                    </div>
+                    <div id="cq1-ans" class="hidden mt-3 pt-3 border-t border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed bg-amber-50/60 p-3 rounded-lg">
+                        <strong>แนวคำตอบ:</strong> ค่าโคไซน์จะ <strong>มีค่าลดลง</strong> เพราะเมื่อมุมแหลมมีขนาดกว้างขึ้น ด้านประชิดมุม (ฐาน) จะมีความยาวหดสั้นลงเมื่อเทียบกับด้านตรงข้ามมุมฉาก ทำให้ตัวเศษลดลง ค่าอัตราส่วน \(\frac{\text{ชิด}}{\text{ฉาก}}\) จึงลดลงเข้าใกล้ 0
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="border border-slate-200 rounded-xl p-4 sm:p-5 bg-slate-50/50 hover:bg-slate-50 transition">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-md bg-amber-500 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+                            <div class="font-medium text-slate-800 text-sm sm:text-base">
+                                เมื่อเพิ่มความยาวด้านประชิดมุมและด้านตรงข้ามมุมฉากเป็นสัดส่วนเดียวกัน ค่าโคไซน์เปลี่ยนแปลงหรือไม่?
+                            </div>
+                        </div>
+                        <button onclick="toggleCosAnswer('cq2-ans', this)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 flex-shrink-0 transition">
+                            <i class="fa-regular fa-eye mr-1"></i> <span>ดูแนวคิด</span>
+                        </button>
+                    </div>
+                    <div id="cq2-ans" class="hidden mt-3 pt-3 border-t border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed bg-amber-50/60 p-3 rounded-lg">
+                        <strong>แนวคำตอบ:</strong> <strong>ไม่เปลี่ยนแปลง</strong> เช่น หากขยายด้านทั้งสองเป็น \(k\) เท่า จะได้อัตราส่วนคือ \(\frac{k \times \text{ชิด}}{k \times \text{ฉาก}} = \frac{\text{ชิด}}{\text{ฉาก}}\) ค่าคงที่ \(k\) จะถูกตัดทอนเสมอตามสมบัติของสามเหลี่ยมที่คล้ายกัน
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="border border-slate-200 rounded-xl p-4 sm:p-5 bg-slate-50/50 hover:bg-slate-50 transition">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-md bg-amber-500 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+                            <div class="font-medium text-slate-800 text-sm sm:text-base">
+                                ถ้ามุม A มีขนาด 30 องศา มุม B ที่อยู่ในสามเหลี่ยมมุมฉากเดียวกันจะมีขนาดเท่าใด?
+                            </div>
+                        </div>
+                        <button onclick="toggleCosAnswer('cq3-ans', this)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 flex-shrink-0 transition">
+                            <i class="fa-regular fa-eye mr-1"></i> <span>ดูแนวคิด</span>
+                        </button>
+                    </div>
+                    <div id="cq3-ans" class="hidden mt-3 pt-3 border-t border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed bg-amber-50/60 p-3 rounded-lg">
+                        <strong>แนวคำตอบ:</strong> <strong>60 องศา</strong> เพราะผลบวกของมุมภายในรูปสามเหลี่ยมเท่ากับ \(180^\circ\) เมื่อหักมุมฉาก \(90^\circ\) ออกไป มุมแหลมทั้งสองมุมย่อมรวมกันได้ \(90^\circ\) เสมอ (\(B = 90^\circ - 30^\circ = 60^\circ\))
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="border border-slate-200 rounded-xl p-4 sm:p-5 bg-slate-50/50 hover:bg-slate-50 transition">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-md bg-amber-500 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">4</span>
+                            <div class="font-medium text-slate-800 text-sm sm:text-base">
+                                ค่าไซน์ของมุม A มีความสัมพันธ์กับค่าโคไซน์ของมุม B อย่างไร?
+                            </div>
+                        </div>
+                        <button onclick="toggleCosAnswer('cq4-ans', this)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 flex-shrink-0 transition">
+                            <i class="fa-regular fa-eye mr-1"></i> <span>ดูแนวคิด</span>
+                        </button>
+                    </div>
+                    <div id="cq4-ans" class="hidden mt-3 pt-3 border-t border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed bg-amber-50/60 p-3 rounded-lg">
+                        <strong>แนวคำตอบ:</strong> <strong>มีค่าเท่ากัน (\(\sin A = \cos B\))</strong> เพราะด้านที่อยู่ตรงข้ามมุม A จะกลายเป็นด้านประชิดของมุม B โดยปริยาย เมื่อคำนวณ \(\sin A = \frac{\text{ข้าม A}}{\text{ฉาก}}\) และ \(\cos B = \frac{\text{ชิด B}}{\text{ฉาก}}\) ทั้งสองค่าจึงใช้ด้านเดียวกันหารด้วยด้านตรงข้ามมุมฉากเหมือนกัน
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="border border-slate-200 rounded-xl p-4 sm:p-5 bg-slate-50/50 hover:bg-slate-50 transition">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-md bg-amber-500 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">5</span>
+                            <div class="font-medium text-slate-800 text-sm sm:text-base">
+                                นักเรียนจะอธิบายความหมายของ \(\cos\theta\) ด้วยภาษาของตนเองได้อย่างไร?
+                            </div>
+                        </div>
+                        <button onclick="toggleCosAnswer('cq5-ans', this)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 flex-shrink-0 transition">
+                            <i class="fa-regular fa-eye mr-1"></i> <span>ดูแนวคิด</span>
+                        </button>
+                    </div>
+                    <div id="cq5-ans" class="hidden mt-3 pt-3 border-t border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed bg-amber-50/60 p-3 rounded-lg">
+                        <strong>ตัวอย่างแนวคำตอบ:</strong> "\(\cos\theta\) คือสัดส่วนที่บอกว่า ด้านประชิดหรือด้านฐานของมุมนั้น ยาวคิดเป็นกี่เท่าหรือกี่เปอร์เซ็นต์ของความยาวด้านตรงข้ามมุมฉาก"
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. แบบฝึกหัดสำหรับนักเรียน -->
+        <section class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+            <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">5. แบบฝึกหัดสำหรับนักเรียน</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">ทดสอบความเข้าใจ ลองตอบและตรวจคำตอบพร้อมวิธีทำละเอียด</p>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <!-- Exercise 1 -->
+                <div class="border border-slate-200 rounded-xl p-5 bg-white">
+                    <div class="font-semibold text-slate-800 text-sm sm:text-base mb-2">
+                        <strong>ข้อ 1:</strong> สามเหลี่ยมมุมฉากมีด้านประชิดมุม \(A\) ยาว \(12\) หน่วย และด้านตรงข้ามมุมฉากยาว \(13\) หน่วย จงหาค่าของ \(\cos A\)
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 my-3">
+                        <input type="text" id="c-ex1-input" placeholder="เช่น 12/13 หรือ 0.92" class="px-3.5 py-2 border border-slate-300 rounded-lg text-sm w-48 focus:ring-2 focus:ring-sky-500 outline-none">
+                        <button onclick="checkCosEx1()" class="px-4 py-2 bg-sky-600 text-white rounded-lg text-sm font-semibold hover:bg-sky-700 transition">
+                            ตรวจคำตอบ
+                        </button>
+                        <button onclick="toggleCosAnswer('c-ex1-sol', this)" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+                            ดูวิธีทำละเอียด
+                        </button>
+                        <span id="c-ex1-feedback" class="text-sm font-semibold"></span>
+                    </div>
+                    <div id="c-ex1-sol" class="hidden mt-3 p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 space-y-1">
+                        <div class="font-bold text-slate-900">วิธีทำละเอียด:</div>
+                        <p>จากนิยาม: \(\cos A = \frac{\text{ความยาวด้านประชิดมุม } A}{\text{ความยาวด้านตรงข้ามมุมฉาก}}\)</p>
+                        <p>โจทย์กำหนด: ด้านประชิดมุม \(A = 12\) และด้านตรงข้ามมุมฉาก \(= 13\)</p>
+                        <p>แทนค่า: \(\cos A = \frac{12}{13} \approx 0.9231\)</p>
+                        <p class="text-emerald-700 font-semibold">คำตอบ: \(\frac{12}{13}\) หรือประมาณ 0.92</p>
+                    </div>
+                </div>
+
+                <!-- Exercise 2 -->
+                <div class="border border-slate-200 rounded-xl p-5 bg-white">
+                    <div class="font-semibold text-slate-800 text-sm sm:text-base mb-2">
+                        <strong>ข้อ 2:</strong> ถ้า \(\cos B = \frac{5}{13}\) และด้านตรงข้ามมุมฉากยาว \(26\) เซนติเมตร จงหาความยาวของด้านประชิดมุม \(B\)
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 my-3">
+                        <input type="number" id="c-ex2-input" placeholder="คำตอบ (ซม.)" class="px-3.5 py-2 border border-slate-300 rounded-lg text-sm w-48 focus:ring-2 focus:ring-sky-500 outline-none">
+                        <button onclick="checkCosEx2()" class="px-4 py-2 bg-sky-600 text-white rounded-lg text-sm font-semibold hover:bg-sky-700 transition">
+                            ตรวจคำตอบ
+                        </button>
+                        <button onclick="toggleCosAnswer('c-ex2-sol', this)" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+                            ดูวิธีทำละเอียด
+                        </button>
+                        <span id="c-ex2-feedback" class="text-sm font-semibold"></span>
+                    </div>
+                    <div id="c-ex2-sol" class="hidden mt-3 p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 space-y-1">
+                        <div class="font-bold text-slate-900">วิธีทำละเอียด:</div>
+                        <p>จากสมการ: \(\cos B = \frac{\text{ด้านประชิดมุม } B}{\text{ด้านตรงข้ามมุมฉาก}}\)</p>
+                        <p>แทนค่า: \(\frac{5}{13} = \frac{\text{ด้านประชิดมุม } B}{26}\)</p>
+                        <p>แก้สมการ: \(\text{ด้านประชิดมุม } B = \frac{5 \times 26}{13} = 5 \times 2 = 10\)</p>
+                        <p class="text-emerald-700 font-semibold">คำตอบ: 10 เซนติเมตร</p>
+                    </div>
+                </div>
+
+                <!-- Exercise 3 -->
+                <div class="border border-slate-200 rounded-xl p-5 bg-white">
+                    <div class="font-semibold text-slate-800 text-sm sm:text-base mb-2">
+                        <strong>ข้อ 3:</strong> ถ้ามุม \(A\) มีขนาด \(35^\circ\) จงหาขนาดของมุม \(B\) ที่อยู่ในสามเหลี่ยมมุมฉากเดียวกัน
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 my-3">
+                        <input type="number" id="c-ex3-input" placeholder="คำตอบ (องศา)" class="px-3.5 py-2 border border-slate-300 rounded-lg text-sm w-48 focus:ring-2 focus:ring-sky-500 outline-none">
+                        <button onclick="checkCosEx3()" class="px-4 py-2 bg-sky-600 text-white rounded-lg text-sm font-semibold hover:bg-sky-700 transition">
+                            ตรวจคำตอบ
+                        </button>
+                        <button onclick="toggleCosAnswer('c-ex3-sol', this)" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+                            ดูวิธีทำละเอียด
+                        </button>
+                        <span id="c-ex3-feedback" class="text-sm font-semibold"></span>
+                    </div>
+                    <div id="c-ex3-sol" class="hidden mt-3 p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 space-y-1">
+                        <div class="font-bold text-slate-900">วิธีทำละเอียด:</div>
+                        <p>เนื่องจากมุมภายในสามเหลี่ยมมุมฉากประกอบด้วยมุมฉาก \(90^\circ\) และมุมแหลมสองมุมรวมกันได้ \(90^\circ\)</p>
+                        <p>จะได้: \(A + B = 90^\circ \implies 35^\circ + B = 90^\circ\)</p>
+                        <p>ดังนั้น: \(B = 90^\circ - 35^\circ = 55^\circ\)</p>
+                        <p class="text-emerald-700 font-semibold">คำตอบ: 55 องศา</p>
+                    </div>
+                </div>
+
+                <!-- Exercise 4 -->
+                <div class="border border-slate-200 rounded-xl p-5 bg-white">
+                    <div class="font-semibold text-slate-800 text-sm sm:text-base mb-2">
+                        <strong>ข้อ 4:</strong> จงอธิบายความสัมพันธ์ระหว่าง \(\sin 35^\circ\) และ \(\cos 55^\circ\)
+                    </div>
+                    <div class="my-3">
+                        <button onclick="toggleCosAnswer('c-ex4-sol', this)" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 transition">
+                            <i class="fa-regular fa-comment-dots mr-1.5"></i> ดูเฉลยและคำอธิบาย
+                        </button>
+                    </div>
+                    <div id="c-ex4-sol" class="hidden p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 space-y-1">
+                        <div class="font-bold text-slate-900">คำอธิบาย:</div>
+                        <p>สังเกตว่า \(35^\circ + 55^\circ = 90^\circ\) ซึ่งเป็นมุมประกอบมุมฉากในรูปสามเหลี่ยมมุมฉากเดียวกัน</p>
+                        <p>ตามสมบัติ Cofunction:</p>
+                        <div class="text-center font-bold text-sky-800 my-2">
+                            \[ \sin 35^\circ = \cos 55^\circ \]
+                        </div>
+                        <p>ทั้งสองค่ามีค่า <strong>เท่ากันทุกประการ</strong> (ประมาณ 0.5736) เนื่องจากด้านตรงข้ามมุม \(35^\circ\) คือด้านประชิดมุม \(55^\circ\) นั่นเอง</p>
+                    </div>
+                </div>
+
+                <!-- Exercise 5 -->
+                <div class="border border-slate-200 rounded-xl p-5 bg-white">
+                    <div class="font-semibold text-slate-800 text-sm sm:text-base mb-2">
+                        <strong>ข้อ 5:</strong> นักเรียนคนหนึ่งเขียนว่า \(\cos A = \frac{\text{ด้านตรงข้ามมุม A}}{\text{ด้านตรงข้ามมุมฉาก}}\) จงวิเคราะห์และแก้ไขข้อผิดพลาด
+                    </div>
+                    <div class="my-3">
+                        <button onclick="toggleCosAnswer('c-ex5-sol', this)" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 transition">
+                            <i class="fa-solid fa-bug mr-1.5"></i> ดูการวิเคราะห์ข้อผิดพลาด
+                        </button>
+                    </div>
+                    <div id="c-ex5-sol" class="hidden p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 space-y-1">
+                        <div class="font-bold text-rose-700">การวิเคราะห์ข้อผิดพลาด:</div>
+                        <p>นักเรียนจำสับสนกับ <strong>อัตราส่วนไซน์ (Sine)</strong> เพราะ \(\frac{\text{ด้านตรงข้ามมุม A}}{\text{ด้านตรงข้ามมุมฉาก}}\) คือสูตรของ \(\sin A\)</p>
+                        <div class="font-bold text-emerald-700 mt-2">ข้อความที่ถูกต้องคือ:</div>
+                        <p>\[ \cos A = \frac{\text{ความยาวด้านประชิดมุม } A}{\text{ความยาวด้านตรงข้ามมุมฉาก}} \quad \left(\frac{\text{ชิด}}{\text{ฉาก}}\right) \]</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-xs text-slate-400 py-4 border-t border-slate-200">
+            เอกสารและสื่อการเรียนรู้เชิงคณิตศาสตร์ เรื่อง อัตราส่วนตรีโกณมิติ: อัตราส่วนโคไซน์ (Cosine Ratio) &bull; สอดคล้องตามมาตรฐานหลักสูตรคณิตศาสตร์
+        </footer>
+
+    </main>
+
+    <!-- JavaScript Logic for Cosine Ratio -->
+    <script>
+        // Helper: Toggle Visibility and re-render MathJax
+        function toggleCosAnswer(elementId, btn) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const isHidden = el.classList.contains('hidden');
+            if (isHidden) {
+                el.classList.remove('hidden');
+                if (btn && btn.querySelector('span')) {
+                    btn.querySelector('span').innerText = 'ซ่อนเนื้อหา';
+                }
+                if (window.MathJax) {
+                    MathJax.typesetPromise([el]);
+                }
+            } else {
+                el.classList.add('hidden');
+                if (btn && btn.querySelector('span')) {
+                    btn.querySelector('span').innerText = 'ดูแนวคิด/วิธีทำ';
+                }
+            }
+        }
+
+        // ==========================================
+        // Simulation 1: เปลี่ยนความยาวด้าน (Cosine)
+        // ==========================================
+        let cosSim1Adj = 4;
+        let cosSim1Hyp = 5;
+
+        function findGcd(a, b) {
+            a = Math.round(a * 100);
+            b = Math.round(b * 100);
+            while (b) {
+                let t = b;
+                b = a % b;
+                a = t;
+            }
+            return a / 100;
+        }
+
+        function setCosSim1(adj, hyp) {
+            cosSim1Adj = adj;
+            cosSim1Hyp = hyp;
+            document.getElementById('c-sim1-adj-input').value = adj;
+            document.getElementById('c-sim1-hyp-input').value = hyp;
+            renderCosSim1();
+        }
+
+        function updateCosSim1FromInput() {
+            const adjVal = parseFloat(document.getElementById('c-sim1-adj-input').value);
+            const hypVal = parseFloat(document.getElementById('c-sim1-hyp-input').value);
+            if (!isNaN(adjVal) && !isNaN(hypVal) && adjVal > 0 && hypVal > 0) {
+                cosSim1Adj = adjVal;
+                cosSim1Hyp = hypVal;
+                renderCosSim1();
+            }
+        }
+
+        function renderCosSim1() {
+            const frac = `${cosSim1Adj} / ${cosSim1Hyp}`;
+            const ratio = cosSim1Adj / cosSim1Hyp;
+            document.getElementById('c-sim1-fraction').innerText = frac;
+            document.getElementById('c-sim1-decimal').innerText = ratio.toFixed(4);
+
+            const d = findGcd(cosSim1Adj, cosSim1Hyp);
+            const sAdj = Math.round((cosSim1Adj / d) * 10) / 10;
+            const sHyp = Math.round((cosSim1Hyp / d) * 10) / 10;
+            document.getElementById('c-sim1-simplified').innerText = `(ตัดทอนอย่างต่ำ = ${sAdj}/${sHyp})`;
+
+            // SVG visualization
+            const svg = document.getElementById('c-sim1-svg');
+            let opp = Math.sqrt(Math.max(0.1, (cosSim1Hyp * cosSim1Hyp) - (cosSim1Adj * cosSim1Adj)));
+            if (cosSim1Adj >= cosSim1Hyp) {
+                opp = 3; // safe fallback
+            }
+
+            const currentScale = Math.min(220 / Math.max(cosSim1Adj, 1), 160 / Math.max(opp, 1));
+            const visualWidth = Math.max(60, Math.min(230, cosSim1Adj * currentScale));
+            const visualHeight = Math.max(30, Math.min(150, opp * currentScale));
+
+            const originX = 50;
+            const originY = 190;
+            const cornerX = originX + visualWidth;
+            const cornerY = originY;
+            const topX = cornerX;
+            const topY = originY - visualHeight;
+
+            svg.innerHTML = `
+                <!-- Adjacent (ชิด) - highlighted in blue -->
+                <line x1="${originX}" y1="${originY}" x2="${cornerX}" y2="${cornerY}" stroke="#0284c7" stroke-width="4.5" />
+                <!-- Opposite (ข้าม) -->
+                <line x1="${cornerX}" y1="${cornerY}" x2="${topX}" y2="${topY}" stroke="#94a3b8" stroke-width="2.5" />
+                <!-- Hypotenuse (ฉาก) -->
+                <line x1="${originX}" y1="${originY}" x2="${topX}" y2="${topY}" stroke="#6366f1" stroke-width="3" />
+                
+                <!-- Right angle marker -->
+                <rect x="${cornerX - 14}" y="${cornerY - 14}" width="14" height="14" fill="none" stroke="#64748b" stroke-width="1.5"/>
+                
+                <!-- Angle A Arc at Origin -->
+                <path d="M ${originX + 28} ${originY} A 28 28 0 0 0 ${originX + 26} ${originY - 12}" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+                <text x="${originX + 34}" y="${originY - 8}" font-size="13" font-weight="bold" fill="#b45309">A</text>
+
+                <!-- Labels -->
+                <text x="${(originX + cornerX) / 2}" y="${originY + 22}" font-size="13" font-weight="bold" fill="#0284c7" text-anchor="middle">ชิด = ${cosSim1Adj}</text>
+                <text x="${(originX + topX) / 2 - 14}" y="${(originY + topY) / 2 - 8}" font-size="13" font-weight="bold" fill="#4f46e5">ฉาก = ${cosSim1Hyp}</text>
+                <text x="${cornerX + 10}" y="${(cornerY + topY) / 2}" font-size="11" fill="#64748b">ข้าม ≈ ${opp.toFixed(1)}</text>
+            `;
+        }
+
+        // ==========================================
+        // Simulation 2: ทดลองเปลี่ยนขนาดมุม
+        // ==========================================
+        const cosSim2Slider = document.getElementById('c-sim2-slider');
+        const standardAnglesCos = [15, 30, 45, 60, 75];
+
+        function renderCosSim2Table(currentAngle) {
+            const tableBody = document.getElementById('c-sim2-angle-table');
+            let rowsHtml = '';
+            const angles = Array.from(new Set([...standardAnglesCos, currentAngle])).sort((a, b) => a - b);
+
+            angles.forEach(ang => {
+                const rad = (ang * Math.PI) / 180;
+                const cosVal = Math.cos(rad).toFixed(4);
+                let exact = '-';
+                if (ang === 30) exact = '√3 / 2';
+                else if (ang === 45) exact = '√2 / 2';
+                else if (ang === 60) exact = '1/2';
+
+                const isCurrent = (ang === currentAngle);
+                rowsHtml += `
+                    <tr class="${isCurrent ? 'bg-sky-100/70 font-bold text-sky-900' : 'text-slate-600 hover:bg-slate-50'} transition">
+                        <td class="py-1.5 px-3 font-mono">${ang}° ${isCurrent ? '◀' : ''}</td>
+                        <td class="py-1.5 px-3 font-mono">${exact}</td>
+                        <td class="py-1.5 px-3 font-mono">${cosVal}</td>
+                    </tr>
+                `;
+            });
+            tableBody.innerHTML = rowsHtml;
+        }
+
+        function updateCosSim2() {
+            const angleDeg = parseFloat(cosSim2Slider.value);
+            document.getElementById('c-sim2-angle-val').innerText = angleDeg;
+            const rad = (angleDeg * Math.PI) / 180;
+            const cosVal = Math.cos(rad);
+            const sinVal = Math.sin(rad);
+
+            document.getElementById('c-sim2-cos-val').innerText = cosVal.toFixed(4);
+            document.getElementById('c-sim2-sin-val').innerText = sinVal.toFixed(4);
+
+            renderCosSim2Table(angleDeg);
+
+            // Draw SVG
+            const svg = document.getElementById('c-sim2-svg');
+            const originX = 40;
+            const originY = 200;
+            const hypLength = 190;
+
+            const adjLength = hypLength * cosVal;
+            const oppLength = hypLength * sinVal;
+
+            const cornerX = originX + adjLength;
+            const cornerY = originY;
+            const topX = cornerX;
+            const topY = originY - oppLength;
+
+            svg.innerHTML = `
+                <!-- Base / Adjacent (ชิด) -->
+                <line x1="${originX}" y1="${originY}" x2="${cornerX}" y2="${cornerY}" stroke="#0284c7" stroke-width="4.5" />
+                <!-- Opposite (ข้าม) -->
+                <line x1="${cornerX}" y1="${cornerY}" x2="${topX}" y2="${topY}" stroke="#94a3b8" stroke-width="2" />
+                <!-- Hypotenuse (ฉาก) -->
+                <line x1="${originX}" y1="${originY}" x2="${topX}" y2="${topY}" stroke="#6366f1" stroke-width="3" />
+                
+                <!-- Right angle -->
+                <rect x="${cornerX - 14}" y="${cornerY - 14}" width="14" height="14" fill="none" stroke="#64748b" stroke-width="1.5"/>
+
+                <!-- Arc for theta at origin -->
+                <path d="M ${originX + 30} ${originY} A 30 30 0 0 0 ${originX + 30 * Math.cos(rad)} ${originY - 30 * Math.sin(rad)}" fill="none" stroke="#ea580c" stroke-width="3"/>
+                <text x="${originX + 38}" y="${originY - 8}" font-size="13" font-weight="bold" fill="#c2410c">θ = ${angleDeg}°</text>
+
+                <!-- Labels -->
+                <text x="${(originX + cornerX) / 2}" y="${originY + 20}" font-size="12" font-weight="bold" fill="#0284c7" text-anchor="middle">ชิด = ${cosVal.toFixed(3)}</text>
+                <text x="${(originX + topX) / 2 - 20}" y="${(originY + topY) / 2 - 10}" font-size="12" font-weight="bold" fill="#4338ca">ฉาก = 1.0</text>
+            `;
+        }
+
+        cosSim2Slider.addEventListener('input', updateCosSim2);
+
+        // ==========================================
+        // Simulation 3: เปรียบเทียบมุมประกอบกัน 90 องศา
+        // ==========================================
+        const cosSim3Slider = document.getElementById('c-sim3-slider');
+
+        function updateCosSim3() {
+            const angleA = parseFloat(cosSim3Slider.value);
+            const angleB = 90 - angleA;
+
+            document.getElementById('c-sim3-angleA-disp').innerText = `${angleA}°`;
+            document.getElementById('c-sim3-angleB-disp').innerText = `${angleB}°`;
+
+            const radA = (angleA * Math.PI) / 180;
+            const sinA = Math.sin(radA);
+            const cosA = Math.cos(radA);
+
+            // Pair 1: sin A = cos B
+            document.getElementById('c-sim3-pair1-val').innerText = sinA.toFixed(4);
+            // Pair 2: cos A = sin B
+            document.getElementById('c-sim3-pair2-val').innerText = cosA.toFixed(4);
+
+            // SVG visualization
+            const svg = document.getElementById('c-sim3-svg');
+            const originX = 50;
+            const originY = 190;
+            const hyp = 180;
+
+            const adjA = hyp * cosA;
+            const oppA = hyp * sinA;
+
+            const cornerX = originX + adjA;
+            const cornerY = originY;
+            const topX = cornerX;
+            const topY = originY - oppA;
+
+            svg.innerHTML = `
+                <!-- Base -->
+                <line x1="${originX}" y1="${originY}" x2="${cornerX}" y2="${cornerY}" stroke="#0284c7" stroke-width="3.5" />
+                <!-- Vertical -->
+                <line x1="${cornerX}" y1="${cornerY}" x2="${topX}" y2="${topY}" stroke="#0d9488" stroke-width="3.5" />
+                <!-- Hypotenuse -->
+                <line x1="${originX}" y1="${originY}" x2="${topX}" y2="${topY}" stroke="#6366f1" stroke-width="3" />
+                
+                <!-- Right angle marker -->
+                <rect x="${cornerX - 14}" y="${cornerY - 14}" width="14" height="14" fill="none" stroke="#64748b" stroke-width="1.5"/>
+
+                <!-- Angle A at bottom left -->
+                <path d="M ${originX + 26} ${originY} A 26 26 0 0 0 ${originX + 24} ${originY - 10}" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+                <text x="${originX + 32}" y="${originY - 8}" font-size="12" font-weight="bold" fill="#0284c7">A (${angleA}°)</text>
+
+                <!-- Angle B at top right -->
+                <path d="M ${topX} ${topY + 26} A 26 26 0 0 1 ${topX - 12} ${topY + 22}" fill="none" stroke="#0d9488" stroke-width="2.5"/>
+                <text x="${topX - 35}" y="${topY + 36}" font-size="12" font-weight="bold" fill="#0d9488">B (${angleB}°)</text>
+
+                <!-- Side dual roles -->
+                <text x="${(originX + cornerX) / 2}" y="${originY + 18}" font-size="10" font-weight="bold" fill="#0284c7" text-anchor="middle">ชิด A / ข้าม B</text>
+                <text x="${cornerX + 8}" y="${(cornerY + topY) / 2}" font-size="10" font-weight="bold" fill="#0d9488">ข้าม A / ชิด B</text>
+                <text x="${(originX + topX) / 2 - 18}" y="${(originY + topY) / 2 - 8}" font-size="11" font-weight="bold" fill="#4f46e5">ฉาก</text>
+            `;
+        }
+
+        cosSim3Slider.addEventListener('input', updateCosSim3);
+
+        // ==========================================
+        // Exercise Checkers
+        // ==========================================
+        function checkCosEx1() {
+            const input = document.getElementById('c-ex1-input').value.trim();
+            const feedback = document.getElementById('c-ex1-feedback');
+            if (input === '12/13' || (parseFloat(input) >= 0.92 && parseFloat(input) <= 0.93)) {
+                feedback.className = 'text-sm font-semibold text-emerald-600';
+                feedback.innerHTML = '<i class="fa-solid fa-circle-check"></i> ถูกต้องยอดเยี่ยม! (12/13 หรือ ≈ 0.92)';
+            } else {
+                feedback.className = 'text-sm font-semibold text-rose-600';
+                feedback.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> ยังไม่ถูกต้อง ลองนำด้านประชิดหารด้วยด้านตรงข้ามมุมฉาก';
+            }
+        }
+
+        function checkCosEx2() {
+            const val = parseFloat(document.getElementById('c-ex2-input').value.trim());
+            const feedback = document.getElementById('c-ex2-feedback');
+            if (val === 10) {
+                feedback.className = 'text-sm font-semibold text-emerald-600';
+                feedback.innerHTML = '<i class="fa-solid fa-circle-check"></i> ถูกต้อง! ด้านประชิดมุม B ยาว 10 ซม.';
+            } else {
+                feedback.className = 'text-sm font-semibold text-rose-600';
+                feedback.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> ยังไม่ถูกต้อง (คำแนะนำ: นำ 5/13 คูณด้วย 26)';
+            }
+        }
+
+        function checkCosEx3() {
+            const val = parseFloat(document.getElementById('c-ex3-input').value.trim());
+            const feedback = document.getElementById('c-ex3-feedback');
+            if (val === 55) {
+                feedback.className = 'text-sm font-semibold text-emerald-600';
+                feedback.innerHTML = '<i class="fa-solid fa-circle-check"></i> ถูกต้อง! มุม B มีขนาด 55 องศา (90° - 35°)';
+            } else {
+                feedback.className = 'text-sm font-semibold text-rose-600';
+                feedback.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> ยังไม่ถูกต้อง (คำแนะนำ: นำ 90 - 35)';
+            }
+        }
+
+        // Initialize on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCosSim1();
+            updateCosSim2();
+            updateCosSim3();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เรื่องที่ 2: มุมที่จุดศูนย์กลางและมุมในส่วนโค้งของวงกลม</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- KaTeX for crisp mathematical formulas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" 
+          onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <style>
+    body {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-sarabun {
+      font-family: 'Sarabun', sans-serif;
+    }
+    /* Touch & Drag Styling */
+    .draggable-point {
+      cursor: grab;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .draggable-point:active {
+      cursor: grabbing;
+      transform: scale(1.2);
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Main Container: Constant Layout constraint (max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8) -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 sm:space-y-12">
+
+    <!-- HEADER / HERO SECTION -->
+    <header class="bg-gradient-to-br from-indigo-900 via-indigo-700 to-sky-600 rounded-3xl p-6 sm:p-10 text-white shadow-xl shadow-indigo-100 relative overflow-hidden">
+      <!-- Decorative Background Orbs -->
+      <div class="absolute -right-16 -top-16 w-72 h-72 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute right-36 -bottom-24 w-80 h-80 bg-sky-400/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-indigo-100 text-xs sm:text-sm font-medium mb-4">
+          <i class="fa-solid fa-shapes text-amber-300"></i>
+          <span>คณิตศาสตร์ เรขาคณิต • มัธยมศึกษาตอนต้น</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight">
+          เรื่องที่ 2: มุมที่จุดศูนย์กลางและมุมในส่วนโค้งของวงกลม
+        </h1>
+        <p class="text-indigo-100 text-sm sm:text-base mt-3 sm:mt-4 leading-relaxed font-light font-sarabun">
+          สำรวจสมบัติทางเรขาคณิต ความสัมพันธ์ระหว่างขนาดของมุมที่จุดศูนย์กลางกับมุมในส่วนโค้งของวงกลมที่รองรับด้วยส่วนโค้งเดียวกันผ่านห้องทดลองคณิตศาสตร์แบบอินเทอร์แอ็กทีฟ
+        </p>
+
+        <!-- Quick Navigation Bar -->
+        <div class="flex flex-wrap gap-2.5 mt-6 pt-3 border-t border-white/20 text-xs sm:text-sm font-medium">
+          <a href="#objectives" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-2">
+            <i class="fa-solid fa-bullseye text-xs text-sky-300"></i> วัตถุประสงค์
+          </a>
+          <a href="#content" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-2">
+            <i class="fa-solid fa-book-open text-xs text-sky-300"></i> เนื้อหาหลัก
+          </a>
+          <a href="#simulator" class="px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-900 hover:bg-amber-300 transition flex items-center gap-2 font-semibold shadow-sm">
+            <i class="fa-solid fa-compass-drafting text-xs"></i> แบบจำลองโต้ตอบ
+          </a>
+          <a href="#discovery" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-2">
+            <i class="fa-solid fa-lightbulb text-xs text-amber-300"></i> คำถามนำคิด
+          </a>
+          <a href="#exercises" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-2">
+            <i class="fa-solid fa-clipboard-check text-xs text-emerald-300"></i> แบบฝึกหัด
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: LEARNING OBJECTIVES -->
+    <section id="objectives" class="space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-bullseye"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">1. วัตถุประสงค์การเรียนรู้</h2>
+          <p class="text-xs sm:text-sm text-slate-500 font-sarabun">สิ่งที่นักเรียนจะสามารถเข้าใจและนำไปประยุกต์ใช้ได้หลังจบบทเรียนนี้</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Item 1 -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-indigo-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 font-bold flex items-center justify-center text-sm border border-indigo-100">1</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">อธิบายความหมาย</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">บอกนิยามและลักษณะเฉพาะของมุมที่จุดศูนย์กลาง และมุมในส่วนโค้งของวงกลมได้อย่างถูกต้อง</p>
+          </div>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-indigo-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 font-bold flex items-center justify-center text-sm border border-indigo-100">2</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">ระบุส่วนโค้งที่รองรับ</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">ชี้และจำแนกส่วนโค้งของวงกลมที่รองรับมุมที่จุดศูนย์กลางและมุมในส่วนโค้งได้อย่างแม่นยำ</p>
+          </div>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-indigo-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 font-bold flex items-center justify-center text-sm border border-indigo-100">3</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">อธิบายความสัมพันธ์ของมุม</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">พิสูจน์และอธิบายได้ว่ามุมในส่วนโค้งมีขนาดเป็นครึ่งหนึ่งของมุมที่จุดศูนย์กลางที่รองรับด้วยส่วนโค้งเดียวกัน</p>
+          </div>
+        </div>
+
+        <!-- Item 4 -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-indigo-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 font-bold flex items-center justify-center text-sm border border-indigo-100">4</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">คำนวณขนาดของมุม</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">คำนวณขนาดของมุมในส่วนโค้ง หรือมุมที่จุดศูนย์กลาง เมื่อกำหนดค่ามุมหรือส่วนโค้งอย่างใดอย่างหนึ่งมาให้</p>
+          </div>
+        </div>
+
+        <!-- Item 5 -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-indigo-300 hover:shadow-md transition flex items-start gap-4 md:col-span-2 lg:col-span-2">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 font-bold flex items-center justify-center text-sm border border-indigo-100">5</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">ประยุกต์ใช้สมบัติแก้ปัญหา</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">นำทฤษฎีบทมุมในส่วนโค้งเดียวกันย่อมเท่ากัน และทฤษฎีบทมุมในครึ่งวงกลมไปใช้แก้โจทย์เรขาคณิตขั้นสูงได้อย่างมีเหตุผล</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: CORE CONTENT -->
+    <section id="content" class="space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-book-open"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">2. เนื้อหาหลัก (Core Concepts)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 font-sarabun">มโนทัศน์สำคัญและทฤษฎีบทพื้นฐานของมุมในวงกลม</p>
+        </div>
+      </div>
+
+      <!-- Main Theorem Showcase Card -->
+      <div class="bg-gradient-to-r from-sky-50 via-indigo-50 to-blue-50 border-2 border-indigo-200/90 rounded-3xl p-6 sm:p-8 shadow-sm relative">
+        <div class="flex flex-col md:flex-row gap-6 items-center justify-between">
+          <div class="space-y-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-semibold">
+              <i class="fa-solid fa-star text-amber-300 text-[10px]"></i> ทฤษฎีบทรากฐาน (Central Theorem)
+            </span>
+            <h3 class="text-lg sm:text-2xl font-bold text-slate-900">
+              ทฤษฎีบท: ขนาดของมุมที่จุดศูนย์กลางกับมุมในส่วนโค้ง
+            </h3>
+            <p class="text-slate-700 font-sarabun leading-relaxed text-sm sm:text-base">
+              "ในวงกลมวงเดียวกัน <strong>มุมในส่วนโค้งของวงกลม</strong> จะมีขนาดเป็น <strong>ครึ่งหนึ่ง</strong> ของขนาด <strong>มุมที่จุดศูนย์กลาง</strong> ที่รองรับด้วยส่วนโค้งเดียวกันเสมอ"
+            </p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-indigo-100 shadow-md flex-shrink-0 text-center min-w-[240px]">
+            <div class="text-xs text-slate-500 font-semibold mb-1">ความสัมพันธ์หลัก</div>
+            <div class="text-lg sm:text-xl font-bold text-indigo-700">
+              $$\angle APB = \frac{1}{2} \angle AOB$$
+            </div>
+            <div class="text-xs text-slate-500 mt-2 font-mono">
+              หรือ $$\angle AOB = 2 \times \angle APB$$
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Core Concepts Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        
+        <!-- Concept 1 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-circle-dot"></i>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">มุมที่จุดศูนย์กลาง (Central Angle)</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun leading-relaxed">
+              มุมที่มี <strong>จุดศูนย์กลาง (O)</strong> เป็นจุดยอดมุม และมีแขนของมุมทั้งสองข้างเป็น <strong>รัศมี</strong> ของวงกลม (เส้นตรง OA และ OB) สัญลักษณ์คือ $\angle AOB$
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-blue-600 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-blue-500"></span> แขนของมุมคือรัศมีวงกลม
+          </div>
+        </div>
+
+        <!-- Concept 2 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-bezier-curve"></i>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">มุมในส่วนโค้ง (Inscribed Angle)</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun leading-relaxed">
+              มุมที่มี <strong>จุดยอดอยู่บนเส้นรอบวง (จุด P)</strong> และแขนทั้งสองของมุมเป็น <strong>คอร์ด</strong> ของวงกลม (เส้นตรง PA และ PB) สัญลักษณ์คือ $\angle APB$
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-purple-600 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-purple-500"></span> จุดยอดมุมอยู่บนเส้นรอบวง
+          </div>
+        </div>
+
+        <!-- Concept 3 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-ring"></i>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">ส่วนโค้งที่รองรับ (Intercepted Arc)</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun leading-relaxed">
+              ส่วนโค้งของวงกลมที่อยู่ภายในมุมและเชื่อมจุดปลายของแขนของมุมทั้งสอง ($\widehat{AB}$) ซึ่งทำหน้าที่เป็นฐานรองรับทั้ง $\angle AOB$ และ $\angle APB$
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-amber-600 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span> สัญลักษณ์: $\widehat{AB}$
+          </div>
+        </div>
+
+        <!-- Concept 4 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-clone"></i>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">มุมในส่วนโค้งเดียวกันย่อมเท่ากัน</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun leading-relaxed">
+              ไม่ว่าจะเลื่อนจุดยอด $P$ ไปยังตำแหน่งใด ๆ บนส่วนโค้งใหญ่ของวงกลม (ตราบใดที่ยังรองรับด้วยส่วนโค้ง $AB$ เดิม) <strong>ขนาดมุม $\angle APB$ จะเท่ากันเสมอ</strong>
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-emerald-600 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> $\angle AP_1B = \angle AP_2B$
+          </div>
+        </div>
+
+        <!-- Concept 5 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-circle-half-stroke"></i>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">กรณีพิเศษ: มุมในครึ่งวงกลม</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun leading-relaxed">
+              เมื่อส่วนโค้งที่รองรับคือครึ่งวงกลม (เส้นผ่านศูนย์กลาง) มุมที่จุดศูนย์กลางจะกาง $180^\circ$ ดังนั้น <strong>มุมในครึ่งวงกลมจะกาง $90^\circ$ (มุมฉาก) เสมอ</strong>
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-rose-600 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span> $\angle APB = 180^\circ / 2 = 90^\circ$
+          </div>
+        </div>
+
+        <!-- Concept 6 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-calculator"></i>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">ขนาดส่วนโค้งกับมุมที่จุดศูนย์กลาง</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun leading-relaxed">
+              ขนาดของส่วนโค้ง (องศา) มีค่าเท่ากับขนาดของมุมที่จุดศูนย์กลางที่รองรับส่วนโค้งนั้นโดยตรง: $\text{ขนาดของ } \widehat{AB} = \text{ขนาดของ } \angle AOB$
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-violet-600 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-violet-500"></span> ส่วนโค้งวงกลมวัดเป็นองศา
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE SIMULATOR -->
+    <section id="simulator" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-compass-drafting"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">3. แบบจำลองโต้ตอบ (Interactive Angle Simulator)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 font-sarabun">คลิกลากจุดเพื่อพิสูจน์ความสัมพันธ์ของมุมในวงกลมแบบเรียลไทม์</p>
+          </div>
+        </div>
+
+        <!-- Action Controls -->
+        <div class="flex items-center gap-2">
+          <button id="btnAutoGlideP" class="px-3.5 py-2 text-xs sm:text-sm bg-purple-50 hover:bg-purple-100 text-purple-700 font-medium rounded-xl transition border border-purple-200 flex items-center gap-2">
+            <i class="fa-solid fa-play text-xs" id="iconGlide"></i> <span id="textGlide">ขยับจุด P อัตโนมัติ</span>
+          </button>
+          <button id="btnResetSimulator" class="px-3.5 py-2 text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate-left text-xs"></i> รีเซ็ต
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Interactive SVG Canvas Column (8 Cols) -->
+        <div class="lg:col-span-8 flex flex-col gap-4">
+          <div class="bg-white rounded-3xl border border-slate-200 p-2 sm:p-4 shadow-sm relative overflow-hidden select-none">
+            
+            <!-- Tip Overlay Badge -->
+            <div class="absolute top-4 left-4 z-10 bg-slate-900/85 backdrop-blur-sm text-white text-[11px] sm:text-xs py-1.5 px-3 rounded-xl pointer-events-none flex items-center gap-2 shadow">
+              <i class="fa-solid fa-hand-pointer text-amber-300"></i>
+              <span>คลิกลากหมุด <strong class="text-emerald-300">A</strong>, <strong class="text-emerald-300">B</strong> เพื่อเปลี่ยนมุม หรือลาก <strong class="text-purple-300">P</strong> เพื่อดูมุมคงที่</span>
+            </div>
+
+            <!-- SVG Container -->
+            <svg id="angleCanvas" viewBox="0 0 640 480" class="w-full h-auto bg-slate-50/70 rounded-2xl border border-slate-100" style="touch-action: none;">
+              <defs>
+                <!-- Subtle grid background -->
+                <pattern id="gridSim" width="32" height="32" patternUnits="userSpaceOnUse">
+                  <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#e2e8f0" stroke-width="0.8" />
+                </pattern>
+              </defs>
+
+              <rect width="100%" height="100%" fill="url(#gridSim)" />
+
+              <g id="geometryLayer">
+                <!-- Highlight Intercepted Arc AB -->
+                <path id="svgArcAB" d="" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round" opacity="0.85" />
+
+                <!-- Main Circle -->
+                <circle id="svgCircle" cx="320" cy="240" r="150" fill="#ffffff" fill-opacity="0.8" stroke="#475569" stroke-width="2.5" />
+
+                <!-- Inscribed Angle Sector Wedge (APB) -->
+                <path id="svgSectorAPB" d="" fill="#a855f7" fill-opacity="0.12" />
+
+                <!-- Central Angle Sector Wedge (AOB) -->
+                <path id="svgSectorAOB" d="" fill="#0ea5e9" fill-opacity="0.15" />
+
+                <!-- Central Angle Rays (OA, OB) -->
+                <line id="lineOA" x1="320" y1="240" x2="0" y2="0" stroke="#0284c7" stroke-width="3" stroke-linecap="round" />
+                <line id="lineOB" x1="320" y1="240" x2="0" y2="0" stroke="#0284c7" stroke-width="3" stroke-linecap="round" />
+
+                <!-- Inscribed Angle Chords (PA, PB) -->
+                <line id="linePA" x1="0" y1="0" x2="0" y2="0" stroke="#9333ea" stroke-width="3" stroke-linecap="round" stroke-dasharray="7,3" />
+                <line id="linePB" x1="0" y1="0" x2="0" y2="0" stroke="#9333ea" stroke-width="3" stroke-linecap="round" stroke-dasharray="7,3" />
+
+                <!-- Center Point O -->
+                <circle cx="320" cy="240" r="5" fill="#0284c7" />
+                <circle cx="320" cy="240" r="9" fill="none" stroke="#0284c7" stroke-width="1.5" opacity="0.4" />
+                <text id="labelO" x="328" y="255" fill="#0369a1" font-size="14" font-weight="bold">O (จุดศูนย์กลาง)</text>
+
+                <!-- Angle Arc Marks -->
+                <path id="arcAngleO" d="" fill="none" stroke="#0284c7" stroke-width="2.5" />
+                <path id="arcAngleP" d="" fill="none" stroke="#9333ea" stroke-width="2.5" />
+
+                <!-- Floating Dynamic Angle Labels on SVG -->
+                <text id="txtAngleOVal" fill="#0369a1" font-size="13" font-weight="bold" text-anchor="middle">120°</text>
+                <text id="txtAnglePVal" fill="#7e22ce" font-size="13" font-weight="bold" text-anchor="middle">60°</text>
+
+                <!-- Subtended Arc Text -->
+                <text id="txtSubtendedArc" fill="#b45309" font-size="12" font-weight="bold" text-anchor="middle">ส่วนโค้ง AB</text>
+
+                <!-- Draggable Points / Handles -->
+                <!-- Point A -->
+                <g id="grpA" class="draggable-point">
+                  <circle id="ptA" cx="0" cy="0" r="9" fill="#10b981" stroke="#ffffff" stroke-width="3" />
+                  <text id="lblA" fill="#047857" font-size="14" font-weight="bold">A</text>
+                </g>
+
+                <!-- Point B -->
+                <g id="grpB" class="draggable-point">
+                  <circle id="ptB" cx="0" cy="0" r="9" fill="#10b981" stroke="#ffffff" stroke-width="3" />
+                  <text id="lblB" fill="#047857" font-size="14" font-weight="bold">B</text>
+                </g>
+
+                <!-- Point P (Vertex of inscribed angle) -->
+                <g id="grpP" class="draggable-point">
+                  <circle id="ptP" cx="0" cy="0" r="10" fill="#9333ea" stroke="#ffffff" stroke-width="3" />
+                  <text id="lblP" fill="#6b21a8" font-size="15" font-weight="bold">P</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Live Discovery Alert Banner -->
+          <div id="liveDiscoveryCard" class="bg-gradient-to-r from-indigo-900 to-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-sm border border-indigo-700/50 flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-bold text-lg flex-shrink-0 mt-0.5">
+              <i class="fa-solid fa-sparkles"></i>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs uppercase font-bold tracking-wider text-amber-300">ข้อค้นพบเชิงประจักษ์แบบเรียลไทม์</span>
+                <span class="px-2 py-0.5 bg-indigo-800 text-indigo-200 rounded text-[11px] font-mono">ตรวจสอบทุกเฟรม</span>
+              </div>
+              <p id="liveDiscoveryText" class="text-sm sm:text-base font-sarabun text-slate-200 leading-relaxed">
+                มุมที่จุดศูนย์กลาง $\angle AOB = 120^\circ$ มีขนาดเป็น <strong>2 เท่า</strong> ของมุมในส่วนโค้ง $\angle APB = 60^\circ$ เสมอ!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls & Live Readouts (4 Cols) -->
+        <div class="lg:col-span-4 space-y-4">
+          
+          <!-- Live Realtime Telemetry Card -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                <i class="fa-solid fa-chart-simple text-indigo-600"></i> ค่าการวัดปัจจุบัน
+              </h3>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">รองรับส่วนโค้งเดียวกัน</span>
+            </div>
+
+            <!-- Central Angle Readout -->
+            <div class="bg-sky-50/70 p-3.5 rounded-xl border border-sky-100 flex items-center justify-between">
+              <div>
+                <span class="text-xs text-sky-700 font-semibold flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                  มุมที่จุดศูนย์กลาง (&ang;AOB)
+                </span>
+                <div class="text-xs text-slate-500 font-sarabun mt-0.5">ขนาดส่วนโค้ง $\widehat{AB}$</div>
+              </div>
+              <div id="readoutCentralAngle" class="text-2xl font-bold font-mono text-sky-800">120.0°</div>
+            </div>
+
+            <!-- Inscribed Angle Readout -->
+            <div class="bg-purple-50/70 p-3.5 rounded-xl border border-purple-100 flex items-center justify-between">
+              <div>
+                <span class="text-xs text-purple-700 font-semibold flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+                  มุมในส่วนโค้ง (&ang;APB)
+                </span>
+                <div class="text-xs text-slate-500 font-sarabun mt-0.5">จุดยอด P บนเส้นรอบวง</div>
+              </div>
+              <div id="readoutInscribedAngle" class="text-2xl font-bold font-mono text-purple-800">60.0°</div>
+            </div>
+
+            <!-- Ratio Comparison Readout -->
+            <div class="bg-emerald-50/80 p-3.5 rounded-xl border border-emerald-200 flex items-center justify-between">
+              <div>
+                <span class="text-xs text-emerald-800 font-bold block">อัตราส่วน (&ang;AOB / &ang;APB)</span>
+                <span class="text-[11px] text-emerald-700 font-sarabun">มุมศูนย์กลาง &divide; มุมส่วนโค้ง</span>
+              </div>
+              <div class="text-right">
+                <span id="readoutRatio" class="text-2xl font-bold font-mono text-emerald-700">2.00</span>
+                <span class="text-xs text-emerald-600 block">เท่าพอดี</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fine-tune Sliders Card -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-4">
+            <h4 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-slate-500"></i> แถบปรับละเอียดตำแหน่งมุม
+            </h4>
+
+            <!-- Central Arc Spread Slider -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-600">ปรับขนาดมุม &ang;AOB (ส่วนโค้ง AB):</span>
+                <span id="sliderAngleVal" class="font-bold text-sky-700 font-mono">120°</span>
+              </div>
+              <input type="range" id="sliderArcSpan" min="30" max="175" value="120" 
+                     class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sky-600">
+              <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                <span>30° (แคบ)</span>
+                <span>90° (มุมฉาก)</span>
+                <span>175° (เกือบครึ่งรอบ)</span>
+              </div>
+            </div>
+
+            <!-- Quick Preset Presets -->
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+              <span class="text-xs font-semibold text-slate-700 block">กำหนดกรณีพิเศษอย่างรวดเร็ว:</span>
+              <div class="grid grid-cols-3 gap-1.5 text-xs">
+                <button onclick="setAnglePreset(60)" class="py-1.5 px-2 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium transition text-center border border-slate-200/60">
+                  &ang;AOB = 60°
+                </button>
+                <button onclick="setAnglePreset(90)" class="py-1.5 px-2 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium transition text-center border border-slate-200/60">
+                  &ang;AOB = 90°
+                </button>
+                <button onclick="setAnglePreset(180)" class="py-1.5 px-2 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium transition text-center border border-slate-200/60 font-semibold text-rose-700">
+                  180° ครึ่งวง
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Guided Hint Box -->
+          <div class="bg-sky-50 rounded-2xl p-4 border border-sky-100 text-xs sm:text-sm text-sky-900 font-sarabun space-y-2">
+            <div class="font-bold flex items-center gap-1.5 text-sky-800">
+              <i class="fa-solid fa-lightbulb text-amber-500"></i> สิ่งที่ควรสังเกตขณะทดลอง:
+            </div>
+            <ul class="list-disc list-inside space-y-1 text-slate-700 text-xs">
+              <li>เมื่อลากจุดยอด <strong>P</strong> ไปมาตามแนวส่วนโค้งด้านบน ขนาดของ <strong>&ang;APB จะไม่ขยับเลย</strong></li>
+              <li>หากปรับมุมที่จุดศูนย์กลางเป็น <strong>180°</strong> (เส้นผ่านศูนย์กลาง) มุม &ang;APB จะกลายเป็น <strong>90°</strong> พอดีเสมอ</li>
+            </ul>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 4: INQUIRY QUESTIONS (ACCORDIONS) -->
+    <section id="discovery" class="space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-lightbulb"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">4. คำถามนำเพื่อค้นพบ (Inquiry-based Discovery)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 font-sarabun">คลิกที่แต่ละคำถามเพื่อคิดวิเคราะห์และเปิดดูข้อสรุปทางคณิตศาสตร์</p>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+
+        <!-- Question 1 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold flex-shrink-0">1</span>
+              เมื่อเพิ่มขนาดของมุมที่จุดศูนย์กลาง มุมในส่วนโค้งเปลี่ยนแปลงอย่างไร?
+            </span>
+            <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700">
+              <strong class="text-indigo-700 block mb-1">แนวคิดและข้อสรุป:</strong>
+              มุมในส่วนโค้งจะ <strong>มีขนาดเพิ่มขึ้นเป็นสัดส่วนตรงกันเสมอ</strong> โดยจะรักษาอัตราส่วนคงที่คือเป็น "ครึ่งหนึ่ง" ของมุมที่จุดศูนย์กลางเสมอ เช่น ถ้าเพิ่มมุมที่จุดศูนย์กลางจาก $60^\circ$ เป็น $100^\circ$ มุมในส่วนโค้งที่รองรับด้วยส่วนโค้งเดิมก็จะเพิ่มจาก $30^\circ$ เป็น $50^\circ$
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold flex-shrink-0">2</span>
+              มุมทั้งสองมีความสัมพันธ์กันอย่างไรเมื่อรองรับด้วยส่วนโค้งเดียวกัน?
+            </span>
+            <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700">
+              <strong class="text-indigo-700 block mb-1">ความสัมพันธ์เชิงสูตร:</strong>
+              ความสัมพันธ์มีกฎตายตัวคือ:
+              $$\angle APB = \frac{1}{2} \angle AOB \quad \text{หรือ} \quad \angle AOB = 2 \times \angle APB$$
+              กล่าวคือ มุมที่จุดศูนย์กลางจะกางเป็นสองเท่าของมุมในส่วนโค้งเสมอเมื่อตั้งอยู่บนส่วนโค้งเดียวกัน
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold flex-shrink-0">3</span>
+              หากเปลี่ยนตำแหน่งจุดยอดของมุมบนเส้นรอบวง (จุด P) ขนาดของมุมจะเปลี่ยนไปหรือไม่?
+            </span>
+            <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700">
+              <strong class="text-indigo-700 block mb-1">ข้อค้นพบมหัศจรรย์:</strong>
+              <strong>ขนาดของมุมจะไม่เปลี่ยนแปลงเลยแม้แต่น้อย!</strong> ตราบใดที่จุดยอด $P$ ยังเคลื่อนที่อยู่บนส่วนโค้งเดียวกันและแขนของมุมยังคงจรดอยู่ที่จุด $A$ และจุด $B$ เดิม (สังเกตได้จากการทดลองกดปุ่มเลื่อนจุด $P$ ในแบบจำลองข้างต้น)
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold flex-shrink-0">4</span>
+              เหตุใดมุมในส่วนโค้งเดียวกันจึงมีขนาดเท่ากัน?
+            </span>
+            <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700">
+              <strong class="text-indigo-700 block mb-1">เหตุผลเชิงการพิสูจน์:</strong>
+              เนื่องจากมุมในส่วนโค้งทุกมุมที่รองรับด้วยส่วนโค้ง $AB$ ต่างก็มีขนาดเท่ากับ "ครึ่งหนึ่งของมุมที่จุดศูนย์กลาง $\angle AOB$" เดียวกันทั้งสิ้น ในเมื่อมุมที่จุดศูนย์กลาง $\angle AOB$ มีขนาดคงที่อยู่ค่าเดียว มุมในส่วนโค้งทุกมุมที่อยู่บนส่วนโค้งเดียวกันจึงต้องมีขนาดเท่ากันหมด
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 5 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold flex-shrink-0">5</span>
+              หากมุมที่จุดศูนย์กลางมีขนาด 120 องศา มุมในส่วนโค้งที่รองรับด้วยส่วนโค้งเดียวกันมีขนาดเท่าใด?
+            </span>
+            <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700">
+              <strong class="text-indigo-700 block mb-1">คำนวณ:</strong>
+              ใช้สมบัติ $\angle APB = \frac{1}{2} \angle AOB$
+              $$\angle APB = \frac{120^\circ}{2} = 60^\circ$$
+              ดังนั้น มุมในส่วนโค้งจะมีขนาดเท่ากับ <strong>60 องศา</strong>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 5: INTERACTIVE QUIZ -->
+    <section id="exercises" class="space-y-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-clipboard-check"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">5. แบบฝึกหัดสำหรับนักเรียน (Student Exercises)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 font-sarabun">ทดสอบความเข้าใจ 5 ข้อ พร้อมระบบตรวจและแสดงขั้นตอนการคำนวณอย่างละเอียด</p>
+          </div>
+        </div>
+        <!-- Live Score Widget -->
+        <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-2xl text-right">
+          <span class="text-[11px] text-emerald-600 font-semibold block uppercase">คะแนนสะสม</span>
+          <span id="scoreDisplay" class="text-lg font-bold text-emerald-700 font-mono">0 / 5</span>
+        </div>
+      </div>
+
+      <div class="space-y-5">
+
+        <!-- Question 1: Multiple Choice -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="0">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-emerald-600 font-bold mr-1.5 font-prompt">ข้อ 1.</span>
+              ถ้ามุมที่จุดศูนย์กลางของวงกลมที่รองรับด้วยส่วนโค้ง $AB$ มีขนาด $150^\circ$ แล้วมุมในส่วนโค้งที่รองรับด้วยส่วนโค้ง $AB$ เดียวกันนี้จะมีขนาดกี่องศา?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <button onclick="checkChoice(0, 0, this)" class="quiz-choice-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-center text-slate-700 transition">
+              50°
+            </button>
+            <button onclick="checkChoice(0, 1, this)" class="quiz-choice-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-center text-slate-700 transition">
+              75°
+            </button>
+            <button onclick="checkChoice(0, 2, this)" class="quiz-choice-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-center text-slate-700 transition">
+              100°
+            </button>
+            <button onclick="checkChoice(0, 3, this)" class="quiz-choice-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-center text-slate-700 transition">
+              300°
+            </button>
+          </div>
+
+          <div id="quizExplain0" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 2: Numeric Input -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="1">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-emerald-600 font-bold mr-1.5 font-prompt">ข้อ 2.</span>
+              ถ้ามุมในส่วนโค้งของวงกลม $\angle APB$ มีขนาดเท่ากับ <span class="font-mono text-purple-700 font-bold">42.5°</span> ขนาดของมุมที่จุดศูนย์กลาง $\angle AOB$ ที่รองรับด้วยส่วนโค้ง $AB$ เดียวกันนี้จะมีขนาดกี่องศา?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <div class="relative flex-1 max-w-xs">
+              <input type="number" step="0.5" id="inputQ2" placeholder="พิมพ์ตัวเลขคำตอบ..." 
+                     class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-mono">
+              <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-mono">องศา (°)</span>
+            </div>
+            <button onclick="checkNumericQ2()" id="btnSubmitQ2" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm rounded-xl transition shadow-xs">
+              ส่งคำตอบ
+            </button>
+          </div>
+
+          <div id="quizExplain1" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 3: Multiple Choice (Inscribed angles on same arc) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-emerald-600 font-bold mr-1.5 font-prompt">ข้อ 3.</span>
+              ให้จุด $P_1, P_2$ และ $P_3$ เป็นจุดต่าง ๆ ที่อยู่บนส่วนโค้งใหญ่ $AB$ เดียวกัน ถ้ามุม $\angle AP_1B = 48^\circ$ แล้วผลรวมของขนาดมุม $(\angle AP_2B + \angle AP_3B)$ มีค่าเท่าใด?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <button onclick="checkChoice(2, 0, this)" class="quiz-choice-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-center text-slate-700 transition">
+              48°
+            </button>
+            <button onclick="checkChoice(2, 1, this)" class="quiz-choice-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-center text-slate-700 transition">
+              96°
+            </button>
+            <button onclick="checkChoice(2, 2, this)" class="quiz-choice-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-center text-slate-700 transition">
+              144°
+            </button>
+            <button onclick="checkChoice(2, 3, this)" class="quiz-choice-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-center text-slate-700 transition">
+              192°
+            </button>
+          </div>
+
+          <div id="quizExplain2" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 4: Semicircle Application -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-emerald-600 font-bold mr-1.5 font-prompt">ข้อ 4.</span>
+              กำหนดให้ $AB$ เป็นเส้นผ่านศูนย์กลางของวงกลม และ $C$ เป็นจุดใดๆ บนเส้นรอบวง (ที่ไม่ใช่จุด A หรือ B) สามเหลี่ยม $ABC$ ที่เกิดขึ้นจะเป็นสามเหลี่ยมชนิดใดเสมอ?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button onclick="checkChoice(3, 0, this)" class="quiz-choice-btn text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-slate-700 transition flex items-center justify-between">
+              <span>ก. สามเหลี่ยมด้านเท่า</span>
+            </button>
+            <button onclick="checkChoice(3, 1, this)" class="quiz-choice-btn text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-slate-700 transition flex items-center justify-between">
+              <span>ข. สามเหลี่ยมมุมฉาก โดยมี $\angle ACB = 90^\circ$</span>
+            </button>
+            <button onclick="checkChoice(3, 2, this)" class="quiz-choice-btn text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-slate-700 transition flex items-center justify-between">
+              <span>ค. สามเหลี่ยมมุมป้าน โดยมี $\angle ACB > 90^\circ$</span>
+            </button>
+            <button onclick="checkChoice(3, 3, this)" class="quiz-choice-btn text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-slate-700 transition flex items-center justify-between">
+              <span>ง. สามเหลี่ยมหน้าจั่วเสมอ</span>
+            </button>
+          </div>
+
+          <div id="quizExplain3" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 5: Multi-step Problem -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="4">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-emerald-600 font-bold mr-1.5 font-prompt">ข้อ 5.</span>
+              ในวงกลมที่มีจุด $O$ เป็นจุดศูนย์กลาง มีสามเหลี่ยม $OAB$ เป็นสามเหลี่ยมหน้าจั่ว ($OA = OB = r$) โดยมุมยอดที่จุดศูนย์กลาง $\angle AOB = 110^\circ$ และมีจุด $P$ อยู่บนเส้นรอบวงในส่วนโค้งใหญ่ $AB$ จงหาผลรวมของมุมที่ฐาน $\angle OAB$ กับมุมในส่วนโค้ง $\angle APB$?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <div class="relative flex-1 max-w-xs">
+              <input type="number" step="1" id="inputQ5" placeholder="พิมพ์ตัวเลขคำตอบ..." 
+                     class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-mono">
+              <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-mono">องศา (°)</span>
+            </div>
+            <button onclick="checkNumericQ5()" id="btnSubmitQ5" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm rounded-xl transition shadow-xs">
+              ส่งคำตอบ
+            </button>
+          </div>
+
+          <div id="quizExplain4" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+      </div>
+
+      <!-- Quiz Final Completion Card -->
+      <div id="quizCompletionCard" class="hidden bg-gradient-to-r from-emerald-700 to-teal-800 text-white p-6 sm:p-8 rounded-3xl text-center space-y-3 shadow-xl">
+        <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md text-amber-300 flex items-center justify-center text-2xl mx-auto shadow-inner">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <h3 class="text-xl sm:text-2xl font-bold">ยอดเยี่ยมมาก! คุณทำแบบฝึกหัดครบทั้ง 5 ข้อแล้ว</h3>
+        <p class="text-emerald-100 text-sm sm:text-base font-sarabun max-w-xl mx-auto" id="completionSummaryText">
+          คุณเข้าใจความสัมพันธ์ของมุมในส่วนโค้งและมุมที่จุดศูนย์กลางของวงกลมได้อย่างยอดเยี่ยม!
+        </p>
+        <button onclick="resetQuiz()" class="mt-2 px-5 py-2.5 bg-white text-emerald-900 font-semibold rounded-xl text-sm hover:bg-emerald-50 transition shadow">
+          <i class="fa-solid fa-rotate-left mr-1.5"></i> ทำแบบฝึกหัดใหม่อีกครั้ง
+        </button>
+      </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="text-center pt-8 border-t border-slate-200 text-xs sm:text-sm text-slate-500 space-y-2 font-sarabun">
+      <p>สื่อการเรียนรู้แบบโต้ตอบ วิชาคณิตศาสตร์ เรื่องที่ 2: มุมที่จุดศูนย์กลางและมุมในส่วนโค้งของวงกลม</p>
+      <p class="text-slate-400 text-xs">ออกแบบและพัฒนาเพื่อการจัดการเรียนรู้ตามแนวทาง Active Learning และ Constructivism</p>
+    </footer>
+
+  </main>
+
+  <!-- SCRIPT LOGIC -->
+  <script>
+    /* ==========================================================================
+       SIMULATOR STATE & SVG INTERACTIVITY
+       ========================================================================== */
+    const state = {
+      cx: 320,
+      cy: 240,
+      r: 150,
+      // Angle coordinates in radians
+      // Let arc AB be centered at bottom (around PI/2)
+      // Angle A and B subtend angle at center
+      angleA: (Math.PI / 2) - (120 * Math.PI / 360), // 30 deg from bottom
+      angleB: (Math.PI / 2) + (120 * Math.PI / 360), // 150 deg from bottom
+      angleP: -Math.PI / 2, // At top (270 deg / -90 deg)
+      activeDrag: null, // 'A', 'B', 'P'
+      autoGliding: false,
+      glideSpeed: 0.015,
+      glideDirection: 1
+    };
+
+    // DOM Elements
+    const svgEl = document.getElementById('angleCanvas');
+    const lineOA = document.getElementById('lineOA');
+    const lineOB = document.getElementById('lineOB');
+    const linePA = document.getElementById('linePA');
+    const linePB = document.getElementById('linePB');
+    const svgArcAB = document.getElementById('svgArcAB');
+    const svgSectorAOB = document.getElementById('svgSectorAOB');
+    const svgSectorAPB = document.getElementById('svgSectorAPB');
+
+    const arcAngleO = document.getElementById('arcAngleO');
+    const arcAngleP = document.getElementById('arcAngleP');
+    const txtAngleOVal = document.getElementById('txtAngleOVal');
+    const txtAnglePVal = document.getElementById('txtAnglePVal');
+    const txtSubtendedArc = document.getElementById('txtSubtendedArc');
+
+    const ptA = document.getElementById('ptA');
+    const ptB = document.getElementById('ptB');
+    const ptP = document.getElementById('ptP');
+    const lblA = document.getElementById('lblA');
+    const lblB = document.getElementById('lblB');
+    const lblP = document.getElementById('lblP');
+
+    const readoutCentralAngle = document.getElementById('readoutCentralAngle');
+    const readoutInscribedAngle = document.getElementById('readoutInscribedAngle');
+    const readoutRatio = document.getElementById('readoutRatio');
+    const liveDiscoveryText = document.getElementById('liveDiscoveryText');
+    const sliderArcSpan = document.getElementById('sliderArcSpan');
+    const sliderAngleVal = document.getElementById('sliderAngleVal');
+
+    // Helper: Normalize angle to [0, 2*PI)
+    function normAngle(a) {
+      let res = a % (2 * Math.PI);
+      if (res < 0) res += 2 * Math.PI;
+      return res;
+    }
+
+    // Helper: Format degrees
+    function toDeg(rad) {
+      return (rad * 180) / Math.PI;
+    }
+
+    // Render / Update Simulation
+    function updateSim() {
+      const { cx, cy, r } = state;
+
+      // Coordinates of points
+      const ax = cx + r * Math.cos(state.angleA);
+      const ay = cy + r * Math.sin(state.angleA);
+      const bx = cx + r * Math.cos(state.angleB);
+      const by = cy + r * Math.sin(state.angleB);
+      const px = cx + r * Math.cos(state.angleP);
+      const py = cy + r * Math.sin(state.angleP);
+
+      // Position Handles
+      ptA.setAttribute('cx', ax);
+      ptA.setAttribute('cy', ay);
+      lblA.setAttribute('x', ax + 14 * Math.cos(state.angleA));
+      lblA.setAttribute('y', ay + 14 * Math.sin(state.angleA) + 5);
+
+      ptB.setAttribute('cx', bx);
+      ptB.setAttribute('cy', by);
+      lblB.setAttribute('x', bx + 14 * Math.cos(state.angleB));
+      lblB.setAttribute('y', by + 14 * Math.sin(state.angleB) + 5);
+
+      ptP.setAttribute('cx', px);
+      ptP.setAttribute('cy', py);
+      lblP.setAttribute('x', px + 15 * Math.cos(state.angleP));
+      lblP.setAttribute('y', py + 15 * Math.sin(state.angleP) + 5);
+
+      // Central Rays OA, OB
+      lineOA.setAttribute('x1', cx);
+      lineOA.setAttribute('y1', cy);
+      lineOA.setAttribute('x2', ax);
+      lineOA.setAttribute('y2', ay);
+
+      lineOB.setAttribute('x1', cx);
+      lineOB.setAttribute('y1', cy);
+      lineOB.setAttribute('x2', bx);
+      lineOB.setAttribute('y2', by);
+
+      // Inscribed Chords PA, PB
+      linePA.setAttribute('x1', px);
+      linePA.setAttribute('y1', py);
+      linePA.setAttribute('x2', ax);
+      linePA.setAttribute('y2', ay);
+
+      linePB.setAttribute('x1', px);
+      linePB.setAttribute('y1', py);
+      linePB.setAttribute('x2', bx);
+      linePB.setAttribute('y2', by);
+
+      // Calculate Central Angle (subtended minor arc between A and B)
+      let diff = Math.abs(state.angleB - state.angleA);
+      while (diff > 2 * Math.PI) diff -= 2 * Math.PI;
+      if (diff > Math.PI) diff = 2 * Math.PI - diff;
+
+      const centralDeg = toDeg(diff);
+      const inscribedDeg = centralDeg / 2;
+
+      // Draw Subtended Arc AB (from A to B)
+      // Determine sweep direction for minor arc
+      let normA = normAngle(state.angleA);
+      let normB = normAngle(state.angleB);
+      let delta = normB - normA;
+      if (delta < 0) delta += 2 * Math.PI;
+      let sweepFlag = (delta <= Math.PI) ? 1 : 0;
+
+      svgArcAB.setAttribute('d', `M ${ax} ${ay} A ${r} ${r} 0 0 ${sweepFlag} ${bx} ${by}`);
+
+      // Central Sector Wedge
+      svgSectorAOB.setAttribute('d', `M ${cx} ${cy} L ${ax} ${ay} A ${r} ${r} 0 0 ${sweepFlag} ${bx} ${by} Z`);
+
+      // Inscribed Sector Wedge
+      svgSectorAPB.setAttribute('d', `M ${px} ${py} L ${ax} ${ay} L ${bx} ${by} Z`);
+
+      // Mini Arc for Central Angle Angle Mark
+      const arcMarkR = 36;
+      const mAx = cx + arcMarkR * Math.cos(state.angleA);
+      const mAy = cy + arcMarkR * Math.sin(state.angleA);
+      const mBx = cx + arcMarkR * Math.cos(state.angleB);
+      const mBy = cy + arcMarkR * Math.sin(state.angleB);
+      arcAngleO.setAttribute('d', `M ${mAx} ${mAy} A ${arcMarkR} ${arcMarkR} 0 0 ${sweepFlag} ${mBx} ${mBy}`);
+
+      // Angle O Value position
+      let bisectorO = state.angleA + delta / 2;
+      if (sweepFlag === 0) bisectorO += Math.PI;
+      txtAngleOVal.setAttribute('x', cx + (arcMarkR + 18) * Math.cos(bisectorO));
+      txtAngleOVal.setAttribute('y', cy + (arcMarkR + 18) * Math.sin(bisectorO) + 5);
+      txtAngleOVal.textContent = `${centralDeg.toFixed(1)}°`;
+
+      // Mini Arc for Inscribed Angle Angle Mark
+      const pAngleA = Math.atan2(ay - py, ax - px);
+      const pAngleB = Math.atan2(by - py, bx - px);
+      let pDelta = pAngleB - pAngleA;
+      while (pDelta < -Math.PI) pDelta += 2 * Math.PI;
+      while (pDelta > Math.PI) pDelta -= 2 * Math.PI;
+      const pSweep = pDelta > 0 ? 1 : 0;
+      const pMarkR = 28;
+      const pmAx = px + pMarkR * Math.cos(pAngleA);
+      const pmAy = py + pMarkR * Math.sin(pAngleA);
+      const pmBx = px + pMarkR * Math.cos(pAngleB);
+      const pmBy = py + pMarkR * Math.sin(pAngleB);
+      arcAngleP.setAttribute('d', `M ${pmAx} ${pmAy} A ${pMarkR} ${pMarkR} 0 0 ${pSweep} ${pmBx} ${pmBy}`);
+
+      let bisectorP = pAngleA + pDelta / 2;
+      txtAnglePVal.setAttribute('x', px + (pMarkR + 16) * Math.cos(bisectorP));
+      txtAnglePVal.setAttribute('y', py + (pMarkR + 16) * Math.sin(bisectorP) + 4);
+      txtAnglePVal.textContent = `${inscribedDeg.toFixed(1)}°`;
+
+      // Label for Subtended Arc
+      const midArcAngle = bisectorO;
+      txtSubtendedArc.setAttribute('x', cx + (r + 20) * Math.cos(midArcAngle));
+      txtSubtendedArc.setAttribute('y', cy + (r + 20) * Math.sin(midArcAngle) + 4);
+
+      // Readout Numbers
+      readoutCentralAngle.textContent = `${centralDeg.toFixed(1)}°`;
+      readoutInscribedAngle.textContent = `${inscribedDeg.toFixed(1)}°`;
+      readoutRatio.textContent = (centralDeg / inscribedDeg).toFixed(2);
+      sliderAngleVal.textContent = `${Math.round(centralDeg)}°`;
+
+      // Dynamic Discovery Text
+      liveDiscoveryText.innerHTML = `
+        มุมที่จุดศูนย์กลาง $\\angle AOB = ${centralDeg.toFixed(1)}^\\circ$ 
+        มีขนาดเป็น <strong>2 เท่า</strong> ของมุมในส่วนโค้ง 
+        $\\angle APB = ${inscribedDeg.toFixed(1)}^\\circ$ เสมอ! 
+        (อัตราส่วนคงที่ $= ${(centralDeg/inscribedDeg).toFixed(2)}$)
+      `;
+      if (window.renderMathInElement) {
+        renderMathInElement(liveDiscoveryText, {delimiters: [{left: '$', right: '$', display: false}]});
+      }
+    }
+
+    // Pointer Dragging on SVG
+    function getPointerPos(evt) {
+      const CTM = svgEl.getScreenCTM();
+      let clientX, clientY;
+      if (evt.touches && evt.touches.length > 0) {
+        clientX = evt.touches[0].clientX;
+        clientY = evt.touches[0].clientY;
+      } else {
+        clientX = evt.clientX;
+        clientY = evt.clientY;
+      }
+      return {
+        x: (clientX - CTM.e) / CTM.a,
+        y: (clientY - CTM.f) / CTM.d
+      };
+    }
+
+    function initDrag(pointKey, evt) {
+      evt.preventDefault();
+      state.activeDrag = pointKey;
+      if (state.autoGliding) toggleAutoGlide(); // Pause gliding on manual interaction
+    }
+
+    document.getElementById('grpA').addEventListener('pointerdown', (e) => initDrag('A', e));
+    document.getElementById('grpB').addEventListener('pointerdown', (e) => initDrag('B', e));
+    document.getElementById('grpP').addEventListener('pointerdown', (e) => initDrag('P', e));
+
+    window.addEventListener('pointermove', (evt) => {
+      if (!state.activeDrag) return;
+      const pos = getPointerPos(evt);
+      const dx = pos.x - state.cx;
+      const dy = pos.y - state.cy;
+      const angle = Math.atan2(dy, dx);
+
+      if (state.activeDrag === 'A') {
+        state.angleA = angle;
+      } else if (state.activeDrag === 'B') {
+        state.angleB = angle;
+      } else if (state.activeDrag === 'P') {
+        state.angleP = angle;
+      }
+      updateSim();
+    });
+
+    window.addEventListener('pointerup', () => {
+      state.activeDrag = null;
+    });
+
+    // Slider Event
+    sliderArcSpan.addEventListener('input', (e) => {
+      const deg = parseFloat(e.target.value);
+      const radSpan = (deg * Math.PI) / 180;
+      const centerBase = Math.PI / 2; // bottom
+      state.angleA = centerBase - radSpan / 2;
+      state.angleB = centerBase + radSpan / 2;
+      updateSim();
+    });
+
+    function setAnglePreset(deg) {
+      sliderArcSpan.value = deg;
+      const radSpan = (deg * Math.PI) / 180;
+      const centerBase = Math.PI / 2;
+      state.angleA = centerBase - radSpan / 2;
+      state.angleB = centerBase + radSpan / 2;
+      updateSim();
+    }
+
+    // Reset Simulator
+    document.getElementById('btnResetSimulator').addEventListener('click', () => {
+      state.angleA = (Math.PI / 2) - (120 * Math.PI / 360);
+      state.angleB = (Math.PI / 2) + (120 * Math.PI / 360);
+      state.angleP = -Math.PI / 2;
+      sliderArcSpan.value = 120;
+      if (state.autoGliding) toggleAutoGlide();
+      updateSim();
+    });
+
+    // Auto-Glide Point P (Animation proving invariant angle)
+    let animFrameId = null;
+    function toggleAutoGlide() {
+      state.autoGliding = !state.autoGliding;
+      const btn = document.getElementById('btnAutoGlideP');
+      const icon = document.getElementById('iconGlide');
+      const txt = document.getElementById('textGlide');
+
+      if (state.autoGliding) {
+        btn.classList.add('bg-purple-600', 'text-white');
+        btn.classList.remove('bg-purple-50', 'text-purple-700');
+        icon.className = 'fa-solid fa-pause text-xs';
+        txt.textContent = 'หยุดการเคลื่อนที่';
+        animateGlide();
+      } else {
+        btn.classList.remove('bg-purple-600', 'text-white');
+        btn.classList.add('bg-purple-50', 'text-purple-700');
+        icon.className = 'fa-solid fa-play text-xs';
+        txt.textContent = 'ขยับจุด P อัตโนมัติ';
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+      }
+    }
+
+    function animateGlide() {
+      if (!state.autoGliding) return;
+      // Oscillate P across the upper major arc
+      state.angleP += state.glideSpeed * state.glideDirection;
+      if (state.angleP > -0.2) state.glideDirection = -1;
+      if (state.angleP < -Math.PI + 0.2) state.glideDirection = 1;
+      updateSim();
+      animFrameId = requestAnimationFrame(animateGlide);
+    }
+
+    document.getElementById('btnAutoGlideP').addEventListener('click', toggleAutoGlide);
+
+    /* ==========================================================================
+       ACCORDION (SECTION 4)
+       ========================================================================== */
+    document.querySelectorAll('.accordion-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const content = btn.nextElementSibling;
+        const icon = btn.querySelector('.chevron-icon');
+        const isClosed = content.classList.contains('hidden');
+
+        if (isClosed) {
+          content.classList.remove('hidden');
+          icon.style.transform = 'rotate(180deg)';
+        } else {
+          content.classList.add('hidden');
+          icon.style.transform = 'rotate(0deg)';
+        }
+      });
+    });
+
+    /* ==========================================================================
+       QUIZ SYSTEM (SECTION 5)
+       ========================================================================== */
+    const quizState = {
+      score: 0,
+      answered: [false, false, false, false, false],
+      correctAnswers: [1, 85, 1, 1, 90] // Key answers
+    };
+
+    const quizExplanations = [
+      '<strong>คำอธิบาย:</strong> จากทฤษฎีบท $\\angle APB = \\frac{1}{2} \\angle AOB = \\frac{150^\\circ}{2} = 75^\\circ$',
+      '<strong>คำอธิบาย:</strong> จากสูตร $\\angle AOB = 2 \\times \\angle APB = 2 \\times 42.5^\\circ = 85^\\circ$',
+      '<strong>คำอธิบาย:</strong> เนื่องจากทุกมุมรองรับด้วยส่วนโค้ง $AB$ เดียวกัน ดังนั้น $\\angle AP_2B = \\angle AP_3B = \\angle AP_1B = 48^\\circ$ จึงได้ผลรวม $48^\\circ + 48^\\circ = 96^\\circ$',
+      '<strong>คำอธิบาย:</strong> มุมในครึ่งวงกลมจะกาง $90^\\circ$ (มุมฉาก) เสมอ ดังนั้นสามเหลี่ยม $ABC$ จึงเป็นสามเหลี่ยมมุมฉากที่มีด้าน $AB$ เป็นด้านตรงข้ามมุมฉาก',
+      '<strong>คำอธิบาย:</strong> ใน $\\triangle OAB$ หน้าจั่ว มุมที่ฐาน $\\angle OAB = \\frac{180^\\circ - 110^\\circ}{2} = 35^\\circ$ และมุมในส่วนโค้ง $\\angle APB = \\frac{110^\\circ}{2} = 55^\\circ$ ผลรวม $= 35^\\circ + 55^\\circ = 90^\\circ$'
+    ];
+
+    function updateScoreUI() {
+      const count = quizState.answered.filter(Boolean).length;
+      document.getElementById('scoreDisplay').textContent = `${quizState.score} / 5`;
+
+      if (count === 5) {
+        const card = document.getElementById('quizCompletionCard');
+        card.classList.remove('hidden');
+        document.getElementById('completionSummaryText').textContent = 
+          `คุณทำคะแนนได้ ${quizState.score} จาก 5 คะแนน (${(quizState.score/5)*100}%) ยอดเยี่ยมมาก!`;
+      }
+    }
+
+    // Check Choice Questions (Q1, Q3, Q4)
+    function checkChoice(qIndex, choiceIndex, btn) {
+      if (quizState.answered[qIndex]) return;
+      quizState.answered[qIndex] = true;
+
+      const parent = btn.closest('[data-quiz-item]');
+      const allBtns = parent.querySelectorAll('.quiz-choice-btn');
+      const isCorrect = choiceIndex === quizState.correctAnswers[qIndex];
+
+      if (isCorrect) quizState.score++;
+
+      allBtns.forEach((b, idx) => {
+        b.classList.add('cursor-default');
+        if (idx === quizState.correctAnswers[qIndex]) {
+          b.className = 'quiz-choice-btn p-3 rounded-xl border border-emerald-500 bg-emerald-100 text-emerald-900 font-bold text-sm text-center';
+        } else if (idx === choiceIndex && !isCorrect) {
+          b.className = 'quiz-choice-btn p-3 rounded-xl border border-rose-400 bg-rose-100 text-rose-900 text-sm text-center';
+        } else {
+          b.classList.add('opacity-40');
+        }
+      });
+
+      const explainEl = document.getElementById(`quizExplain${qIndex}`);
+      explainEl.classList.remove('hidden');
+      explainEl.innerHTML = (isCorrect ? '✅ <strong>ถูกต้อง!</strong> ' : '❌ <strong>ยังไม่ถูกต้อง:</strong> ') + quizExplanations[qIndex];
+      explainEl.className = `p-3.5 rounded-xl text-xs sm:text-sm border leading-relaxed font-sarabun ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+
+      if (window.renderMathInElement) renderMathInElement(explainEl);
+      updateScoreUI();
+    }
+
+    // Check Numeric Input Q2
+    function checkNumericQ2() {
+      if (quizState.answered[1]) return;
+      const input = document.getElementById('inputQ2');
+      const val = parseFloat(input.value);
+      if (isNaN(val)) { input.focus(); return; }
+
+      quizState.answered[1] = true;
+      input.disabled = true;
+      document.getElementById('btnSubmitQ2').disabled = true;
+      document.getElementById('btnSubmitQ2').classList.add('opacity-50', 'cursor-not-allowed');
+
+      const isCorrect = Math.abs(val - 85) < 0.1;
+      if (isCorrect) quizState.score++;
+
+      const explainEl = document.getElementById('quizExplain1');
+      explainEl.classList.remove('hidden');
+      explainEl.innerHTML = (isCorrect ? '✅ <strong>ถูกต้อง (85°)!</strong> ' : `❌ <strong>ยังไม่ถูกต้อง (คุณตอบ ${val}°):</strong> `) + quizExplanations[1];
+      explainEl.className = `p-3.5 rounded-xl text-xs sm:text-sm border leading-relaxed font-sarabun ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+
+      if (window.renderMathInElement) renderMathInElement(explainEl);
+      updateScoreUI();
+    }
+
+    // Check Numeric Input Q5
+    function checkNumericQ5() {
+      if (quizState.answered[4]) return;
+      const input = document.getElementById('inputQ5');
+      const val = parseFloat(input.value);
+      if (isNaN(val)) { input.focus(); return; }
+
+      quizState.answered[4] = true;
+      input.disabled = true;
+      document.getElementById('btnSubmitQ5').disabled = true;
+      document.getElementById('btnSubmitQ5').classList.add('opacity-50', 'cursor-not-allowed');
+
+      const isCorrect = Math.abs(val - 90) < 0.1;
+      if (isCorrect) quizState.score++;
+
+      const explainEl = document.getElementById('quizExplain4');
+      explainEl.classList.remove('hidden');
+      explainEl.innerHTML = (isCorrect ? '✅ <strong>ถูกต้อง (90°)!</strong> ' : `❌ <strong>ยังไม่ถูกต้อง (คุณตอบ ${val}°):</strong> `) + quizExplanations[4];
+      explainEl.className = `p-3.5 rounded-xl text-xs sm:text-sm border leading-relaxed font-sarabun ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+
+      if (window.renderMathInElement) renderMathInElement(explainEl);
+      updateScoreUI();
+    }
+
+    // Reset Quiz
+    function resetQuiz() {
+      quizState.score = 0;
+      quizState.answered = [false, false, false, false, false];
+
+      document.querySelectorAll('.quiz-choice-btn').forEach(b => {
+        b.className = 'quiz-choice-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-sm text-center text-slate-700 transition';
+      });
+
+      for (let i = 0; i < 5; i++) {
+        const el = document.getElementById(`quizExplain${i}`);
+        if (el) el.classList.add('hidden');
+      }
+
+      const in2 = document.getElementById('inputQ2');
+      in2.value = '';
+      in2.disabled = false;
+      document.getElementById('btnSubmitQ2').disabled = false;
+      document.getElementById('btnSubmitQ2').classList.remove('opacity-50', 'cursor-not-allowed');
+
+      const in5 = document.getElementById('inputQ5');
+      in5.value = '';
+      in5.disabled = false;
+      document.getElementById('btnSubmitQ5').disabled = false;
+      document.getElementById('btnSubmitQ5').classList.remove('opacity-50', 'cursor-not-allowed');
+
+      document.getElementById('quizCompletionCard').classList.add('hidden');
+      updateScoreUI();
+    }
+
+    // Window Load Trigger
+    window.onload = function() {
+      updateSim();
+    };
+  </script>
+</body>
+</html>

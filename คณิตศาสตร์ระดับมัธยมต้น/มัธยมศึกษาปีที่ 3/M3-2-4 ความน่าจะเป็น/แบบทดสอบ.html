@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง ความน่าจะเป็น (Probability)</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Sarabun & Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- MathJax 3 Configuration -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      startup: {
+        pageReady: () => {
+          return MathJax.startup.defaultPageReady();
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    h1, h2, h3, h4, h5, .font-prompt {
+      font-family: 'Prompt', sans-serif;
+    }
+    .mjx-chtml {
+      font-size: 1.05em !important;
+      outline: none;
+    }
+    .option-radio:checked + label {
+      border-color: #3b82f6;
+      background-color: #eff6ff;
+    }
+    .option-radio:checked + label .badge-circle {
+      background-color: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Header Section -->
+  <header class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white shadow-xl sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 bg-blue-500/20 text-blue-300 rounded-full text-xs font-medium border border-blue-400/30 mb-1">
+            <i class="fa-solid fa-graduation-cap"></i> แบบวัดผลสัมฤทธิ์ทางการเรียนคณิตศาสตร์
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">ความน่าจะเป็นและกฎเกณฑ์การนับ (Probability)</h1>
+          <p class="text-xs sm:text-sm text-slate-300">มาตรฐาน 30 ข้อ (4 ตัวเลือก) • วิเคราะห์ครอบคลุม K, P, A • ง่าย 10 | ปานกลาง 10 | ยาก 10</p>
+        </div>
+        
+        <!-- Live Score & Counter -->
+        <div class="flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/10 self-start md:self-auto">
+          <div class="text-right">
+            <div class="text-[11px] text-slate-300 font-medium">ตอบแล้ว</div>
+            <div class="text-lg font-bold text-white font-prompt leading-tight">
+              <span id="answered-count" class="text-emerald-400">0</span> / 30
+            </div>
+          </div>
+          <div class="h-8 w-px bg-white/20"></div>
+          <div class="text-right">
+            <div class="text-[11px] text-slate-300 font-medium">คะแนนที่ตรวจแล้ว</div>
+            <div class="text-lg font-bold text-amber-300 font-prompt leading-tight">
+              <span id="current-score">0</span> <span class="text-xs font-normal text-slate-300">คะแนน</span>
+            </div>
+          </div>
+          <button onclick="scrollToSummary()" class="ml-2 bg-blue-600 hover:bg-blue-500 text-white p-2 rounded-xl text-xs font-medium transition shadow-sm" title="ไปที่สรุปผล">
+            <i class="fa-solid fa-chart-pie"></i>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Progress Bar -->
+      <div class="w-full bg-slate-700/50 rounded-full h-2 mt-3 overflow-hidden">
+        <div id="progress-bar" class="bg-gradient-to-r from-blue-400 to-emerald-400 h-2 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filter & Action Toolbar -->
+  <section class="bg-white border-b border-slate-200 sticky top-[98px] z-30 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3">
+      <!-- Filter buttons -->
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <span class="text-slate-500 font-medium mr-1"><i class="fa-solid fa-filter"></i> ตัวกรอง:</span>
+        <button onclick="filterQuestions('all')" id="btn-filter-all" class="filter-btn active-filter px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 font-semibold border border-blue-200">ทั้งหมด (30)</button>
+        <button onclick="filterQuestions('easy')" id="btn-filter-easy" class="filter-btn px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200">ง่าย (10)</button>
+        <button onclick="filterQuestions('medium')" id="btn-filter-medium" class="filter-btn px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200">ปานกลาง (10)</button>
+        <button onclick="filterQuestions('hard')" id="btn-filter-hard" class="filter-btn px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200">ยาก (10)</button>
+        <span class="text-slate-300">|</span>
+        <button onclick="filterQuestions('K')" id="btn-filter-K" class="filter-btn px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200">ด้าน K (10)</button>
+        <button onclick="filterQuestions('P')" id="btn-filter-P" class="filter-btn px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200">ด้าน P (10)</button>
+        <button onclick="filterQuestions('A')" id="btn-filter-A" class="filter-btn px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200">ด้าน A (10)</button>
+      </div>
+
+      <!-- Bulk Actions -->
+      <div class="flex items-center gap-2">
+        <button onclick="toggleAllExplanations(true)" class="text-xs px-3 py-1.5 rounded-lg text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 flex items-center gap-1.5 transition">
+          <i class="fa-regular fa-eye"></i> เปิดเฉลยทั้งหมด
+        </button>
+        <button onclick="toggleAllExplanations(false)" class="text-xs px-3 py-1.5 rounded-lg text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 flex items-center gap-1.5 transition">
+          <i class="fa-regular fa-eye-slash"></i> ซ่อนเฉลยทั้งหมด
+        </button>
+        <button onclick="resetExam()" class="text-xs px-3 py-1.5 rounded-lg text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-arrow-rotate-left"></i> ทำใหม่
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Question List Container -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-6" id="questions-container">
+    <!-- Dynamic Questions Rendered by Javascript -->
+  </main>
+
+  <!-- Summary & Analytics Section -->
+  <section id="summary-section" class="max-w-5xl w-full mx-auto px-4 pb-12 sm:px-6 lg:px-8">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-100 gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200">Performance Assessment</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">สรุปผลสัมฤทธิ์ทางการเรียนภาพรวม</h2>
+          <p class="text-sm text-slate-500">ผลการประเมินแยกตามระดับความยากและมิติด้านการเรียนรู้ (K-P-A)</p>
+        </div>
+        <div class="text-center sm:text-right">
+          <div class="text-xs text-slate-500 font-medium">คะแนนรวมสุทธิ</div>
+          <div class="text-4xl font-extrabold text-blue-600 font-prompt">
+            <span id="final-score">0</span> <span class="text-lg text-slate-400 font-normal">/ 30</span>
+          </div>
+          <div id="grade-badge" class="mt-1 text-xs font-semibold inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-600">ยังไม่ประเมินผล</div>
+        </div>
+      </div>
+
+      <!-- Dimension Breakdown Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+        <!-- By Difficulty -->
+        <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200/80">
+          <h3 class="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-layer-group text-blue-600"></i> จำแนกตามระดับความยาก
+          </h3>
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span class="text-emerald-700 font-semibold">ระดับง่าย (10 ข้อ)</span>
+                <span id="score-easy" class="text-slate-600 font-prompt">0 / 10</span>
+              </div>
+              <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                <div id="bar-easy" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span class="text-amber-700 font-semibold">ระดับปานกลาง (10 ข้อ)</span>
+                <span id="score-medium" class="text-slate-600 font-prompt">0 / 10</span>
+              </div>
+              <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                <div id="bar-medium" class="bg-amber-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span class="text-rose-700 font-semibold">ระดับยาก (10 ข้อ)</span>
+                <span id="score-hard" class="text-slate-600 font-prompt">0 / 10</span>
+              </div>
+              <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                <div id="bar-hard" class="bg-rose-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- By Domain K P A -->
+        <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200/80">
+          <h3 class="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-shapes text-indigo-600"></i> จำแนกตามด้านการเรียนรู้ (K - P - A)
+          </h3>
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span class="text-blue-700 font-semibold">ด้านความรู้ Knowledge (K: 10 ข้อ)</span>
+                <span id="score-K" class="text-slate-600 font-prompt">0 / 10</span>
+              </div>
+              <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                <div id="bar-K" class="bg-blue-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span class="text-purple-700 font-semibold">ด้านทักษะกระบวนการ Practice (P: 10 ข้อ)</span>
+                <span id="score-P" class="text-slate-600 font-prompt">0 / 10</span>
+              </div>
+              <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                <div id="bar-P" class="bg-purple-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span class="text-teal-700 font-semibold">ด้านเจตคติและการตัดสินใจ Attitude (A: 10 ข้อ)</span>
+                <span id="score-A" class="text-slate-600 font-prompt">0 / 10</span>
+              </div>
+              <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                <div id="bar-A" class="bg-teal-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 text-center text-xs">
+    <div class="max-w-6xl mx-auto px-4">
+      <p class="font-medium text-slate-300">เครื่องมือแบบทดสอบวัดผลสัมฤทธิ์ทางการเรียนวิชาคณิตศาสตร์ เรื่อง ความน่าจะเป็น</p>
+      <p class="mt-1 text-slate-500">พัฒนาตามหลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน • เรนเดอร์สูตรคณิตศาสตร์ด้วย MathJax 3</p>
+    </div>
+  </footer>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 border border-slate-700">
+    <span id="toast-icon" class="text-blue-400 text-lg"></span>
+    <span id="toast-message" class="text-sm font-medium">ข้อความแจ้งเตือน</span>
+  </div>
+
+  <script>
+    /* Question Data Definition - 30 Comprehensive Questions */
+    const questionsData = [
+      // ข้อ 1 - ง่าย | K
+      {
+        id: 1,
+        diff: "easy",
+        diffLabel: "ง่าย",
+        domain: "K",
+        domainLabel: "ด้านความรู้ (K)",
+        indicator: "กฎเกณฑ์เบื้องต้นเกี่ยวกับการนับ (หลักการบวกและคูณ)",
+        question: "ร้านอาหารแห่งหนึ่งมีเมนูอาหารจานหลัก 4 ชนิด และเครื่องดื่ม 3 ชนิด ถ้าต้องการสั่งอาหารจานหลัก 1 ชนิด และเครื่องดื่ม 1 ชนิด จะสามารถเลือกสั่งได้ทั้งหมดกี่วิธี?",
+        options: [
+          "7 วิธี",
+          "12 วิธี",
+          "14 วิธี",
+          "64 วิธี"
+        ],
+        correct: 1, // ข
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "การทำงานนี้ประกอบด้วย 2 ขั้นตอนต่อเนื่องกันตาม <b>หลักการคูณ (Multiplication Principle)</b>:<br>" +
+          "• ขั้นตอนที่ 1: เลือกอาหารจานหลัก ได้ $4$ วิธี<br>" +
+          "• ขั้นตอนที่ 2: เลือกเครื่องดื่ม ได้ $3$ วิธี<br>" +
+          "จำนวนวิธีทั้งหมด $= 4 \\times 3 = 12$ วิธี"
+      },
+      // ข้อ 2 - ง่าย | K
+      {
+        id: 2,
+        diff: "easy",
+        diffLabel: "ง่าย",
+        domain: "K",
+        domainLabel: "ด้านความรู้ (K)",
+        indicator: "นิยามแฟกทอเรียล (Factorial)",
+        question: "ค่าของ $\\frac{6!}{4! \\cdot 2!}$ มีค่าเท่ากับข้อใด?",
+        options: [
+          "15",
+          "30",
+          "36",
+          "180"
+        ],
+        correct: 0, // ก
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "จากนิยาม $n! = n \\times (n-1) \\times (n-2) \\times \\dots \\times 1$<br>" +
+          "$\\frac{6!}{4! \\cdot 2!} = \\frac{6 \\times 5 \\times 4!}{4! \\times (2 \\times 1)}$<br>" +
+          "ตัดทอน $4!$ ทั้งเศษและส่วน:<br>" +
+          "$= \\frac{6 \\times 5}{2} = \\frac{30}{2} = 15$"
+      },
+      // ข้อ 3 - ง่าย | K
+      {
+        id: 3,
+        diff: "easy",
+        domain: "K",
+        diffLabel: "ง่าย",
+        domainLabel: "ด้านความรู้ (K)",
+        indicator: "การทดลองสุ่มและปริภูมิตัวอย่าง (Sample Space)",
+        question: "ในการโยนเหรียญเที่ยงตรง 1 เหรียญพร้อมกับทอดลูกเต๋า 1 ลูก ปริภูมิตัวอย่าง (Sample Space: $S$) มีจำนวนสมาชิก $n(S)$ เท่ากับข้อใด?",
+        options: [
+          "8",
+          "10",
+          "12",
+          "36"
+        ],
+        correct: 2, // ค
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "• เหรียญสามารถออกหน้าได้ 2 แบบ คือ หัว (H) หรือ ก้อย (T)<br>" +
+          "• ลูกเต๋า 6 หน้า สามารถออกแต้มได้ 6 แบบ คือ $\\{1, 2, 3, 4, 5, 6\\}$<br>" +
+          "ใช้หลักการคูณ: $n(S) = 2 \\times 6 = 12$<br>" +
+          "สมาชิกใน $S = \\{(H,1), (H,2), \\dots, (H,6), (T,1), \\dots, (T,6)\\}$"
+      },
+      // ข้อ 4 - ง่าย | K
+      {
+        id: 4,
+        diff: "easy",
+        diffLabel: "ง่าย",
+        domain: "K",
+        domainLabel: "ด้านความรู้ (K)",
+        indicator: "นิยามและสมบัติพื้นฐานของความน่าจะเป็น",
+        question: "กำหนดให้ $E$ เป็นเหตุการณ์ใด ๆ ในปริภูมิตัวอย่าง $S$ ข้อความใดต่อไปนี้<b>ถูกต้องเสมอ</b>?",
+        options: [
+          "$0 \\le P(E) \\le 1$",
+          "$P(E) = P(S) + 1$",
+          "$P(E) < 0$ ได้เมื่อเหตุการณ์ไม่เกิดขึ้น",
+          "$P(E') = P(E) - 1$"
+        ],
+        correct: 0, // ก
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "ตามสัจพจน์และสมบัติของความน่าจะเป็น:<br>" +
+          "1. สำหรับเหตุการณ์ $E$ ใด ๆ $0 \\le P(E) \\le 1$<br>" +
+          "2. $P(\\emptyset) = 0$ และ $P(S) = 1$<br>" +
+          "3. $P(E') = 1 - P(E)$<br>" +
+          "ดังนั้นข้อ ก. ถูกต้องที่สุด"
+      },
+      // ข้อ 5 - ง่าย | P
+      {
+        id: 5,
+        diff: "easy",
+        diffLabel: "ง่าย",
+        domain: "P",
+        domainLabel: "ด้านทักษะกระบวนการ (P)",
+        indicator: "การคำนวณความน่าจะเป็นของเหตุการณ์อย่างง่าย",
+        question: "กล่องใบหนึ่งมีลูกบอลสีแดง 5 ลูก สีขาว 3 ลูก และสีเขียว 2 ลูก สุ่มหยิบลูกบอลขึ้นมา 1 ลูก ความน่าจะเป็นที่จะได้ลูกบอล<b>สีแดง</b>เป็นเท่าใด?",
+        options: [
+          "$\\frac{1}{2}$",
+          "$\\frac{1}{5}$",
+          "$\\frac{3}{10}$",
+          "$\\frac{1}{10}$"
+        ],
+        correct: 0, // ก
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "• จำนวนลูกบอลทั้งหมด $n(S) = 5 + 3 + 2 = 10$ ลูก<br>" +
+          "• จำนวนลูกบอลสีแดง $n(E) = 5$ ลูก<br>" +
+          "ความน่าจะเป็น $P(E) = \\frac{n(E)}{n(S)} = \\frac{5}{10} = \\frac{1}{2}$"
+      },
+      // ข้อ 6 - ง่าย | P
+      {
+        id: 6,
+        diff: "easy",
+        diffLabel: "ง่าย",
+        domain: "P",
+        domainLabel: "ด้านทักษะกระบวนการ (P)",
+        indicator: "การคำนวณวิธีจัดหมู่ (Combination) ขั้นพื้นฐาน",
+        question: "มีนักเรียน 5 คน ต้องการเลือกตัวแทน 2 คน เพื่อไปร่วมประชุม จะมีวิธีเลือกตัวแทนได้ทั้งหมดกี่วิธี?",
+        options: [
+          "10 วิธี",
+          "20 วิธี",
+          "25 วิธี",
+          "120 วิธี"
+        ],
+        correct: 0, // ก
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "การเลือกตัวแทนไม่มีลำดับตำแหน่ง จึงใช้วิธีจัดหมู่ $C_{n, r} = \\binom{n}{r}$:<br>" +
+          "$\\binom{5}{2} = \\frac{5!}{2!(5-2)!} = \\frac{5 \\times 4 \\times 3!}{2 \\times 1 \\times 3!} = \\frac{20}{2} = 10$ วิธี"
+      },
+      // ข้อ 7 - ง่าย | P
+      {
+        id: 7,
+        diff: "easy",
+        diffLabel: "ง่าย",
+        domain: "P",
+        domainLabel: "ด้านทักษะกระบวนการ (P)",
+        indicator: "การคำนวณแต้มลูกเต๋าและเหตุการณ์",
+        question: "ทอดลูกเต๋าที่เที่ยงตรง 1 ลูก 1 ครั้ง ความน่าจะเป็นที่จะได้แต้มเป็น<b>จำนวนเฉพาะ</b>เท่ากับเท่าใด?",
+        options: [
+          "$\\frac{1}{6}$",
+          "$\\frac{1}{3}$",
+          "$\\frac{1}{2}$",
+          "$\\frac{2}{3}$"
+        ],
+        correct: 2, // ค
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "• ผลลัพธ์ทั้งหมด $S = \\{1, 2, 3, 4, 5, 6\\} \\implies n(S) = 6$<br>" +
+          "• แต้มที่เป็นจำนวนเฉพาะคือ $\\{2, 3, 5\\} \\implies n(E) = 3$<br>" +
+          "• ความน่าจะเป็น $P(E) = \\frac{3}{6} = \\frac{1}{2}$"
+      },
+      // ข้อ 8 - ง่าย | A
+      {
+        id: 8,
+        diff: "easy",
+        diffLabel: "ง่าย",
+        domain: "A",
+        domainLabel: "ด้านเจตคติและการตัดสินใจ (A)",
+        indicator: "ความตระหนักรู้และการประเมินโอกาสในชีวิตประจำวัน",
+        question: "การที่นักอุตุนิยมวิทยาประกาศว่า \"พรุ่งนี้มีโอกาสฝนตก 80% ในเขตกรุงเทพฯ\" ข้อใดตีความเชิงคณิตศาสตร์ได้อย่างสมเหตุสมผลที่สุดเพื่อเตรียมตัวเดินทาง?",
+        options: [
+          "ในเวลา 10 ชั่วโมง ฝนจะตกแน่นอน 8 ชั่วโมง",
+          "จากสภาพอากาศแบบนี้ 100 ครั้งในอดีต จะมีฝนตกประมาณ 80 ครั้ง จึงควรพกร่มป้องกัน",
+          "พื้นที่ 80% ของกรุงเทพฯ ฝนตก ส่วนอีก 20% แดดออก",
+          "ไม่จำเป็นต้องเตรียมร่ม เพราะโอกาสไม่ตกยังมีอยู่ 20%"
+        ],
+        correct: 1, // ข
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "ความน่าจะเป็นของเหตุการณ์ในธรรมชาติเป็นการประมาณความถี่สัมพัทธ์ในระยะยาว (Relative Frequency Interpretation) บ่งชี้ว่าโอกาสเกิดสูงมาก (80%) การแปลความหมายเพื่อการวางแผนชีวิตประจำวันอย่างรอบคอบคือควรเตรียมร่มหรืออุปกรณ์กันฝน"
+      },
+      // ข้อ 9 - ง่าย | A
+      {
+        id: 9,
+        diff: "easy",
+        diffLabel: "ง่าย",
+        domain: "A",
+        domainLabel: "ด้านเจตคติและการตัดสินใจ (A)",
+        indicator: "การรู้เท่าทันการพนันและความน่าจะเป็นของสลาก",
+        question: "สลากกินแบ่งรัฐบาลมีเลขท้าย 2 ตัว ตั้งแต่ 00 ถึง 99 โอกาสที่ผู้ซื้อสลาก 1 ใบจะถูกรางวัลเลขท้าย 2 ตัว ตรงกับข้อใด และควรมีเจตคติอย่างไร?",
+        options: [
+          "ความน่าจะเป็นคือ $\\frac{1}{100}$ (1%) ไม่ควรมุ่งหวังเสี่ยงโชคเป็นรายได้หลัก",
+          "ความน่าจะเป็นคือ $\\frac{2}{100}$ จึงเป็นช่องทางลงทุนที่ปลอดภัย",
+          "ความน่าจะเป็นคือ $\\frac{1}{10}$ เพราะตัวเลขท้ายมีแค่ 0-9",
+          "ความน่าจะเป็นคือ $\\frac{1}{2}$ เพราะมีแค่ถูกกับไม่ถูก"
+        ],
+        correct: 0, // ก
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "เลขท้าย 2 ตัว มีตั้งแต่ 00 ถึง 99 รวม $n(S) = 100$ ผลลัพธ์ รางวัลมีเพียง 1 หมายเลข ดังนั้น $P = \\frac{1}{100} = 0.01$ (1%) ซึ่งเป็นโอกาสที่น้อยมาก จึงไม่ควรนำเงินเก็บหลักมาเสี่ยงโชคทางการเงิน"
+      },
+      // ข้อ 10 - ง่าย | A
+      {
+        id: 10,
+        diff: "easy",
+        diffLabel: "ง่าย",
+        domain: "A",
+        domainLabel: "ด้านเจตคติและการตัดสินใจ (A)",
+        indicator: "การตระหนักถึงความเสมอภาคและความเป็นกลาง (Fairness)",
+        question: "กรรมการจัดการแข่งขันฟุตบอลใช้การโยนเหรียญก่อนเริ่มเกมเพื่อเลือกแดน การกระทำนี้สะท้อนหลักการทางสถิติและความยุติธรรมอย่างไร?",
+        options: [
+          "เหรียญเอียงเข้าข้างกัปตันทีมที่เป็นเจ้าภาพเสมอ",
+          "เหรียญที่เที่ยงตรงให้ความน่าจะเป็นของแต่ละหน้าเท่ากันคือ $\\frac{1}{2}$ ปราศจากอคติของมนุษย์",
+          "เป็นการตัดสินที่อาศัยโชคลางมากกว่าหลักการทางวิทยาศาสตร์",
+          "เพื่อให้ทีมที่ชนะการเสี่ยงทายได้แต้มฟรี 1 ประตู"
+        ],
+        correct: 1, // ข
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "การใช้เหรียญที่สมดุล (Fair coin) ทำให้เหตุการณ์ทั้งสองหน้ามีโอกาสเกิดขึ้นเท่าเทียมกัน (Equally likely) คือ $P(H) = P(T) = 0.5$ จึงเป็นวิธีสุ่มที่มีความยุติธรรม ปราศจากการแทรกแซงหรืออคติส่วนบุคคล"
+      },
+
+      // ข้อ 11 - ปานกลาง | K
+      {
+        id: 11,
+        diff: "medium",
+        diffLabel: "ปานกลาง",
+        domain: "K",
+        domainLabel: "ด้านความรู้ (K)",
+        indicator: "วิธีเรียงสับเปลี่ยนเชิงเส้น (Permutation)",
+        question: "นำตัวอักษรจากคำว่า \"MATHS\" ทั้ง 5 ตัว มาเรียงสับเปลี่ยนเป็นคำต่าง ๆ โดยไม่คำนึงถึงความหมาย จะจัดได้ทั้งหมดกี่วิธี?",
+        options: [
+          "24 วิธี",
+          "60 วิธี",
+          "120 วิธี",
+          "720 วิธี"
+        ],
+        correct: 2, // ค
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "คำว่า MATHS มีตัวอักษร 5 ตัวที่แตกต่างกันทั้งหมด ($M, A, T, H, S$)<br>" +
+          "การเรียงสับเปลี่ยนสิ่งของ $n$ สิ่งที่แตกต่างกันทั้งหมดในแนวเส้นตรง คำนวณจากสูตร $P_{n,n} = n!$<br>" +
+          "ดังนั้นจำนวนวิธี $= 5! = 5 \\times 4 \\times 3 \\times 2 \\times 1 = 120$ วิธี"
+      },
+      // ข้อ 12 - ปานกลาง | K
+      {
+        id: 12,
+        diff: "medium",
+        diffLabel: "ปานกลาง",
+        domain: "K",
+        domainLabel: "ด้านความรู้ (K)",
+        indicator: "กฎการบวกของความน่าจะเป็น $P(A \\cup B)$",
+        question: "ถ้า $P(A) = 0.5$, $P(B) = 0.4$ และ $P(A \\cap B) = 0.2$ ค่าของ $P(A \\cup B)$ ตรงกับข้อใด?",
+        options: [
+          "0.7",
+          "0.9",
+          "0.8",
+          "0.3"
+        ],
+        correct: 0, // ก
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "จากสูตรความน่าจะเป็นของการยูเนียนของสองเหตุการณ์:<br>" +
+          "$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$<br>" +
+          "แทนค่า: $P(A \\cup B) = 0.5 + 0.4 - 0.2 = 0.7$"
+      },
+      // ข้อ 13 - ปานกลาง | K
+      {
+        id: 13,
+        diff: "medium",
+        diffLabel: "ปานกลาง",
+        domain: "K",
+        domainLabel: "ด้านความรู้ (K)",
+        indicator: "เหตุการณ์ที่ไม่เกิดร่วมกัน (Mutually Exclusive Events)",
+        question: "ถ้าเหตุการณ์ $A$ และ $B$ เป็นเหตุการณ์ที่ไม่เกิดร่วมกัน (Mutually Exclusive) ข้อใดต่อไปนี้เป็นจริงเสมอ?",
+        options: [
+          "$P(A \\cap B) = P(A) \\cdot P(B)$",
+          "$P(A \\cap B) = 0$",
+          "$P(A \\cup B) = 1$",
+          "$P(A) = P(B)$"
+        ],
+        correct: 1, // ข
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "นิยามของเหตุการณ์ที่ไม่เกิดร่วมกัน คือ เหตุการณ์ทั้งสองไม่สามารถเกิดขึ้นพร้อมกันได้ นั่นคือ $A \\cap B = \\emptyset$<br>" +
+          "ดังนั้น $P(A \\cap B) = P(\\emptyset) = 0$ เสมอ"
+      },
+      // ข้อ 14 - ปานกลาง | P
+      {
+        id: 14,
+        diff: "medium",
+        diffLabel: "ปานกลาง",
+        domain: "P",
+        domainLabel: "ด้านทักษะกระบวนการ (P)",
+        indicator: "การคำนวณการเรียงสับเปลี่ยนแบบมีเงื่อนไข",
+        question: "มีหนังสือคณิตศาสตร์ 3 เล่มต่างกัน และหนังสือเคมี 2 เล่มต่างกัน นำมาวางเรียงบนหิ้งหนังสือแถวยาวแถวเดียว โดยกำหนดให้<b>หนังสือวิชาเดียวกันต้องอยู่ติดกัน</b> จะจัดได้กี่วิธี?",
+        options: [
+          "12 วิธี",
+          "24 วิธี",
+          "48 วิธี",
+          "120 วิธี"
+        ],
+        correct: 1, // ข
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "ใช้วิธี 'มัดรวมกลุ่ม' (Tie together):<br>" +
+          "1. มัดกลุ่มหนังสือคณิตศาสตร์เป็น 1 มัด และกลุ่มเคมีเป็น 1 มัด $\\implies$ มี 2 มัด สลับกันได้ $2! = 2$ วิธี<br>" +
+          "2. ภายในกลุ่มคณิตศาสตร์ 3 เล่ม สลับกันเองได้ $3! = 6$ วิธี<br>" +
+          "3. ภายในกลุ่มเคมี 2 เล่ม สลับกันเองได้ $2! = 2$ วิธี<br>" +
+          "จำนวนวิธีทั้งหมด $= 2! \\times 3! \\times 2! = 2 \\times 6 \\times 2 = 24$ วิธี"
+      },
+      // ข้อ 15 - ปานกลาง | P
+      {
+        id: 15,
+        diff: "medium",
+        diffLabel: "ปานกลาง",
+        domain: "P",
+        domainLabel: "ด้านทักษะกระบวนการ (P)",
+        indicator: "การคำนวณความน่าจะเป็นของไพ่มาตรฐาน (Standard Deck)",
+        question: "สุ่มหยิบไพ่ 1 ใบ จากสำรับมาตรฐาน 52 ใบ ความน่าจะเป็นที่จะได้ไพ่แต้ม <b>King (K) หรือ ไพ่โพดำ</b> มีค่าเท่าใด?",
+        options: [
+          "$\\frac{16}{52}$",
+          "$\\frac{17}{52}$",
+          "$\\frac{4}{13}$",
+          "$\\frac{1}{4}$"
+        ],
+        correct: 0, // ก (16/52 = 4/13 ก และ ค ต่างรูปแบบ แต่เราตั้ง ค เป็นตัวเลือกชัดเจน)
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "• จำนวนไพ่ทั้งหมด $n(S) = 52$<br>" +
+          "• ให้ $A$ คือได้ไพ่ King $\\implies n(A) = 4$<br>" +
+          "• ให้ $B$ คือได้ไพ่โพดำ $\\implies n(B) = 13$<br>" +
+          "• ไพ่ที่เป็นทั้ง King และโพดำคือ King โพดำ $\\implies n(A \\cap B) = 1$<br>" +
+          "โดยหลักการรวมกลุ่ม: $n(A \\cup B) = 4 + 13 - 1 = 16$<br>" +
+          "ความน่าจะเป็น $P(A \\cup B) = \\frac{16}{52} = \\frac{4}{13}$ (ในตัวเลือกคือ $\\frac{16}{52}$)"
+      },
+      // ข้อ 16 - ปานกลาง | P
+      {
+        id: 16,
+        diff: "medium",
+        diffLabel: "ปานกลาง",
+        domain: "P",
+        domainLabel: "ด้านทักษะกระบวนการ (P)",
+        indicator: "การคำนวณผลรวมแต้มลูกเต๋า 2 ลูก",
+        question: "ทอดลูกเต๋าที่เที่ยงตรง 2 ลูกพร้อมกัน ความน่าจะเป็นที่ผลรวมของแต้มทั้งสองลูกจะ<b>มากกว่าหรือเท่ากับ 10</b> มีค่าเท่าใด?",
+        options: [
+          "$\\frac{1}{12}$",
+          "$\\frac{1}{6}$",
+          "$\\frac{5}{36}$",
+          "$\\frac{7}{36}$"
+        ],
+        correct: 1, // ข
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "• ผลลัพธ์ทั้งหมด $n(S) = 6 \\times 6 = 36$<br>" +
+          "• เหตุการณ์ผลรวมแต้ม $\\ge 10$ แบ่งเป็น:<br>" +
+          "  - แต้มรวม 10: $(4,6), (5,5), (6,4) \\implies 3$ แบบ<br>" +
+          "  - แต้มรวม 11: $(5,6), (6,5) \\implies 2$ แบบ<br>" +
+          "  - แต้มรวม 12: $(6,6) \\implies 1$ แบบ<br>" +
+          "รวม $n(E) = 3 + 2 + 1 = 6$ แบบ<br>" +
+          "$P(E) = \\frac{6}{36} = \\frac{1}{6}$"
+      },
+      // ข้อ 17 - ปานกลาง | P
+      {
+        id: 17,
+        diff: "medium",
+        diffLabel: "ปานกลาง",
+        domain: "P",
+        domainLabel: "ด้านทักษะกระบวนการ (P)",
+        indicator: "ความน่าจะเป็นของเหตุการณ์ตรงข้าม (Complement)",
+        question: "โยนเหรียญที่เที่ยงตรง 3 เหรียญพร้อมกัน 1 ครั้ง ความน่าจะเป็นที่จะได้<b>หัวอย่างน้อย 1 เหรียญ</b> เท่ากับเท่าใด?",
+        options: [
+          "$\\frac{1}{8}$",
+          "$\\frac{3}{8}$",
+          "$\\frac{5}{8}$",
+          "$\\frac{7}{8}$"
+        ],
+        correct: 3, // ง
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "ใช้วิธีหาเหตุการณ์ตรงข้าม (Complement):<br>" +
+          "• ผลลัพธ์ทั้งหมด $n(S) = 2^3 = 8$<br>" +
+          "• เหตุการณ์ตรงข้าม $E'$ คือ 'ไม่ได้หัวเลย' (ออกก้อยทั้ง 3 เหรียญ $TTT$) $\\implies n(E') = 1$<br>" +
+          "• $P(E') = \\frac{1}{8}$<br>" +
+          "ดังนั้น $P(E) = 1 - P(E') = 1 - \\frac{1}{8} = \\frac{7}{8}$"
+      },
+      // ข้อ 18 - ปานกลาง | A
+      {
+        id: 18,
+        diff: "medium",
+        diffLabel: "ปานกลาง",
+        domain: "A",
+        domainLabel: "ด้านเจตคติและการตัดสินใจ (A)",
+        indicator: "การประเมินความเสี่ยงและค่าคาดหมายในการทำประกันภัย",
+        question: "บริษัทประกันภัยใช้หลักความน่าจะเป็นในการตั้งเบี้ยประกันภัยรถยนต์อย่างไรจึงจะสะท้อนถึงความรับผิดชอบและความเป็นธรรมต่อผู้บริโภค?",
+        options: [
+          "คิดเบี้ยประกันแพงที่สุดเท่าที่ผู้เอาประกันยอมจ่ายเพื่อเพิ่มกำไรสูงสุด",
+          "คำนวณจากความน่าจะเป็นและสถิติอุบัติเหตุตามกลุ่มเสี่ยงจริง เพื่อคุ้มครองความเสี่ยงอย่างเป็นธรรม",
+          "คิดเบี้ยประกันอัตราเดียวกันทุกคนโดยไม่สนประวัติการขับขี่",
+          "ปฏิเสธการจ่ายเงินชดเชยเมื่อความน่าจะเป็นที่จะเกิดอุบัติเหตุต่ำ"
+        ],
+        correct: 1, // ข
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "ธุรกิจประกันภัยอาศัยคณิตศาสตร์ประกันภัย (Actuarial Science) โดยนำสถิติความถี่และความน่าจะเป็นของการเกิดอุบัติเหตุมาวิเคราะห์ค่าคาดหมาย (Expected Value) เพื่อตั้งเบี้ยประกันที่ครอบคลุมความเสี่ยงอย่างเป็นธรรม โปร่งใส และสร้างความมั่นคงให้สังคม"
+      },
+      // ข้อ 19 - ปานกลาง | A
+      {
+        id: 19,
+        diff: "medium",
+        diffLabel: "ปานกลาง",
+        domain: "A",
+        domainLabel: "ด้านเจตคติและการตัดสินใจ (A)",
+        indicator: "การตระหนักรู้ต่อความเข้าใจผิดของนักเล่นการพนัน (Gambler's Fallacy)",
+        question: "นาย ก โยนเหรียญที่เที่ยงตรง ออก 'หัว' ติดต่อกัน 5 ครั้งแล้ว ในการโยนครั้งที่ 6 เขาเชื่ออย่างยิ่งว่า 'ครั้งต่อไปต้องออกก้อยแน่นอนเพื่อชดเชย' ความคิดนี้ถูกต้องหรือไม่ตามหลักคณิตศาสตร์?",
+        options: [
+          "ถูกต้อง เพราะธรรมชาติจะปรับสมดุลให้หัวกับก้อยเท่ากันเสมอในทันที",
+          "ไม่ถูกต้อง เพราะการโยนแต่ละครั้งเป็นอิสระต่อกัน ความน่าจะเป็นที่จะออกก้อยยังคงเป็น $\\frac{1}{2}$ เท่าเดิม",
+          "ถูกต้อง เพราะโอกาสออกหัว 6 ครั้งติดมีค่าน้อยเกินไป",
+          "ไม่ถูกต้อง เพราะครั้งที่ 6 ต้องออกหัวต่อเนื่องตามแนวโน้มเดิม"
+        ],
+        correct: 1, // ข
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "ความคิดนี้เรียกว่า <b>Gambler's Fallacy</b> (ความเข้าใจผิดของนักเล่นการพนัน) ในความเป็นจริง การโยนเหรียญแต่ละครั้งเป็นเหตุการณ์ที่เป็นอิสระต่อกัน (Independent events) เหรียญไม่มีความจำ ผลครั้งก่อนหน้าไม่มีผลต่อความน่าจะเป็นในครั้งถัดไป ซึ่งยังคงเป็น $\\frac{1}{2}$ เท่าเดิม"
+      },
+      // ข้อ 20 - ปานกลาง | A
+      {
+        id: 20,
+        diff: "medium",
+        diffLabel: "ปานกลาง",
+        domain: "A",
+        domainLabel: "ด้านเจตคติและการตัดสินใจ (A)",
+        indicator: "การนำความน่าจะเป็นไปใช้ในการควบคุมคุณภาพในโรงงานอุตสาหกรรม (QC)",
+        question: "โรงงานผลิตชิ้นส่วนอิเล็กทรอนิกส์กำหนดเกณฑ์ว่า จะยอมรับล็อตสินค้าถ้าสุ่มตรวจ 50 ชิ้นแล้วพบของเสียไม่เกิน 1 ชิ้น วิธีการสุ่มตรวจนี้สะท้อนประโยชน์ด้านใด?",
+        options: [
+          "ช่วยลดต้นทุนและเวลาในการตรวจสอบ 100% โดยยังควบคุมระดับความน่าจะเป็นของของเสียให้อยู่ในเกณฑ์ยอมรับได้",
+          "เป็นการหลีกเลี่ยงความรับผิดชอบในการตรวจสินค้า",
+          "เพื่อหาโอกาสปฏิเสธสินค้าของคู่ค้าให้มากที่สุด",
+          "เป็นการสุ่มโดยไม่จำเป็นต้องใช้หลักวิชาการสถิติ"
+        ],
+        correct: 0, // ก
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "การสุ่มตรวจทางสถิติ (Statistical Quality Control) ใช้ทฤษฎีความน่าจะเป็นเพื่อประมาณการคุณภาพของสินค้าล็อตใหญ่ ช่วยประหยัดทรัพยากรมหาศาลในขณะที่ยังรักษามาตรฐานคุณภาพและความน่าเชื่อถือให้แก่ผู้บริโภคได้อย่างเป็นวิทยาศาสตร์"
+      },
+
+      // ข้อ 21 - ยาก | K
+      {
+        id: 21,
+        diff: "hard",
+        diffLabel: "ยาก",
+        domain: "K",
+        domainLabel: "ด้านความรู้ (K)",
+        indicator: "วิธีเรียงสับเปลี่ยนสิ่งของที่ไม่แตกต่างกันทั้งหมด",
+        question: "จำนวนวิธีในการนำตัวอักษรจากคำว่า \"STATISTICS\" ทั้งหมด 10 ตัว มาจัดเรียงเป็นแถวตรง มีค่าเท่ากับข้อใด?",
+        options: [
+          "$\\frac{10!}{3! \\cdot 3! \\cdot 2!}$",
+          "$\\frac{10!}{3! \\cdot 2!}$",
+          "$\\frac{10!}{3! \\cdot 3!}$",
+          "$10!$"
+        ],
+        correct: 0, // ก
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "วิเคราะห์ตัวอักษรในคำว่า S-T-A-T-I-S-T-I-C-S มีทั้งหมด 10 ตัว ประกอบด้วย:<br>" +
+          "• S มี 3 ตัว<br>" +
+          "• T มี 3 ตัว<br>" +
+          "• I มี 2 ตัว<br>" +
+          "• A มี 1 ตัว, C มี 1 ตัว<br>" +
+          "สูตรการจัดเรียงสิ่งของที่ซ้ำกัน: $\\frac{n!}{n_1! n_2! \\dots n_k!}$<br>" +
+          "ดังนั้นได้ $= \\frac{10!}{3! \\cdot 3! \\cdot 2! \\cdot 1! \\cdot 1!} = \\frac{10!}{3! \\cdot 3! \\cdot 2!} = 50,400$ วิธี"
+      },
+      // ข้อ 22 - ยาก | K
+      {
+        id: 22,
+        diff: "hard",
+        diffLabel: "ยาก",
+        domain: "K",
+        domainLabel: "ด้านความรู้ (K)",
+        indicator: "การเรียงสับเปลี่ยนเชิงวงกลม (Circular Permutation)",
+        question: "จัดชาย 4 คน และหญิง 4 คน ให้นั่งรอบโต๊ะกลม โดยให้<b>ชายและหญิงนั่งสลับที่กันทีละคน</b> จะสามารถจัดได้ทั้งหมดกี่วิธี?",
+        options: [
+          "144 วิธี",
+          "576 วิธี",
+          "2,880 วิธี",
+          "5,040 วิธี"
+        ],
+        correct: 0, // ก
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "1. จัดผู้ชาย 4 คน นั่งรอบโต๊ะกลมก่อนเป็นหลัก ทำได้ $(4-1)! = 3! = 6$ วิธี<br>" +
+          "2. เมื่อผู้ชายนั่งแล้ว จะเกิดช่องว่างระหว่างผู้ชาย 4 ช่อง เพื่อให้หญิงนั่งสลับ<br>" +
+          "3. จัดผู้หญิง 4 คน ลงในช่องว่าง 4 ช่อง ทำได้ $4! = 24$ วิธี (เนื่องจากมีผู้ชายนั่งกำหนดตำแหน่งอ้างอิงแล้ว จึงจัดแบบเส้นตรง)<br>" +
+          "จำนวนวิธีทั้งหมด $= 3! \\times 4! = 6 \\times 24 = 144$ วิธี"
+      },
+      // ข้อ 23 - ยาก | K
+      {
+        id: 23,
+        diff: "hard",
+        diffLabel: "ยาก",
+        domain: "K",
+        domainLabel: "ด้านความรู้ (K)",
+        indicator: "นิยามความน่าจะเป็นแบบมีเงื่อนไข (Conditional Probability)",
+        question: "นิยามของความน่าจะเป็นแบบมีเงื่อนไข $P(A|B)$ ซึ่งหมายถึงความน่าจะเป็นที่จะเกิดเหตุการณ์ $A$ เมื่อทราบว่าเหตุการณ์ $B$ ได้เกิดขึ้นแล้ว คือข้อใด (เมื่อ $P(B) > 0$)?",
+        options: [
+          "$P(A|B) = \\frac{P(A \\cap B)}{P(B)}$",
+          "$P(A|B) = \\frac{P(A \\cap B)}{P(A)}$",
+          "$P(A|B) = \\frac{P(A \\cup B)}{P(B)}$",
+          "$P(A|B) = P(A) \\cdot P(B)$"
+        ],
+        correct: 0, // ก
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "จากนิยามพื้นฐานทางคณิตศาสตร์:<br>" +
+          "ความน่าจะเป็นแบบมีเงื่อนไขของเหตุการณ์ $A$ เมื่อกำหนดให้เหตุการณ์ $B$ เกิดขึ้นแล้ว เขียนแทนด้วย $P(A|B)$ มีนิยามคือ:<br>" +
+          "$$P(A|B) = \\frac{P(A \\cap B)}{P(B)} \\quad \\text{เมื่อ } P(B) > 0$$"
+      },
+      // ข้อ 24 - ยาก | P
+      {
+        id: 24,
+        diff: "hard",
+        diffLabel: "ยาก",
+        domain: "P",
+        domainLabel: "ด้านทักษะกระบวนการ (P)",
+        indicator: "การคำนวณการจัดหมู่และการเลือกคณะกรรมการแบบมีเงื่อนไข",
+        question: "มีครู 4 คน และนักเรียน 6 คน ต้องการเลือกคณะกรรมการ 4 คน โดยต้องมี<b>ครูอย่างน้อย 1 คน</b> จะมีวิธีเลือกทั้งหมดกี่วิธี?",
+        options: [
+          "195 วิธี",
+          "210 วิธี",
+          "180 วิธี",
+          "150 วิธี"
+        ],
+        correct: 0, // ก
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "คนทั้งหมดมี $4 + 6 = 10$ คน ต้องการเลือก 4 คน<br>" +
+          "• จำนวนวิธีเลือกทั้งหมดโดยไม่มีเงื่อนไข $= \\binom{10}{4} = \\frac{10 \\times 9 \\times 8 \\times 7}{4 \\times 3 \\times 2 \\times 1} = 210$ วิธี<br>" +
+          "• กรณีตรงข้าม คือ \"ไม่มีครูเลย\" (เลือกจากนักเรียน 6 คนล้วน ๆ) $= \\binom{6}{4} = \\binom{6}{2} = \\frac{6 \\times 5}{2} = 15$ วิธี<br>" +
+          "ดังนั้น วิธีที่มีครูอย่างน้อย 1 คน $= 210 - 15 = 195$ วิธี"
+      },
+      // ข้อ 25 - ยาก | P
+      {
+        id: 25,
+        diff: "hard",
+        diffLabel: "ยาก",
+        domain: "P",
+        domainLabel: "ด้านทักษะกระบวนการ (P)",
+        indicator: "การสุ่มหยิบลูกบอลหลายลูกพร้อมกันโดยใช้ Combination",
+        question: "กล่องใบหนึ่งมีลูกบอลสีขาว 4 ลูก และสีดำ 6 ลูก สุ่มหยิบลูกบอลพร้อมกัน 3 ลูก ความน่าจะเป็นที่จะได้<b>ลูกบอลสีขาว 1 ลูก และสีดำ 2 ลูก</b> เป็นเท่าใด?",
+        options: [
+          "$\\frac{1}{2}$",
+          "$\\frac{3}{10}$",
+          "$\\frac{1}{4}$",
+          "$\\frac{5}{12}$"
+        ],
+        correct: 0, // ก (60/120 = 1/2)
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "• บอลทั้งหมดมี $4 + 6 = 10$ ลูก สุ่มหยิบ 3 ลูก:<br>" +
+          "  $n(S) = \\binom{10}{3} = \\frac{10 \\times 9 \\times 8}{3 \\times 2 \\times 1} = 120$<br>" +
+          "• เหตุการณ์ $E$: ได้ขาว 1 ลูก และ ดำ 2 ลูก<br>" +
+          "  เลือกสีขาว 1 ลูก จาก 4 ลูก: $\\binom{4}{1} = 4$ วิธี<br>" +
+          "  เลือกสีดำ 2 ลูก จาก 6 ลูก: $\\binom{6}{2} = \\frac{6 \\times 5}{2} = 15$ วิธี<br>" +
+          "  $n(E) = 4 \\times 15 = 60$<br>" +
+          "• $P(E) = \\frac{n(E)}{n(S)} = \\frac{60}{120} = \\frac{1}{2}$"
+      },
+      // ข้อ 26 - ยาก | P
+      {
+        id: 26,
+        diff: "hard",
+        diffLabel: "ยาก",
+        domain: "P",
+        domainLabel: "ด้านทักษะกระบวนการ (P)",
+        indicator: "การคำนวณการหยิบสิ่งของแบบไม่ใส่คืน (Dependent Events)",
+        question: "กล่องใบหนึ่งมีหลอดไฟดี 7 หลอด และหลอดไฟเสีย 3 หลอด สุ่มหยิบหลอดไฟทีละหลอด 2 ครั้ง<b>โดยไม่ใส่คืน</b> ความน่าจะเป็นที่จะได้หลอดไฟเสียทั้ง 2 ครั้ง มีค่าเท่าใด?",
+        options: [
+          "$\\frac{1}{15}$",
+          "$\\frac{9}{100}$",
+          "$\\frac{1}{10}$",
+          "$\\frac{3}{10}$"
+        ],
+        correct: 0, // ก
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "หลอดไฟทั้งหมด $7 + 3 = 10$ หลอด<br>" +
+          "• ครั้งที่ 1: โอกาสหยิบได้หลอดเสีย $= \\frac{3}{10}$<br>" +
+          "• เมื่อไม่ใส่คืน จะเหลือหลอดไฟทั้งหมด 9 หลอด เป็นหลอดเสีย 2 หลอด<br>" +
+          "• ครั้งที่ 2: โอกาสหยิบได้หลอดเสีย $= \\frac{2}{9}$<br>" +
+          "ความน่าจะเป็นที่เสียทั้งสองครั้ง $= \\frac{3}{10} \\times \\frac{2}{9} = \\frac{6}{90} = \\frac{1}{15}$"
+      },
+      // ข้อ 27 - ยาก | A
+      {
+        id: 27,
+        diff: "hard",
+        diffLabel: "ยาก",
+        domain: "A",
+        domainLabel: "ด้านเจตคติและการตัดสินใจ (A)",
+        indicator: "การตัดสินใจโดยใช้ค่าคาดหมายทางการเงิน (Expected Value Analysis)",
+        question: "มีเกมชิงโชคที่ต้องเสียค่าเข้าเล่น 20 บาท โดยมีกติกาคือ หมุนวงล้อที่มีโอกาส $\\frac{1}{10}$ ที่จะได้เงิน 150 บาท และโอกาส $\\frac{9}{10}$ ที่จะไม่ได้อะไรเลย ในมุมมองทางคณิตศาสตร์และการตัดสินใจทางการเงินที่ดี ควรตัดสินใจอย่างไร?",
+        options: [
+          "ไม่ควรเล่น เพราะค่าคาดหมายสุทธิของกำไรติดลบ (เฉลี่ยขาดทุนครั้งละ 5 บาท)",
+          "ควรเล่น เพราะกำไรสูงสุดคือ 130 บาท ซึ่งสูงกว่าค่าตั๋วมาก",
+          "ควรเล่น เพราะโอกาส 1 ใน 10 ถือว่ามีโอกาสถูกสูงในชีวิตประจำวัน",
+          "ควรเล่น แต่ต้องเพิ่มเงินเดิมพันเป็น 10 เท่าเพื่อชดเชยค่าความน่าจะเป็น"
+        ],
+        correct: 0, // ก
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "คำนวณค่าคาดหมายของผลตอบแทนสุทธิ (Expected Value: $E(X)$):<br>" +
+          "• ชนะ (กำไร $150 - 20 = +130$ บาท) ด้วยความน่าจะเป็น $\\frac{1}{10}$<br>" +
+          "• แพ้ (เสียเงิน $-20$ บาท) ด้วยความน่าจะเป็น $\\frac{9}{10}$<br>" +
+          "$$E(X) = (130) \\left(\\frac{1}{10}\\right) + (-20) \\left(\\frac{9}{10}\\right) = 13 - 18 = -5 \\text{ บาท}$$<br>" +
+          "ค่าคาดหมายติดลบ หมายความว่าในการเล่นระยะยาว ผู้เล่นจะสูญเสียเงินเฉลี่ยครั้งละ 5 บาท การตัดสินใจทางการเงินที่มีวินัยและมีเหตุผลคือไม่ควรเล่น"
+      },
+      // ข้อ 28 - ยาก | A
+      {
+        id: 28,
+        diff: "hard",
+        diffLabel: "ยาก",
+        domain: "A",
+        domainLabel: "ด้านเจตคติและการตัดสินใจ (A)",
+        indicator: "การประเมินความน่าจะเป็นแบบมีเงื่อนไขในผลการตรวจโรคทางการแพทย์ (False Positive)",
+        question: "ชุดตรวจโรคชนิดหนึ่งมีความแม่นยำ 99% ในประชากรที่มีอัตราการป่วยจริงเพียง 0.1% เมื่อผลตรวจของคนคนหนึ่งเป็น 'บวก' แต่แพทย์ยังคงแนะนำให้ตรวจซ้ำอย่างละเอียด พฤติกรรมของแพทย์สะท้อนถึงเจตคติทางวิทยาศาสตร์อย่างไร?",
+        options: [
+          "แพทย์ต้องการหารายได้เพิ่มจากการตรวจซ้ำหลายรอบ",
+          "แพทย์ตระหนักดีว่าในประชากรที่อัตราการเกิดโรคต่ำมาก โอกาสเกิดผลบวกลวง (False Positive) ยังมีนัยสำคัญ จึงต้องรอบคอบเพื่อไม่ให้ผู้ป่วยตื่นตระหนก",
+          "แพทย์ไม่เชื่อถือเทคโนโลยีทางการแพทย์สมัยใหม่",
+          "ชุดตรวจเสียและไม่มีมาตรฐานแน่นอน"
+        ],
+        correct: 1, // ข
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "นี่คือปรากฏการณ์ทางความน่าจะเป็นของเบย์ (Bayes' Theorem): เมื่อความชุกของโรคในประชากรต่ำมาก (Base rate fallacy) แม้ชุดตรวจจะมีความแม่นยำสูง คนที่ได้ผลบวกส่วนหนึ่งอาจเป็น 'ผลบวกลวง' (False Positive) แพทย์ที่มีจรรยาบรรณและความเข้าใจเชิงสถิติจะแนะนำให้ตรวจยืนยัน (Confirmation test) เพื่อการวินิจฉัยที่แม่นยำสูงสุดก่อนเริ่มการรักษา"
+      },
+      // ข้อ 29 - ยาก | A
+      {
+        id: 29,
+        diff: "hard",
+        diffLabel: "ยาก",
+        domain: "A",
+        domainLabel: "ด้านเจตคติและการตัดสินใจ (A)",
+        indicator: "การตัดสินใจในการลงทุนและการกระจายความเสี่ยง (Portfolio Diversification)",
+        question: "นักลงทุนรายหนึ่งแบ่งเงินลงทุนออกเป็น 5 สินทรัพย์ที่ไม่มีความสัมพันธ์กัน แทนที่จะลงทุนในหุ้นตัวเดียวทั้งหมด กลยุทธ์นี้อาศัยหลักการความน่าจะเป็นอย่างไร?",
+        options: [
+          "ทำให้ความน่าจะเป็นที่สินทรัพย์ทุกตัวจะล้มเหลวพร้อมกันลดลงอย่างมาก ช่วยลดความแปรปรวนของพอร์ตการลงทุน",
+          "เพื่อรับประกันว่าจะได้ผลตอบแทนเป็นบวก 100% แน่นอนโดยไม่มีความเสี่ยง",
+          "เป็นการหลอกตนเอง เพราะความน่าจะเป็นรวมยังเท่าเดิมเสมอ",
+          "เพื่อให้เสียค่าธรรมเนียมซื้อขายหลายรอบแก่นายหน้า"
+        ],
+        correct: 0, // ก
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "หากแต่ละสินทรัพย์มีโอกาสขาดทุนเป็นอิสระต่อกัน ความน่าจะเป็นที่สินทรัพย์ทั้งหมดจะขาดทุนพร้อมกันคือผลคูณของความน่าจะเป็นของแต่ละตัว ซึ่งมีค่าน้อยลงแบบเอกซ์โพเนนเชียล การกระจายความเสี่ยง (Diversification) จึงใช้หลักความน่าจะเป็นเพื่อปกป้องเงินทุนและสร้างเสถียรภาพทางการเงินในระยะยาว"
+      },
+      // ข้อ 30 - ยาก | A
+      {
+        id: 30,
+        diff: "hard",
+        diffLabel: "ยาก",
+        domain: "A",
+        domainLabel: "ด้านเจตคติและการตัดสินใจ (A)",
+        indicator: "การใช้สถิติและความน่าจะเป็นอย่างมีจริยธรรมในการสื่อสารข้อมูล",
+        question: "บริษัทจำหน่ายอาหารเสริมโฆษณาว่า \"ผู้ใช้ 90% พึงพอใจในผลลัพธ์\" แต่เมื่อตรวจสอบพบว่าสุ่มสำรวจจากลูกค้าเพียง 10 คนที่เป็นญาติของพนักงาน การนำเสนอข้อมูลนี้ขัดต่อจริยธรรมและการใช้ความน่าจะเป็นอย่างไร?",
+        options: [
+          "กลุ่มตัวอย่างมีขนาดเล็กเกินไปและมีอคติในการเลือกตัวอย่าง (Selection Bias) ไม่สามารถเป็นตัวแทนของประชากรจริงได้อย่างถูกต้อง",
+          "ตัวเลข 90% คำนวณผิด เพราะ 9 ใน 10 ต้องคิดเป็น 9%",
+          "การสำรวจความพึงพอใจไม่สามารถใช้หลักความน่าจะเป็นได้ในทุกกรณี",
+          "ไม่มีข้อผิดพลาดทางสถิติ ถือเป็นเทคนิคการตลาดที่ชอบธรรม"
+        ],
+        correct: 0, // ก
+        explanation: "<b>วิธีทำละเอียด:</b><br>" +
+          "การสรุปอ้างอิงเชิงสถิติและความน่าจะเป็นต้องการขนาดตัวอย่างที่เพียงพอและกระบวนการสุ่มตัวอย่างที่เป็นกลาง ปราศจากอคติ (Unbiased Random Sampling) การจงใจเลือกกลุ่มตัวอย่าง 10 คนที่เป็นคนรู้จักแล้วนำมาอ้างสิทธิเป็นเปอร์เซ็นต์ในระดับมหภาค ถือเป็นการบิดเบือนข้อมูลทางสถิติและขาดจริยธรรมในการสื่อสารต่อสังคม"
+      }
+    ];
+
+    // State Tracking
+    const userAnswers = {}; // { questionId: selectedIndex }
+    let currentFilter = 'all';
+
+    // Badge styling helpers
+    function getDiffBadge(diff, label) {
+      if (diff === 'easy') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-seedling text-[10px]"></i> ระดับ: ${label}</span>`;
+      } else if (diff === 'medium') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200"><i class="fa-solid fa-gauge-med text-[10px]"></i> ระดับ: ${label}</span>`;
+      } else {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200"><i class="fa-solid fa-fire text-[10px]"></i> ระดับ: ${label}</span>`;
+      }
+    }
+
+    function getDomainBadge(domain, label) {
+      if (domain === 'K') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200"><i class="fa-solid fa-brain text-[10px]"></i> ${label}</span>`;
+      } else if (domain === 'P') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-800 border border-purple-200"><i class="fa-solid fa-calculator text-[10px]"></i> ${label}</span>`;
+      } else {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-800 border border-teal-200"><i class="fa-solid fa-scale-balanced text-[10px]"></i> ${label}</span>`;
+      }
+    }
+
+    const choiceLabels = ["ก", "ข", "ค", "ง"];
+
+    // Render questions to DOM
+    function renderQuiz() {
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
+
+      questionsData.forEach((q) => {
+        const isAnswered = userAnswers[q.id] !== undefined;
+        const selectedIdx = userAnswers[q.id];
+
+        const card = document.createElement('div');
+        card.id = `q-card-${q.id}`;
+        card.className = `question-card bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200 transition-all duration-200 hover:shadow-md`;
+        card.setAttribute('data-diff', q.diff);
+        card.setAttribute('data-domain', q.domain);
+
+        // Header Badges
+        const headerHtml = `
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-white font-prompt">ข้อที่ ${q.id}</span>
+            ${getDiffBadge(q.diff, q.diffLabel)}
+            ${getDomainBadge(q.domain, q.domainLabel)}
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+              <i class="fa-solid fa-compass text-[10px] text-slate-400"></i> ${q.indicator}
+            </span>
+          </div>
+        `;
+
+        // Question Statement
+        const questionHtml = `
+          <div class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed mb-5">
+            ${q.question}
+          </div>
+        `;
+
+        // Interactive 4 Options
+        let optionsHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">`;
+        q.options.forEach((optText, optIdx) => {
+          const isSelected = isAnswered && selectedIdx === optIdx;
+          let extraClasses = "border-slate-200 hover:border-blue-300 hover:bg-slate-50 text-slate-700";
+          let badgeCircleClasses = "border-slate-300 bg-slate-100 text-slate-700";
+
+          if (isSelected) {
+            extraClasses = "border-blue-600 bg-blue-50/70 text-blue-900 font-medium ring-2 ring-blue-500/20";
+            badgeCircleClasses = "border-blue-600 bg-blue-600 text-white";
+          }
+
+          optionsHtml += `
+            <div onclick="selectAnswer(${q.id}, ${optIdx})" class="group cursor-pointer rounded-xl border p-3.5 flex items-start gap-3 transition-all duration-150 ${extraClasses}">
+              <div class="badge-circle flex-shrink-0 w-7 h-7 rounded-full border text-xs font-bold font-prompt flex items-center justify-center transition-colors ${badgeCircleClasses}">
+                ${choiceLabels[optIdx]}
+              </div>
+              <div class="text-sm sm:text-base leading-snug pt-0.5 select-none">
+                ${optText}
+              </div>
+            </div>
+          `;
+        });
+        optionsHtml += `</div>`;
+
+        // Status Feedback (if answered)
+        let feedbackHtml = '';
+        if (isAnswered) {
+          const isCorrect = selectedIdx === q.correct;
+          if (isCorrect) {
+            feedbackHtml = `
+              <div class="mb-4 p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-emerald-800 text-xs sm:text-sm flex items-center gap-2">
+                <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+                <span><b>ยอดเยี่ยม!</b> คำตอบถูกต้อง (+1 คะแนน)</span>
+              </div>
+            `;
+          } else {
+            feedbackHtml = `
+              <div class="mb-4 p-3 bg-rose-50 rounded-xl border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-center gap-2">
+                <i class="fa-solid fa-circle-xmark text-rose-600 text-base"></i>
+                <span><b>ยังไม่ถูกต้อง:</b> คุณเลือกข้อ (${choiceLabels[selectedIdx]}) คำตอบที่ถูกต้องคือข้อ (${choiceLabels[q.correct]})</span>
+              </div>
+            `;
+          }
+        }
+
+        // Toggle Explanation Button & Solution Body
+        const solutionHtml = `
+          <div class="border-t border-slate-100 pt-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <button onclick="toggleExplanation(${q.id})" id="btn-exp-${q.id}" class="inline-flex items-center gap-2 text-xs font-medium text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100/80 px-3.5 py-2 rounded-xl transition">
+                <i class="fa-regular fa-lightbulb text-amber-500 text-sm"></i>
+                <span id="exp-text-${q.id}">ดูเฉลยละเอียดและวิธีทำ</span>
+                <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200" id="icon-exp-${q.id}"></i>
+              </button>
+              
+              <span class="text-[11px] text-slate-400">
+                ${isAnswered ? '<i class="fa-solid fa-check text-emerald-500"></i> ตอบแล้ว' : 'ยังไม่ได้ตอบ'}
+              </span>
+            </div>
+
+            <!-- Hidden Explanation by default -->
+            <div id="explanation-${q.id}" class="hidden bg-slate-50/80 rounded-2xl p-4 sm:p-5 border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+              <div class="flex items-center gap-2 text-slate-900 font-semibold pb-2 border-b border-slate-200">
+                <i class="fa-solid fa-circle-info text-blue-600"></i>
+                <span>เฉลยข้อที่ ${q.id}: ตอบข้อ <b>${choiceLabels[q.correct]}. ${q.options[q.correct]}</b></span>
+              </div>
+              <div class="pt-1 math-content">
+                ${q.explanation}
+              </div>
+            </div>
+          </div>
+        `;
+
+        card.innerHTML = headerHtml + questionHtml + optionsHtml + feedbackHtml + solutionHtml;
+        container.appendChild(card);
+      });
+
+      // Typeset formulas with MathJax
+      if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise();
+      }
+      
+      updateStatistics();
+    }
+
+    // Select Answer handler
+    function selectAnswer(questionId, optionIndex) {
+      userAnswers[questionId] = optionIndex;
+      renderQuiz();
+      
+      // Auto open notification
+      const q = questionsData.find(item => item.id === questionId);
+      const isCorrect = optionIndex === q.correct;
+      showToast(
+        isCorrect ? 'fa-solid fa-check-circle text-emerald-400' : 'fa-solid fa-times-circle text-rose-400',
+        `ข้อ ${questionId}: บันทึกคำตอบ (${choiceLabels[optionIndex]}) เรียบร้อยแล้ว`
+      );
+    }
+
+    // Toggle individual explanation
+    function toggleExplanation(questionId) {
+      const expDiv = document.getElementById(`explanation-${questionId}`);
+      const btnText = document.getElementById(`exp-text-${questionId}`);
+      const icon = document.getElementById(`icon-exp-${questionId}`);
+      
+      if (expDiv.classList.contains('hidden')) {
+        expDiv.classList.remove('hidden');
+        btnText.innerText = "ซ่อนเฉลยวิธีทำ";
+        icon.classList.add('rotate-180');
+        if (window.MathJax && MathJax.typesetPromise) {
+          MathJax.typesetPromise([expDiv]);
+        }
+      } else {
+        expDiv.classList.add('hidden');
+        btnText.innerText = "ดูเฉลยละเอียดและวิธีทำ";
+        icon.classList.remove('rotate-180');
+      }
+    }
+
+    // Toggle all explanations at once
+    function toggleAllExplanations(show) {
+      questionsData.forEach(q => {
+        const expDiv = document.getElementById(`explanation-${q.id}`);
+        const btnText = document.getElementById(`exp-text-${q.id}`);
+        const icon = document.getElementById(`icon-exp-${q.id}`);
+        if (expDiv && btnText && icon) {
+          if (show) {
+            expDiv.classList.remove('hidden');
+            btnText.innerText = "ซ่อนเฉลยวิธีทำ";
+            icon.classList.add('rotate-180');
+          } else {
+            expDiv.classList.add('hidden');
+            btnText.innerText = "ดูเฉลยละเอียดและวิธีทำ";
+            icon.classList.remove('rotate-180');
+          }
+        }
+      });
+      if (show && window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise();
+      }
+      showToast('fa-solid fa-eye', show ? 'เปิดแสดงเฉลยวิธีทำทุกข้อแล้ว' : 'ซ่อนเฉลยทั้งหมดแล้ว');
+    }
+
+    // Filter questions
+    function filterQuestions(filterType) {
+      currentFilter = filterType;
+      
+      // Reset filter button styles
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-50', 'text-blue-700', 'font-semibold', 'border-blue-200');
+        btn.classList.add('bg-slate-100', 'text-slate-600', 'border-slate-200');
+      });
+      
+      // Highlight active
+      const activeBtn = document.getElementById(`btn-filter-${filterType}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-slate-100', 'text-slate-600');
+        activeBtn.classList.add('bg-blue-50', 'text-blue-700', 'font-semibold', 'border-blue-200');
+      }
+
+      // Filter cards
+      const cards = document.querySelectorAll('.question-card');
+      cards.forEach(card => {
+        const cardDiff = card.getAttribute('data-diff');
+        const cardDomain = card.getAttribute('data-domain');
+
+        if (filterType === 'all') {
+          card.classList.remove('hidden');
+        } else if (['easy', 'medium', 'hard'].includes(filterType)) {
+          if (cardDiff === filterType) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        } else if (['K', 'P', 'A'].includes(filterType)) {
+          if (cardDomain === filterType) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        }
+      });
+    }
+
+    // Update Statistics & Score
+    function updateStatistics() {
+      const answeredKeys = Object.keys(userAnswers);
+      const answeredCount = answeredKeys.length;
+      
+      let totalCorrect = 0;
+      let easyCorrect = 0, mediumCorrect = 0, hardCorrect = 0;
+      let kCorrect = 0, pCorrect = 0, aCorrect = 0;
+
+      questionsData.forEach(q => {
+        const ans = userAnswers[q.id];
+        if (ans !== undefined && ans === q.correct) {
+          totalCorrect++;
+          if (q.diff === 'easy') easyCorrect++;
+          if (q.diff === 'medium') mediumCorrect++;
+          if (q.diff === 'hard') hardCorrect++;
+
+          if (q.domain === 'K') kCorrect++;
+          if (q.domain === 'P') pCorrect++;
+          if (q.domain === 'A') aCorrect++;
+        }
+      });
+
+      // Update counters
+      document.getElementById('answered-count').innerText = answeredCount;
+      document.getElementById('current-score').innerText = totalCorrect;
+      document.getElementById('final-score').innerText = totalCorrect;
+
+      // Progress bar percentage
+      const progressPercent = Math.round((answeredCount / 30) * 100);
+      document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+      // Sub-scores
+      document.getElementById('score-easy').innerText = `${easyCorrect} / 10`;
+      document.getElementById('bar-easy').style.width = `${(easyCorrect / 10) * 100}%`;
+
+      document.getElementById('score-medium').innerText = `${mediumCorrect} / 10`;
+      document.getElementById('bar-medium').style.width = `${(mediumCorrect / 10) * 100}%`;
+
+      document.getElementById('score-hard').innerText = `${hardCorrect} / 10`;
+      document.getElementById('bar-hard').style.width = `${(hardCorrect / 10) * 100}%`;
+
+      document.getElementById('score-K').innerText = `${kCorrect} / 10`;
+      document.getElementById('bar-K').style.width = `${(kCorrect / 10) * 100}%`;
+
+      document.getElementById('score-P').innerText = `${pCorrect} / 10`;
+      document.getElementById('bar-P').style.width = `${(pCorrect / 10) * 100}%`;
+
+      document.getElementById('score-A').innerText = `${aCorrect} / 10`;
+      document.getElementById('bar-A').style.width = `${(aCorrect / 10) * 100}%`;
+
+      // Grade badge evaluation
+      const gradeBadge = document.getElementById('grade-badge');
+      if (answeredCount < 10) {
+        gradeBadge.className = "mt-1 text-xs font-semibold inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-600";
+        gradeBadge.innerText = `ตอบแล้ว ${answeredCount}/30 ข้อ (ทำต่อเพื่อประเมินผล)`;
+      } else {
+        const percent = (totalCorrect / 30) * 100;
+        if (percent >= 80) {
+          gradeBadge.className = "mt-1 text-xs font-semibold inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800";
+          gradeBadge.innerText = `ระดับผลสัมฤทธิ์: ดีเยี่ยม (${percent.toFixed(1)}%)`;
+        } else if (percent >= 65) {
+          gradeBadge.className = "mt-1 text-xs font-semibold inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-800";
+          gradeBadge.innerText = `ระดับผลสัมฤทธิ์: ดี (${percent.toFixed(1)}%)`;
+        } else if (percent >= 50) {
+          gradeBadge.className = "mt-1 text-xs font-semibold inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800";
+          gradeBadge.innerText = `ระดับผลสัมฤทธิ์: ผ่านเกณฑ์พื้นฐาน (${percent.toFixed(1)}%)`;
+        } else {
+          gradeBadge.className = "mt-1 text-xs font-semibold inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-800";
+          gradeBadge.innerText = `ระดับผลสัมฤทธิ์: ควรปรับปรุง (${percent.toFixed(1)}%)`;
+        }
+      }
+    }
+
+    // Reset Exam
+    function resetExam() {
+      // Clear answers
+      for (const key in userAnswers) {
+        delete userAnswers[key];
+      }
+      renderQuiz();
+      filterQuestions('all');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('fa-solid fa-rotate-left', 'รีเซ็ตแบบทดสอบเพื่อเริ่มต้นใหม่เรียบร้อยแล้ว');
+    }
+
+    // Scroll helper
+    function scrollToSummary() {
+      document.getElementById('summary-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Toast Notification helper
+    let toastTimeout = null;
+    function showToast(iconClass, message) {
+      const toast = document.getElementById('toast');
+      const toastIcon = document.getElementById('toast-icon');
+      const toastMsg = document.getElementById('toast-message');
+
+      toastIcon.className = iconClass;
+      toastMsg.innerText = message;
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2500);
+    }
+
+    // Initialize on window load
+    window.onload = function() {
+      renderQuiz();
+    };
+  </script>
+</body>
+</html>

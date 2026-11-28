@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เรื่องที่ 4: ลักษณะ ส่วนประกอบ และพื้นที่ผิวของกรวย (Surface Area of a Cone)</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Three.js (r128) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- MathJax 3 Configuration & CDN -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    body {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-sarabun {
+      font-family: 'Sarabun', sans-serif;
+    }
+    #threeCanvasContainer canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 1rem;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-500 selection:text-white">
+
+  <!-- Main Container: Constant Layout constraint max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 sm:space-y-12">
+
+    <!-- HEADER / HERO BANNER -->
+    <header class="bg-gradient-to-br from-emerald-950 via-teal-900 to-indigo-950 rounded-3xl p-6 sm:p-10 text-white shadow-xl shadow-teal-950/20 relative overflow-hidden">
+      <!-- Ambient Lighting Orbs -->
+      <div class="absolute -right-16 -top-16 w-80 h-80 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute right-32 -bottom-24 w-80 h-80 bg-cyan-400/15 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-3xl space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md text-emerald-200 text-xs sm:text-sm font-medium">
+          <i data-lucide="cone" class="w-4 h-4 text-emerald-300"></i>
+          <span>คณิตศาสตร์ เรขาคณิต 3 มิติ • หน่วยการเรียนรู้กรวย (Cone)</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight">
+          เรื่องที่ 4: ลักษณะ ส่วนประกอบ และพื้นที่ผิวของกรวย
+        </h1>
+        <p class="text-emerald-100 text-xs sm:text-sm sm:text-base font-sarabun leading-relaxed font-light">
+          สำรวจโครงสร้างรูปเรขาคณิตสามมิติที่มีฐานเป็นรูปวงกลม ความสัมพันธ์สามเหลี่ยมมุมฉากพีทาโกรัส ($l = \sqrt{r^2 + h^2}$) รูปคลี่ภาคของวงกลม (Sector) พื้นที่ผิวข้าง ($A_{\text{ข้าง}} = \pi r l$) และพื้นที่ผิวทั้งหมด ($A_{\text{ทั้งหมด}} = \pi r^2 + \pi r l$) ผ่านแบบจำลอง 3 มิติแบบโต้ตอบ
+        </p>
+
+        <!-- Navigation Buttons -->
+        <div class="flex flex-wrap gap-2.5 pt-3 text-xs sm:text-sm font-medium border-t border-white/15">
+          <a href="#objectives" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-1.5">
+            <i data-lucide="target" class="w-4 h-4 text-emerald-300"></i> วัตถุประสงค์
+          </a>
+          <a href="#content" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-1.5">
+            <i data-lucide="book-open" class="w-4 h-4 text-emerald-300"></i> เนื้อหา & สูตร
+          </a>
+          <a href="#simulator" class="px-3.5 py-1.5 rounded-xl bg-emerald-400 text-slate-900 hover:bg-emerald-300 transition flex items-center gap-1.5 font-semibold shadow-sm">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> 3D Net Simulator
+          </a>
+          <a href="#discovery" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-1.5">
+            <i data-lucide="help-circle" class="w-4 h-4 text-amber-300"></i> คำถามนำคิด
+          </a>
+          <a href="#exercises" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-1.5">
+            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-300"></i> แบบฝึกหัด
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: LEARNING OBJECTIVES -->
+    <section id="objectives" class="space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-lg shadow-xs">
+          <i data-lucide="target" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">1. วัตถุประสงค์การเรียนรู้</h2>
+          <p class="text-xs sm:text-sm text-slate-500 font-sarabun">เป้าหมายการเรียนรู้เชิงมโนทัศน์และทักษะที่นักเรียนจะสามารถปฏิบัติได้</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-emerald-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center text-sm border border-emerald-200">1</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">ความหมายและลักษณะของกรวย</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">อธิบายความหมายของกรวยในฐานะรูปเรขาคณิตสามมิติที่มีฐานเป็นรูปวงกลมและมียอดแหลมเพียงจุดเดียวได้</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-emerald-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center text-sm border border-emerald-200">2</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">ระบุส่วนประกอบของกรวย</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">ระบุตำแหน่งของฐานวงกลม จุดยอด รัศมี ($r$) ความสูงตรง ($h$) และความสูงเอียง ($l$) ได้อย่างถูกต้อง</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-emerald-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center text-sm border border-emerald-200">3</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">ความสัมพันธ์ $l = \sqrt{r^2 + h^2}$</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">อธิบายและประยุกต์ทฤษฎีบทพีทาโกรัสหาความสูงเอียง ความสูงตรง หรือรัศมีของกรวยตรงได้อย่างคล่องแคล่ว</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-emerald-300 hover:shadow-md transition flex items-start gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center text-sm border border-emerald-200">4</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">อธิบายลักษณะรูปคลี่ของกรวย</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">อธิบายได้ว่ารูปคลี่ประกอบด้วยรูปวงกลมฐาน ($r$) และรูปภาคของวงกลม (Sector) ที่มีรัศมี $l$ และมุมที่จุดศูนย์กลาง $\theta = 360^\circ \times \frac{r}{l}$</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-emerald-300 hover:shadow-md transition flex items-start gap-4 md:col-span-2 lg:col-span-2">
+          <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center text-sm border border-emerald-200">5</span>
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base">คำนวณพื้นที่ผิวและแก้ปัญหาในชีวิตจริง</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 font-sarabun leading-relaxed">คำนวณพื้นที่ผิวข้าง ($A_{\text{ข้าง}} = \pi r l$) และพื้นที่ผิวทั้งหมด ($A_{\text{ทั้งหมด}} = \pi r^2 + \pi r l$) รวมถึงประยุกต์ใช้ในการคำนวณวัสดุทำหมวกปาร์ตี้ กรวยไอศกรีม หรือกรวยจราจร</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: CORE CONTENT & FORMULAS -->
+    <section id="content" class="space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg shadow-xs">
+          <i data-lucide="book-open" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">2. เนื้อหาหลักและสูตรคณิตศาสตร์ (Core Content & Formulas)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 font-sarabun">มโนทัศน์ของกรวย ทฤษฎีบทพีทาโกรัส และที่มาของสูตรพื้นที่ผิว</p>
+        </div>
+      </div>
+
+      <!-- Core Formula Spotlight Card -->
+      <div class="bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 border-2 border-emerald-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col md:flex-row gap-6 items-center justify-between">
+          <div class="space-y-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-700 text-white text-xs font-semibold">
+              <i data-lucide="award" class="w-3.5 h-3.5 text-amber-300"></i> สูตรหลักทางเรขาคณิตสามมิติ
+            </span>
+            <h3 class="text-lg sm:text-2xl font-bold text-slate-900">
+              พื้นที่ผิวข้างและพื้นที่ผิวทั้งหมดของกรวย
+            </h3>
+            <p class="text-slate-700 font-sarabun leading-relaxed text-xs sm:text-sm max-w-2xl">
+              เมื่อคลี่กรวยตรงออก ผิวข้างจะเป็น <strong>รูปภาคของวงกลม (Sector)</strong> ที่มีรัศมีเท่ากับความสูงเอียง ($l$) และมีความยาวส่วนโค้งเท่ากับเส้นรอบวงของฐาน ($2\pi r$) ทำให้ได้สูตรพื้นที่ผิวข้างอย่างง่าย $A_{\text{ข้าง}} = \pi r l$ และเมื่อรวมกับพื้นที่ฐานวงกลม ($\pi r^2$) จะได้พื้นที่ผิวทั้งหมด
+            </p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-emerald-200 shadow-md flex-shrink-0 text-center min-w-[270px] space-y-2">
+            <div class="text-xs text-slate-500 font-semibold">พื้นที่ผิวข้าง ($A_{\text{ข้าง}}$)</div>
+            <div class="text-xl font-bold text-emerald-700 font-mono">
+              $$A_{\text{ข้าง}} = \pi r l$$
+            </div>
+            <div class="text-xs text-slate-500 font-semibold pt-1 border-t border-slate-100">พื้นที่ผิวทั้งหมด ($A_{\text{ทั้งหมด}}$)</div>
+            <div class="text-lg font-bold text-indigo-700 font-mono">
+              $$A_{\text{ทั้งหมด}} = \pi r^2 + \pi r l = \pi r (r + l)$$
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Conceptual Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- 1. Components -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-sm mb-3">
+              <i data-lucide="compass" class="w-4 h-4"></i>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">1. ส่วนประกอบหลัก</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun mt-2 leading-relaxed">
+              • <strong>ฐาน (Base):</strong> เป็นรูปวงกลมรัศมี $r$<br>
+              • <strong>จุดยอด (Apex):</strong> จุดปลายแหลมสุดที่ไม่อยู่บนระนาบฐาน<br>
+              • <strong>ผิวข้าง (Lateral Surface):</strong> ผิวโค้งเรียบที่เชื่อมระหว่างฐานกับจุดยอด
+            </p>
+          </div>
+          <span class="mt-4 inline-block text-[11px] font-semibold text-teal-700 bg-teal-50 px-2 py-1 rounded-md w-fit">ฐานวงกลม 1 หน้า</span>
+        </div>
+
+        <!-- 2. Pythagoras in Cone -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm mb-3">
+              $l$
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">2. พีทาโกรัสในกรวยตรง</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun mt-2 leading-relaxed">
+              ในกรวยตรง ส่วนสูง $h$, รัศมี $r$ และสูงเอียง $l$ ประกอบกันเป็นรูปสามเหลี่ยมมุมฉาก:
+              $$l^2 = r^2 + h^2 \implies l = \sqrt{r^2 + h^2}$$
+              ทำให้สูงเอียง ($l$) มีค่ายาวกว่าสูงตรง ($h$) เสมอ
+            </p>
+          </div>
+          <span class="mt-4 inline-block text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded-md w-fit">สามเหลี่ยมมุมฉาก</span>
+        </div>
+
+        <!-- 3. Unfolded Net -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm mb-3">
+              $\theta$
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">3. รูปคลี่ของกรวย (Net)</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun mt-2 leading-relaxed">
+              ประกอบด้วยวงกลมฐานรัศมี $r$ และรูปภาคของวงกลมรัศมี $l$ ที่มีมุมที่จุดศูนย์กลาง:
+              $$\theta = 360^\circ \times \frac{r}{l}$$
+              โดยความยาวส่วนโค้งเท่ากับ $2\pi r$ พอดี
+            </p>
+          </div>
+          <span class="mt-4 inline-block text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md w-fit">Sector + Circle</span>
+        </div>
+
+        <!-- 4. Right vs Oblique -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm mb-3">
+              <i data-lucide="git-commit" class="w-4 h-4"></i>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">4. กรวยตรง vs กรวยเอียง</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-sarabun mt-2 leading-relaxed">
+              • <strong>กรวยตรง:</strong> แกนสมมาตรตั้งฉากกับฐานที่จุดศูนย์กลาง ทำให้สูงเอียงทุกแนวรอบกรวยยาวเท่ากัน<br>
+              • <strong>กรวยเอียง:</strong> แกนเอียงไม่ตั้งฉากกับฐานที่จุดศูนย์กลาง ทำให้สูงเอียงยาวไม่เท่ากัน
+            </p>
+          </div>
+          <span class="mt-4 inline-block text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-1 rounded-md w-fit">พิจารณาแกนสมมาตร</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE 3D & NET SURFACE AREA SIMULATOR -->
+    <section id="simulator" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-lg shadow-xs">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">3. แบบจำลองโต้ตอบ 3 มิติ และรูปคลี่กรวย (3D Cone & Net Simulator)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 font-sarabun">ปรับรัศมีฐาน ($r$) ความสูง ($h$) ดูความสูงเอียง ($l$) และทดลองคลี่รูปคลี่กรวย (0% – 100%)</p>
+          </div>
+        </div>
+
+        <button onclick="resetConeView()" class="px-3.5 py-1.5 text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition flex items-center gap-1.5 self-start sm:self-auto">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> รีเซ็ตมุมมอง 3D
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- 3D Canvas Column (7 Cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div class="bg-slate-950 rounded-3xl p-2 sm:p-3 shadow-lg relative overflow-hidden select-none border border-slate-800">
+            <!-- Tip Overlay Badge -->
+            <div class="absolute top-4 left-4 z-10 bg-slate-900/90 backdrop-blur-sm text-white text-[11px] sm:text-xs py-1.5 px-3 rounded-xl pointer-events-none flex items-center gap-2 border border-slate-700/60 shadow">
+              <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>คลิกลากเพื่อหมุน 3 มิติ • ล้อเมาส์ซูมเข้า/ออก</span>
+            </div>
+
+            <!-- Auto Rotate Toggle Button -->
+            <button id="btnToggleRotate" onclick="toggleAutoRotate()" class="absolute top-4 right-4 z-10 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-emerald-300 font-medium text-xs border border-slate-700 shadow flex items-center gap-1.5 transition">
+              <i data-lucide="refresh-cw" class="w-3 h-3" id="rotateIcon"></i>
+              <span id="rotateText">หมุนอัตโนมัติ</span>
+            </button>
+
+            <!-- Three.js Canvas Container -->
+            <div id="threeCanvasContainer" class="w-full h-[400px] sm:h-[480px] bg-slate-950 rounded-2xl relative cursor-grab active:cursor-grabbing"></div>
+
+            <!-- Overlay Status Bar -->
+            <div class="absolute bottom-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/85 backdrop-blur-md border border-slate-800 text-[11px] sm:text-xs text-slate-300">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span>รูปทรง: <strong class="text-white" id="overlayConeType">กรวยตรง (Right Cone)</strong></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                <span>การคลี่รูปคลี่: <strong class="text-cyan-300 font-mono" id="overlayUnfoldText">0% (ประกอบรูปทรง 3D)</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Color Legend Bar -->
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-around gap-2 text-xs font-sarabun">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-indigo-600"></span> ฐานวงกลม ($\pi r^2$)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-emerald-500"></span> ผิวข้าง ($\pi r l$)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-cyan-400 border-t border-dashed"></span> สูงเอียง $l$</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-blue-500 border-t border-dashed"></span> สูงตรง $h$</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-amber-400"></span> รัศมี $r$</span>
+          </div>
+
+          <!-- Dynamic Realtime Insights Statement -->
+          <div class="bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 border border-emerald-200 rounded-2xl p-4 flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm flex-shrink-0 mt-0.5">
+              <i data-lucide="calculator" class="w-4 h-4"></i>
+            </div>
+            <div class="space-y-1 font-sarabun text-xs sm:text-sm">
+              <span class="font-bold text-slate-800 block font-prompt">ข้อค้นพบเชิงประจักษ์:</span>
+              <p id="dynamicConclusionText" class="text-slate-700 leading-relaxed">
+                เมื่อ $r = 3.0$ ซม. และ $h = 4.0$ ซม. จะได้สูงเอียง $l = \sqrt{3^2 + 4^2} = 5.0$ ซม. เสมอตามทฤษฎีบทพีทาโกรัส และเมื่อคลี่ออกเป็นรูปคลี่ ผิวข้างจะเป็นรูปภาคของวงกลมรัศมี $5.0$ ซม. ที่มีมุมที่จุดศูนย์กลาง $\theta = 360^\circ \times \frac{3}{5} = 216.0^\circ$
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls & Live Area Calculation Dashboard Column (5 Cols) -->
+        <div class="lg:col-span-5 space-y-4">
+          
+          <!-- Live Realtime Calculation Card -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-600"></i> แผงคำนวณพื้นที่ผิวเรียลไทม์
+              </h3>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 font-mono">$\pi \approx 3.14159$</span>
+            </div>
+
+            <!-- Total Area Metric Highlight -->
+            <div class="bg-gradient-to-r from-slate-900 to-teal-950 text-white p-4 rounded-2xl space-y-1.5 shadow-sm">
+              <div class="flex justify-between items-center text-xs text-slate-300">
+                <span>พื้นที่ผิวทั้งหมด ($A_{\text{ทั้งหมด}} = \pi r^2 + \pi r l$):</span>
+                <span class="font-mono text-emerald-300">ตร.ซม.</span>
+              </div>
+              <div class="text-3xl font-bold font-mono text-emerald-400" id="statTotalArea">75.40</div>
+              <div class="text-[11px] text-slate-300 font-sarabun flex items-center justify-between pt-1 border-t border-slate-800">
+                <span id="statBasePct">ฐาน: 28.27 (37.5%)</span>
+                <span id="statLateralPct">ผิวข้าง: 47.12 (62.5%)</span>
+              </div>
+            </div>
+
+            <!-- Base Area vs Lateral Area Split Tiles -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-indigo-50/70 p-3 rounded-xl border border-indigo-200/80">
+                <span class="text-[11px] text-indigo-800 font-semibold block">พื้นที่ฐาน ($A_{\text{ฐาน}}$)</span>
+                <span class="text-xl font-bold font-mono text-indigo-900" id="statBaseArea">28.27</span>
+                <span class="text-[10px] text-indigo-700/80 block mt-0.5">$\pi r^2$ ตร.ซม.</span>
+              </div>
+              <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200/80">
+                <span class="text-[11px] text-emerald-800 font-semibold block">พื้นที่ผิวข้าง ($A_{\text{ข้าง}}$)</span>
+                <span class="text-xl font-bold font-mono text-emerald-900" id="statLateralArea">47.12</span>
+                <span class="text-[10px] text-emerald-700/80 block mt-0.5">$\pi r l$ ตร.ซม.</span>
+              </div>
+            </div>
+
+            <!-- Dimensions Telemetry Summary -->
+            <div class="grid grid-cols-4 gap-1.5 text-center text-xs font-sarabun bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <div>
+                <span class="text-slate-500 block text-[10px]">รัศมี ($r$)</span>
+                <strong class="font-mono text-amber-700 text-xs sm:text-sm" id="dispRadiusVal">3.0 ซม.</strong>
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[10px]">สูงตรง ($h$)</span>
+                <strong class="font-mono text-blue-700 text-xs sm:text-sm" id="dispHeightVal">4.0 ซม.</strong>
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[10px]">สูงเอียง ($l$)</span>
+                <strong class="font-mono text-cyan-700 text-xs sm:text-sm" id="dispSlantVal">5.0 ซม.</strong>
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[10px]">มุมคลี่ ($\theta$)</span>
+                <strong class="font-mono text-emerald-700 text-xs sm:text-sm" id="dispSectorTheta">216.0°</strong>
+              </div>
+            </div>
+
+            <!-- Live Formula Equation Box -->
+            <div class="p-3 bg-teal-50/70 border border-teal-100 rounded-xl text-xs font-sarabun text-teal-950 space-y-1">
+              <span class="font-bold block font-prompt">การคำนวณพีทาโกรัสและพื้นที่ผิว:</span>
+              <div id="statMathFormulaLive" class="leading-relaxed">
+                $l = \sqrt{3^2 + 4^2} = 5\text{ ซม.}$<br>
+                $A_{\text{ทั้งหมด}} = \pi(3)^2 + \pi(3)(5) = 9\pi + 15\pi = 24\pi \approx 75.40\text{ ตร.ซม.}$
+              </div>
+            </div>
+          </div>
+
+          <!-- Parameter Controllers Card -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
+            <h4 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+              <i data-lucide="sliders" class="w-4 h-4 text-slate-500"></i> ปรับแต่งตัวแปรของกรวย
+            </h4>
+
+            <!-- Radius Slider (r) -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-700 font-medium">รัศมีของฐาน ($r$):</span>
+                <span class="font-bold font-mono text-amber-700" id="labelRadiusR">3.0 ซม.</span>
+              </div>
+              <input type="range" id="sliderRadiusR" min="1.5" max="8.0" value="3.0" step="0.5" 
+                     class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-600"
+                     oninput="onRadiusChange(this.value)">
+              <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                <span>1.5 ซม.</span>
+                <span>3.0 ซม.</span>
+                <span>8.0 ซม.</span>
+              </div>
+            </div>
+
+            <!-- Height Slider (h) -->
+            <div class="space-y-1.5 pt-1">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-700 font-medium">ความสูงตั้งฉาก ($h$):</span>
+                <span class="font-bold font-mono text-blue-700" id="labelHeightH">4.0 ซม.</span>
+              </div>
+              <input type="range" id="sliderHeightH" min="2.0" max="15.0" value="4.0" step="0.5" 
+                     class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                     oninput="onHeightChange(this.value)">
+              <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                <span>2.0 ซม.</span>
+                <span>4.0 ซม.</span>
+                <span>15.0 ซม.</span>
+              </div>
+            </div>
+
+            <!-- Unfold Net Slider -->
+            <div class="space-y-1.5 pt-1 border-t border-slate-100">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-700 font-medium flex items-center gap-1.5">
+                  <i data-lucide="box" class="w-3.5 h-3.5 text-cyan-600"></i> คลี่รูปคลี่กรวย (Unfold Net):
+                </span>
+                <span class="font-bold font-mono text-cyan-600" id="labelNetPct">0%</span>
+              </div>
+              <input type="range" id="sliderNet" min="0" max="100" value="0" step="1" 
+                     class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-cyan-600"
+                     oninput="onNetSliderChange(this.value)">
+              <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                <span>0% (รูปทรง 3D)</span>
+                <span>50%</span>
+                <span>100% (รูปคลี่ระนาบ 2D)</span>
+              </div>
+            </div>
+
+            <!-- Pythagorean Triple Presets -->
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+              <span class="text-xs font-semibold text-slate-700 block">ชุดตัวเลขพีทาโกรัสลงตัวยอดนิยม:</span>
+              <div class="grid grid-cols-3 gap-1.5 text-xs">
+                <button onclick="setPreset(3, 4)" class="py-1.5 px-2 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 rounded-lg font-medium transition text-center border border-slate-200/60 font-mono">
+                  (3, 4, 5)
+                </button>
+                <button onclick="setPreset(5, 12)" class="py-1.5 px-2 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 rounded-lg font-medium transition text-center border border-slate-200/60 font-mono font-semibold text-emerald-800">
+                  (5, 12, 13)
+                </button>
+                <button onclick="setPreset(8, 15)" class="py-1.5 px-2 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 rounded-lg font-medium transition text-center border border-slate-200/60 font-mono">
+                  (8, 15, 17)
+                </button>
+              </div>
+            </div>
+
+            <!-- Component Visibility Toggles -->
+            <div class="pt-2 border-t border-slate-100 space-y-2 text-xs font-sarabun">
+              <span class="font-semibold text-slate-700 block">เลือกแสดงส่วนประกอบย่อย:</span>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="chkShowBase" checked onchange="toggleComponent('base', this.checked)" class="w-4 h-4 accent-indigo-600 rounded">
+                  <span>ฐานวงกลม ($\pi r^2$)</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="chkShowLateral" checked onchange="toggleComponent('lateral', this.checked)" class="w-4 h-4 accent-emerald-600 rounded">
+                  <span>ผิวข้างกรวย ($\pi r l$)</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="chkShowTriangle" checked onchange="toggleComponent('triangle', this.checked)" class="w-4 h-4 accent-cyan-600 rounded">
+                  <span>$\triangle$ พีทาโกรัส ($r, h, l$)</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="chkShowEdges" checked onchange="toggleComponent('edges', this.checked)" class="w-4 h-4 accent-yellow-500 rounded">
+                  <span>เส้นขอบและแกนสมมาตร</span>
+                </label>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 4: GUIDED DISCOVERY QUESTIONS (ACCORDIONS) -->
+    <section id="discovery" class="space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-lg shadow-xs">
+          <i data-lucide="help-circle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">4. คำถามนำเพื่อค้นพบ (Guided Discovery Questions)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 font-sarabun">คลิกที่แต่ละคำถามเพื่อคิดวิเคราะห์และเปิดดูข้อสรุปพร้อมคำอธิบายประกอบ</p>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+
+        <!-- Question 1 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold flex-shrink-0">1</span>
+              กรวยมีส่วนประกอบใดบ้าง?
+            </span>
+            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-2">
+              <strong class="text-emerald-800 block">ส่วนประกอบสำคัญ 5 ประการ:</strong>
+              <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm">
+                <li><strong>ฐาน (Base):</strong> เป็นรูปวงกลม 1 หน้าที่มีรัศมี $r$</li>
+                <li><strong>จุดยอด (Apex):</strong> จุดปลายแหลมสุดที่ผิวโค้งด้านข้างลู่เข้าหากัน</li>
+                <li><strong>ความสูงตรง ($h$):</strong> ระยะห่างตั้งฉากจากจุดยอดลงมายังจุดศูนย์กลางของฐาน</li>
+                <li><strong>ความสูงเอียง ($l$):</strong> ระยะทางตามแนวผิวโค้งจากจุดยอดไปยังจุดใด ๆ บนเส้นรอบวงของฐาน</li>
+                <li><strong>แกนของกรวย:</strong> เส้นตรงที่ลากผ่านจุดยอดและจุดศูนย์กลางของฐานวงกลม</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold flex-shrink-0">2</span>
+              ความสูงตั้งฉาก ($h$) กับความสูงเอียง ($l$) แตกต่างกันอย่างไร?
+            </span>
+            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-1.5">
+              <strong class="text-emerald-800 block">การเปรียบเทียบแนวแกน:</strong>
+              <p>• <strong>ความสูงตั้งฉาก ($h$):</strong> วิ่งอยู่ <em>ภายในแกนกลางของกรวย</em> ทำมุมฉากกับระนาบฐาน ใช้ในการคำนวณปริมาตร</p>
+              <p>• <strong>ความสูงเอียง ($l$):</strong> วิ่งอยู่ <em>บนผิวด้านข้างภายนอกของกรวย</em> และเป็นรัศมีของรูปภาคของวงกลมเมื่อคลี่ออก ใช้ในการคำนวณพื้นที่ผิวข้าง</p>
+              <p class="text-slate-500 text-xs">เนื่องจากเป็นด้านตรงข้ามมุมฉาก ความสูงเอียง ($l$) จึงมีความยาวมากกว่าความสูงตรง ($h$) เสมอ</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold flex-shrink-0">3</span>
+              ความสัมพันธ์ระหว่างรัศมี ($r$) ความสูง ($h$) และความสูงเอียง ($l$) เป็นอย่างไร?
+            </span>
+            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-2">
+              <strong class="text-emerald-800 block">ทฤษฎีบทพีทาโกรัส:</strong>
+              <p>ในกรวยตรง รัศมี $r$ และความสูง $h$ ตั้งฉากกันที่จุดศูนย์กลางของฐาน ทำให้เกิดรูปสามเหลี่ยมมุมฉากที่มีความสูงเอียง $l$ เป็นด้านตรงข้ามมุมฉาก:</p>
+              <div class="p-2 bg-emerald-50 rounded-lg text-emerald-950 font-mono text-center font-bold">
+                $$l^2 = r^2 + h^2 \implies l = \sqrt{r^2 + h^2}$$
+              </div>
+              <p class="text-xs text-slate-600">หากทราบค่าตัวแปรสองตัวใด ๆ จะสามารถหาตัวที่สามได้เสมอ เช่น $h = \sqrt{l^2 - r^2}$ หรือ $r = \sqrt{l^2 - h^2}$</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold flex-shrink-0">4</span>
+              รูปคลี่ของกรวยประกอบด้วยรูปเรขาคณิตสองมิติชนิดใดบ้าง?
+            </span>
+            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-1.5">
+              <strong class="text-emerald-800 block">องค์ประกอบของรูปคลี่ (Net of a Cone):</strong>
+              <ol class="list-decimal list-inside space-y-1 text-xs sm:text-sm">
+                <li><strong>รูปวงกลม 1 รูป:</strong> เป็นฐานของกรวย มีรัศมี $r$</li>
+                <li><strong>รูปภาคของวงกลม (Sector) 1 รูป:</strong> เป็นผิวข้างของกรวย มีรัศมีเท่ากับความสูงเอียง $l$ และมีความยาวส่วนโค้งเท่ากับเส้นรอบวงของฐาน ($2\pi r$)</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 5 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold flex-shrink-0">5</span>
+              เมื่อเพิ่มรัศมี ($r$) โดยคงความสูงเอียง ($l$) ไว้ พื้นที่ผิวข้างเปลี่ยนแปลงอย่างไร?
+            </span>
+            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-1.5">
+              <strong class="text-emerald-800 block">ความสัมพันธ์แบบแปรผันตรง:</strong>
+              <p>พื้นที่ผิวข้าง ($A_{\text{ข้าง}} = \pi r l$) จะ <strong>เพิ่มขึ้นเป็นสัดส่วนโดยตรง</strong> กับรัศมี $r$</p>
+              <p class="text-slate-600 text-xs">หากเพิ่มรัศมี $r$ เป็น 2 เท่า พื้นที่ผิวข้างจะเพิ่มเป็น 2 เท่า และมุมที่จุดศูนย์กลางของรูปคลี่ ($\theta = 360^\circ \times \frac{r}{l}$) ก็จะกว้างขึ้นเป็น 2 เท่าด้วยเช่นกัน</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 6 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <button class="accordion-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+            <span class="font-semibold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold flex-shrink-0">6</span>
+              เหตุใดพื้นที่ผิวทั้งหมดจึงต้องรวมพื้นที่ฐานด้วย?
+            </span>
+            <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 chevron-icon"></i>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm border-t border-slate-100 bg-slate-50/50 leading-relaxed font-sarabun">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 space-y-1.5">
+              <strong class="text-emerald-800 block">นิยามความสมบูรณ์ของพื้นที่ผิว:</strong>
+              <p>เพราะพื้นที่ผิวทั้งหมด (Total Surface Area) หมายถึง พื้นที่ของผิวภายนอกทั้งหมดที่ปิดล้อมรูปเรขาคณิตสามมิตินั้นไว้ หากเป็นกรวยตันหรือกรวยที่มีฝาปิด จะต้องรวมทั้งพื้นที่ผิวโค้งด้านข้างและพื้นที่ระนาบวงกลมที่ฐานเข้าด้วยกัน ($A_{\text{ทั้งหมด}} = \pi r l + \pi r^2$)</p>
+              <p class="text-slate-500 text-xs">ยกเว้นในกรณีโจทย์ระบุว่าเป็นกรวยกลวงเปิดก้น เช่น หมวกปาร์ตี้หรือกรวยกระดาษใส่น้ำ จึงจะคิดเฉพาะพื้นที่ผิวข้าง ($\pi r l$)</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 5: STUDENT INTERACTIVE EXERCISES -->
+    <section id="exercises" class="space-y-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shadow-xs">
+            <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">5. แบบฝึกหัดสำหรับนักเรียน (Student Exercises)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 font-sarabun">ทดสอบความเข้าใจ 6 ข้อ พร้อมระบบตรวจคะแนนและเฉลยวิธีคิดทีละขั้นตอน</p>
+          </div>
+        </div>
+        <!-- Live Score Widget -->
+        <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-2xl text-right">
+          <span class="text-[11px] text-emerald-600 font-semibold block uppercase">คะแนนสะสม</span>
+          <span id="quizScoreDisplay" class="text-lg font-bold text-emerald-700 font-mono">0 / 6</span>
+        </div>
+      </div>
+
+      <div class="space-y-5">
+
+        <!-- Question 1: Components Identification (Multiple Choice) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="0">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-emerald-700 font-bold mr-1.5 font-prompt">ข้อ 1.</span>
+              ส่วนของเส้นตรงที่เชื่อมระหว่างจุดยอดของกรวยกับจุดใดจุดหนึ่งบนเส้นรอบวงของฐานวงกลม เรียกว่าอะไร?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <button onclick="checkQuizChoice(0, 0, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              ความสูงตรง ($h$)
+            </button>
+            <button onclick="checkQuizChoice(0, 1, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              ความสูงเอียง ($l$)
+            </button>
+            <button onclick="checkQuizChoice(0, 2, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              รัศมีของฐาน ($r$)
+            </button>
+            <button onclick="checkQuizChoice(0, 3, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              เส้นผ่านศูนย์กลาง
+            </button>
+          </div>
+
+          <div id="quizExplain0" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 2: Find Slant Height via Pythagoras (Numeric Input) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="1">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-emerald-700 font-bold mr-1.5 font-prompt">ข้อ 2.</span>
+              กรวยตรงมีรัศมีของฐาน $r = 6\text{ ซม.}$ และมีความสูงตรง $h = 8\text{ ซม.}$ จงหาความสูงเอียง ($l$) ของกรวยนี้ (ในหน่วยเซนติเมตร)?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <div class="relative flex-1 max-w-xs">
+              <input type="number" step="1" id="inputQ2" placeholder="พิมพ์ตัวเลขความสูงเอียง..." 
+                     class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-mono">
+              <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-mono">ซม.</span>
+            </div>
+            <button onclick="checkNumericQ2()" id="btnSubmitQ2" class="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-sm rounded-xl transition shadow-xs">
+              ส่งคำตอบ
+            </button>
+          </div>
+
+          <div id="quizExplain1" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 3: Base Area of Cone (Multiple Choice) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-emerald-700 font-bold mr-1.5 font-prompt">ข้อ 3.</span>
+              กรวยมีเส้นผ่านศูนย์กลางของฐานยาว $14\text{ ซม.}$ พื้นที่ฐานของกรวยนี้มีค่าเท่ากับกี่ตารางเซนติเมตร? (กำหนดให้ $\pi \approx \frac{22}{7}$)
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <button onclick="checkQuizChoice(2, 0, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $44\text{ ตร.ซม.}$
+            </button>
+            <button onclick="checkQuizChoice(2, 1, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $154\text{ ตร.ซม.}$
+            </button>
+            <button onclick="checkQuizChoice(2, 2, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $308\text{ ตร.ซม.}$
+            </button>
+            <button onclick="checkQuizChoice(2, 3, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $616\text{ ตร.ซม.}$
+            </button>
+          </div>
+
+          <div id="quizExplain2" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 4: Lateral Surface Area (Numeric Input) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-emerald-700 font-bold mr-1.5 font-prompt">ข้อ 4.</span>
+              กรวยมีรัศมีฐาน $r = 7\text{ ซม.}$ และมีความสูงเอียง $l = 15\text{ ซม.}$ จงหาพื้นที่ผิวข้างของกรวย (ในหน่วยตารางเซนติเมตร)? (กำหนดให้ $\pi \approx \frac{22}{7}$)
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <div class="relative flex-1 max-w-xs">
+              <input type="number" step="1" id="inputQ4" placeholder="พิมพ์ตัวเลขคำตอบ..." 
+                     class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-mono">
+              <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-mono">ตร.ซม.</span>
+            </div>
+            <button onclick="checkNumericQ4()" id="btnSubmitQ4" class="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-sm rounded-xl transition shadow-xs">
+              ส่งคำตอบ
+            </button>
+          </div>
+
+          <div id="quizExplain3" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 5: Total Surface Area (Multiple Choice) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="4">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-emerald-700 font-bold mr-1.5 font-prompt">ข้อ 5.</span>
+              กรวยตรงมีรัศมีของฐาน $r = 5\text{ ซม.}$ และมีความสูงตรง $h = 12\text{ ซม.}$ จงหาพื้นที่ผิวทั้งหมดของกรวยนี้ในรูปติดค่า $\pi$?
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <button onclick="checkQuizChoice(4, 0, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $65\pi\text{ ตร.ซม.}$
+            </button>
+            <button onclick="checkQuizChoice(4, 1, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $85\pi\text{ ตร.ซม.}$
+            </button>
+            <button onclick="checkQuizChoice(4, 2, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $90\pi\text{ ตร.ซม.}$
+            </button>
+            <button onclick="checkQuizChoice(4, 3, this)" class="quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 text-xs sm:text-sm text-center text-slate-700 transition">
+              $100\pi\text{ ตร.ซม.}$
+            </button>
+          </div>
+
+          <div id="quizExplain4" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+        <!-- Question 6: Applied Problem - Party Hats (Numeric Input) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4" data-quiz-item="5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base font-sarabun">
+              <span class="text-emerald-700 font-bold mr-1.5 font-prompt">ข้อ 6.</span>
+              ต้องการประดิษฐ์หมวกปาร์ตี้ทรงกรวยกลวง (ไม่ปิดก้นฐาน) จำนวน $10$ ใบ โดยหมวกแต่ละใบมีรัศมีฐาน $7\text{ ซม.}$ และมีความสูงเอียง $20\text{ ซม.}$ จะต้องใช้กระดาษทำหมวกทั้งหมดกี่ตารางเซนติเมตร? (กำหนดให้ $\pi \approx \frac{22}{7}$)
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded flex-shrink-0">1 คะแนน</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <div class="relative flex-1 max-w-xs">
+              <input type="number" step="10" id="inputQ6" placeholder="พิมพ์จำนวนกระดาษ..." 
+                     class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-mono">
+              <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-mono">ตร.ซม.</span>
+            </div>
+            <button onclick="checkNumericQ6()" id="btnSubmitQ6" class="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-sm rounded-xl transition shadow-xs">
+              ส่งคำตอบ
+            </button>
+          </div>
+
+          <div id="quizExplain5" class="hidden p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 border border-slate-200 leading-relaxed font-sarabun"></div>
+        </div>
+
+      </div>
+
+      <!-- Completion Banner -->
+      <div id="quizCompletionBanner" class="hidden bg-gradient-to-r from-emerald-800 via-teal-800 to-slate-900 text-white p-6 sm:p-8 rounded-3xl text-center space-y-3 shadow-xl">
+        <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md text-amber-300 flex items-center justify-center text-2xl mx-auto shadow-inner">
+          <i data-lucide="trophy" class="w-7 h-7"></i>
+        </div>
+        <h3 class="text-xl sm:text-2xl font-bold font-prompt">ยินดีด้วย! คุณทำแบบฝึกหัดครบทั้ง 6 ข้อแล้ว</h3>
+        <p class="text-emerald-100 text-xs sm:text-sm font-sarabun max-w-xl mx-auto" id="quizSummaryText">
+          คุณเข้าใจลักษณะ ส่วนประกอบ และการคำนวณพื้นที่ผิวของกรวยได้อย่างยอดเยี่ยม!
+        </p>
+        <button onclick="resetAllQuiz()" class="mt-2 px-5 py-2.5 bg-white text-emerald-950 font-semibold rounded-xl text-xs sm:text-sm hover:bg-emerald-50 transition shadow">
+          <i data-lucide="rotate-ccw" class="w-4 h-4 inline-block mr-1"></i> ทำแบบฝึกหัดใหม่อีกครั้ง
+        </button>
+      </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="text-center pt-8 border-t border-slate-200 text-xs sm:text-sm text-slate-500 space-y-2 font-sarabun">
+      <p>สื่อการเรียนรู้คณิตศาสตร์ เรื่องที่ 4: ลักษณะ ส่วนประกอบ และพื้นที่ผิวของกรวย (Surface Area of a Cone)</p>
+      <p class="text-slate-400 text-xs">ออกแบบและพัฒนาเพื่อการจัดการเรียนรู้เชิงรุก (Active Learning) • แสดงผลสูตรคณิตศาสตร์คมชัดด้วย MathJax 3</p>
+    </footer>
+
+  </main>
+
+  <!-- JAVASCRIPT: THREE.JS 3D CONE & NET SIMULATOR & QUIZ ENGINE -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    /* ==========================================================================
+       THREE.JS 3D CONE & NET SIMULATOR
+       ========================================================================== */
+    const simState = {
+      radiusR: 3.0,       // Base radius r (cm)
+      heightH: 4.0,       // Vertical height h (cm)
+      unfoldPct: 0.0,     // 0.0 to 1.0 (unfold to circular sector)
+      showBase: true,
+      showLateral: true,
+      showTriangle: true,
+      showEdges: true,
+      autoRotate: false
+    };
+
+    let scene, camera, renderer;
+    let mainGroup;
+    let isMouseDown = false, prevMouseX = 0, prevMouseY = 0;
+
+    function initThree() {
+      const container = document.getElementById('threeCanvasContainer');
+      const width = container.clientWidth;
+      const height = container.clientHeight || 450;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0a0f1d);
+
+      camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+      camera.position.set(0, 10, 18);
+      camera.lookAt(0, 2, 0);
+
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+      scene.add(ambientLight);
+
+      const dirLight1 = new THREE.DirectionalLight(0xa7f3d0, 0.9);
+      dirLight1.position.set(15, 20, 12);
+      scene.add(dirLight1);
+
+      const dirLight2 = new THREE.DirectionalLight(0x38bdf8, 0.4);
+      dirLight2.position.set(-15, -6, -10);
+      scene.add(dirLight2);
+
+      const gridHelper = new THREE.GridHelper(24, 24, 0x1e293b, 0x0f172a);
+      gridHelper.position.y = -0.05;
+      scene.add(gridHelper);
+
+      mainGroup = new THREE.Group();
+      scene.add(mainGroup);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      setupOrbitEvents(container);
+      rebuild3DCone();
+
+      window.addEventListener('resize', onWindowResize);
+      animate();
+    }
+
+    function onWindowResize() {
+      const container = document.getElementById('threeCanvasContainer');
+      if (!container || !renderer) return;
+      const width = container.clientWidth;
+      const height = container.clientHeight || 450;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    }
+
+    function setupOrbitEvents(elem) {
+      elem.addEventListener('mousedown', (e) => {
+        isMouseDown = true;
+        prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
+      });
+
+      window.addEventListener('mouseup', () => { isMouseDown = false; });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isMouseDown) return;
+        const deltaX = e.clientX - prevMouseX;
+        const deltaY = e.clientY - prevMouseY;
+        prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
+
+        mainGroup.rotation.y += deltaX * 0.008;
+        mainGroup.rotation.x += deltaY * 0.006;
+      });
+
+      elem.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          isMouseDown = true;
+          prevMouseX = e.touches[0].clientX;
+          prevMouseY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchend', () => { isMouseDown = false; });
+
+      window.addEventListener('touchmove', (e) => {
+        if (!isMouseDown || e.touches.length !== 1) return;
+        const deltaX = e.touches[0].clientX - prevMouseX;
+        const deltaY = e.touches[0].clientY - prevMouseY;
+        prevMouseX = e.touches[0].clientX;
+        prevMouseY = e.touches[0].clientY;
+
+        mainGroup.rotation.y += deltaX * 0.008;
+        mainGroup.rotation.x += deltaY * 0.006;
+      }, { passive: true });
+
+      elem.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camera.position.multiplyScalar(e.deltaY > 0 ? 1.05 : 0.95);
+        camera.position.clampLength(6, 45);
+      }, { passive: false });
+    }
+
+    function resetConeView() {
+      mainGroup.rotation.set(0, 0, 0);
+      camera.position.set(0, 10, 18);
+      camera.lookAt(0, 2, 0);
+    }
+
+    function toggleAutoRotate() {
+      simState.autoRotate = !simState.autoRotate;
+      const icon = document.getElementById('rotateIcon');
+      const text = document.getElementById('rotateText');
+      if (simState.autoRotate) {
+        text.textContent = 'หยุดหมุน';
+      } else {
+        text.textContent = 'หมุนอัตโนมัติ';
+      }
+    }
+
+    // Mathematical 3D Model Building (Cone transitioning to Unfolded Net Sector)
+    function rebuild3DCone() {
+      while (mainGroup.children.length > 0) {
+        const obj = mainGroup.children[0];
+        if (obj.geometry) obj.geometry.dispose();
+        mainGroup.remove(obj);
+      }
+
+      const { radiusR, heightH, unfoldPct } = simState;
+      const slantL = Math.hypot(radiusR, heightH);
+      const sectorTheta = (radiusR / slantL) * Math.PI * 2; // Central angle in radians
+
+      // 1. Base Circle
+      if (simState.showBase) {
+        const baseSegments = 64;
+        const baseCircleGeo = new THREE.CircleGeometry(radiusR, baseSegments);
+        baseCircleGeo.rotateX(-Math.PI / 2);
+
+        const baseMat = new THREE.MeshStandardMaterial({
+          color: 0x4f46e5, // Indigo base
+          side: THREE.DoubleSide,
+          roughness: 0.35,
+          metalness: 0.1
+        });
+        const baseMesh = new THREE.Mesh(baseCircleGeo, baseMat);
+
+        // When unfolding, translate base circle backward along Z so it doesn't overlap the sector
+        baseMesh.position.z = THREE.MathUtils.lerp(0, -(slantL + radiusR + 0.5), unfoldPct);
+        baseMesh.position.y = 0.01;
+        mainGroup.add(baseMesh);
+
+        // Base circumference rim line
+        if (simState.showEdges) {
+          const rimPts = [];
+          for (let i = 0; i <= baseSegments; i++) {
+            const a = (i / baseSegments) * Math.PI * 2;
+            rimPts.push(new THREE.Vector3(Math.cos(a) * radiusR, 0.02, Math.sin(a) * radiusR));
+          }
+          const rimGeo = new THREE.BufferGeometry().setFromPoints(rimPts);
+          const rimLine = new THREE.Line(rimGeo, new THREE.LineBasicMaterial({ color: 0xfbbf24, linewidth: 2 }));
+          rimLine.position.copy(baseMesh.position);
+          mainGroup.add(rimLine);
+        }
+      }
+
+      // 2. Lateral Surface (Parametric mesh blending 3D cone to 2D circular sector)
+      if (simState.showLateral) {
+        const segU = 64; // angle divisions
+        const segV = 8;  // height divisions
+
+        const vertices = [];
+        const indices = [];
+
+        // In 3D: angle ranges [0, 2*PI], radius ranges [0, R], height ranges [H, 0]
+        // In 2D Net: angle ranges [-theta/2, theta/2], radius ranges [0, l], height is 0
+        const curAngleSpan = THREE.MathUtils.lerp(Math.PI * 2, sectorTheta, unfoldPct);
+        const curApexY = THREE.MathUtils.lerp(heightH, 0, Math.sin(unfoldPct * Math.PI * 0.5));
+        const apexZ = THREE.MathUtils.lerp(0, 0, unfoldPct);
+
+        for (let j = 0; j <= segV; j++) {
+          const vRatio = j / segV; // 0 at apex, 1 at rim
+          const curY = THREE.MathUtils.lerp(curApexY, 0, vRatio);
+          const curRadius = THREE.MathUtils.lerp(
+            vRatio * radiusR,
+            vRatio * slantL,
+            unfoldPct
+          );
+
+          for (let i = 0; i <= segU; i++) {
+            const uRatio = i / segU;
+            // Angle interpolation
+            const angle3D = uRatio * Math.PI * 2;
+            const angle2D = -sectorTheta * 0.5 + uRatio * sectorTheta;
+            const angle = THREE.MathUtils.lerp(angle3D, angle2D, unfoldPct);
+
+            let vx, vz;
+            if (unfoldPct < 0.01) {
+              // Exact 3D cone
+              vx = Math.cos(angle) * curRadius;
+              vz = Math.sin(angle) * curRadius;
+            } else {
+              // Flattening out along X-Z plane
+              vx = Math.sin(angle) * curRadius;
+              vz = Math.cos(angle) * curRadius;
+            }
+
+            vertices.push(vx, curY, vz);
+          }
+        }
+
+        // Build face indices
+        for (let j = 0; j < segV; j++) {
+          for (let i = 0; i < segU; i++) {
+            const a = j * (segU + 1) + i;
+            const b = (j + 1) * (segU + 1) + i;
+            const c = (j + 1) * (segU + 1) + (i + 1);
+            const d = j * (segU + 1) + (i + 1);
+
+            indices.push(a, b, d);
+            indices.push(b, c, d);
+          }
+        }
+
+        const lateralGeo = new THREE.BufferGeometry();
+        lateralGeo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+        lateralGeo.setIndex(indices);
+        lateralGeo.computeVertexNormals();
+
+        const lateralMat = new THREE.MeshStandardMaterial({
+          color: 0x10b981, // Emerald Lateral Area
+          side: THREE.DoubleSide,
+          roughness: 0.35,
+          metalness: 0.1,
+          transparent: true,
+          opacity: 0.92
+        });
+
+        const lateralMesh = new THREE.Mesh(lateralGeo, lateralMat);
+        mainGroup.add(lateralMesh);
+
+        // Sector bounding edges when unfolded
+        if (simState.showEdges && unfoldPct > 0.1) {
+          const edgeMat = new THREE.LineBasicMaterial({ color: 0x22d3ee, linewidth: 2 });
+          const apexPoint = new THREE.Vector3(0, curApexY, 0);
+          const end1 = new THREE.Vector3(Math.sin(-sectorTheta * 0.5) * slantL, 0, Math.cos(-sectorTheta * 0.5) * slantL);
+          const end2 = new THREE.Vector3(Math.sin(sectorTheta * 0.5) * slantL, 0, Math.cos(sectorTheta * 0.5) * slantL);
+
+          const l1Geo = new THREE.BufferGeometry().setFromPoints([apexPoint, end1]);
+          const l2Geo = new THREE.BufferGeometry().setFromPoints([apexPoint, end2]);
+          mainGroup.add(new THREE.Line(l1Geo, edgeMat));
+          mainGroup.add(new THREE.Line(l2Geo, edgeMat));
+        }
+      }
+
+      // 3. Pythagorean Right Triangle (\triangle O-Apex-Rim) in 3D
+      if (simState.showTriangle && unfoldPct < 0.6) {
+        const oPt = new THREE.Vector3(0, 0, 0);
+        const apexPt = new THREE.Vector3(0, heightH, 0);
+        const rimPt = new THREE.Vector3(radiusR, 0, 0);
+
+        // Shaded triangle
+        const triGeo = new THREE.BufferGeometry();
+        const triPos = new Float32Array([
+          oPt.x, oPt.y, oPt.z,
+          rimPt.x, rimPt.y, rimPt.z,
+          apexPt.x, apexPt.y, apexPt.z
+        ]);
+        triGeo.setAttribute('position', new THREE.BufferAttribute(triPos, 3));
+        triGeo.computeVertexNormals();
+        const triMat = new THREE.MeshBasicMaterial({ color: 0x06b6d4, opacity: 0.25, transparent: true, side: THREE.DoubleSide });
+        mainGroup.add(new THREE.Mesh(triGeo, triMat));
+
+        // Height line h (Blue dashed)
+        const hGeo = new THREE.BufferGeometry().setFromPoints([oPt, apexPt]);
+        const hMat = new THREE.LineDashedMaterial({ color: 0x3b82f6, dashSize: 0.35, gapSize: 0.2 });
+        const hLine = new THREE.Line(hGeo, hMat);
+        hLine.computeLineDistances();
+        mainGroup.add(hLine);
+
+        // Radius line r (Amber solid)
+        const rGeo = new THREE.BufferGeometry().setFromPoints([oPt, rimPt]);
+        const rLine = new THREE.Line(rGeo, new THREE.LineBasicMaterial({ color: 0xf59e0b, linewidth: 3 }));
+        mainGroup.add(rLine);
+
+        // Slant height line l (Cyan dashed)
+        const lGeo = new THREE.BufferGeometry().setFromPoints([rimPt, apexPt]);
+        const lMat = new THREE.LineDashedMaterial({ color: 0x22d3ee, dashSize: 0.4, gapSize: 0.2 });
+        const lLine = new THREE.Line(lGeo, lMat);
+        lLine.computeLineDistances();
+        mainGroup.add(lLine);
+
+        // Right angle marker box at O
+        const boxSize = 0.4;
+        const boxGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(boxSize, 0, 0),
+          new THREE.Vector3(boxSize, boxSize, 0),
+          new THREE.Vector3(0, boxSize, 0)
+        ]);
+        const boxLine = new THREE.Line(boxGeo, new THREE.LineBasicMaterial({ color: 0x3b82f6 }));
+        mainGroup.add(boxLine);
+      }
+
+      // 4. Apex marker sphere
+      if (unfoldPct < 0.95) {
+        const apexY = THREE.MathUtils.lerp(heightH, 0, Math.sin(unfoldPct * Math.PI * 0.5));
+        const apexMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.18, 16, 16),
+          new THREE.MeshBasicMaterial({ color: 0xf43f5e })
+        );
+        apexMesh.position.set(0, apexY, 0);
+        mainGroup.add(apexMesh);
+      }
+
+      updateTelemetryData(slantL, sectorTheta);
+    }
+
+    // Telemetry & Arithmetic Dashboard Update
+    function updateTelemetryData(slantL, sectorTheta) {
+      const { radiusR, heightH, unfoldPct } = simState;
+
+      const baseArea = Math.PI * radiusR * radiusR;
+      const lateralArea = Math.PI * radiusR * slantL;
+      const totalArea = baseArea + lateralArea;
+      const sectorDeg = (sectorTheta * 180) / Math.PI;
+
+      // Update UI displays
+      document.getElementById('statTotalArea').textContent = totalArea.toFixed(2);
+      document.getElementById('statBaseArea').textContent = baseArea.toFixed(2);
+      document.getElementById('statLateralArea').textContent = lateralArea.toFixed(2);
+
+      const basePct = ((baseArea / totalArea) * 100).toFixed(1);
+      const lateralPct = ((lateralArea / totalArea) * 100).toFixed(1);
+      document.getElementById('statBasePct').textContent = `ฐาน: ${baseArea.toFixed(2)} (${basePct}%)`;
+      document.getElementById('statLateralPct').textContent = `ผิวข้าง: ${lateralArea.toFixed(2)} (${lateralPct}%)`;
+
+      document.getElementById('dispRadiusVal').textContent = `${radiusR.toFixed(1)} ซม.`;
+      document.getElementById('dispHeightVal').textContent = `${heightH.toFixed(1)} ซม.`;
+      document.getElementById('dispSlantVal').textContent = `${slantL.toFixed(1)} ซม.`;
+      document.getElementById('dispSectorTheta').textContent = `${sectorDeg.toFixed(1)}°`;
+
+      document.getElementById('labelRadiusR').textContent = `${radiusR.toFixed(1)} ซม.`;
+      document.getElementById('labelHeightH').textContent = `${heightH.toFixed(1)} ซม.`;
+      document.getElementById('labelNetPct').textContent = `${Math.round(unfoldPct * 100)}%`;
+
+      document.getElementById('overlayUnfoldText').textContent = `${Math.round(unfoldPct * 100)}% (${unfoldPct === 0 ? 'ประกอบรูปทรง 3D' : (unfoldPct >= 0.98 ? 'รูปคลี่ 2D ระนาบ' : 'กำลังคลี่')})`;
+
+      // Dynamic Live Equation MathJax
+      const r_sq = (radiusR * radiusR).toFixed(1);
+      const rl_val = (radiusR * slantL).toFixed(1);
+      const pi_val = Math.PI.toFixed(4);
+
+      document.getElementById('statMathFormulaLive').innerHTML = `
+        $$l = \\sqrt{${radiusR.toFixed(1)}^2 + ${heightH.toFixed(1)}^2} = \\sqrt{${(radiusR*radiusR + heightH*heightH).toFixed(1)}} = ${slantL.toFixed(2)}\\text{ ซม.}$$
+        $$A_{\\text{ข้าง}} = \\pi(${radiusR.toFixed(1)})(${slantL.toFixed(2)}) = ${lateralArea.toFixed(2)}\\text{ ตร.ซม.}$$
+        $$A_{\\text{ทั้งหมด}} = \\pi(${radiusR.toFixed(1)})^2 + ${lateralArea.toFixed(2)} = ${baseArea.toFixed(2)} + ${lateralArea.toFixed(2)} = ${totalArea.toFixed(2)}\\text{ ตร.ซม.}$$
+      `;
+
+      document.getElementById('dynamicConclusionText').innerHTML = `
+        เมื่อ $r = ${radiusR.toFixed(1)}$ ซม. และ $h = ${heightH.toFixed(1)}$ ซม. จะได้สูงเอียง $l = ${slantL.toFixed(2)}$ ซม. เสมอตามทฤษฎีบทพีทาโกรัส และเมื่อคลี่ออก ผิวข้างจะเป็นรูปภาคของวงกลมรัศมี $l = ${slantL.toFixed(2)}$ ซม. ที่มีมุมที่จุดศูนย์กลาง $\\theta = 360^\\circ \\times \\frac{${radiusR.toFixed(1)}}{${slantL.toFixed(2)}} = <strong>${sectorDeg.toFixed(1)}^\\circ</strong>$
+      `;
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([
+          document.getElementById('statMathFormulaLive'),
+          document.getElementById('dynamicConclusionText')
+        ]);
+      }
+    }
+
+    // Input Slider Handlers
+    function onRadiusChange(val) {
+      simState.radiusR = parseFloat(val);
+      rebuild3DCone();
+    }
+
+    function onHeightChange(val) {
+      simState.heightH = parseFloat(val);
+      rebuild3DCone();
+    }
+
+    function onNetSliderChange(val) {
+      simState.unfoldPct = parseFloat(val) / 100;
+      rebuild3DCone();
+    }
+
+    function setPreset(r, h) {
+      simState.radiusR = r;
+      simState.heightH = h;
+      document.getElementById('sliderRadiusR').value = r;
+      document.getElementById('sliderHeightH').value = h;
+      rebuild3DCone();
+    }
+
+    function toggleComponent(comp, checked) {
+      if (comp === 'base') simState.showBase = checked;
+      if (comp === 'lateral') simState.showLateral = checked;
+      if (comp === 'triangle') simState.showTriangle = checked;
+      if (comp === 'edges') simState.showEdges = checked;
+      rebuild3DCone();
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (simState.autoRotate && !isMouseDown) {
+        mainGroup.rotation.y += 0.007;
+      }
+      renderer.render(scene, camera);
+    }
+
+    /* ==========================================================================
+       SECTION 4: ACCORDIONS
+       ========================================================================== */
+    document.querySelectorAll('.accordion-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const content = btn.nextElementSibling;
+        const icon = btn.querySelector('.chevron-icon');
+        const isClosed = content.classList.contains('hidden');
+
+        if (isClosed) {
+          content.classList.remove('hidden');
+          icon.style.transform = 'rotate(180deg)';
+        } else {
+          content.classList.add('hidden');
+          icon.style.transform = 'rotate(0deg)';
+        }
+      });
+    });
+
+    /* ==========================================================================
+       SECTION 5: EXERCISE & QUIZ CONTROLLER (6 ITEMS)
+       ========================================================================== */
+    const quizState = {
+      score: 0,
+      answered: [false, false, false, false, false, false],
+      correctAnswers: [1, 10, 1, 330, 2, 4400] // Q1: ความสูงเอียง (1), Q2: 10 (numeric), Q3: 154 (1), Q4: 330 (numeric), Q5: 90pi (2), Q6: 4400 (numeric)
+    };
+
+    const quizSolutions = [
+      '<strong>คำอธิบาย:</strong> <strong>ความสูงเอียง ($l$)</strong> คือส่วนของเส้นตรงที่เชื่อมระหว่างจุดยอดของกรวยกับจุดใดจุดหนึ่งบนเส้นรอบวงของฐานวงกลม',
+      '<strong>คำอธิบาย:</strong> จากทฤษฎีบทพีทาโกรัสในรูปสามเหลี่ยมมุมฉากที่มีรัศมี $r = 6$ และสูงตรง $h = 8$:<br>$$l = \\sqrt{r^2 + h^2} = \\sqrt{6^2 + 8^2} = \\sqrt{36 + 64} = \\sqrt{100} = 10\\text{ เซนติเมตร}$$',
+      '<strong>คำอธิบาย:</strong><br>1) เส้นผ่านศูนย์กลาง $14\\text{ ซม.}$ ดังนั้นรัศมี $r = 14 / 2 = 7\\text{ ซม.}$<br>2) พื้นที่ฐานวงกลม: $$A_{\\text{ฐาน}} = \\pi r^2 = \\frac{22}{7} \\times 7^2 = \\frac{22}{7} \\times 49 = 154\\text{ ตารางเซนติเมตร}$$',
+      '<strong>คำอธิบาย:</strong> จากสูตรพื้นที่ผิวข้างของกรวย:<br>$$A_{\\text{ข้าง}} = \\pi r l = \\frac{22}{7} \\times 7 \\times 15 = 22 \\times 15 = 330\\text{ ตารางเซนติเมตร}$$',
+      '<strong>คำอธิบาย:</strong><br>1) หาระยะสูงเอียง $l$ ด้วยพีทาโกรัส: $l = \\sqrt{5^2 + 12^2} = \\sqrt{25 + 144} = \\sqrt{169} = 13\\text{ ซม.}$<br>2) พื้นที่ฐาน $A_{\\text{ฐาน}} = \\pi(5)^2 = 25\\pi\\text{ ตร.ซม.}$<br>3) พื้นที่ผิวข้าง $A_{\\text{ข้าง}} = \\pi(5)(13) = 65\\pi\\text{ ตร.ซม.}$<br>4) พื้นที่ผิวทั้งหมด: $$A_{\\text{ทั้งหมด}} = 25\\pi + 65\\pi = 90\\pi\\text{ ตารางเซนติเมตร}$$',
+      '<strong>คำอธิบาย:</strong> หมวกปาร์ตี้เป็นกรวยกลวง ไม่ต้องคิดพื้นที่ฐานวงกลม:<br>1) พื้นที่ผิวข้างของหมวก 1 ใบ: $$A = \\pi r l = \\frac{22}{7} \\times 7 \\times 20 = 440\\text{ ตารางเซนติเมตร}$$<br>2) หมวกจำนวน 10 ใบ: $$\\text{พื้นที่กระดาษทั้งหมด} = 10 \\times 440 = 4,400\\text{ ตารางเซนติเมตร}$$'
+    ];
+
+    function updateQuizScoreUI() {
+      const total = quizState.answered.filter(Boolean).length;
+      document.getElementById('quizScoreDisplay').textContent = `${quizState.score} / 6`;
+
+      if (total === 6) {
+        const banner = document.getElementById('quizCompletionBanner');
+        banner.classList.remove('hidden');
+        document.getElementById('quizSummaryText').textContent = 
+          `คุณทำคะแนนได้ ${quizState.score} จาก 6 คะแนน (${Math.round((quizState.score / 6) * 100)}%) ยอดเยี่ยมมาก!`;
+      }
+    }
+
+    function checkQuizChoice(qIdx, choiceIdx, btn) {
+      if (quizState.answered[qIdx]) return;
+      quizState.answered[qIdx] = true;
+
+      const parent = btn.closest('[data-quiz-item]');
+      const allBtns = parent.querySelectorAll('.quiz-btn');
+      const isCorrect = choiceIdx === quizState.correctAnswers[qIdx];
+
+      if (isCorrect) quizState.score++;
+
+      allBtns.forEach((b, idx) => {
+        b.classList.add('cursor-default');
+        if (idx === quizState.correctAnswers[qIdx]) {
+          b.className = 'quiz-btn p-3 rounded-xl border border-emerald-500 bg-emerald-100 text-emerald-900 font-bold text-xs sm:text-sm text-center';
+        } else if (idx === choiceIdx && !isCorrect) {
+          b.className = 'quiz-btn p-3 rounded-xl border border-rose-400 bg-rose-100 text-rose-900 text-xs sm:text-sm text-center';
+        } else {
+          b.classList.add('opacity-40');
+        }
+      });
+
+      const explainEl = document.getElementById(`quizExplain${qIdx}`);
+      explainEl.classList.remove('hidden');
+      explainEl.innerHTML = (isCorrect ? '✅ <strong>ถูกต้องยอดเยี่ยม!</strong> ' : '❌ <strong>ยังไม่ถูกต้อง:</strong> ') + quizSolutions[qIdx];
+      explainEl.className = `p-3.5 rounded-xl text-xs sm:text-sm border leading-relaxed font-sarabun ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([explainEl]);
+      }
+      updateQuizScoreUI();
+    }
+
+    function checkNumericQ2() {
+      if (quizState.answered[1]) return;
+      const input = document.getElementById('inputQ2');
+      const val = parseFloat(input.value);
+      if (isNaN(val)) { input.focus(); return; }
+
+      quizState.answered[1] = true;
+      input.disabled = true;
+      document.getElementById('btnSubmitQ2').disabled = true;
+      document.getElementById('btnSubmitQ2').classList.add('opacity-50', 'cursor-not-allowed');
+
+      const isCorrect = Math.abs(val - 10) < 0.1;
+      if (isCorrect) quizState.score++;
+
+      const explainEl = document.getElementById('quizExplain1');
+      explainEl.classList.remove('hidden');
+      explainEl.innerHTML = (isCorrect ? '✅ <strong>ถูกต้อง (10 ซม.)!</strong> ' : `❌ <strong>ยังไม่ถูกต้อง (คุณตอบ ${val} ซม.):</strong> `) + quizSolutions[1];
+      explainEl.className = `p-3.5 rounded-xl text-xs sm:text-sm border leading-relaxed font-sarabun ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([explainEl]);
+      }
+      updateQuizScoreUI();
+    }
+
+    function checkNumericQ4() {
+      if (quizState.answered[3]) return;
+      const input = document.getElementById('inputQ4');
+      const val = parseFloat(input.value);
+      if (isNaN(val)) { input.focus(); return; }
+
+      quizState.answered[3] = true;
+      input.disabled = true;
+      document.getElementById('btnSubmitQ4').disabled = true;
+      document.getElementById('btnSubmitQ4').classList.add('opacity-50', 'cursor-not-allowed');
+
+      const isCorrect = Math.abs(val - 330) < 0.1;
+      if (isCorrect) quizState.score++;
+
+      const explainEl = document.getElementById('quizExplain3');
+      explainEl.classList.remove('hidden');
+      explainEl.innerHTML = (isCorrect ? '✅ <strong>ถูกต้อง (330 ตร.ซม.)!</strong> ' : `❌ <strong>ยังไม่ถูกต้อง (คุณตอบ ${val} ตร.ซม.):</strong> `) + quizSolutions[3];
+      explainEl.className = `p-3.5 rounded-xl text-xs sm:text-sm border leading-relaxed font-sarabun ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([explainEl]);
+      }
+      updateQuizScoreUI();
+    }
+
+    function checkNumericQ6() {
+      if (quizState.answered[5]) return;
+      const input = document.getElementById('inputQ6');
+      const val = parseFloat(input.value);
+      if (isNaN(val)) { input.focus(); return; }
+
+      quizState.answered[5] = true;
+      input.disabled = true;
+      document.getElementById('btnSubmitQ6').disabled = true;
+      document.getElementById('btnSubmitQ6').classList.add('opacity-50', 'cursor-not-allowed');
+
+      const isCorrect = Math.abs(val - 4400) < 0.1;
+      if (isCorrect) quizState.score++;
+
+      const explainEl = document.getElementById('quizExplain5');
+      explainEl.classList.remove('hidden');
+      explainEl.innerHTML = (isCorrect ? '✅ <strong>ถูกต้อง (4,400 ตร.ซม.)!</strong> ' : `❌ <strong>ยังไม่ถูกต้อง (คุณตอบ ${val} ตร.ซม.):</strong> `) + quizSolutions[5];
+      explainEl.className = `p-3.5 rounded-xl text-xs sm:text-sm border leading-relaxed font-sarabun ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([explainEl]);
+      }
+      updateQuizScoreUI();
+    }
+
+    function resetAllQuiz() {
+      quizState.score = 0;
+      quizState.answered = [false, false, false, false, false, false];
+
+      document.querySelectorAll('.quiz-btn').forEach(b => {
+        b.className = 'quiz-btn p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 text-xs sm:text-sm text-center text-slate-700 transition';
+      });
+
+      for (let i = 0; i < 6; i++) {
+        const el = document.getElementById(`quizExplain${i}`);
+        if (el) el.classList.add('hidden');
+      }
+
+      const in2 = document.getElementById('inputQ2');
+      in2.value = '';
+      in2.disabled = false;
+      document.getElementById('btnSubmitQ2').disabled = false;
+      document.getElementById('btnSubmitQ2').classList.remove('opacity-50', 'cursor-not-allowed');
+
+      const in4 = document.getElementById('inputQ4');
+      in4.value = '';
+      in4.disabled = false;
+      document.getElementById('btnSubmitQ4').disabled = false;
+      document.getElementById('btnSubmitQ4').classList.remove('opacity-50', 'cursor-not-allowed');
+
+      const in6 = document.getElementById('inputQ6');
+      in6.value = '';
+      in6.disabled = false;
+      document.getElementById('btnSubmitQ6').disabled = false;
+      document.getElementById('btnSubmitQ6').classList.remove('opacity-50', 'cursor-not-allowed');
+
+      document.getElementById('quizCompletionBanner').classList.add('hidden');
+      updateQuizScoreUI();
+    }
+
+    window.onload = function() {
+      initThree();
+    };
+  </script>
+</body>
+</html>
