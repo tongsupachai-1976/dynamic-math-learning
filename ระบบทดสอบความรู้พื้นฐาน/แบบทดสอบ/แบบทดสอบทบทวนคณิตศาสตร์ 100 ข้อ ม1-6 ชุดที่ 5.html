@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบทดสอบออนไลน์ รหัสชุดข้อสอบ MATHRERU05</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- MathJax 3 Configuration & CDN -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .screen-protected {
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        /* ปรับแต่งขนาดฟอนต์คณิตศาสตร์ให้กลมกลืนกับภาษาไทย */
+        mjx-container {
+            font-size: 105% !important;
+            margin: 0 2px;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between" oncontextmenu="return false;">
+
+    <!-- Sticky Timer & Integrity Header (Visible on Exam Pages: Pages 2-11) -->
+    <header id="examTimerBar" class="hidden sticky top-0 z-40 bg-white/95 backdrop-blur shadow-md border-b border-slate-200 py-3 px-4 sm:px-8">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-blue-100 text-brand-700 font-bold text-sm">
+                    M3
+                </span>
+                <div>
+                    <h2 class="text-xs font-semibold text-slate-500 uppercase tracking-wider">รหัสชุดข้อสอบ MATHRERU05</h2>
+                    <p class="text-sm font-medium text-slate-800" id="headerStudentInfo">ผู้สอบ: -</p>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+                <!-- Integrity Status Badge -->
+                <div id="hudIntegrity" class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-semibold">
+                    บันทึกพฤติกรรม: ปกติ (0 ครั้ง)
+                </div>
+
+                <!-- Timer -->
+                <div class="flex items-center space-x-2">
+                    <div class="text-right">
+                        <span class="text-[11px] text-slate-500 block">เวลาที่เหลืออยู่</span>
+                        <span id="timerDisplay" class="text-lg sm:text-xl font-mono font-bold text-brand-700 tracking-wider">120:00</span>
+                    </div>
+                    <div class="w-9 h-9 rounded-full bg-blue-50 flex items-center justify-center text-brand-600">
+                        <svg class="w-5 h-5 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="9" stroke-width="2"></circle>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 7v5l3 3"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container For Dynamic Pages -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6 lg:p-8">
+        <div class="w-full max-w-5xl">
+
+            <!-- PAGE 1: Registration Form -->
+            <section id="page-1" class="page-view block">
+                <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 sm:p-10 max-w-xl mx-auto text-center">
+                    <div class="w-20 h-20 bg-blue-100 text-brand-700 rounded-3xl mx-auto flex items-center justify-center mb-6 shadow-inner">
+                        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <span class="px-3 py-1 text-xs font-semibold bg-blue-100 text-brand-700 rounded-full">ระบบทดสอบมาตรฐานวิชาเอกคณิตศาสตร์</span>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-3 mb-2">แบบทดสอบวัดมโนทัศน์และทริกคณิตศาสตร์</h1>
+                    <p class="text-slate-500 text-sm mb-6">หลักสูตร ม.ต้น (20%) และ ม.ปลาย (80%) • รวม 100 ข้อ • เวลา 120 นาที</p>
+
+                    <form id="regForm" onsubmit="event.preventDefault(); startExam();" class="text-left space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">รหัสชุดข้อสอบ (Exam Code)</label>
+                            <input type="text" value="MATHRERU05" readonly class="w-full px-4 py-2.5 bg-slate-100 border border-slate-300 rounded-xl text-slate-600 font-mono font-semibold focus:outline-none cursor-not-allowed">
+                            <p class="text-xs text-slate-400 mt-1">* ชุดข้อสอบมาตรฐานถูกล็อกอัตโนมัติ</p>
+                        </div>
+
+                        <div>
+                            <label for="studentId" class="block text-sm font-medium text-slate-700 mb-1">รหัสนักศึกษา <span class="text-red-500">*</span></label>
+                            <input type="text" id="studentId" required placeholder="เช่น 64011234001" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+                        </div>
+
+                        <div>
+                            <label for="studentName" class="block text-sm font-medium text-slate-700 mb-1">ชื่อ - นามสกุล <span class="text-red-500">*</span></label>
+                            <input type="text" id="studentName" required placeholder="เช่น นายสมเกียรติ รักเรียน" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+                        </div>
+
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-800 space-y-1">
+                            <strong>คำชี้แจงและระเบียบการสอบ:</strong>
+                            <ul class="list-disc list-inside space-y-0.5 text-amber-700">
+                                <li>เวลาทำข้อสอบ 120 นาที นับถอยหลังทันทีหลังกดปุ่มเริ่มสอบ และเตือนเมื่อเหลือ 10 นาที</li>
+                                <li>ระบบจะสุ่มสลับลำดับตัวเลือก ก–ง อัตโนมัติ</li>
+                                <li>ห้ามสลับแท็บ ย่อหน้าต่าง จับภาพหน้าจอ หรือใช้คีย์ลัดคัดลอก (ระบบจะส่งเสียงเตือนและบันทึกจำนวนครั้งส่งไปยังผู้สอน)</li>
+                            </ul>
+                        </div>
+
+                        <button type="submit" class="w-full mt-2 py-3.5 px-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl shadow-lg shadow-blue-500/30 transition transform hover:-translate-y-0.5">
+                            เริ่มทำแบบทดสอบ (Start Exam)
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Pages 2-11 will be populated here -->
+            <div id="examPagesContainer" class="screen-protected"></div>
+
+            <!-- PAGE 12: Review and Submit -->
+            <section id="page-12" class="page-view hidden screen-protected">
+                <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 sm:p-10">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 pb-5 mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-800">ตรวจสอบสถานะและส่งข้อสอบ</h2>
+                            <p class="text-slate-500 text-sm mt-1">กรุณาตรวจสอบว่าท่านได้ตอบคำถามครบทั้ง 100 ข้อแล้วหรือไม่</p>
+                        </div>
+                        <div id="submissionWarning" class="mt-3 sm:mt-0 text-right">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800" id="answeredCountBadge">
+                                ตอบแล้ว 0 / 100 ข้อ
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Quick Jump Grid -->
+                    <div class="mb-8">
+                        <h3 class="text-sm font-semibold text-slate-700 mb-3">แผงทางลัดตรวจสอบข้อสอบ (คลิกเพื่อกลับไปแก้ไข):</h3>
+                        <div id="questionGridNav" class="grid grid-cols-5 sm:grid-cols-10 md:grid-cols-20 gap-2 max-h-72 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-200">
+                        <button id="btnReturnToEdit" onclick="goToPage(11)" class="w-full sm:w-auto px-6 py-2.5 border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium rounded-xl transition">
+                            ← ย้อนกลับไปแก้ไขตัวเลือก (หน้า 11)
+                        </button>
+                        <button id="btnFinalSubmit" onclick="confirmSubmitExam()" class="w-full sm:w-auto px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/25 transition">
+                            ยืนยันส่งข้อสอบ (Submit Exam)
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 13: Score & Analytics Summary -->
+            <section id="page-13" class="page-view hidden">
+                <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 sm:p-10 text-center max-w-2xl mx-auto">
+                    <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full mx-auto flex items-center justify-center mb-4">
+                        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-1">ผลการทดสอบ MATHRERU05</h2>
+                    <p class="text-slate-500 text-sm mb-6" id="resultCandidateInfo">รหัส: - | ชื่อ-สกุล: -</p>
+
+                    <!-- Score Cards -->
+                    <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-8">
+                        <div class="p-4 bg-blue-50 border border-blue-100 rounded-2xl">
+                            <span class="text-xs text-blue-600 font-semibold block uppercase">ตอบถูก</span>
+                            <span id="scoreCorrect" class="text-2xl sm:text-3xl font-extrabold text-blue-700 mt-1 block">0</span>
+                            <span class="text-xs text-blue-500">ข้อ</span>
+                        </div>
+                        <div class="p-4 bg-rose-50 border border-rose-100 rounded-2xl">
+                            <span class="text-xs text-rose-600 font-semibold block uppercase">ตอบผิด / ไม่ตอบ</span>
+                            <span id="scoreWrong" class="text-2xl sm:text-3xl font-extrabold text-rose-700 mt-1 block">0</span>
+                            <span class="text-xs text-rose-500">ข้อ</span>
+                        </div>
+                        <div class="p-4 bg-purple-50 border border-purple-100 rounded-2xl">
+                            <span class="text-xs text-purple-600 font-semibold block uppercase">คิดเป็นร้อยละ</span>
+                            <span id="scorePercent" class="text-2xl sm:text-3xl font-extrabold text-purple-700 mt-1 block">0%</span>
+                            <span class="text-xs text-purple-500">เปอร์เซ็นต์</span>
+                        </div>
+                    </div>
+
+                    <!-- Performance Evaluation Badge -->
+                    <div id="evaluationBadgeContainer" class="mb-8 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <span class="text-sm font-medium text-slate-600">การประเมินผล: </span>
+                        <span id="evaluationText" class="font-bold text-slate-800">-</span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row justify-center gap-3">
+                        <button onclick="goToPage(14)" class="w-full sm:w-auto px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl shadow-lg shadow-blue-500/30 transition">
+                            ดูเฉลยละเอียดและทริกวิธีทำ (หน้า 14)
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 14: Complete Explanations & Key -->
+            <section id="page-14" class="page-view hidden screen-protected">
+                <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 sm:p-10">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 pb-5 mb-6 gap-4">
+                        <div>
+                            <span class="px-2.5 py-0.5 text-xs font-semibold bg-blue-100 text-brand-700 rounded-full">เฉลยละเอียดและทริกข้อสอบ</span>
+                            <h2 class="text-2xl font-bold text-slate-800 mt-1">เฉลยพร้อมคำแนะนำวิธีคิด ครบ 100 ข้อ</h2>
+                            <p class="text-slate-500 text-sm">ข้อ 1–20 ระดับ ม.ต้น (20%) • ข้อ 21–100 ระดับ ม.ปลาย (80%)</p>
+                        </div>
+                        <button onclick="resetExam()" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-xl shadow transition">
+                            🔄 ลองทำแบบทดสอบอีกครั้ง
+                        </button>
+                    </div>
+
+                    <!-- Explanations List -->
+                    <div id="explanationsContainer" class="space-y-6 max-h-[70vh] overflow-y-auto pr-2">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <div class="pt-6 mt-6 border-t border-slate-200 text-center">
+                        <button onclick="resetExam()" class="px-8 py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl shadow-lg transition">
+                            🔄 เริ่มต้นทำแบบทดสอบใหม่อีกรอบ
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Time Warning Modal (10 Minutes left) -->
+    <div id="warningModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm hidden">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 max-w-md mx-4 text-center border-2 border-amber-400">
+            <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full mx-auto flex items-center justify-center mb-4">
+                <svg class="w-8 h-8 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold text-slate-800 mb-2">แจ้งเตือนเวลาสอบ!</h3>
+            <p class="text-slate-600 text-sm mb-6">เหลือเวลาอีก <strong class="text-amber-600 font-bold">10 นาที</strong> กรุณาเตรียมตรวจทานคำตอบและเตรียมส่งข้อสอบ</p>
+            <button onclick="closeWarningModal()" class="w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-xl shadow transition">
+                รับทราบและทำข้อสอบต่อ
+            </button>
+        </div>
+    </div>
+
+    <!-- Time Expired Notification Modal -->
+    <div id="timeOutModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 backdrop-blur-sm hidden">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 max-w-md mx-4 text-center border-2 border-rose-500">
+            <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-full mx-auto flex items-center justify-center mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold text-slate-800 mb-2">หมดเวลาการทำข้อสอบ!</h3>
+            <p class="text-slate-600 text-sm mb-6">ระบบได้นำท่านมายังหน้าตรวจสอบและส่งข้อสอบโดยอัตโนมัติแล้ว</p>
+            <button onclick="closeTimeOutModal()" class="w-full py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl shadow transition">
+                ไปยังหน้าส่งข้อสอบ
+            </button>
+        </div>
+    </div>
+
+    <!-- Integrity Alert Modal (Anti-Cheating Warning without score deduction) -->
+    <div id="integrityModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 backdrop-blur-sm hidden">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 max-w-md mx-4 text-center border-2 border-rose-500">
+            <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-full mx-auto flex items-center justify-center mb-4 animate-bounce">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold text-rose-700 mb-2">ตรวจพบพฤติกรรมผิดปกติระหว่างสอบ!</h3>
+            <p class="text-slate-600 text-sm mb-3" id="integrityReasonText">ห้ามสลับหน้าจอหรือเปิดแท็บอื่นในขณะทำแบบทดสอบ</p>
+            <p class="text-xs font-bold text-rose-600 bg-rose-50 py-2 px-3 rounded-lg mb-6" id="integrityLogText">ระบบได้บันทึกประวัติการแจ้งเตือนครั้งที่ 1 แล้ว</p>
+            <button onclick="closeIntegrityModal()" class="w-full py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl shadow transition">
+                รับทราบและกลับสู่การสอบ
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* ================= CONFIGURATION: URL Webhook ================= */
+        const GOOGLE_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbysh12sBphPFvRhfxLj_H0GcdV0LyfII61K3cc2Law2NUxT9FkRobUhNJJE1XQ4WI9X/exec";
+
+        const TOTAL_QUESTIONS = 100;
+        const EXAM_DURATION_SECONDS = 120 * 60; // 120 minutes = 7200 seconds
+        const CHOICE_LABELS = ['ก', 'ข', 'ค', 'ง'];
+
+        let currentSecondsLeft = EXAM_DURATION_SECONDS;
+        let timerInterval = null;
+        let hasAlertedTenMinutes = false;
+        let isTimeExpired = false;
+        let examActive = false;
+        let currentPage = 1;
+        let violationCount = 0;
+        let lastViolationTime = 0;
+
+        let studentData = {
+            id: '',
+            name: '',
+            examCode: 'MATHRERU05'
+        };
+
+        let activeQuestions = [];
+        let userAnswers = {};
+
+        // ฟังก์ชันช่วยสั่ง MathJax เรนเดอร์สมการใหม่เมื่อมีการเปลี่ยนหน้าหรือสร้าง HTML ใหม่
+        function renderMath() {
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise().catch((err) => console.log('MathJax error:', err));
+            }
+        }
+
+        // 1-20: Junior High (20%), 21-100: Senior High (80%) - รูปแบบคณิตศาสตร์มาตรฐาน LaTeX
+        const questionsData = [
+            // --- JUNIOR HIGH (Q1 - Q20) ---
+            {
+                q: "1. จงหา ค.ร.น. ของ $2^3 \\cdot 3^2 \\cdot 7$ และ $2^2 \\cdot 3^3 \\cdot 7$",
+                c: ["$2^2 \\cdot 3^2 \\cdot 7$", "$2^3 \\cdot 3^3 \\cdot 7$", "$2^5 \\cdot 3^5 \\cdot 7$", "$2^5 \\cdot 3^5 \\cdot 7^2$"],
+                ans: 1,
+                tip: "ค.ร.น. ของจำนวนที่แยกตัวประกอบแล้ว ให้เลือกตัวประกอบเฉพาะทุกตัวโดยใช้ 'เลขชี้กำลังสูงสุด' ของแต่ละฐาน คือ $2^3 \\cdot 3^3 \\cdot 7$"
+            },
+            {
+                q: "2. ห.ร.ม. ของ $72$ และ $108$ เท่ากับข้อใด",
+                c: ["$18$", "$24$", "$36$", "$72$"],
+                ans: 2,
+                tip: "$72 = 36 \\times 2$ และ $108 = 36 \\times 3$ ดังนั้น ห.ร.ม. คือ $36$ (มองผลต่าง $108 - 72 = 36$ แล้ว $36$ หารทั้งคู่ลงตัว)"
+            },
+            {
+                q: "3. ผลบวกของ $2 + 0.2 + 0.02 + 0.002 + \\dots$ มีค่าเท่ากับข้อใด",
+                c: ["$\\dfrac{20}{9}$", "$\\dfrac{22}{9}$", "$\\dfrac{2}{9}$", "$\\dfrac{11}{5}$"],
+                ans: 0,
+                tip: "มองเป็นทศนิยมซ้ำ $2.222\\dots = 2 + \\dfrac{2}{9} = \\dfrac{20}{9}$ ตอบได้ทันทีโดยไม่ต้องตั้งสูตรอนุกรม"
+            },
+            {
+                q: "4. ค่าของ $2026^2 - 2025^2$ เท่ากับข้อใด",
+                c: ["$1$", "$2025$", "$4051$", "$4052$"],
+                ans: 2,
+                tip: "ใช้สูตรผลต่างกำลังสอง $a^2 - b^2 = (a - b)(a + b) = (1)(2026 + 2025) = 4051$"
+            },
+            {
+                q: "5. ถ้า $2^x + 2^{x+1} = 24$ แล้วค่าของ $x$ เท่ากับข้อใด",
+                c: ["$2$", "$3$", "$4$", "$8$"],
+                ans: 1,
+                tip: "ดึงตัวร่วม $2^x(1 + 2) = 24 \\Rightarrow 2^x(3) = 24 \\Rightarrow 2^x = 8 \\Rightarrow x = 3$"
+            },
+            {
+                q: "6. รูปสามเหลี่ยมมุมฉากมีด้านประกอบมุมฉากยาว $15$ และ $20$ หน่วย ด้านตรงข้ามมุมฉากยาวเท่าใด",
+                c: ["$22$", "$25$", "$28$", "$30$"],
+                ans: 1,
+                tip: "อัตราส่วนพีทาโกรัส $3 : 4 : 5$ เมื่อขยาย $5$ เท่า จะได้ $15 : 20 : 25$"
+            },
+            {
+                q: "7. ถ้ามุมที่จุดศูนย์กลางของวงกลมที่รองรับด้วยส่วนโค้งหนึ่งกาง $84^\\circ$ แล้วมุมในส่วนโค้งของวงกลมที่รองรับด้วยส่วนโค้งเดียวกันจะกางกี่องศา",
+                c: ["$42^\\circ$", "$84^\\circ$", "$168^\\circ$", "$96^\\circ$"],
+                ans: 0,
+                tip: "ทฤษฎีบทวงกลม: มุมในส่วนโค้งมีขนาดเป็นครึ่งหนึ่งของมุมที่จุดศูนย์กลางที่รองรับด้วยส่วนโค้งเดียวกัน $= \\dfrac{84^\\circ}{2} = 42^\\circ$"
+            },
+            {
+                q: "8. เส้นตรง $2x - 3y = 12$ ตัดแกน $X$ ที่จุดใด",
+                c: ["$(0, -4)$", "$(6, 0)$", "$(-6, 0)$", "$(0, 4)$"],
+                ans: 1,
+                tip: "จุดตัดแกน $X$ แทน $y = 0$ จะได้ $2x = 12 \\Rightarrow x = 6$ พิกัดคือ $(6, 0)$"
+            },
+            {
+                q: "9. ซื้อสินค้าราคา $800$ บาท ขายไปได้กำไร $15\\%$ จะขายสินค้านี้ไปในราคากี่บาท",
+                c: ["$900$ บาท", "$910$ บาท", "$920$ บาท", "$940$ บาท"],
+                ans: 2,
+                tip: "กำไร $15\\%$ ของ $800$ คือ $800 \\times 0.15 = 120$ บาท ราคาขาย $= 800 + 120 = 920$ บาท"
+            },
+            {
+                q: "10. ผลบวกของมุมภายในของรูป $7$ เหลี่ยม มีค่ากี่องศา",
+                c: ["$720^\\circ$", "$900^\\circ$", "$1080^\\circ$", "$1260^\\circ$"],
+                ans: 1,
+                tip: "สูตรผลบวกมุมภายในรูป $n$ เหลี่ยม $= (n - 2) \\times 180^\\circ = (7 - 2) \\times 180^\\circ = 5 \\times 180^\\circ = 900^\\circ$"
+            },
+            {
+                q: "11. ถ้า $x + y = 10$ และ $xy = 21$ แล้วค่าของ $x^2 + y^2$ เท่ากับข้อใด",
+                c: ["$58$", "$64$", "$79$", "$100$"],
+                ans: 0,
+                tip: "ใช้เอกลักษณ์ $(x + y)^2 = x^2 + 2xy + y^2 \\Rightarrow x^2 + y^2 = 10^2 - 2(21) = 100 - 42 = 58$"
+            },
+            {
+                q: "12. ผลคูณของรากทุกตัวของสมการ $2x^2 - 7x + 6 = 0$ เท่ากับข้อใด",
+                c: ["$\\dfrac{7}{2}$", "$3$", "$-3$", "$-\\dfrac{7}{2}$"],
+                ans: 1,
+                tip: "ผลคูณของรากสมการ $ax^2 + bx + c = 0$ คือ $\\dfrac{c}{a} = \\dfrac{6}{2} = 3$ ไม่ต้องเสียเวลาแยกตัวประกอบ"
+            },
+            {
+                q: "13. ทอดลูกเต๋าที่เที่ยงตรง $1$ ลูก $1$ ครั้ง ความน่าจะเป็นที่จะได้แต้มที่เป็นจำนวนเฉพาะคือข้อใด",
+                c: ["$\\dfrac{1}{6}$", "$\\dfrac{1}{3}$", "$\\dfrac{1}{2}$", "$\\dfrac{2}{3}$"],
+                ans: 2,
+                tip: "จำนวนเฉพาะบนลูกเต๋า $\\{1, 2, 3, 4, 5, 6\\}$ มี $\\{2, 3, 5\\}$ รวม $3$ ตัว ความน่าจะเป็น $= \\dfrac{3}{6} = \\dfrac{1}{2}$"
+            },
+            {
+                q: "14. ค่าเฉลี่ยเลขคณิตของข้อมูล $4, 7, 10, 13, 16$ มีค่าเท่าใด",
+                c: ["$9$", "$10$", "$11$", "$12$"],
+                ans: 1,
+                tip: "ข้อมูลเป็นลำดับเลขคณิตที่มีจำนวนตัวเป็นเลขคี่ ค่าเฉลี่ยเลขคณิตจะตรงกับมัธยฐาน (ตัวตรงกลาง) พอดี คือ $10$"
+            },
+            {
+                q: "15. ถ้า $a : b = 2 : 3$ และ $b : c = 4 : 5$ แล้วอัตราส่วน $a : c$ เท่ากับข้อใด",
+                c: ["$2 : 5$", "$8 : 15$", "$6 : 15$", "$8 : 10$"],
+                ans: 1,
+                tip: "ทำ $b$ ให้เท่ากัน (ค.ร.น. คือ $12$): $a:b = 8:12$, $b:c = 12:15$ ดังนั้น $a:c = 8:15$"
+            },
+            {
+                q: "16. ทรงกระบอกตันมีรัศมีฐาน $3$ ซม. สูง $7$ ซม. มีปริมาตรกี่ลูกบาศก์เซนติเมตร (กำหนด $\\pi \\approx \\dfrac{22}{7}$)",
+                c: ["$66$", "$132$", "$198$", "$264$"],
+                ans: 2,
+                tip: "$V = \\pi r^2 h = \\dfrac{22}{7} \\times 3^2 \\times 7 = 22 \\times 9 = 198$ ลบ.ซม."
+            },
+            {
+                q: "17. เส้นตรง $y = 2x + 5$ และ $y = 2x - 7$ วางตัวอย่างไรในระนาบ",
+                c: ["ขนานกัน", "ตั้งฉากกัน", "ตัดกันที่จุดเดียวแต่ไม่ตั้งฉาก", "เป็นเส้นตรงเดียวกัน"],
+                ans: 0,
+                tip: "ความชัน $m_1 = m_2 = 2$ และจุดตัดแกน $Y$ ต่างกัน แสดงว่าเส้นตรงทั้งสองขนานกัน"
+            },
+            {
+                q: "18. กราฟของพาราโบลา $y = (x - 3)^2 + 4$ มีจุดวกกลับอยู่ที่จุดใด",
+                c: ["$(-3, 4)$", "$(3, -4)$", "$(3, 4)$", "$(-3, -4)$"],
+                ans: 2,
+                tip: "รูปมาตรฐาน $y = a(x - h)^2 + k$ มีจุดยอดที่ $(h, k) = (3, 4)$"
+            },
+            {
+                q: "19. ปัจจุบันพ่อมีอายุเป็น $3$ เท่าของลูก ถ้าอีก $10$ ปีข้างหน้า ผลรวมอายุของทั้งสองเท่ากับ $68$ ปี ปัจจุบันลูกมีอายุกี่ปี",
+                c: ["$10$ ปี", "$12$ ปี", "$14$ ปี", "$16$ ปี"],
+                ans: 1,
+                tip: "ปัจจุบันผลรวมอายุ $= 68 - 20 = 48$ ปี พ่อ : ลูก $= 3 : 1$ รวม $4$ ส่วน ลูก $= \\dfrac{48}{4} = 12$ ปี"
+            },
+            {
+                q: "20. ค่าของ $\\sqrt{50} + \\sqrt{18} - \\sqrt{32}$ มีค่าเท่ากับข้อใด",
+                c: ["$3\\sqrt{2}$", "$4\\sqrt{2}$", "$5\\sqrt{2}$", "$6\\sqrt{2}$"],
+                ans: 1,
+                tip: "ถอดตัวประกอบ: $5\\sqrt{2} + 3\\sqrt{2} - 4\\sqrt{2} = (5 + 3 - 4)\\sqrt{2} = 4\\sqrt{2}$"
+            },
+
+            // --- SENIOR HIGH (Q21 - Q100) ---
+            {
+                q: "21. กำหนด $A = \\{(x,y) \\mid 3x - 4y + 12 = 0\\}$ และ $B = \\{(x,y) \\mid x^2 + y^2 = 4\\}$ แล้ว $n(A \\cap B)$ เท่ากับข้อใด",
+                c: ["$0$", "$1$", "$2$", "หาค่าไม่ได้"],
+                ans: 0,
+                tip: "ทริกระยะห่าง: $d$ จาก $(0,0)$ ไปยัง $3x - 4y + 12 = 0$ คือ $\\dfrac{|12|}{\\sqrt{3^2+4^2}} = \\dfrac{12}{5} = 2.4$ ซึ่งมากกว่ารัศมีวงกลม ($r = 2$) เส้นตรงจึงอยู่นอกวงกลม กราฟไม่ตัดกัน $n(A \\cap B) = 0$"
+            },
+            {
+                q: "22. เซตคำตอบของอสมการ $\\dfrac{1}{x - 2} \\le 1$ คือช่วงใด",
+                c: ["$(-\\infty, 2) \\cup [3, \\infty)$", "$(2, 3]$", "$(-\\infty, 2] \\cup [3, \\infty)$", "$(2, 3)$"],
+                ans: 0,
+                tip: "ห้ามคูณไขว้! ย้าย $1$ มาลบได้ $\\dfrac{1 - x + 2}{x - 2} \\le 0 \\Rightarrow \\dfrac{x - 3}{x - 2} \\ge 0$ และ $x \\ne 2$ ได้ช่วง $(-\\infty, 2) \\cup [3, \\infty)$"
+            },
+            {
+                q: "23. ประพจน์ในข้อใดสมมูลกับประพจน์ $\\sim(p \\rightarrow q)$",
+                c: ["$\\sim p \\lor q$", "$p \\land \\sim q$", "$\\sim p \\land q$", "$p \\lor \\sim q$"],
+                ans: 1,
+                tip: "นิยาม $p \\rightarrow q \\equiv \\sim p \\lor q$ ดังนั้น $\\sim(p \\rightarrow q) \\equiv \\sim(\\sim p \\lor q) \\equiv p \\land \\sim q$"
+            },
+            {
+                q: "24. กำหนด $A = \\begin{bmatrix} 2+i & 3 \\\\ 1 & 2-i \\end{bmatrix}$ จงหาค่าของ $\\det(A^2)$",
+                c: ["$1$", "$4$", "$9$", "$16$"],
+                ans: 1,
+                tip: "ใช้สมบัติ $\\det(A^2) = (\\det A)^2$ โดย $\\det A = (2+i)(2-i) - (1)(3) = (4 - i^2) - 3 = 5 - 3 = 2$ ดังนั้น $2^2 = 4$"
+            },
+            {
+                q: "25. กำหนด $\\vec{u} = \\cos 30^\\circ \\vec{i} + \\sin 30^\\circ \\vec{j}$ และ $\\vec{v} = \\cos 120^\\circ \\vec{i} + \\sin 120^\\circ \\vec{j}$ แล้ว $\\vec{u} \\cdot \\vec{v}$ เท่ากับข้อใด",
+                c: ["$-\\dfrac{1}{2}$", "$0$", "$\\dfrac{1}{2}$", "$\\dfrac{\\sqrt{3}}{2}$"],
+                ans: 1,
+                tip: "$\\vec{u} \\cdot \\vec{v} = \\cos 30^\\circ \\cos 120^\\circ + \\sin 30^\\circ \\sin 120^\\circ = \\cos(120^\\circ - 30^\\circ) = \\cos 90^\\circ = 0$"
+            },
+            {
+                q: "26. $2^{100}$ หารด้วย $7$ จะเหลือเศษเท่าใด",
+                c: ["$1$", "$2$", "$3$", "$4$"],
+                ans: 1,
+                tip: "สังเกต $2^3 = 8 \\equiv 1 \\pmod 7$ วนซ้ำรอบละ $3$ นำ $100 \\div 3$ เหลือเศษ $1$ คำตอบคือ $2^1 \\bmod 7 = 2$"
+            },
+            {
+                q: "27. ลิมิตของลำดับ $2, 2\\sqrt{2}, 2\\sqrt{2\\sqrt{2}}, 2\\sqrt{2\\sqrt{2\\sqrt{2}}}, \\dots$ มีค่าเท่ากับข้อใด",
+                c: ["$2$", "$2\\sqrt{2}$", "$4$", "$8$"],
+                ans: 2,
+                tip: "แปลงเลขชี้กำลังฐาน $2$: $2^{1 + \\frac{1}{2} + \\frac{1}{4} + \\frac{1}{8} + \\dots}$ ผลบวกอนุกรมชี้กำลังคือ $\\dfrac{1}{1 - \\frac{1}{2}} = 2$ จะได้ $2^2 = 4$"
+            },
+            {
+                q: "28. ค่าของ $\\displaystyle \\int_{-2}^{2} \\sqrt{4 - x^2}\\,dx$ อยู่ในช่วงใดต่อไปนี้",
+                c: ["$(3.1, 3.2)$", "$(3.2, 3.3)$", "$(6.1, 6.2)$", "$(6.2, 6.3)$"],
+                ans: 3,
+                tip: "อินทิกรัลนี้คือพื้นที่ครึ่งวงกลมรัศมี $2$ เหนือแกน $X = \\dfrac{1}{2}\\pi(2)^2 = 2\\pi \\approx 6.28$ ซึ่งอยู่ในช่วง $(6.2, 6.3)$"
+            },
+            {
+                q: "29. จงหาอนุพันธ์ของ $y = x^2 \\sin x$ เมื่อ $x = \\pi$",
+                c: ["$-\\pi^2$", "$0$", "$\\pi^2$", "$2\\pi$"],
+                ans: 0,
+                tip: "$\\dfrac{dy}{dx} = x^2 \\cos x + 2x \\sin x$ แทน $x = \\pi$ ได้ $\\pi^2 \\cos(\\pi) + 2\\pi \\sin(\\pi) = \\pi^2(-1) + 0 = -\\pi^2$"
+            },
+            {
+                q: "30. มีจุด $6$ จุดอยู่บนเส้นรอบวงของวงกลม จะสร้างรูปหลายเหลี่ยมได้ทั้งหมดกี่รูป",
+                c: ["$20$", "$35$", "$42$", "$57$"],
+                ans: 2,
+                tip: "$\\binom{6}{3} + \\binom{6}{4} + \\binom{6}{5} + \\binom{6}{6} = 20 + 15 + 6 + 1 = 42$ รูป"
+            },
+            {
+                q: "31. กำหนด $f(x) = 3x - 2$ และ $g(x) = x^2 + 1$ ค่าของ $(g \\circ f)(2)$ เท่ากับข้อใด",
+                c: ["$11$", "$17$", "$26$", "$37$"],
+                ans: 1,
+                tip: "$f(2) = 3(2) - 2 = 4$ จากนั้น $g(4) = 4^2 + 1 = 17$"
+            },
+            {
+                q: "32. ค่าของ $\\displaystyle \\lim_{x \\to 0} \\frac{x}{|x|}$ มีค่าเท่ากับข้อใด",
+                c: ["$-1$", "$0$", "$1$", "หาค่าไม่ได้"],
+                ans: 3,
+                tip: "ลิมิตซ้าย ($x < 0$) ได้ $\\dfrac{x}{-x} = -1$ ขณะที่ลิมิตขวา ($x > 0$) ได้ $\\dfrac{x}{x} = 1$ ลิมิตซ้าย $\\ne$ ลิมิตขวา จึงหาค่าไม่ได้"
+            },
+            {
+                q: "33. กำหนด $A = \\begin{bmatrix} 2^x & 0 \\\\ 0 & 2^x \\end{bmatrix}$ และ $B = \\begin{bmatrix} 2^y & 0 \\\\ 0 & 2^y \\end{bmatrix}$ ถ้า $AB = \\begin{bmatrix} 16 & 0 \\\\ 0 & 16 \\end{bmatrix}$ แล้ว $x + y$ เท่ากับข้อใด",
+                c: ["$2$", "$4$", "$6$", "$8$"],
+                ans: 1,
+                tip: "เมทริกซ์สเกลาร์คูณกัน: $2^x \\cdot 2^y = 2^{x+y} = 16 = 2^4$ ดังนั้น $x + y = 4$"
+            },
+            {
+                q: "34. ถ้า $z = 3 - 4i$ แล้วค่าของ $|z|^2$ มีค่าเท่าใด",
+                c: ["$5$", "$7$", "$25$", "$49$"],
+                ans: 2,
+                tip: "$|z| = \\sqrt{3^2 + (-4)^2} = 5$ ดังนั้น $|z|^2 = 5^2 = 25$"
+            },
+            {
+                q: "35. ค่าของ $\\log_2 3 \\cdot \\log_3 4 \\cdot \\log_4 8$ เท่ากับข้อใด",
+                c: ["$1$", "$2$", "$3$", "$4$"],
+                ans: 2,
+                tip: "ใช้สมบัติการเปลี่ยนฐาน: $\\log_2 8 = \\log_2 (2^3) = 3$"
+            },
+            {
+                q: "36. เอกภพสัมพัทธ์ $U = \\{-2, -1, 0, 1, 2\\}$ ข้อใดมีค่าความจริงเป็นจริง",
+                c: ["$\\forall x [x^2 > 0]$", "$\\exists x [x^2 + 2x + 1 = 0]$", "$\\forall x [x + 1 > 0]$", "$\\exists x [x^2 < 0]$"],
+                ans: 1,
+                tip: "สำหรับ $x = -1$ จะได้ $(-1)^2 + 2(-1) + 1 = 0$ เป็นจริงสำหรับ $\\exists x$"
+            },
+            {
+                q: "37. ไฮเพอร์โบลา $9x^2 - 16y^2 = 144$ มีจุดศูนย์กลางอยู่ที่ $(0,0)$ ความยาวแกนสังยุคเท่ากับกี่หน่วย",
+                c: ["$3$", "$4$", "$6$", "$8$"],
+                ans: 2,
+                tip: "หารด้วย $144$ ได้ $\\dfrac{x^2}{16} - \\dfrac{y^2}{9} = 1$ ดังนั้น $a^2 = 16, b^2 = 9 \\Rightarrow b = 3$ ความยาวแกนสังยุค $= 2b = 6$"
+            },
+            {
+                q: "38. ผลบวกอนันต์ของ $\\dfrac{1}{2} + \\dfrac{1}{4} + \\dfrac{1}{8} + \\dfrac{1}{16} + \\dots$ เท่ากับข้อใด",
+                c: ["$\\dfrac{1}{2}$", "$\\dfrac{3}{4}$", "$1$", "$2$"],
+                ans: 2,
+                tip: "$S_\\infty = \\dfrac{a_1}{1 - r} = \\dfrac{1/2}{1 - 1/2} = 1$"
+            },
+            {
+                q: "39. ถ้า $f'(x) = 3x^2 + 2x$ และ $f(1) = 4$ แล้ว $f(0)$ มีค่าเท่ากับข้อใด",
+                c: ["$1$", "$2$", "$3$", "$4$"],
+                ans: 1,
+                tip: "$f(x) = \\int (3x^2 + 2x)\\,dx = x^3 + x^2 + C$; $f(1) = 1 + 1 + C = 4 \\Rightarrow C = 2$ ดังนั้น $f(0) = C = 2$"
+            },
+            {
+                q: "40. ถ้า $\\sin \\theta + \\cos \\theta = \\sqrt{2}$ แล้วค่าของ $\\sin 2\\theta$ เท่ากับข้อใด",
+                c: ["$0$", "$\\dfrac{1}{2}$", "$1$", "$\\dfrac{\\sqrt{2}}{2}$"],
+                ans: 2,
+                tip: "ยกกำลังสองทั้งสองข้าง: $(\\sin \\theta + \\cos \\theta)^2 = 1 + 2\\sin\\theta \\cos\\theta = (\\sqrt{2})^2 = 2 \\Rightarrow \\sin 2\\theta = 2 - 1 = 1$"
+            },
+            {
+                q: "41. ค่าสัมบูรณ์ของจำนวนเชิงซ้อน $(1 + i)^{10}$ เท่ากับข้อใด",
+                c: ["$16$", "$32$", "$64$", "$128$"],
+                ans: 1,
+                tip: "$|(1 + i)^{10}| = |1 + i|^{10} = (\\sqrt{2})^{10} = 2^5 = 32$"
+            },
+            {
+                q: "42. เมทริกซ์ในข้อใดต่อไปนี้ไม่มีเมทริกซ์ผกผัน (ไม่มี Inverse)",
+                c: ["$\\begin{bmatrix} 2 & 1 \\\\ 4 & 2 \\end{bmatrix}$", "$\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$", "$\\begin{bmatrix} 2 & 0 \\\\ 0 & 3 \\end{bmatrix}$", "$\\begin{bmatrix} 5 & 1 \\\\ 2 & 1 \\end{bmatrix}$"],
+                ans: 0,
+                tip: "เมทริกซ์ไม่มีอินเวอร์สเมื่อ $\\det = 0$ ซึ่ง $\\begin{bmatrix} 2 & 1 \\\\ 4 & 2 \\end{bmatrix}$ มี $\\det = 2(2) - 4(1) = 0$"
+            },
+            {
+                q: "43. ในการจัดคน $5$ คนนั่งรอบโต๊ะกลม จะจัดได้ทั้งหมดกี่วิธี",
+                c: ["$24$", "$60$", "$120$", "$720$"],
+                ans: 0,
+                tip: "การจัดวงกลม $(n - 1)! = (5 - 1)! = 4! = 24$ วิธี"
+            },
+            {
+                q: "44. ค่าของ $\\cos^2 15^\\circ - \\sin^2 15^\\circ$ เท่ากับข้อใด",
+                c: ["$\\dfrac{1}{2}$", "$\\dfrac{\\sqrt{2}}{2}$", "$\\dfrac{\\sqrt{3}}{2}$", "$1$"],
+                ans: 2,
+                tip: "ใช้สูตรมุมสองเท่า $\\cos 2A = \\cos^2 A - \\sin^2 A \\Rightarrow \\cos(2 \\times 15^\\circ) = \\cos 30^\\circ = \\dfrac{\\sqrt{3}}{2}$"
+            },
+            {
+                q: "45. ถ้าลำดับเลขคณิตมี $a_1 = 3$ และ $d = 4$ แล้วพจน์ที่ $20$ มีค่าเท่าใด",
+                c: ["$76$", "$79$", "$80$", "$83$"],
+                ans: 1,
+                tip: "$a_{20} = a_1 + 19d = 3 + 19(4) = 3 + 76 = 79$"
+            },
+            {
+                q: "46. เวกเตอร์ใดต่อไปนี้ตั้งฉากกับเวกเตอร์ $\\vec{u} = 3\\vec{i} - 4\\vec{j}$",
+                c: ["$4\\vec{i} + 3\\vec{j}$", "$4\\vec{i} - 3\\vec{j}$", "$-3\\vec{i} - 4\\vec{j}$", "$3\\vec{i} + 4\\vec{j}$"],
+                ans: 0,
+                tip: "ตั้งฉากเมื่อผลคูณดอทเป็นศูนย์: $(3)(4) + (-4)(3) = 12 - 12 = 0$"
+            },
+            {
+                q: "47. เซตคำตอบของสมการ $|2x - 5| = 7$ คือข้อใด",
+                c: ["$\\{-1, 6\\}$", "$\\{1, -6\\}$", "$\\{-2, 5\\}$", "$\\{2, 6\\}$"],
+                ans: 0,
+                tip: "$2x - 5 = 7 \\Rightarrow x = 6$ หรือ $2x - 5 = -7 \\Rightarrow x = -1$ คำตอบคือ $\\{-1, 6\\}$"
+            },
+            {
+                q: "48. อนุพันธ์อันดับที่สองของ $f(x) = x^4 - 2x^3 + 5$ คือข้อใด",
+                c: ["$4x^3 - 6x^2$", "$12x^2 - 12x$", "$12x - 12$", "$24x - 12$"],
+                ans: 1,
+                tip: "$f'(x) = 4x^3 - 6x^2$ และ $f''(x) = 12x^2 - 12x$"
+            },
+            {
+                q: "49. ถ้าข้อมูลมีสัมประสิทธิ์การแปรผัน $25\\%$ และมีส่วนเบี่ยงเบนมาตรฐาน $5$ แล้วค่าเฉลี่ยเลขคณิตเท่ากับข้อใด",
+                c: ["$15$", "$20$", "$25$", "$30$"],
+                ans: 1,
+                tip: "$\\text{CV} = \\dfrac{s}{\\bar{x}} \\Rightarrow 0.25 = \\dfrac{5}{\\bar{x}} \\Rightarrow \\bar{x} = \\dfrac{5}{0.25} = 20$"
+            },
+            {
+                q: "50. ถ้าสุ่มหยิบไพ่ $1$ ใบจากสำรับมาตรฐาน ($52$ ใบ) ความน่าจะเป็นที่จะได้ไพ่แต้มโพดำหรือไพ่คิง (King) เท่ากับข้อใด",
+                c: ["$\\dfrac{16}{52}$", "$\\dfrac{17}{52}$", "$\\dfrac{5}{13}$", "$\\dfrac{1}{4}$"],
+                ans: 0,
+                tip: "โพดำ $13$ ใบ $+$ คิง $4$ ใบ $-$ คิงโพดำ $1$ ใบ $= 16$ ใบ ความน่าจะเป็น $= \\dfrac{16}{52}$"
+            },
+            {
+                q: "51. จุดโฟกัสของพาราโบลา $y^2 = 12x$ อยู่ที่จุดใด",
+                c: ["$(0, 3)$", "$(3, 0)$", "$(0, -3)$", "$(-3, 0)$"],
+                ans: 1,
+                tip: "$y^2 = 4cx \\Rightarrow 4c = 12 \\Rightarrow c = 3$ กราฟเปิดขวา โฟกัสอยู่ที่ $(c, 0) = (3, 0)$"
+            },
+            {
+                q: "52. ค่าของ $\\displaystyle \\lim_{x \\to 3} \\frac{x^2 - 9}{x - 3}$ เท่ากับข้อใด",
+                c: ["$0$", "$3$", "$6$", "หาค่าไม่ได้"],
+                ans: 2,
+                tip: "แยกตัวประกอบ $\\dfrac{(x - 3)(x + 3)}{x - 3} = x + 3$ แทน $x = 3$ ได้ $6$ (หรือใช้โลปิตาล $\\dfrac{2x}{1} = 6$)"
+            },
+            {
+                q: "53. ถ้า $\\log x = 2$ แล้วค่าของ $\\log (100x)$ เท่ากับข้อใด",
+                c: ["$4$", "$10$", "$100$", "$200$"],
+                ans: 0,
+                tip: "$\\log(100x) = \\log 100 + \\log x = 2 + 2 = 4$"
+            },
+            {
+                q: "54. กำหนดเมทริกซ์ $A$ ขนาด $3 \\times 3$ โดย $\\det(A) = 5$ แล้วค่าของ $\\det(2A)$ เท่ากับข้อใด",
+                c: ["$10$", "$20$", "$40$", "$50$"],
+                ans: 2,
+                tip: "สมบัติ $\\det(kA) = k^n \\det(A)$ สำหรับขนาด $n \\times n \\Rightarrow \\det(2A) = 2^3 \\times 5 = 8 \\times 5 = 40$"
+            },
+            {
+                q: "55. ค่าของ $\\arctan(1) + \\arcsin\\left(\\dfrac{1}{2}\\right)$ ในหน่วยเรเดียนเท่ากับข้อใด",
+                c: ["$\\dfrac{5\\pi}{12}$", "$\\dfrac{7\\pi}{12}$", "$\\dfrac{\\pi}{3}$", "$\\dfrac{\\pi}{2}$"],
+                ans: 0,
+                tip: "$\\arctan(1) = \\dfrac{\\pi}{4}$ และ $\\arcsin\\left(\\dfrac{1}{2}\\right) = \\dfrac{\\pi}{6}$ รวมกันได้ $\\dfrac{\\pi}{4} + \\dfrac{\\pi}{6} = \\dfrac{5\\pi}{12}$"
+            },
+            {
+                q: "56. จำนวนเต็มบวก $n$ ที่น้อยที่สุดที่ทำให้ $(1 + i)^n$ เป็นจำนวนจริงบวก คือข้อใด",
+                c: ["$2$", "$4$", "$6$", "$8$"],
+                ans: 3,
+                tip: "$1 + i = \\sqrt{2}\\,\\text{cis}(45^\\circ)$ ดังนั้นกำลัง $n$ มุมจะเป็น $45^\\circ n$ ซึ่งจะเป็นจำนวนจริงบวกเมื่อมุมเป็น $360^\\circ \\Rightarrow n = 8$"
+            },
+            {
+                q: "57. ค่ามัธยฐานของข้อมูล $3, 5, 8, 12, 15, 20, 22$ เท่ากับเท่าใด",
+                c: ["$8$", "$12$", "$15$", "$10$"],
+                ans: 1,
+                tip: "ข้อมูลเรียงแล้ว $7$ ตัว มัธยฐานคือตัวที่ $\\dfrac{7+1}{2} = 4$ ซึ่งก็คือ $12$"
+            },
+            {
+                q: "58. ค่าของ $\\displaystyle \\int_{0}^{1} (3x^2 + 4x)\\,dx$ เท่ากับข้อใด",
+                c: ["$2$", "$3$", "$4$", "$5$"],
+                ans: 1,
+                tip: "$\\Big[x^3 + 2x^2\\Big]_{0}^{1} = (1 + 2) - 0 = 3$"
+            },
+            {
+                q: "59. ถ้าเส้นสัมผัสเส้นโค้ง $y = x^3 - 3x$ ขนานกับแกน $X$ แล้วจุดสัมผัสจะมีค่า $x$ เท่ากับข้อใด",
+                c: ["$0$", "$\\pm 1$", "$\\pm\\sqrt{3}$", "$\\pm 3$"],
+                ans: 1,
+                tip: "ขนานแกน $X$ แปลว่าความชัน $y' = 0 \\Rightarrow 3x^2 - 3 = 0 \\Rightarrow x^2 = 1 \\Rightarrow x = \\pm 1$"
+            },
+            {
+                q: "60. เลือกจำนวน $2$ จำนวนพร้อมกันจากเซต $\\{1, 2, 3, 4, 5\\}$ ความน่าจะเป็นที่ผลคูณเป็นเลขคู่เท่ากับข้อใด",
+                c: ["$\\dfrac{3}{10}$", "$\\dfrac{6}{10}$", "$\\dfrac{7}{10}$", "$\\dfrac{9}{10}$"],
+                ans: 2,
+                tip: "$1 - P(\\text{คี่ทั้งคู่}) = 1 - \\dfrac{\\binom{3}{2}}{\\binom{5}{2}} = 1 - \\dfrac{3}{10} = \\dfrac{7}{10}$"
+            },
+            {
+                q: "61. นิเสธของข้อความ 'มีจำนวนจริง $x$ ซึ่ง $x^2 < 0$' คือข้อใด",
+                c: ["มีจำนวนจริง $x$ ซึ่ง $x^2 \\ge 0$", "สำหรับทุกจำนวนจริง $x$, $x^2 \\ge 0$", "สำหรับทุกจำนวนจริง $x$, $x^2 > 0$", "มีจำนวนจริง $x$ ซึ่ง $x^2 > 0$"],
+                ans: 1,
+                tip: "$\\sim(\\exists x[P(x)]) \\equiv \\forall x[\\sim P(x)]$ นิเสธของ $x^2 < 0$ คือ $x^2 \\ge 0$ ตอบ 'สำหรับทุกจำนวนจริง $x$, $x^2 \\ge 0$'"
+            },
+            {
+                q: "62. เซตคำตอบของอสมการ $x^2 - 5x + 6 < 0$ คือช่วงใด",
+                c: ["$(-\\infty, 2) \\cup (3, \\infty)$", "$(2, 3)$", "$[-3, -2]$", "$(-3, 2)$"],
+                ans: 1,
+                tip: "แยกตัวประกอบ $(x - 2)(x - 3) < 0$ ช่วงคำตอบคือช่วงเปิด $(2, 3)$"
+            },
+            {
+                q: "63. รัศมีของวงกลม $x^2 + y^2 - 4x + 6y - 12 = 0$ เท่ากับกี่หน่วย",
+                c: ["$3$", "$4$", "$5$", "$6$"],
+                ans: 2,
+                tip: "$r = \\sqrt{h^2 + k^2 - F} = \\sqrt{2^2 + (-3)^2 - (-12)} = \\sqrt{4 + 9 + 12} = \\sqrt{25} = 5$"
+            },
+            {
+                q: "64. ผลบวกของรากทั้งหมดของสมการ $4^x - 6(2^x) + 8 = 0$ เท่ากับข้อใด",
+                c: ["$3$", "$4$", "$5$", "$6$"],
+                ans: 0,
+                tip: "ให้ $u = 2^x$ จะได้ $u^2 - 6u + 8 = 0 \\Rightarrow (u - 2)(u - 4) = 0 \\Rightarrow 2^x = 2$ หรือ $4 \\Rightarrow x = 1, 2$ ผลบวก $= 1 + 2 = 3$"
+            },
+            {
+                q: "65. ถ้าเวกเตอร์ $\\vec{u} = 2\\vec{i} + \\vec{j} - 2\\vec{k}$ ขนาดของเวกเตอร์ $\\vec{u}$ ($|\\vec{u}|$) เท่ากับเท่าใด",
+                c: ["$2$", "$3$", "$5$", "$9$"],
+                ans: 1,
+                tip: "$|\\vec{u}| = \\sqrt{2^2 + 1^2 + (-2)^2} = \\sqrt{4 + 1 + 4} = \\sqrt{9} = 3$"
+            },
+            {
+                q: "66. ค่าของ $i^{2026}$ มีค่าเท่ากับข้อใด (เมื่อ $i = \\sqrt{-1}$)",
+                c: ["$1$", "$-1$", "$i$", "$-i$"],
+                ans: 1,
+                tip: "นำ $2026 \\div 4$ เหลือเศษ $2$ ดังนั้น $i^{2026} = i^2 = -1$"
+            },
+            {
+                q: "67. โยนเหรียญที่เที่ยงตรง $3$ เหรียญพร้อมกัน $1$ ครั้ง ความน่าจะเป็นที่ออกก้อยอย่างน้อย $1$ เหรียญเท่ากับข้อใด",
+                c: ["$\\dfrac{1}{8}$", "$\\dfrac{3}{8}$", "$\\dfrac{7}{8}$", "$\\dfrac{1}{2}$"],
+                ans: 2,
+                tip: "$1 - P(\\text{ออกหัวหมด}) = 1 - \\dfrac{1}{8} = \\dfrac{7}{8}$"
+            },
+            {
+                q: "68. ผลบวก $10$ พจน์แรกของอนุกรมเลขคณิต $2 + 5 + 8 + 11 + \\dots$ เท่ากับข้อใด",
+                c: ["$145$", "$155$", "$165$", "$175$"],
+                ans: 1,
+                tip: "$S_{10} = \\dfrac{10}{2}[2(2) + 9(3)] = 5[4 + 27] = 5 \\times 31 = 155$"
+            },
+            {
+                q: "69. ถ้า $f(x) = (2x + 1)^3$ แล้ว $f'(0)$ มีค่าเท่ากับข้อใด",
+                c: ["$2$", "$6$", "$12$", "$18$"],
+                ans: 1,
+                tip: "ใช้กฎลูกโซ่ $f'(x) = 3(2x + 1)^2(2) = 6(2x + 1)^2$ แทน $x = 0$ ได้ $6(1)^2 = 6$"
+            },
+            {
+                q: "70. ค่าของ $\\det \\begin{bmatrix} 1 & 2 & 3 \\\\ 0 & 4 & 5 \\\\ 0 & 0 & 6 \\end{bmatrix}$ เท่ากับข้อใด",
+                c: ["$15$", "$24$", "$30$", "$0$"],
+                ans: 1,
+                tip: "เมทริกซ์สามเหลี่ยมบน ค่า $\\det$ เท่ากับผลคูณสมาชิกบนเส้นทแยงมุมหลัก $= 1 \\times 4 \\times 6 = 24$"
+            },
+            {
+                q: "71. กำหนดสมการวงรี $\\dfrac{x^2}{25} + \\dfrac{y^2}{16} = 1$ ระยะห่างระหว่างโฟกัสทั้งสองเท่ากับกี่หน่วย",
+                c: ["$3$", "$5$", "$6$", "$8$"],
+                ans: 2,
+                tip: "$c = \\sqrt{a^2 - b^2} = \\sqrt{25 - 16} = 3$ ระยะห่างระหว่างโฟกัส $= 2c = 6$"
+            },
+            {
+                q: "72. ค่าของ $\\sin 75^\\circ$ เท่ากับข้อใด",
+                c: ["$\\dfrac{\\sqrt{6} - \\sqrt{2}}{4}$", "$\\dfrac{\\sqrt{6} + \\sqrt{2}}{4}$", "$\\dfrac{\\sqrt{3} + 1}{2}$", "$\\dfrac{\\sqrt{2} + 1}{4}$"],
+                ans: 1,
+                tip: "$\\sin(45^\\circ + 30^\\circ) = \\sin 45^\\circ \\cos 30^\\circ + \\cos 45^\\circ \\sin 30^\\circ = \\left(\\dfrac{\\sqrt{2}}{2}\\right)\\left(\\dfrac{\\sqrt{3}}{2}\\right) + \\left(\\dfrac{\\sqrt{2}}{2}\\right)\\left(\\dfrac{1}{2}\\right) = \\dfrac{\\sqrt{6} + \\sqrt{2}}{4}$"
+            },
+            {
+                q: "73. อาร์กิวเมนต์หลักของจำนวนเชิงซ้อน $z = -1 + \\sqrt{3}i$ เท่ากับกี่เรเดียน",
+                c: ["$\\dfrac{\\pi}{3}$", "$\\dfrac{2\\pi}{3}$", "$\\dfrac{4\\pi}{3}$", "$\\dfrac{5\\pi}{3}$"],
+                ans: 1,
+                tip: "จุด $(-1, \\sqrt{3})$ อยู่ในควอดรันต์ที่ $2$ โดย $\\tan \\theta = -\\sqrt{3}$ ดังนั้น $\\theta = 180^\\circ - 60^\\circ = 120^\\circ = \\dfrac{2\\pi}{3}$"
+            },
+            {
+                q: "74. อินทิกรัลไม่จำกัดเขต $\\displaystyle \\int e^{2x}\\,dx$ เท่ากับข้อใด",
+                c: ["$e^{2x} + C$", "$2e^{2x} + C$", "$\\dfrac{1}{2}e^{2x} + C$", "$\\dfrac{1}{4}e^{2x} + C$"],
+                ans: 2,
+                tip: "$\\displaystyle \\int e^{kx}\\,dx = \\dfrac{1}{k}e^{kx} + C$ ดังนั้นได้ $\\dfrac{1}{2}e^{2x} + C$"
+            },
+            {
+                q: "75. มีหนังสือคณิตศาสตร์ต่างกัน $3$ เล่ม และเคมีต่างกัน $2$ เล่ม เรียงบนชั้นแถวตรง ความน่าจะเป็นที่หนังสือวิชาเดียวกันอยู่ติดกันเท่ากับข้อใด",
+                c: ["$\\dfrac{1}{5}$", "$\\dfrac{1}{10}$", "$\\dfrac{2}{5}$", "$\\dfrac{3}{10}$"],
+                ans: 0,
+                tip: "มัดคณิต $1$ มัด มัดเคมี $1$ มัด เรียง $2!$ สลับในมัดได้ $3!$ และ $2!$ จำนวนวิธี $= 2! \\times 3! \\times 2! = 24$ ทั้งหมด $5! = 120 \\Rightarrow \\dfrac{24}{120} = \\dfrac{1}{5}$"
+            },
+            {
+                q: "76. ข้อมูลชุดหนึ่งมี $5$ จำนวน ถ้าเพิ่มข้อมูลทุกตัวขึ้นอีก $3$ หน่วย ค่าสถิติใดต่อไปนี้ไม่เปลี่ยนแปลง",
+                c: ["ค่าเฉลี่ยเลขคณิต", "มัธยฐาน", "ฐานนิยม", "ส่วนเบี่ยงเบนมาตรฐาน"],
+                ans: 3,
+                tip: "การบวกค่าคงที่เข้าไปทุกตัว ค่าการกระจาย ($\\text{SD}$, ความแปรปรวน, พิสัย) จะเท่าเดิมเสมอ"
+            },
+            {
+                q: "77. ระยะห่างระหว่างเส้นคู่ขนาน $3x + 4y - 5 = 0$ และ $3x + 4y + 10 = 0$ เท่ากับกี่หน่วย",
+                c: ["$1$", "$2$", "$3$", "$5$"],
+                ans: 2,
+                tip: "สูตร $d = \\dfrac{|C_1 - C_2|}{\\sqrt{A^2 + B^2}} = \\dfrac{|10 - (-5)|}{\\sqrt{3^2 + 4^2}} = \\dfrac{15}{5} = 3$"
+            },
+            {
+                q: "78. ฟังก์ชัน $f(x) = x^3 - 3x^2 + 2$ มีจุดต่ำสุดสัมพัทธ์ที่จุดใด",
+                c: ["$(0, 2)$", "$(1, 0)$", "$(2, -2)$", "$(3, 2)$"],
+                ans: 2,
+                tip: "$f'(x) = 3x^2 - 6x = 3x(x - 2) = 0 \\Rightarrow x = 0$ (สูงสุด) หรือ $x = 2$ (ต่ำสุด) $f(2) = 8 - 12 + 2 = -2$"
+            },
+            {
+                q: "79. ถ้า $\\log_2 (x - 1) = 3$ แล้วค่าของ $x$ เท่ากับข้อใด",
+                c: ["$7$", "$8$", "$9$", "$10$"],
+                ans: 2,
+                tip: "$x - 1 = 2^3 = 8 \\Rightarrow x = 9$"
+            },
+            {
+                q: "80. กำหนด $\\vec{u} \\times \\vec{v} = 3\\vec{i} - 2\\vec{j} + 6\\vec{k}$ แล้วพื้นที่รูปสี่เหลี่ยมด้านขนานที่มี $\\vec{u}$ และ $\\vec{v}$ เป็นด้านประกอบเท่ากับกี่ตารางหน่วย",
+                c: ["$5$", "$7$", "$11$", "$49$"],
+                ans: 1,
+                tip: "พื้นที่สี่เหลี่ยมด้านขนาน $= |\\vec{u} \\times \\vec{v}| = \\sqrt{3^2 + (-2)^2 + 6^2} = \\sqrt{9 + 4 + 36} = \\sqrt{49} = 7$"
+            },
+            {
+                q: "81. สัมประสิทธิ์ของพจน์ $x^3$ จากการกระจาย $(x + 2)^5$ มีค่าเท่าใด",
+                c: ["$10$", "$20$", "$40$", "$80$"],
+                ans: 2,
+                tip: "พจน์คือ $\\binom{5}{2} \\cdot x^3 \\cdot 2^2 = 10 \\cdot 4 \\cdot x^3 = 40x^3$ สัมประสิทธิ์คือ $40$"
+            },
+            {
+                q: "82. ค่าของ $\\displaystyle \\lim_{x \\to \\infty} \\frac{5x^3 - 2x + 1}{2x^3 + 7x^2 - 3}$ เท่ากับข้อใด",
+                c: ["$0$", "$\\dfrac{5}{2}$", "$1$", "หาค่าไม่ได้"],
+                ans: 1,
+                tip: "ดีกรีสูงสุดบนและล่างเท่ากัน (กำลัง $3$) ตอบอัตราส่วนสัมประสิทธิ์หน้ากำลังสูงสุดทันที คือ $\\dfrac{5}{2}$"
+            },
+            {
+                q: "83. ผลคูณของค่าเจาะจง (Eigenvalues) ของเมทริกซ์ $A$ มีค่าเท่ากับค่าใดของเมทริกซ์",
+                c: ["$\\text{Trace}(A)$", "$\\det(A)$", "$\\text{rank}(A)$", "$A^{-1}$"],
+                ans: 1,
+                tip: "ทฤษฎีบททางพีชคณิตเชิงเส้น: ผลคูณของ Eigenvalues ของเมทริกซ์ $A$ เท่ากับ $\\det(A)$ เสมอ (ขณะที่ผลบวกเท่ากับ $\\text{Trace}$)"
+            },
+            {
+                q: "84. เซต $\\{1, 2, 3\\}$ มีสับเซตแท้ทั้งหมดกี่เซต",
+                c: ["$6$", "$7$", "$8$", "$9$"],
+                ans: 1,
+                tip: "จำนวนสับเซตแท้ $= 2^n - 1 = 2^3 - 1 = 8 - 1 = 7$ เซต"
+            },
+            {
+                q: "85. กราฟของสมการ $x^2 + y^2 = 0$ บนระนาบจำนวนจริงแทนรูปเรขาคณิตใด",
+                c: ["วงกลมรัศมี $1$", "จุด $1$ จุด", "เส้นตรง $2$ เส้น", "ไม่มีกราฟจริง"],
+                ans: 1,
+                tip: "$x^2 + y^2 = 0$ เมื่อ $x, y$ เป็นจำนวนจริง มีเพียงคำตอบเดียวคือ $x = 0$ และ $y = 0$ นั่นคือกราฟแทน 'จุดกำเนิด $(0,0)$' เพียงจุดเดียว"
+            },
+            {
+                q: "86. ค่าของ $\\tan(\\arctan 2 + \\arctan 3)$ มีค่าเท่ากับข้อใด",
+                c: ["$-1$", "$1$", "$\\dfrac{5}{6}$", "$-5$"],
+                ans: 0,
+                tip: "$\\tan(A + B) = \\dfrac{\\tan A + \\tan B}{1 - \\tan A \\tan B} = \\dfrac{2 + 3}{1 - 2 \\times 3} = \\dfrac{5}{-5} = -1$"
+            },
+            {
+                q: "87. ความแปรปรวนของข้อมูล $2, 2, 2, 2, 2$ เท่ากับเท่าใด",
+                c: ["$0$", "$2$", "$4$", "หาค่าไม่ได้"],
+                ans: 0,
+                tip: "ข้อมูลมีค่าเท่ากันทุกตัว ไม่มีการกระจาย ส่วนเบี่ยงเบนมาตรฐานและความแปรปรวนจึงเป็น $0$"
+            },
+            {
+                q: "88. ถ้า $z = 1 + i$ แล้ว $z^{-1}$ มีค่าเท่ากับข้อใด",
+                c: ["$1 - i$", "$\\dfrac{1 - i}{2}$", "$\\dfrac{1 + i}{2}$", "$-1 - i$"],
+                ans: 1,
+                tip: "$z^{-1} = \\dfrac{\\bar{z}}{|z|^2} = \\dfrac{1 - i}{1^2 + 1^2} = \\dfrac{1 - i}{2}$"
+            },
+            {
+                q: "89. ถ้าเวกเตอร์ $\\vec{u}$ และ $\\vec{v}$ ทำมุม $60^\\circ$ ต่อกัน โดย $|\\vec{u}| = 4$ และ $|\\vec{v}| = 5$ แล้ว $\\vec{u} \\cdot \\vec{v}$ มีค่าเท่าใด",
+                c: ["$10$", "$10\\sqrt{3}$", "$20$", "$20\\sqrt{3}$"],
+                ans: 0,
+                tip: "$\\vec{u} \\cdot \\vec{v} = |\\vec{u}||\\vec{v}|\\cos \\theta = (4)(5)\\cos 60^\\circ = 20 \\times \\dfrac{1}{2} = 10$"
+            },
+            {
+                q: "90. ค่าต่ำสุดของพหุนาม $f(x) = 2x^2 - 8x + 11$ เท่ากับข้อใด",
+                c: ["$1$", "$3$", "$5$", "$7$"],
+                ans: 1,
+                tip: "จัดกำลังสองสมบูรณ์ $2(x - 2)^2 + 3$ ดังนั้นค่าต่ำสุดคือ $3$ เมื่อ $x = 2$"
+            },
+            {
+                q: "91. เซตคำตอบของสมการ $3^{2x} - 10(3^x) + 9 = 0$ มีสมาชิกทั้งหมดกี่ตัว",
+                c: ["$0$", "$1$", "$2$", "$3$"],
+                ans: 2,
+                tip: "$(3^x - 1)(3^x - 9) = 0 \\Rightarrow 3^x = 1$ หรือ $9 \\Rightarrow x = 0$ หรือ $2$ มีคำตอบ $2$ ตัว"
+            },
+            {
+                q: "92. ถ้า $P(A) = 0.6$, $P(B) = 0.5$ และ $P(A \\cap B) = 0.3$ แล้ว $P(A \\cup B)$ เท่ากับข้อใด",
+                c: ["$0.7$", "$0.8$", "$0.9$", "$1.0$"],
+                ans: 1,
+                tip: "$P(A \\cup B) = P(A) + P(B) - P(A \\cap B) = 0.6 + 0.5 - 0.3 = 0.8$"
+            },
+            {
+                q: "93. อนุกรมเรขาคณิต $3 + 6 + 12 + \\dots + 384$ มีทั้งหมดกี่พจน์",
+                c: ["$7$", "$8$", "$9$", "$10$"],
+                ans: 1,
+                tip: "$a_n = a_1 r^{n-1} \\Rightarrow 384 = 3(2^{n-1}) \\Rightarrow 128 = 2^{n-1} \\Rightarrow 2^7 = 2^{n-1} \\Rightarrow n - 1 = 7 \\Rightarrow n = 8$"
+            },
+            {
+                q: "94. ค่าของอนุพันธ์ $\\displaystyle \\frac{d}{dx} \\int_{1}^{x} t^2\\,dt$ มีค่าเท่ากับข้อใด",
+                c: ["$x^2$", "$2x$", "$\\dfrac{x^3}{3}$", "$x^2 - 1$"],
+                ans: 0,
+                tip: "ทฤษฎีบทหลักมูลของแคลคูลัส (Part 1): $\\displaystyle \\frac{d}{dx} \\left[\\int_{a}^{x} f(t)\\,dt\\right] = f(x)$ ตอบ $x^2$ ได้ทันที"
+            },
+            {
+                q: "95. ถ้าเมทริกซ์ $A = \\begin{bmatrix} a & 2 \\\\ 3 & 4 \\end{bmatrix}$ และ $\\det(A) = 10$ แล้วค่าของ $a$ เท่ากับข้อใด",
+                c: ["$2$", "$3$", "$4$", "$5$"],
+                ans: 2,
+                tip: "$\\det(A) = 4a - 6 = 10 \\Rightarrow 4a = 16 \\Rightarrow a = 4$"
+            },
+            {
+                q: "96. ค่าของ $\\cos\\left(\\arctan \\dfrac{3}{4}\\right)$ มีค่าเท่ากับข้อใด",
+                c: ["$\\dfrac{3}{5}$", "$\\dfrac{4}{5}$", "$\\dfrac{3}{4}$", "$\\dfrac{4}{3}$"],
+                ans: 1,
+                tip: "วาดสามเหลี่ยมมุมฉาก $\\dfrac{\\text{ข้าม}}{\\text{ชิด}} = \\dfrac{3}{4}$ จะได้ด้านตรงข้ามมุมฉาก $= 5$ ดังนั้น $\\cos = \\dfrac{\\text{ชิด}}{\\text{ฉาก}} = \\dfrac{4}{5}$"
+            },
+            {
+                q: "97. ถ้าคะแนนสอบมีการแจกแจงปกติ โดยมี $\\mu = 50$ และ $\\sigma = 10$ นักเรียนที่ได้ $70$ คะแนน จะมีคะแนนมาตรฐาน ($z$-score) เท่าใด",
+                c: ["$1.0$", "$1.5$", "$2.0$", "$2.5$"],
+                ans: 2,
+                tip: "$z = \\dfrac{x - \\mu}{\\sigma} = \\dfrac{70 - 50}{10} = \\dfrac{20}{10} = 2.0$"
+            },
+            {
+                q: "98. ถ้า $(x + 1)$ หารพหุนาม $P(x) = x^3 - 2x^2 + kx + 4$ ลงตัว แล้วค่า $k$ มีค่าเท่าใด",
+                c: ["$-1$", "$1$", "$-3$", "$3$"],
+                ans: 1,
+                tip: "ทฤษฎีบทเศษเหลือ: $P(-1) = 0 \\Rightarrow (-1)^3 - 2(-1)^2 + k(-1) + 4 = 0 \\Rightarrow -1 - 2 - k + 4 = 0 \\Rightarrow 1 - k = 0 \\Rightarrow k = 1$"
+            },
+            {
+                q: "99. เวกเตอร์หนึ่งหน่วยที่มีทิศทางเดียวกับ $\\vec{v} = 6\\vec{i} - 8\\vec{j}$ คือข้อใด",
+                c: ["$\\dfrac{3\\vec{i} - 4\\vec{j}}{5}$", "$\\dfrac{6\\vec{i} - 8\\vec{j}}{14}$", "$\\dfrac{3\\vec{i} + 4\\vec{j}}{5}$", "$\\dfrac{-3\\vec{i} + 4\\vec{j}}{5}$"],
+                ans: 0,
+                tip: "$|\\vec{v}| = \\sqrt{6^2 + (-8)^2} = 10$ เวกเตอร์หนึ่งหน่วยคือ $\\dfrac{6\\vec{i} - 8\\vec{j}}{10} = \\dfrac{3\\vec{i} - 4\\vec{j}}{5}$"
+            },
+            {
+                q: "100. ค่าของ $\\displaystyle \\lim_{n \\to \\infty} \\frac{3n^2 + 1}{n^2 + 4n}$ เท่ากับข้อใด",
+                c: ["$0$", "$1$", "$3$", "หาค่าไม่ได้"],
+                ans: 2,
+                tip: "เมื่อ $n \\to \\infty$ สัมประสิทธิ์ของ $n^2$ คือ $\\dfrac{3}{1} = 3$"
+            }
+        ];
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function buildShuffledQuestions() {
+            activeQuestions = questionsData.map((item) => {
+                const indexedChoices = item.c.map((text, idx) => ({ text, origIdx: idx }));
+                const shuffledChoices = shuffleArray(indexedChoices);
+                const newAnsIdx = shuffledChoices.findIndex(choice => choice.origIdx === item.ans);
+                return {
+                    q: item.q,
+                    c: shuffledChoices.map(choice => choice.text),
+                    ans: newAnsIdx,
+                    tip: item.tip
+                };
+            });
+        }
+
+        function renderExamPages() {
+            const container = document.getElementById('examPagesContainer');
+            let html = '';
+
+            // 10 exam pages: Page 2 to Page 11 (each has 10 questions)
+            for (let pageNum = 2; pageNum <= 11; pageNum++) {
+                const startIndex = (pageNum - 2) * 10;
+                const endIndex = startIndex + 10;
+                const pageQuestions = activeQuestions.slice(startIndex, endIndex);
+
+                const prevPageTarget = pageNum === 2 ? 1 : pageNum - 1;
+                const nextPageTarget = pageNum === 11 ? 12 : pageNum + 1;
+
+                html += `
+                <section id="page-${pageNum}" class="page-view hidden">
+                    <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 sm:p-8">
+                        <div class="flex flex-wrap items-center justify-between border-b border-slate-200 pb-4 mb-6">
+                            <div>
+                                <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full ${pageNum <= 3 ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-brand-700'}">
+                                    ${pageNum <= 3 ? 'ตอนที่ 1: มโนทัศน์ ม.ต้น (20%)' : 'ตอนที่ 2: มโนทัศน์ ม.ปลาย (80%)'}
+                                </span>
+                                <h2 class="text-xl sm:text-2xl font-bold text-slate-800 mt-1">ข้อที่ ${startIndex + 1} - ${endIndex}</h2>
+                            </div>
+                            <span class="text-sm font-semibold text-slate-500">หน้าที่ ${pageNum} / 14</span>
+                        </div>
+
+                        <!-- Questions Container -->
+                        <div class="space-y-8">
+                `;
+
+                pageQuestions.forEach((qObj, idx) => {
+                    const qNumber = startIndex + idx + 1;
+                    html += `
+                        <div class="p-4 sm:p-5 rounded-xl border border-slate-200 hover:border-blue-200 bg-slate-50/50 transition" id="q-card-${qNumber}">
+                            <div class="flex items-start gap-3">
+                                <span class="flex-shrink-0 w-8 h-8 rounded-lg bg-white shadow-sm border border-slate-200 flex items-center justify-center font-bold text-slate-700 text-sm">
+                                    ${qNumber}
+                                </span>
+                                <div class="flex-grow">
+                                    <h3 class="text-base font-semibold text-slate-800 leading-loose">${qObj.q}</h3>
+                                    
+                                    <!-- Choice List -->
+                                    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    `;
+
+                    qObj.c.forEach((choice, cIdx) => {
+                        html += `
+                            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50/50 hover:border-blue-300 cursor-pointer transition select-none">
+                                <input type="radio" name="q_${qNumber}" value="${cIdx}" onchange="handleSelectAnswer(${qNumber}, ${cIdx})" class="w-4 h-4 text-brand-600 focus:ring-brand-500 border-slate-300">
+                                <span class="text-sm text-slate-700 font-medium leading-relaxed"><strong>${CHOICE_LABELS[cIdx]}.</strong> ${choice}</span>
+                            </label>
+                        `;
+                    });
+
+                    html += `
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+
+                        <!-- Pagination Navigation Buttons -->
+                        <div class="flex items-center justify-between mt-8 pt-5 border-t border-slate-200">
+                            <button onclick="goToPage(${prevPageTarget})" class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium transition flex items-center gap-1.5">
+                                ← ย้อนกลับ
+                            </button>
+                            <span class="text-xs text-slate-400 hidden sm:inline">ตรวจสอบความถูกต้องก่อนถัดไป</span>
+                            <button onclick="goToPage(${nextPageTarget})" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-md transition flex items-center gap-1.5">
+                                ${pageNum === 11 ? 'ไปหน้าตรวจสอบและส่งข้อสอบ →' : 'ถัดไป →'}
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                `;
+            }
+
+            container.innerHTML = html;
+            renderMath();
+        }
+
+        function goToPage(targetPage) {
+            if (isTimeExpired && targetPage < 12) {
+                targetPage = 12;
+            }
+
+            document.querySelectorAll('.page-view').forEach(el => el.classList.add('hidden'));
+
+            const targetEl = document.getElementById(`page-${targetPage}`);
+            if (targetEl) {
+                targetEl.classList.remove('hidden');
+                currentPage = targetPage;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            const timerBar = document.getElementById('examTimerBar');
+            if (targetPage >= 2 && targetPage <= 11) {
+                timerBar.classList.remove('hidden');
+            } else {
+                timerBar.classList.add('hidden');
+            }
+
+            if (targetPage === 12) {
+                renderReviewGrid();
+            }
+
+            renderMath();
+        }
+
+        function startExam() {
+            const sid = document.getElementById('studentId').value.trim();
+            const sname = document.getElementById('studentName').value.trim();
+
+            if (!sid || !sname) {
+                alert('กรุณากรอกรหัสนักศึกษาและชื่อ-นามสกุลให้ครบถ้วน');
+                return;
+            }
+
+            studentData.id = sid;
+            studentData.name = sname;
+
+            document.getElementById('headerStudentInfo').innerText = `ผู้สอบ: ${studentData.name} (${studentData.id})`;
+            document.getElementById('resultCandidateInfo').innerText = `รหัสนักศึกษา: ${studentData.id} | ชื่อ-สกุล: ${studentData.name}`;
+
+            currentSecondsLeft = EXAM_DURATION_SECONDS;
+            hasAlertedTenMinutes = false;
+            isTimeExpired = false;
+            examActive = true;
+            violationCount = 0;
+            userAnswers = {};
+
+            const hudIntegrity = document.getElementById('hudIntegrity');
+            hudIntegrity.innerText = 'บันทึกพฤติกรรม: ปกติ (0 ครั้ง)';
+            hudIntegrity.className = 'px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-semibold';
+
+            buildShuffledQuestions();
+            renderExamPages();
+            startTimer();
+            goToPage(2);
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                currentSecondsLeft--;
+                updateTimerDisplay();
+
+                if (currentSecondsLeft === 600 && !hasAlertedTenMinutes) {
+                    hasAlertedTenMinutes = true;
+                    showWarningModal();
+                }
+
+                if (currentSecondsLeft <= 0) {
+                    clearInterval(timerInterval);
+                    isTimeExpired = true;
+                    handleTimeExpired();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(currentSecondsLeft / 60);
+            const seconds = currentSecondsLeft % 60;
+            const formatted = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            const displayEl = document.getElementById('timerDisplay');
+            if (displayEl) {
+                displayEl.innerText = formatted;
+                if (currentSecondsLeft <= 600) {
+                    displayEl.classList.remove('text-brand-700');
+                    displayEl.classList.add('text-rose-600', 'animate-pulse');
+                } else {
+                    displayEl.classList.add('text-brand-700');
+                    displayEl.classList.remove('text-rose-600', 'animate-pulse');
+                }
+            }
+        }
+
+        function showWarningModal() {
+            document.getElementById('warningModal').classList.remove('hidden');
+        }
+
+        function closeWarningModal() {
+            document.getElementById('warningModal').classList.add('hidden');
+        }
+
+        function handleTimeExpired() {
+            document.getElementById('timeOutModal').classList.remove('hidden');
+            const backBtn = document.getElementById('btnReturnToEdit');
+            if (backBtn) {
+                backBtn.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+                backBtn.innerText = 'หมดเวลาสอบ (ไม่อนุญาตให้แก้ไข)';
+            }
+            goToPage(12);
+        }
+
+        function closeTimeOutModal() {
+            document.getElementById('timeOutModal').classList.add('hidden');
+            goToPage(12);
+        }
+
+        function handleSelectAnswer(qNum, choiceIdx) {
+            userAnswers[qNum] = choiceIdx;
+        }
+
+        function renderReviewGrid() {
+            const grid = document.getElementById('questionGridNav');
+            const answeredBadge = document.getElementById('answeredCountBadge');
+            grid.innerHTML = '';
+
+            let answeredCount = 0;
+            for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
+                const isAnswered = userAnswers[i] !== undefined;
+                if (isAnswered) answeredCount++;
+
+                const targetPage = Math.floor((i - 1) / 10) + 2;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.innerText = i;
+                btn.className = `p-1.5 text-xs font-semibold rounded-lg border transition ${
+                    isAnswered 
+                        ? 'bg-emerald-500 text-white border-emerald-600 hover:bg-emerald-600' 
+                        : 'bg-white text-slate-600 border-slate-300 hover:bg-amber-50 hover:border-amber-400'
+                } ${isTimeExpired ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'}`;
+
+                if (!isTimeExpired) {
+                    btn.onclick = () => goToPage(targetPage);
+                }
+
+                grid.appendChild(btn);
+            }
+
+            answeredBadge.innerText = `ตอบแล้ว ${answeredCount} / ${TOTAL_QUESTIONS} ข้อ`;
+            if (answeredCount < TOTAL_QUESTIONS) {
+                answeredBadge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+            } else {
+                answeredBadge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+            }
+        }
+
+        /* ================= Anti-Cheat Realtime Monitoring (No Score Deduction) ================= */
+        function playAlertTone() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(440, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.3);
+            } catch (e) {
+                console.log('Audio alert blocked:', e);
+            }
+        }
+
+        function recordIntegrityViolation(reason) {
+            if (!examActive || currentPage < 2 || currentPage > 11) return;
+            const now = Date.now();
+            if (now - lastViolationTime < 1500) return;
+            lastViolationTime = now;
+
+            playAlertTone();
+            violationCount++;
+
+            const hudIntegrity = document.getElementById('hudIntegrity');
+            hudIntegrity.innerText = `บันทึกพฤติกรรม: แจ้งเตือน ${violationCount} ครั้ง`;
+            hudIntegrity.className = 'px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-800 text-xs sm:text-sm font-semibold';
+
+            document.getElementById('integrityReasonText').innerText = `สาเหตุ: ${reason} กรุณาทำข้อสอบในหน้าจอนี้จนเสร็จสิ้น`;
+            document.getElementById('integrityLogText').innerText = `ระบบได้บันทึกประวัติการแจ้งเตือนครั้งที่ ${violationCount} แล้ว`;
+            document.getElementById('integrityModal').classList.remove('hidden');
+        }
+
+        function closeIntegrityModal() {
+            document.getElementById('integrityModal').classList.add('hidden');
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) recordIntegrityViolation('สลับหน้าต่าง หรือเปิดแท็บอื่น');
+        });
+
+        window.addEventListener('blur', () => {
+            recordIntegrityViolation('คลิกออกจากหน้าต่างข้อสอบ หรือเปิดโปรแกรมคู่ขนาน');
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!examActive) return;
+            const isProtectedPage = (currentPage >= 2 && currentPage <= 11) || currentPage === 14;
+
+            if (e.key === 'PrintScreen' || e.keyCode === 44) {
+                e.preventDefault();
+                if (isProtectedPage) recordIntegrityViolation('กดปุ่มจับภาพหน้าจอ (PrintScreen)');
+                return false;
+            }
+
+            if (e.ctrlKey || e.metaKey) {
+                const key = e.key.toLowerCase();
+                if (key === 'a' || key === 's' || key === 'c' || key === 'p') {
+                    e.preventDefault();
+                    if (isProtectedPage) recordIntegrityViolation(`ใช้คีย์ลัด [Ctrl+${key.toUpperCase()}]`);
+                    return false;
+                }
+            }
+        });
+
+        let initialInnerWidth = window.innerWidth;
+        window.addEventListener('resize', () => {
+            if (examActive && currentPage >= 2 && currentPage <= 11) {
+                if (Math.abs(window.innerWidth - initialInnerWidth) > 280) {
+                    recordIntegrityViolation('ย่อหน้าจอ หรือแบ่งหน้าต่างเพื่อเปิดโปรแกรมอื่น');
+                    initialInnerWidth = window.innerWidth;
+                }
+            }
+        });
+
+        /* ================= Submission & Google Sheet Webhook ================= */
+        function confirmSubmitExam() {
+            if (timerInterval) clearInterval(timerInterval);
+            examActive = false;
+
+            const now = new Date();
+            const formattedTimestamp = now.toLocaleString('th-TH', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
+
+            const payload = {
+                timestamp: formattedTimestamp,
+                studentId: studentData.id,
+                studentName: studentData.name,
+                examCode: 'MATHRERU05',
+                violationCount: violationCount
+            };
+
+            let correct = 0;
+            for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
+                const userChoice = userAnswers[i];
+                const correctChoice = activeQuestions[i - 1].ans;
+
+                if (userChoice !== undefined && userChoice === correctChoice) {
+                    correct++;
+                }
+
+                payload[`SC${i}`] = userChoice !== undefined ? CHOICE_LABELS[userChoice] : '-';
+                payload[`TC${i}`] = CHOICE_LABELS[correctChoice];
+            }
+
+            const wrong = TOTAL_QUESTIONS - correct;
+            const percentage = ((correct / TOTAL_QUESTIONS) * 100).toFixed(2);
+
+            payload.correctCount = correct;
+            payload.wrongCount = wrong;
+            payload.percentage = percentage;
+
+            document.getElementById('scoreCorrect').innerText = correct;
+            document.getElementById('scoreWrong').innerText = wrong;
+            document.getElementById('scorePercent').innerText = `${percentage}%`;
+
+            const evalTextEl = document.getElementById('evaluationText');
+            if (correct >= 80) {
+                evalTextEl.innerText = "ยอดเยี่ยมมาก (ระดับเชี่ยวชาญมโนทัศน์)";
+                evalTextEl.className = "font-bold text-emerald-600";
+            } else if (correct >= 60) {
+                evalTextEl.innerText = "ผ่านเกณฑ์มาตรฐาน (ระดับดี)";
+                evalTextEl.className = "font-bold text-blue-600";
+            } else if (correct >= 50) {
+                evalTextEl.innerText = "ผ่านเกณฑ์ขั้นต่ำ (ควรทบทวนทริกเพิ่มเติม)";
+                evalTextEl.className = "font-bold text-amber-600";
+            } else {
+                evalTextEl.innerText = "ต้องปรับปรุง (ทบทวนนิยามและทฤษฎีบทใหม่)";
+                evalTextEl.className = "font-bold text-rose-600";
+            }
+
+            if (GOOGLE_WEBHOOK_URL && !GOOGLE_WEBHOOK_URL.includes("YOUR_SCRIPT_ID_HERE")) {
+                fetch(GOOGLE_WEBHOOK_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                }).catch(err => console.error('Error submitting to sheet:', err));
+            }
+
+            renderExplanations();
+            goToPage(13);
+        }
+
+        function renderExplanations() {
+            const container = document.getElementById('explanationsContainer');
+            let html = '';
+
+            activeQuestions.forEach((qObj, idx) => {
+                const qNum = idx + 1;
+                const userAns = userAnswers[qNum];
+                const isCorrect = userAns !== undefined && userAns === qObj.ans;
+                const userChoiceText = userAns !== undefined ? `${CHOICE_LABELS[userAns]}. ${qObj.c[userAns]}` : 'ไม่ได้ตอบ';
+                const correctChoiceText = `${CHOICE_LABELS[qObj.ans]}. ${qObj.c[qObj.ans]}`;
+
+                html += `
+                <div class="p-4 rounded-xl border ${isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'}">
+                    <div class="flex items-start justify-between gap-3 mb-2">
+                        <span class="font-bold text-slate-800 text-sm sm:text-base leading-loose">${qObj.q}</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold flex-shrink-0 ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                            ${isCorrect ? '✓ ถูกต้อง' : '✗ ไม่ถูกต้อง'}
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm mt-2">
+                        <div class="leading-relaxed">
+                            <span class="text-slate-500 font-medium">คำตอบของคุณ: </span>
+                            <span class="${isCorrect ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold'}">${userChoiceText}</span>
+                        </div>
+                        <div class="leading-relaxed">
+                            <span class="text-slate-500 font-medium">คำตอบที่ถูกต้อง: </span>
+                            <span class="text-emerald-700 font-bold">${correctChoiceText}</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 p-3.5 bg-white/80 rounded-lg border border-slate-200 text-xs sm:text-sm text-slate-700 leading-loose">
+                        <span class="font-bold text-brand-700">💡 ทริกและวิธีคิด: </span>${qObj.tip}
+                    </div>
+                </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            renderMath();
+        }
+
+        function resetExam() {
+            if (confirm('คุณต้องการเริ่มต้นทำแบบทดสอบใหม่อีกครั้งใช่หรือไม่?')) {
+                if (timerInterval) clearInterval(timerInterval);
+                userAnswers = {};
+                currentSecondsLeft = EXAM_DURATION_SECONDS;
+                hasAlertedTenMinutes = false;
+                isTimeExpired = false;
+                examActive = false;
+                violationCount = 0;
+
+                const backBtn = document.getElementById('btnReturnToEdit');
+                if (backBtn) {
+                    backBtn.classList.remove('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+                    backBtn.innerText = '← ย้อนกลับไปแก้ไขตัวเลือก (หน้า 11)';
+                }
+
+                goToPage(1);
+            }
+        }
+    </script>
+</body>
+</html>

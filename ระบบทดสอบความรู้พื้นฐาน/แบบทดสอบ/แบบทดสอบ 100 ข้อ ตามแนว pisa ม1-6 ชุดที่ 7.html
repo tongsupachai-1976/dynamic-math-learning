@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบทดสอบออนไลน์ รหัสชุดข้อสอบ MATHRERU07</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- MathJax 3 Configuration & CDN -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .screen-protected {
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        mjx-container {
+            font-size: 105% !important;
+            margin: 0 2px;
+        }
+        .data-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 0.88rem;
+            background: white;
+        }
+        .data-tbl th, .data-tbl td {
+            border: 1px solid #cbd5e1;
+            padding: 8px 10px;
+            text-align: center;
+        }
+        .data-tbl th {
+            background: #e2e8f0;
+            color: #0f172a;
+            font-weight: 600;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between" oncontextmenu="return false;">
+
+    <!-- Sticky Timer & Integrity Header (Visible on Exam Pages: Pages 2-11) -->
+    <header id="examTimerBar" class="hidden sticky top-0 z-40 bg-white/95 backdrop-blur shadow-md border-b border-slate-200 py-3 px-4 sm:px-8">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-blue-100 text-brand-700 font-bold text-sm">
+                    M7
+                </span>
+                <div>
+                    <h2 class="text-xs font-semibold text-slate-500 uppercase tracking-wider">รหัสชุดข้อสอบ MATHRERU07</h2>
+                    <p class="text-sm font-medium text-slate-800" id="headerStudentInfo">ผู้สอบ: -</p>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+                <div id="hudIntegrity" class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-semibold">
+                    บันทึกพฤติกรรม: ปกติ (0 ครั้ง)
+                </div>
+
+                <div class="flex items-center space-x-2">
+                    <div class="text-right">
+                        <span class="text-[11px] text-slate-500 block">เวลาที่เหลืออยู่</span>
+                        <span id="timerDisplay" class="text-lg sm:text-xl font-mono font-bold text-brand-700 tracking-wider">120:00</span>
+                    </div>
+                    <div class="w-9 h-9 rounded-full bg-blue-50 flex items-center justify-center text-brand-600">
+                        <svg class="w-5 h-5 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="9" stroke-width="2"></circle>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 7v5l3 3"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container For Dynamic Pages -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6 lg:p-8">
+        <div class="w-full max-w-5xl">
+
+            <!-- PAGE 1: Registration Form -->
+            <section id="page-1" class="page-view block">
+                <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 sm:p-10 max-w-xl mx-auto text-center">
+                    <div class="w-20 h-20 bg-blue-100 text-brand-700 rounded-3xl mx-auto flex items-center justify-center mb-6 shadow-inner">
+                        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <span class="px-3 py-1 text-xs font-semibold bg-blue-100 text-brand-700 rounded-full">ระบบทดสอบมาตรฐานวิชาเอกคณิตศาสตร์</span>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-3 mb-2">คลังข้อสอบแนว PISA คณิตศาสตร์ประยุกต์</h1>
+                    <p class="text-slate-500 text-sm mb-6">50 สถานการณ์จริง (ประถม–ม.ปลาย) • รวม 100 ข้อ • เวลา 120 นาที</p>
+
+                    <form id="regForm" onsubmit="event.preventDefault(); startExam();" class="text-left space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">รหัสชุดข้อสอบ (Exam Code)</label>
+                            <input type="text" value="MATHRERU07" readonly class="w-full px-4 py-2.5 bg-slate-100 border border-slate-300 rounded-xl text-slate-600 font-mono font-semibold focus:outline-none cursor-not-allowed">
+                            <p class="text-xs text-slate-400 mt-1">* ชุดข้อสอบมาตรฐานถูกล็อกอัตโนมัติ</p>
+                        </div>
+
+                        <div>
+                            <label for="studentId" class="block text-sm font-medium text-slate-700 mb-1">รหัสนักศึกษา <span class="text-red-500">*</span></label>
+                            <input type="text" id="studentId" required placeholder="เช่น 64011234001" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+                        </div>
+
+                        <div>
+                            <label for="studentName" class="block text-sm font-medium text-slate-700 mb-1">ชื่อ - นามสกุล <span class="text-red-500">*</span></label>
+                            <input type="text" id="studentName" required placeholder="เช่น นายสมเกียรติ รักเรียน" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+                        </div>
+
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-800 space-y-1">
+                            <strong>คำชี้แจงและระเบียบการสอบ:</strong>
+                            <ul class="list-disc list-inside space-y-0.5 text-amber-700">
+                                <li>เวลาทำข้อสอบ 120 นาที นับถอยหลังทันทีหลังกดปุ่มเริ่มสอบ และเตือนเมื่อเหลือ 10 นาที</li>
+                                <li>ระบบจะแสดงสถานการณ์กำกับแต่ละคู่ข้อสอบ และสุ่มสลับลำดับตัวเลือก ก–ง อัตโนมัติ</li>
+                                <li>ห้ามสลับแท็บ ย่อหน้าต่าง จับภาพหน้าจอ หรือใช้คีย์ลัดคัดลอก (ระบบจะส่งเสียงเตือนและบันทึกจำนวนครั้งส่งไปยังผู้สอน)</li>
+                            </ul>
+                        </div>
+
+                        <button type="submit" class="w-full mt-2 py-3.5 px-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl shadow-lg shadow-blue-500/30 transition transform hover:-translate-y-0.5">
+                            เริ่มทำแบบทดสอบ (Start Exam)
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Pages 2-11 will be populated here -->
+            <div id="examPagesContainer" class="screen-protected"></div>
+
+            <!-- PAGE 12: Review and Submit -->
+            <section id="page-12" class="page-view hidden screen-protected">
+                <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 sm:p-10">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 pb-5 mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-800">ตรวจสอบสถานะและส่งข้อสอบ</h2>
+                            <p class="text-slate-500 text-sm mt-1">กรุณาตรวจสอบว่าท่านได้ตอบคำถามครบทั้ง 100 ข้อแล้วหรือไม่</p>
+                        </div>
+                        <div id="submissionWarning" class="mt-3 sm:mt-0 text-right">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800" id="answeredCountBadge">
+                                ตอบแล้ว 0 / 100 ข้อ
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <h3 class="text-sm font-semibold text-slate-700 mb-3">แผงทางลัดตรวจสอบข้อสอบ (คลิกเพื่อกลับไปแก้ไข):</h3>
+                        <div id="questionGridNav" class="grid grid-cols-5 sm:grid-cols-10 md:grid-cols-20 gap-2 max-h-72 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200"></div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-200">
+                        <button id="btnReturnToEdit" onclick="goToPage(11)" class="w-full sm:w-auto px-6 py-2.5 border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium rounded-xl transition">
+                            ← ย้อนกลับไปแก้ไขตัวเลือก (หน้า 11)
+                        </button>
+                        <button id="btnFinalSubmit" onclick="confirmSubmitExam()" class="w-full sm:w-auto px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/25 transition">
+                            ยืนยันส่งข้อสอบ (Submit Exam)
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 13: Score & Analytics Summary -->
+            <section id="page-13" class="page-view hidden">
+                <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 sm:p-10 text-center max-w-2xl mx-auto">
+                    <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full mx-auto flex items-center justify-center mb-4">
+                        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-1">ผลการทดสอบ MATHRERU07</h2>
+                    <p class="text-slate-500 text-sm mb-6" id="resultCandidateInfo">รหัส: - | ชื่อ-สกุล: -</p>
+
+                    <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-8">
+                        <div class="p-4 bg-blue-50 border border-blue-100 rounded-2xl">
+                            <span class="text-xs text-blue-600 font-semibold block uppercase">ตอบถูก</span>
+                            <span id="scoreCorrect" class="text-2xl sm:text-3xl font-extrabold text-blue-700 mt-1 block">0</span>
+                            <span class="text-xs text-blue-500">ข้อ</span>
+                        </div>
+                        <div class="p-4 bg-rose-50 border border-rose-100 rounded-2xl">
+                            <span class="text-xs text-rose-600 font-semibold block uppercase">ตอบผิด / ไม่ตอบ</span>
+                            <span id="scoreWrong" class="text-2xl sm:text-3xl font-extrabold text-rose-700 mt-1 block">0</span>
+                            <span class="text-xs text-rose-500">ข้อ</span>
+                        </div>
+                        <div class="p-4 bg-purple-50 border border-purple-100 rounded-2xl">
+                            <span class="text-xs text-purple-600 font-semibold block uppercase">คิดเป็นร้อยละ</span>
+                            <span id="scorePercent" class="text-2xl sm:text-3xl font-extrabold text-purple-700 mt-1 block">0%</span>
+                            <span class="text-xs text-purple-500">เปอร์เซ็นต์</span>
+                        </div>
+                    </div>
+
+                    <div id="evaluationBadgeContainer" class="mb-8 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <span class="text-sm font-medium text-slate-600">การประเมินผล: </span>
+                        <span id="evaluationText" class="font-bold text-slate-800">-</span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row justify-center gap-3">
+                        <button onclick="goToPage(14)" class="w-full sm:w-auto px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl shadow-lg shadow-blue-500/30 transition">
+                            ดูเฉลยละเอียดและแนวคิด PISA (หน้า 14)
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 14: Complete Explanations & Key -->
+            <section id="page-14" class="page-view hidden screen-protected">
+                <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 sm:p-10">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 pb-5 mb-6 gap-4">
+                        <div>
+                            <span class="px-2.5 py-0.5 text-xs font-semibold bg-blue-100 text-brand-700 rounded-full">เฉลยละเอียดและสมรรถนะ PISA</span>
+                            <h2 class="text-2xl font-bold text-slate-800 mt-1">เฉลยพร้อมวิธีคิด ครบ 50 สถานการณ์ (100 ข้อ)</h2>
+                            <p class="text-slate-500 text-sm">คณิตศาสตร์ประยุกต์: ปริมาณ • การเปลี่ยนแปลง • ปริภูมิและรูปทรง • ความไม่แน่นอนและข้อมูล</p>
+                        </div>
+                        <button onclick="resetExam()" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-xl shadow transition">
+                            🔄 ลองทำแบบทดสอบอีกครั้ง
+                        </button>
+                    </div>
+
+                    <div id="explanationsContainer" class="space-y-6 max-h-[70vh] overflow-y-auto pr-2"></div>
+
+                    <div class="pt-6 mt-6 border-t border-slate-200 text-center">
+                        <button onclick="resetExam()" class="px-8 py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl shadow-lg transition">
+                            🔄 เริ่มต้นทำแบบทดสอบใหม่อีกรอบ
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <div id="warningModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm hidden">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 max-w-md mx-4 text-center border-2 border-amber-400">
+            <h3 class="text-xl font-bold text-slate-800 mb-2">แจ้งเตือนเวลาสอบ!</h3>
+            <p class="text-slate-600 text-sm mb-6">เหลือเวลาอีก <strong class="text-amber-600 font-bold">10 นาที</strong> กรุณาเตรียมตรวจทานคำตอบและเตรียมส่งข้อสอบ</p>
+            <button onclick="closeWarningModal()" class="w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-xl shadow transition">รับทราบและทำข้อสอบต่อ</button>
+        </div>
+    </div>
+
+    <div id="timeOutModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 backdrop-blur-sm hidden">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 max-w-md mx-4 text-center border-2 border-rose-500">
+            <h3 class="text-xl font-bold text-slate-800 mb-2">หมดเวลาการทำข้อสอบ!</h3>
+            <p class="text-slate-600 text-sm mb-6">ระบบได้นำท่านมายังหน้าตรวจสอบและส่งข้อสอบโดยอัตโนมัติแล้ว</p>
+            <button onclick="closeTimeOutModal()" class="w-full py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl shadow transition">ไปยังหน้าส่งข้อสอบ</button>
+        </div>
+    </div>
+
+    <div id="integrityModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 backdrop-blur-sm hidden">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 max-w-md mx-4 text-center border-2 border-rose-500">
+            <h3 class="text-xl font-bold text-rose-700 mb-2">ตรวจพบพฤติกรรมผิดปกติระหว่างสอบ!</h3>
+            <p class="text-slate-600 text-sm mb-3" id="integrityReasonText">ห้ามสลับหน้าจอหรือเปิดแท็บอื่นในขณะทำแบบทดสอบ</p>
+            <p class="text-xs font-bold text-rose-600 bg-rose-50 py-2 px-3 rounded-lg mb-6" id="integrityLogText">ระบบได้บันทึกประวัติการแจ้งเตือนครั้งที่ 1 แล้ว</p>
+            <button onclick="closeIntegrityModal()" class="w-full py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl shadow transition">รับทราบและกลับสู่การสอบ</button>
+        </div>
+    </div>
+
+    <script>
+        const GOOGLE_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbysh12sBphPFvRhfxLj_H0GcdV0LyfII61K3cc2Law2NUxT9FkRobUhNJJE1XQ4WI9X/exec";
+        const TOTAL_QUESTIONS = 100;
+        const EXAM_DURATION_SECONDS = 120 * 60;
+        const CHOICE_LABELS = ['ก', 'ข', 'ค', 'ง'];
+
+        let currentSecondsLeft = EXAM_DURATION_SECONDS;
+        let timerInterval = null;
+        let hasAlertedTenMinutes = false;
+        let isTimeExpired = false;
+        let examActive = false;
+        let currentPage = 1;
+        let violationCount = 0;
+        let lastViolationTime = 0;
+
+        let studentData = { id: '', name: '', examCode: 'MATHRERU07' };
+        let activeQuestions = [];
+        let userAnswers = {};
+
+        function renderMath() {
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise().catch((err) => console.log('MathJax error:', err));
+            }
+        }
+
+        // คลังข้อมูล 50 สถานการณ์ (100 ข้อ) - แปลงเป็นสมการ LaTeX มาตรฐานทั้งหมด
+        const scenariosData = [
+            // --- สถานการณ์ที่ 1 - 25 (ข้อ 1 - 50) ---
+            {
+                title: "สถานการณ์ที่ 1: แพ็กเกจอินเทอร์เน็ตและค่าโทรศัพท์รายเดือน",
+                tag: "บริบท: ส่วนบุคคล | สาระ: ปริมาณและจำนวน (ป.6–ม.2)",
+                stem: `ค่ายโทรศัพท์มือถือแห่งหนึ่งออกโปรโมชันรายเดือน $3$ แพ็กเกจสำหรับนักศึกษา ดังตารางต่อไปนี้
+                <table class="data-tbl">
+                    <tr><th>แพ็กเกจ</th><th>ค่าบริการเหมาจ่าย/เดือน</th><th>อินเทอร์เน็ตความเร็วสูงสุด</th><th>ค่าโทรฟรีทุกเครือข่าย</th><th>ส่วนเกินค่าโทร (บาท/นาที)</th></tr>
+                    <tr><td><b>แพ็กเกจ A (Lite)</b></td><td>$299$ บาท</td><td>$20\\text{ GB}$</td><td>$100$ นาที</td><td>$1.50$ บาท</td></tr>
+                    <tr><td><b>แพ็กเกจ B (Smart)</b></td><td>$449$ บาท</td><td>$50\\text{ GB}$</td><td>$250$ นาที</td><td>$1.25$ บาท</td></tr>
+                    <tr><td><b>แพ็กเกจ C (Pro)</b></td><td>$599$ บาท</td><td>ไม่จำกัด (Unlimited)</td><td>$400$ นาที</td><td>$1.00$ บาท</td></tr>
+                </table>
+                (หมายเหตุ: อัตราค่าบริการข้างต้นยังไม่รวมภาษีมูลค่าเพิ่ม $\\text{VAT } 7\\%$ และหากใช้อินเทอร์เน็ตเกินกำหนดในแพ็กเกจ A และ B ความเร็วจะลดลงเหลือ $1\\text{ Mbps}$ โดยไม่เสียเงินเพิ่ม)`,
+                questions: [
+                    {
+                        q: "1. ในเดือนตุลาคม “กานดา” ใช้แพ็กเกจ A และโทรออกทั้งหมด $140$ นาที โดยใช้อินเทอร์เน็ตไป $24\\text{ GB}$ กานดาจะต้องชำระเงินรวมภาษีมูลค่าเพิ่ม ($\\text{VAT } 7\\%$) ทั้งหมดกี่บาท?",
+                        c: ["$359.00$ บาท", "$384.13$ บาท", "$390.55$ บาท", "$426.93$ บาท"],
+                        ans: 1,
+                        tip: "1) ค่าแพ็กเกจ A $= 299$ บาท (เน็ตเกิน $4\\text{ GB}$ ไม่เสียเงินเพิ่ม)<br>2) โทรเกิน $140 - 100 = 40$ นาที $\\Rightarrow$ ค่าโทรส่วนเกิน $= 40 \\times 1.50 = 60$ บาท<br>3) รวมก่อน VAT $= 299 + 60 = 359$ บาท $\\Rightarrow$ รวม VAT $7\\% = 359 \\times 1.07 = \\mathbf{384.13\\text{ บาท}}$"
+                    },
+                    {
+                        q: "2. หาก “ภาณุ” ต้องการใช้อินเทอร์เน็ตเดือนละ $45\\text{ GB}$ และคาดว่าจะโทรออกประมาณเดือนละ $300$ นาที ภาณุควรเลือกแพ็กเกจใดจึงจะประหยัดค่าใช้จ่ายมากที่สุด และประหยัดกว่าแพ็กเกจที่แพงเป็นอันดับสองอยู่กี่บาท (ก่อนรวม VAT)?",
+                        c: ["แพ็กเกจ B ประหยัดกว่า C อยู่ $87.50$ บาท", "แพ็กเกจ B ประหยัดกว่า A อยู่ $87.50$ บาท", "แพ็กเกจ C ประหยัดกว่า B อยู่ $62.50$ บาท", "แพ็กเกจ B ประหยัดกว่า C อยู่ $150.00$ บาท"],
+                        ans: 0,
+                        tip: "• แพ็กเกจ A: $299 + (200 \\times 1.50) = 599$ บาท (และเน็ตติด FUP)<br>• <b>แพ็กเกจ B:</b> $449 + (50 \\times 1.25) = 449 + 62.50 = \\mathbf{511.50\\text{ บาท}}$<br>• <b>แพ็กเกจ C:</b> $\\mathbf{599.00\\text{ บาท}}$<br>ดังนั้น แพ็กเกจ B ถูกที่สุด และประหยัดกว่า C อยู่ $599 - 511.50 = \\mathbf{87.50\\text{ บาท}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 2: การผลิตพลังงานไฟฟ้าจากแผงโซลาร์เซลล์บนหลังคา",
+                tag: "บริบท: วิทยาศาสตร์และสิ่งแวดล้อม | สาระ: ปริมาณและหน่วยวัด (ป.6–ม.3)",
+                stem: `โรงเรียนแห่งหนึ่งติดตั้งระบบโซลาร์เซลล์บนหลังคาอาคารเรียนขนาดกำลังผลิตติดตั้ง <b>$20$ กิโลวัตต์ ($\\text{kW}$)</b> โดยในพื้นที่ของโรงเรียนมีค่าเฉลี่ยชั่วโมงแดดจัด (Peak Sun Hours) เท่ากับ <b>$4.5$ ชั่วโมงต่อวัน</b> แต่เนื่องจากความร้อนและฝุ่นละออง ทำให้ระบบมีประสิทธิภาพการผลิตไฟฟ้าจริงอยู่ที่ <b>$80\\%$</b> ของกำลังผลิตตามทฤษฎี ทั้งนี้โรงเรียนใช้ไฟฟ้าที่ผลิตได้เองทั้งหมดเพื่อลดค่าไฟจากการไฟฟ้าซึ่งคิดอัตราหน่วยละ <b>$4.20$ บาท</b> ($1$ หน่วยไฟฟ้า $= 1$ กิโลวัตต์-ชั่วโมง หรือ $\\text{kWh}$)`,
+                questions: [
+                    {
+                        q: "3. ในเดือนเมษายน ($30$ วัน) ระบบโซลาร์เซลล์ของโรงเรียนจะสามารถผลิตพลังงานไฟฟ้าได้จริงทั้งหมดกี่หน่วย ($\\text{kWh}$)?",
+                        c: ["$2,160$ หน่วย", "$2,700$ หน่วย", "$3,375$ หน่วย", "$9,000$ หน่วย"],
+                        ans: 0,
+                        tip: "• ผลิตตามทฤษฎีต่อวัน $= 20\\text{ kW} \\times 4.5\\text{ ชม.} = 90\\text{ kWh/วัน}$<br>• ผลิตได้จริงต่อวัน ($80\\%$) $= 90 \\times 0.80 = 72\\text{ kWh/วัน}$<br>• ใน $30$ วัน ผลิตได้ $= 72 \\times 30 = \\mathbf{2,160\\text{ หน่วย (kWh)}}$"
+                    },
+                    {
+                        q: "4. หากงบประมาณในการติดตั้งระบบโซลาร์เซลล์ชุดนี้ทั้งหมดคือ <b>$544,320$ บาท</b> และสมมติว่าทุกเดือนผลิตไฟฟ้าได้เฉลี่ยเท่ากับเดือนเมษายน จะต้องใช้เวลากี่ปีจึงจะถึงจุดคุ้มทุน (ประหยัดค่าไฟได้เท่ากับเงินลงทุนทั้งหมด)?",
+                        c: ["$4$ ปี", "$4.5$ ปี", "$5$ ปี", "$6$ ปี"],
+                        ans: 2,
+                        tip: "• ประหยัดค่าไฟได้เดือนละ $= 2,160 \\times 4.20 = 9,072$ บาท/เดือน<br>• ประหยัดค่าไฟได้ปีละ $= 9,072 \\times 12 = 108,864$ บาท/ปี<br>• ระยะเวลาคืนทุน $= \\dfrac{544,320}{108,864} = \\mathbf{5\\text{ ปี}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 3: อัตราแลกเปลี่ยนเงินตราต่างประเทศ",
+                tag: "บริบท: สังคมและการท่องเที่ยว | สาระ: จำนวนและอัตราส่วน (ม.1–ม.3)",
+                stem: `นักศึกษาเอกคณิตศาสตร์วางแผนเดินทางไปแลกเปลี่ยนวัฒนธรรมที่ประเทศญี่ปุ่น โดยแลกเงินบาทไทย ($\\text{THB}$) เป็นเงินเยนญี่ปุ่น ($\\text{JPY}$) ที่ร้านแลกเงินซึ่งประกาศอัตราแลกเปลี่ยนดังนี้:<br>
+                • <b>อัตรารับซื้อ (Buying Rate - ร้านซื้อเยนคืนจากลูกค้า):</b> $100$ เยน $= 22.50$ บาท<br>
+                • <b>อัตราขาย (Selling Rate - ร้านขายเยนให้ลูกค้า):</b> $100$ เยน $= 23.00$ บาท<br>
+                ก่อนออกเดินทาง นักศึกษาแลกเงินไทยจำนวน <b>$34,500$ บาท</b> เป็นเงินเยนทั้งหมด`,
+                questions: [
+                    {
+                        q: "5. นักศึกษาจะได้รับเงินเยนญี่ปุ่นทั้งหมดกี่เยน?",
+                        c: ["$145,000$ เยน", "$150,000$ เยน", "$153,333$ เยน", "$793,500$ เยน"],
+                        ans: 1,
+                        tip: "ลูกค้าเอาเงินบาทไปซื้อเงินเยน จึงใช้ <b>อัตราขาย (Selling Rate)</b>: $23.00$ บาท ได้ $100$ เยน<br>เงินเยนที่ได้ $= \\dfrac{34,500}{23.00} \\times 100 = 1,500 \\times 100 = \\mathbf{150,000\\text{ เยน}}$"
+                    },
+                    {
+                        q: "6. เมื่อเดินทางกลับประเทศไทย นักศึกษาเหลือเงินเยนติดตัวกลับมา <b>$24,000$ เยน</b> และนำไปแลกคืนเป็นเงินบาทที่ร้านเดิม อยากทราบว่า เงินจำนวน $24,000$ เยนนี้ ทำให้เกิดส่วนต่างจากอัตราแลกเปลี่ยน (Spread) ไปกี่บาทเมื่อเทียบกับตอนขาไป?",
+                        c: ["$120$ บาท", "$240$ บาท", "$5,400$ บาท", "$5,520$ บาท"],
+                        ans: 0,
+                        tip: "• ตอนขาไป เงิน $24,000$ เยน ซื้อมาในราคา $= \\dfrac{24,000}{100} \\times 23.00 = 5,520$ บาท<br>• ตอนขากลับ ขายคืนร้านได้เงิน $= \\dfrac{24,000}{100} \\times 22.50 = 5,400$ บาท<br>• ส่วนต่างที่หายไป $= 5,520 - 5,400 = \\mathbf{120\\text{ บาท}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 4: การคำนวณปริมาณยาตามน้ำหนักตัวเด็ก",
+                tag: "บริบท: การแพทย์และอาชีพ | สาระ: สัดส่วนและการวัด (ป.6–ม.2)",
+                stem: `ในโรงพยาบาลส่งเสริมสุขภาพตำบล เภสัชกรต้องจ่ายยาน้ำพาราเซตามอลชนิดเข้มข้นสำหรับเด็ก โดยมีข้อมูลบนฉลากยาดังนี้:<br>
+                • <b>ความเข้มข้นของยา:</b> ตัวยาพาราเซตามอล $120\\text{ mg}$ ต่อปริมาตรยาน้ำ $5\\text{ mL}$<br>
+                • <b>ขนาดยาที่แนะนำ:</b> ให้รับประทานครั้งละ $10$ ถึง $15\\text{ mg}$ ต่อน้ำหนักตัว $1\\text{ kg}$ ทุกๆ $4\\text{–}6$ ชั่วโมง (ห้ามเกิน $4$ ครั้งต่อวัน)`,
+                questions: [
+                    {
+                        q: "7. เด็กชายต้นกล้ามีน้ำหนักตัว <b>$18\\text{ kg}$</b> หากแพทย์สั่งให้รับประทานยาในขนาด <b>$12\\text{ mg}$ ต่อน้ำหนักตัว $1\\text{ kg}$</b> ต่อครั้ง ผู้ปกครองต้องตวงยาน้ำให้เด็กชายต้นกล้ารับประทานครั้งละกี่มิลลิลิตร?",
+                        c: ["$7.5\\text{ mL}$", "$9.0\\text{ mL}$", "$10.8\\text{ mL}$", "$12.0\\text{ mL}$"],
+                        ans: 1,
+                        tip: "1) ปริมาณตัวยาที่ต้องได้รับต่อครั้ง $= 18 \\times 12 = 216\\text{ mg}$<br>2) ความเข้มข้น $1\\text{ mL}$ มีตัวยา $\\dfrac{120}{5} = 24\\text{ mg}$<br>3) ปริมาตรยาน้ำที่ต้องตวง $= \\dfrac{216}{24} = \\mathbf{9.0\\text{ mL}}$"
+                    },
+                    {
+                        q: "8. หากขวดยานี้บรรจุยาน้ำปริมาตรสุทธิ <b>$60\\text{ mL}$</b> และผู้ปกครองให้เด็กชายต้นกล้ารับประทานยาวันละ $4$ ครั้ง ในขนาดสูงสุดที่ปลอดภัย ($15\\text{ mg/kg}$ ต่อครั้ง) ยาขวดนี้จะใช้ได้ครบกี่วันเต็ม (ปัดเศษลงเป็นจำนวนวันเต็ม)?",
+                        c: ["$1$ วัน", "$2$ วัน", "$3$ วัน", "$4$ วัน"],
+                        ans: 0,
+                        tip: "• ขนาดสูงสุดต่อครั้ง $= 18 \\times 15 = 270\\text{ mg} \\Rightarrow$ ปริมาตร $= \\dfrac{270}{24} = 11.25\\text{ mL/ครั้ง}$<br>• วันละ $4$ ครั้ง ใช้ยาวันละ $= 11.25 \\times 4 = 45\\text{ mL/วัน}$<br>• ขวดละ $60\\text{ mL}$ ใช้ได้ $= \\dfrac{60}{45} = 1.33$ วัน $\\Rightarrow$ ใช้ได้ครบ $\\mathbf{1\\text{ วันเต็ม}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 5: ดัชนีมวลกาย (BMI) และการเผาผลาญพลังงาน",
+                tag: "บริบท: สุขภาพส่วนบุคคล | สาระ: จำนวนและพีชคณิตพื้นฐาน (ม.1–ม.3)",
+                stem: `ดัชนีมวลกาย ($\\text{BMI}$) คำนวณได้จากสูตร $$\\text{BMI} = \\frac{W}{h^2}$$ เมื่อ $W$ คือน้ำหนักตัว (กิโลกรัม) และ $h$ คือส่วนสูง (เมตร) โดยเกณฑ์มาตรฐานสำหรับผู้ใหญ่ชาวเอเชียกำหนดว่า <b>“น้ำหนักปกติ (สมส่วน)”</b> คือค่า $\\text{BMI}$ ตั้งแต่ <b>$18.5$ ถึง $22.9\\text{ kg/m}^2$</b>`,
+                questions: [
+                    {
+                        q: "9. ครูพลศึกษาคนหนึ่งสูง <b>$170$ เซนติเมตร</b> และมีน้ำหนักตัว <b>$72$ กิโลกรัม</b> หากครูคนนี้ต้องการลดน้ำหนักให้อยู่ในเกณฑ์ “น้ำหนักปกติ” ครูจะต้องลดน้ำหนักลงอย่างน้อยที่สุดประมาณกี่กิโลกรัม (ตอบเป็นทศนิยม $1$ ตำแหน่ง)?",
+                        c: ["$5.5$ กิโลกรัม", "$5.8$ กิโลกรัม", "$6.2$ กิโลกรัม", "$18.5$ กิโลกรัม"],
+                        ans: 1,
+                        tip: "• เปลี่ยนส่วนสูง $h = 1.70\\text{ ม.} \\Rightarrow h^2 = 2.89\\text{ ตร.ม.}$<br>• น้ำหนักสูงสุดที่ยังอยู่ในเกณฑ์ปกติ ($\\text{BMI} = 22.9$): $W_{\\max} = 22.9 \\times 2.89 = 66.181\\text{ กก.}$<br>• ต้องลดน้ำหนักอย่างน้อย $= 72 - 66.181 = 5.819 \\approx \\mathbf{5.8\\text{ กิโลกรัม}}$"
+                    },
+                    {
+                        q: "10. การวิ่งจ็อกกิ้งเผาผลาญพลังงานได้ประมาณ $600$ กิโลแคลอรีต่อชั่วโมง หากการลดน้ำหนักตัว $1$ กิโลกรัม ต้องเผาผลาญพลังงานส่วนเกินให้ได้ $7,700$ กิโลแคลอรี ครูจะต้องวิ่งจ็อกกิ้งสัปดาห์ละ $3.5$ ชั่วโมง เป็นเวลาอย่างน้อยกี่สัปดาห์จึงจะลดน้ำหนักได้ <b>$6$ กิโลกรัม</b>?",
+                        c: ["$11$ สัปดาห์", "$18$ สัปดาห์", "$22$ สัปดาห์", "$25$ สัปดาห์"],
+                        ans: 2,
+                        tip: "• พลังงานที่ต้องเผาผลาญทั้งหมด $= 6 \\times 7,700 = 46,200\\text{ kcal}$<br>• พลังงานที่เผาผลาญได้ต่อสัปดาห์ $= 3.5 \\times 600 = 2,100\\text{ kcal/สัปดาห์}$<br>• จำนวนสัปดาห์ $= \\dfrac{46,200}{2,100} = \\mathbf{22\\text{ สัปดาห์}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 6: โครงสร้างอัตราค่าไฟฟ้าแบบอัตราก้าวหน้า",
+                tag: "บริบท: สังคมและครัวเรือน | สาระ: ฟังก์ชันขั้นบันได (ม.1–ม.4)",
+                stem: `การไฟฟ้าส่วนภูมิภาคคิดค่าพลังงานไฟฟ้าสำหรับบ้านอยู่อาศัยแบบอัตราก้าวหน้า (Progressive Rate) ดังนี้:<br>
+                • <b>$150$ หน่วยแรก (หน่วยที่ $1\\text{–}150$):</b> หน่วยละ $3.25$ บาท<br>
+                • <b>$250$ หน่วยถัดไป (หน่วยที่ $151\\text{–}400$):</b> หน่วยละ $4.22$ บาท<br>
+                • <b>เกินกว่า $400$ หน่วยขึ้นไป (หน่วยที่ $401$ เป็นต้นไป):</b> หน่วยละ $4.42$ บาท<br>
+                นอกจากนี้ยังมีค่าบริการรายเดือนคงที่ <b>$24.62$ บาท</b> และค่าไฟฟ้าผันแปร ($\\text{Ft}$) หน่วยละ <b>$0.40$ บาท</b> (ยังไม่รวม $\\text{VAT } 7\\%$)`,
+                questions: [
+                    {
+                        q: "11. บ้านของครูสมชายใช้ไฟฟ้าในเดือนพฤษภาคมไปทั้งหมด <b>$320$ หน่วย</b> เฉพาะค่าพลังงานไฟฟ้าฐาน (ยังไม่รวมค่าบริการ, ค่า $\\text{Ft}$ และ $\\text{VAT}$) คิดเป็นเงินกี่บาท?",
+                        c: ["$1,040.00$ บาท", "$1,204.90$ บาท", "$1,350.40$ บาท", "$1,414.40$ บาท"],
+                        ans: 1,
+                        tip: "• $150$ หน่วยแรก $= 150 \\times 3.25 = 487.50$ บาท<br>• อีก $170$ หน่วยถัดมา ($320 - 150$) $= 170 \\times 4.22 = 717.40$ บาท<br>• รวมค่าพลังงานไฟฟ้าฐาน $= 487.50 + 717.40 = \\mathbf{1,204.90\\text{ บาท}}$"
+                    },
+                    {
+                        q: "12. หากบ้านอีกหลังหนึ่งมีบิลค่าไฟฟ้าฐาน (ไม่รวมค่าบริการ ค่า $\\text{Ft}$ และ $\\text{VAT}$) เท่ากับ <b>$1,984.50$ บาท</b> บ้านหลังนี้ใช้ไฟฟ้าไปทั้งหมดกี่หน่วย?",
+                        c: ["$450$ หน่วย", "$480$ หน่วย", "$500$ หน่วย", "$520$ หน่วย"],
+                        ans: 2,
+                        tip: "• $400$ หน่วยแรก $= (150 \\times 3.25) + (250 \\times 4.22) = 487.50 + 1,055.00 = 1,542.50$ บาท<br>• ยอดเงินส่วนที่เกิน $400$ หน่วย $= 1,984.50 - 1,542.50 = 442.00$ บาท<br>• จำนวนหน่วยที่เกิน $= \\dfrac{442.00}{4.42} = 100$ หน่วย $\\Rightarrow$ รวมทั้งหมด $= 400 + 100 = \\mathbf{500\\text{ หน่วย}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 7: ฉลากโภชนาการและปริมาณน้ำตาลในเครื่องดื่ม",
+                tag: "บริบท: สุขภาพส่วนบุคคล | สาระ: ร้อยละและอัตราส่วน (ป.5–ม.1)",
+                stem: `องค์การอนามัยโลก (WHO) แนะนำว่าใน $1$ วัน ไม่ควรบริโภคน้ำตาลเกิน <b>$24$ กรัม</b> ($6$ ช้อนชา) ข้อมูลโภชนาการข้างขวดชาเขียวรสน้ำผึ้งมะนาวขนาด <b>$500\\text{ mL}$</b> ระบุว่า:<br>
+                • <b>หนึ่งหน่วยบริโภค:</b> $\\dfrac{1}{2}$ ขวด ($250\\text{ mL}$) | <b>จำนวนหน่วยบริโภคต่อขวด:</b> $2$<br>
+                • <b>คุณค่าทางโภชนาการต่อหนึ่งหน่วยบริโภค:</b> พลังงาน $80\\text{ kcal}$, น้ำตาล $18\\text{ g}$, โซเดียม $45\\text{ mg}$`,
+                questions: [
+                    {
+                        q: "13. หากนักเรียนดื่มชาเขียวขวดนี้หมดทั้งขวด ($500\\text{ mL}$) ในวันเดียว ปริมาณน้ำตาลที่ได้รับจะคิดเป็น <b>ร้อยละเท่าใด</b> ของปริมาณน้ำตาลสูงสุดที่องค์การอนามัยโลกแนะนำต่อวัน?",
+                        c: ["ร้อยละ $75$", "ร้อยละ $125$", "ร้อยละ $150$", "ร้อยละ $200$"],
+                        ans: 2,
+                        tip: "• $1$ ขวด มี $2$ หน่วยบริโภค $\\Rightarrow$ น้ำตาลทั้งขวด $= 18 \\times 2 = 36$ กรัม<br>• คิดเป็นร้อยละของเกณฑ์ $24$ กรัม $= \\dfrac{36}{24} \\times 100 = \\mathbf{\\text{ร้อยละ } 150}$"
+                    },
+                    {
+                        q: "14. หากนักเรียนต้องการดื่มชาเขียวขวดนี้โดยจำกัดปริมาณน้ำตาลจากเครื่องดื่มให้ไม่เกิน <b>$75\\%$</b> ของโควตาทั้งวัน ($24$ กรัม) นักเรียนจะดื่มชาเขียวขวดนี้ได้มากที่สุดกี่มิลลิลิตร?",
+                        c: ["$200\\text{ mL}$", "$250\\text{ mL}$", "$300\\text{ mL}$", "$375\\text{ mL}$"],
+                        ans: 1,
+                        tip: "• $75\\%$ ของ $24$ กรัม $= 0.75 \\times 24 = 18$ กรัม<br>• ชาเขียว $250\\text{ mL}$ มีน้ำตาล $18$ กรัมพอดี $\\Rightarrow$ ดื่มได้มากที่สุด $\\mathbf{250\\text{ mL}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 8: มาตราส่วนแผนที่และระยะทางเดินป่า",
+                tag: "บริบท: วิทยาศาสตร์และภูมิศาสตร์ | สาระ: อัตราส่วนและมาตราส่วน (ป.6–ม.2)",
+                stem: `ในการเข้าค่ายลูกเสือเดินทางไกล วิทยากรแจกแผนที่ภูมิประเทศซึ่งระบุมาตราส่วน <b>$1 : 25,000$</b> เส้นทางเดินป่าจากจุดเริ่มต้น $A$ ไปยังจุดพัก $B$ วัดความยาวบนแผนที่ได้ <b>$14.4\\text{ cm}$</b> และจากจุดพัก $B$ ไปยังจุดหมาย $C$ วัดความยาวบนแผนที่ได้ <b>$9.6\\text{ cm}$</b>`,
+                questions: [
+                    {
+                        q: "15. ระยะทางเดินป่าจริงทั้งหมดจากจุด $A$ ผ่านจุด $B$ ไปยังจุด $C$ ยาวกี่กิโลเมตร?",
+                        c: ["$3.6$ กิโลเมตร", "$4.8$ กิโลเมตร", "$6.0$ กิโลเมตร", "$24.0$ กิโลเมตร"],
+                        ans: 2,
+                        tip: "• ระยะบนแผนที่รวม $= 14.4 + 9.6 = 24.0\\text{ cm}$<br>• ระยะทางจริง $= 24.0 \\times 25,000 = 600,000\\text{ cm} = \\dfrac{600,000}{100,000} = \\mathbf{6.0\\text{ กิโลเมตร}}$"
+                    },
+                    {
+                        q: "16. กองลูกเสือออกเดินทางจากจุด $A$ เวลา $08.30$ น. ด้วยอัตราเร็วเฉลี่ย $4\\text{ km/h}$ เมื่อถึงจุดพัก $B$ ได้หยุดพักรับประทานอาหารกลางวันเป็นเวลา <b>$35$ นาที</b> แล้วเดินทางต่อด้วยอัตราเร็วเฉลี่ย $3\\text{ km/h}$ กองลูกเสือจะเดินทางถึงจุดหมาย $C$ ในเวลาใด?",
+                        c: ["$10.29$ น.", "$10.35$ น.", "$10.47$ น.", "$11.05$ น."],
+                        ans: 2,
+                        tip: "• ช่วง $A \\to B$: ระยะ $3.6\\text{ km} \\Rightarrow$ เวลา $= \\dfrac{3.6}{4} = 0.9\\text{ ชม.} = 54$ นาที<br>• พักที่จุด $B = 35$ นาที<br>• ช่วง $B \\to C$: ระยะ $2.4\\text{ km} \\Rightarrow$ เวลา $= \\dfrac{2.4}{3} = 0.8\\text{ ชม.} = 48$ นาที<br>• เวลารวม $= 54 + 35 + 48 = 137$ นาที $= 2$ ชม. $17$ นาที $\\Rightarrow$ ถึงเวลา $\\mathbf{10.47\\text{ น.}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 9: การจัดพิมพ์หนังสือเรียนและต้นทุนการผลิต",
+                tag: "บริบท: อาชีพและธุรกิจ | สาระ: พีชคณิตเชิงเส้น (ม.1–ม.3)",
+                stem: `โรงพิมพ์แห่งหนึ่งรับจ้างพิมพ์หนังสือคู่มือเตรียมสอบ โดยมีโครงสร้างต้นทุน $2$ ส่วน คือ:<br>
+                1) <b>ค่าจัดทำเพลตและออกแบบคงที่:</b> $15,000$ บาท (จ่ายครั้งเดียวไม่ว่าจะพิมพ์กี่เล่ม)<br>
+                2) <b>ค่ากระดาษและค่าหมึกพิมพ์แปรผัน:</b> เล่มละ $45$ บาท<br>
+                สำนักพิมพ์สั่งพิมพ์หนังสือชุดนี้จำนวน <b>$1,000$ เล่ม</b> และนำไปวางจำหน่ายในราคาเล่มละ <b>$90$ บาท</b> โดยร้านหนังสือขอหักส่วนแบ่ง <b>$20\\%$</b> จากราคาปก`,
+                questions: [
+                    {
+                        q: "17. สำนักพิมพ์จะต้องขายหนังสือให้ได้ <b>อย่างน้อยที่สุดกี่เล่ม</b> จึงจะเริ่มมีกำไร (รายได้สุทธิหลังหักส่วนแบ่งร้านค้ามากกว่าต้นทุนรวมทั้งหมด)?",
+                        c: ["$334$ เล่ม", "$417$ เล่ม", "$556$ เล่ม", "$834$ เล่ม"],
+                        ans: 3,
+                        tip: "• ต้นทุนรวมทั้งหมด ($1,000$ เล่ม) $= 15,000 + (1,000 \\times 45) = 60,000$ บาท<br>• รายได้สุทธิต่อเล่ม (หลังหัก $20\\%$) $= 90 \\times 0.80 = 72$ บาท/เล่ม<br>• จุดคุ้มทุน $= \\dfrac{60,000}{72} = 833.33$ เล่ม $\\Rightarrow$ ต้องขายอย่างน้อย $\\mathbf{834\\text{ เล่ม}}$"
+                    },
+                    {
+                        q: "18. หากสำนักพิมพ์ขายหนังสือได้ทั้งหมด $950$ เล่ม ส่วนอีก $50$ เล่มที่เหลือไม่สามารถขายได้ สำนักพิมพ์จะได้กำไรสุทธิทั้งหมดกี่บาท?",
+                        c: ["$8,400$ บาท", "$12,900$ บาท", "$25,500$ บาท", "$30,000$ บาท"],
+                        ans: 0,
+                        tip: "• รายได้สุทธิจากการขาย $950$ เล่ม $= 950 \\times 72 = 68,400$ บาท<br>• กำไรสุทธิ $= 68,400 - 60,000 = \\mathbf{8,400\\text{ บาท}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 10: อัตราการสิ้นเปลืองน้ำมันและรถยนต์ไฮบริด",
+                tag: "บริบท: ส่วนบุคคลและสิ่งแวดล้อม | สาระ: อัตราส่วนและการเปรียบเทียบ (ป.6–ม.2)",
+                stem: `ครูวิชัยกำลังตัดสินใจเลือกซื้อรถยนต์ระหว่าง $2$ รุ่นที่ขนาดตัวถังเท่ากัน:<br>
+                • <b>รุ่น A (เครื่องยนต์เบนซิน):</b> ราคา $750,000$ บาท อัตราสิ้นเปลืองเฉลี่ย <b>$15\\text{ km/L}$</b><br>
+                • <b>รุ่น B (เครื่องยนต์ไฮบริด):</b> ราคา $870,000$ บาท อัตราสิ้นเปลืองเฉลี่ย <b>$25\\text{ km/L}$</b><br>
+                ทั้งสองรุ่นใช้น้ำมันแก๊สโซฮอล์ $95$ ราคาลิตรละ <b>$37.50$ บาท</b> และครูวิชัยขับรถเฉลี่ยปีละ <b>$20,000\\text{ km}$</b>`,
+                questions: [
+                    {
+                        q: "19. ในระยะเวลา $1$ ปี ($20,000\\text{ km}$) รถยนต์รุ่น B จะช่วยประหยัดค่าน้ำมันได้มากกว่ารถยนต์รุ่น A กี่บาท?",
+                        c: ["$15,000$ บาท", "$20,000$ บาท", "$25,000$ บาท", "$30,000$ บาท"],
+                        ans: 1,
+                        tip: "• ค่าน้ำมันรุ่น A ต่อปี $= \\dfrac{20,000}{15} \\times 37.50 = 50,000$ บาท<br>• ค่าน้ำมันรุ่น B ต่อปี $= \\dfrac{20,000}{25} \\times 37.50 = 30,000$ บาท<br>• ประหยัดได้ปีละ $= 50,000 - 30,000 = \\mathbf{20,000\\text{ บาท}}$"
+                    },
+                    {
+                        q: "20. ครูวิชัยต้องขับรถยนต์เป็นระยะทางรวมทั้งหมดกี่กิโลเมตร ส่วนต่างค่าน้ำมันที่ประหยัดได้จากรุ่น B จึงจะคุ้มกับราคารถที่แพงกว่ารุ่น A อยู่ $120,000$ บาท?",
+                        c: ["$80,000\\text{ km}$", "$100,000\\text{ km}$", "$120,000\\text{ km}$", "$150,000\\text{ km}$"],
+                        ans: 2,
+                        tip: "• รุ่น A เสียค่าน้ำมันกิโลเมตรละ $\\dfrac{37.50}{15} = 2.50$ บาท | รุ่น B เสียกิโลเมตรละ $\\dfrac{37.50}{25} = 1.50$ บาท<br>• ประหยัดได้กิโลเมตรละ $2.50 - 1.50 = 1.00$ บาท<br>• ระยะทางคุ้มทุน $= \\dfrac{120,000}{1.00} = \\mathbf{120,000\\text{ km}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 11: การเจริญเติบโตของสาหร่ายในบ่อบำบัดน้ำเสีย",
+                tag: "บริบท: วิทยาศาสตร์และสิ่งแวดล้อม | สาระ: ฟังก์ชันเอกซ์โพเนนเชียล (ม.4–ม.5)",
+                stem: `นักวิจัยสิ่งแวดล้อมศึกษาการแพร่กระจายของสาหร่ายสีเขียวในบ่อทดลอง พบว่าพื้นที่ผิวน้ำที่ถูกสาหร่ายปกคลุมจะ <b>เพิ่มขึ้นเป็น $2$ เท่าทุกๆ $3$ วัน</b> เมื่อเริ่มต้นการสังเกต (วันที่ $0$) สาหร่ายปกคลุมพื้นที่ผิวน้ำอยู่ <b>$5$ ตารางเมตร</b> โดยบ่อทดลองนี้มีพื้นที่ผิวน้ำทั้งหมด <b>$640$ ตารางเมตร</b>`,
+                questions: [
+                    {
+                        q: "21. เมื่อเวลาผ่านไปครบ <b>$15$ วัน</b> สาหร่ายจะปกคลุมพื้นที่ผิวน้ำกี่ตารางเมตร?",
+                        c: ["$80$ ตารางเมตร", "$120$ ตารางเมตร", "$160$ ตารางเมตร", "$320$ ตารางเมตร"],
+                        ans: 2,
+                        tip: "ใช้แบบจำลอง $A(t) = 5 \\cdot 2^{t/3}$<br>เมื่อ $t = 15$: $A(15) = 5 \\cdot 2^{15/3} = 5 \\cdot 2^5 = 5 \\times 32 = \\mathbf{160\\text{ ตารางเมตร}}$"
+                    },
+                    {
+                        q: "22. สาหร่ายจะปกคลุมพื้นที่ผิวน้ำจน <b>เต็มบ่อพอดี ($640$ ตารางเมตร)</b> ในวันที่เท่าใดของการทดลอง?",
+                        c: ["วันที่ $18$", "วันที่ $21$", "วันที่ $24$", "วันที่ $30$"],
+                        ans: 1,
+                        tip: "แก้สมการ $5 \\cdot 2^{t/3} = 640 \\Rightarrow 2^{t/3} = 128 = 2^7 \\Rightarrow \\dfrac{t}{3} = 7 \\Rightarrow t = \\mathbf{21\\text{ วัน}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 12: กฎการเย็นตัวของกาแฟในห้องปรับอากาศ",
+                tag: "บริบท: วิทยาศาสตร์ในชีวิตประจำวัน | สาระ: ฟังก์ชันเอกซ์โพเนนเชียล (ม.5)",
+                stem: `ตามกฎการเย็นตัวของนิวตัน อุณหภูมิ $T(t)$ (องศาเซลเซียส) ของกาแฟร้อนในแก้วเมื่อเวลาผ่านไป $t$ นาที ในห้องที่มีอุณหภูมิคงที่ $25^\\circ\\text{C}$ เป็นไปตามสมการ:
+                $$T(t) = 25 + 64 \\cdot (0.5)^{t/10}$$`,
+                questions: [
+                    {
+                        q: "23. อุณหภูมิเริ่มต้นของกาแฟขณะที่ชงเสร็จใหม่ๆ ($t = 0$) มีค่ากี่องศาเซลเซียส?",
+                        c: ["$25^\\circ\\text{C}$", "$64^\\circ\\text{C}$", "$89^\\circ\\text{C}$", "$96^\\circ\\text{C}$"],
+                        ans: 2,
+                        tip: "แทน $t = 0$: $T(0) = 25 + 64 \\cdot (0.5)^0 = 25 + 64(1) = \\mathbf{89^\\circ\\text{C}}$"
+                    },
+                    {
+                        q: "24. ต้องวางกาแฟทิ้งไว้กี่นาที อุณหภูมิของกาแฟจึงจะลดลงเหลือ <b>$33^\\circ\\text{C}$</b> ซึ่งเป็นอุณหภูมิที่เหมาะสมในการดื่ม?",
+                        c: ["$20$ นาที", "$30$ นาที", "$40$ นาที", "$50$ นาที"],
+                        ans: 1,
+                        tip: "$33 = 25 + 64 \\cdot (0.5)^{t/10} \\Rightarrow (0.5)^{t/10} = \\dfrac{8}{64} = \\dfrac{1}{8} = (0.5)^3 \\Rightarrow \\dfrac{t}{10} = 3 \\Rightarrow t = \\mathbf{30\\text{ นาที}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 13: ระยะเบรกของรถยนต์บนถนนเปียก",
+                tag: "บริบท: ความปลอดภัยทางสังคม | สาระ: ฟังก์ชันกำลังสอง (ม.3–ม.4)",
+                stem: `ระยะหยุดรถทั้งหมด $D$ (หน่วยเป็นเมตร) ประกอบด้วย “ระยะคิดตัดสินใจ” บวกกับ “ระยะเบรกไถล” สำหรับรถยนต์คันหนึ่งบนถนนเปียก มีสมการความสัมพันธ์ดังนี้:
+                $$D(v) = 0.2v + 0.01v^2$$
+                เมื่อ $v$ คืออัตราเร็วของรถยนต์ในหน่วย <b>กิโลเมตรต่อชั่วโมง ($\\text{km/h}$)</b>`,
+                questions: [
+                    {
+                        q: "25. หากคนขับขับรถด้วยอัตราเร็ว <b>$80\\text{ km/h}$</b> แล้วเห็นสิ่งกีดขวางอยู่ข้างหน้าในระยะ <b>$75$ เมตร</b> รถยนต์จะหยุดได้ทันก่อนชนสิ่งกีดขวางหรือไม่ และเหลือระยะห่างหรือเลยจุดกีดขวางไปกี่เมตร?",
+                        c: ["หยุดทัน เหลือระยะห่าง $5$ เมตร", "หยุดไม่ทัน เลยจุดกีดขวางไป $5$ เมตร", "หยุดทัน เหลือระยะห่าง $11$ เมตร", "หยุดไม่ทัน เลยจุดกีดขวางไป $11$ เมตร"],
+                        ans: 1,
+                        tip: "แทน $v = 80$: $D(80) = 0.2(80) + 0.01(80)^2 = 16 + 64 = 80$ เมตร $\\Rightarrow$ <b>หยุดไม่ทัน เลยจุดกีดขวางไป $80 - 75 = 5$ เมตร</b>"
+                    },
+                    {
+                        q: "26. หากกฎหมายกำหนดเขตชุมชนให้ระยะหยุดรถต้องไม่เกิน <b>$35$ เมตร</b> อัตราเร็วสูงสุดที่ปลอดภัยในเขตชุมชนตามสมการนี้คือกี่กิโลเมตรต่อชั่วโมง?",
+                        c: ["$40\\text{ km/h}$", "$45\\text{ km/h}$", "$50\\text{ km/h}$", "$60\\text{ km/h}$"],
+                        ans: 2,
+                        tip: "$0.2v + 0.01v^2 = 35 \\Rightarrow v^2 + 20v - 3500 = 0 \\Rightarrow (v + 70)(v - 50) = 0 \\Rightarrow v = \\mathbf{50\\text{ km/h}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 14: การออกแบบแปลงผักริมรั้วของโรงเรียน",
+                tag: "บริบท: การเกษตรในโรงเรียน | สาระ: ค่าสูงสุดของพาราโบลา (ม.3)",
+                stem: `ชมรมเกษตรพอเพียงมีตาข่ายล้อมรั้วยาวทั้งหมด <b>$40$ เมตร</b> ต้องการนำมาล้อมทำแปลงปลูกผักรูปสี่เหลี่ยมผืนผ้า โดยใช้ <b>กำแพงปูนของโรงเรียนเป็นด้านยาว $1$ ด้าน</b> (ไม่ต้องใช้ตาข่ายด้านที่ติดกำแพง) และใช้ตาข่ายล้อมเพียง $3$ ด้านที่เหลือ`,
+                questions: [
+                    {
+                        q: "27. ควรกำหนดความกว้างของแปลงผัก (ด้านที่ตั้งฉากกับกำแพง) ยาวกี่เมตร จึงจะได้พื้นที่ปลูกผัก <b>มากที่สุด</b> และพื้นที่มากที่สุดนั้นเท่ากับกี่ตารางเมตร?",
+                        c: ["กว้าง $10$ เมตร พื้นที่ $200$ ตร.ม.", "กว้าง $10$ เมตร พื้นที่ $100$ ตร.ม.", "กว้าง $20$ เมตร พื้นที่ $200$ ตร.ม.", "กว้าง $8$ เมตร พื้นที่ $192$ ตร.ม."],
+                        ans: 0,
+                        tip: "ให้ด้านกว้าง $= x$ ม. $\\Rightarrow$ ด้านยาว $= 40 - 2x$ ม.<br>พื้นที่ $A(x) = x(40 - 2x) = -2x^2 + 40x \\Rightarrow x = -\\dfrac{40}{2(-2)} = \\mathbf{10\\text{ เมตร}}$ และพื้นที่สูงสุด $= 10 \\times 20 = \\mathbf{200\\text{ ตร.ม.}}$"
+                    },
+                    {
+                        q: "28. หากชมรมต้องการแบ่งพื้นที่ภายในแปลงผักออกเป็น $2$ ล็อกย่อยติดกัน โดยขึงตาข่ายกั้นตรงกลางขนานกับด้านกว้างเพิ่มอีก $1$ เส้น (ใช้ตาข่าย $40$ เมตรเท่าเดิม) พื้นที่รวมสูงสุดที่ทำได้จะลดลงเหลือเท่าใด?",
+                        c: ["$133.33$ ตร.ม.", "$150.00$ ตร.ม.", "$160.00$ ตร.ม.", "$180.00$ ตร.ม."],
+                        ans: 0,
+                        tip: "ด้านกว้าง $3$ เส้น $= 3x \\Rightarrow$ ด้านยาว $= 40 - 3x$<br>$A(x) = -3x^2 + 40x \\Rightarrow x = \\dfrac{40}{6} = \\dfrac{20}{3}$ ม. $\\Rightarrow A_{\\max} = \\dfrac{20}{3} \\times 20 = \\dfrac{400}{3} \\approx \\mathbf{133.33\\text{ ตร.ม.}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 15: แบบรูปการวางกระเบื้องสวนหย่อม",
+                tag: "บริบท: งานออกแบบและสถาปัตยกรรม | สาระ: ลำดับและอนุกรม (ป.6–ม.5)",
+                stem: `สถาปนิกออกแบบทางเดินในสวนหย่อมเป็นรูปสี่เหลี่ยมจัตุรัสขนาดต่างๆ โดยใช้แผ่นหินสีเทา (ตรงกลาง) ล้อมรอบด้วยแผ่นหินสีขาว (ขอบนอก) ดังแบบรูปต่อไปนี้:<br>
+                • <b>แบบที่ $1$:</b> หินสีเทา $1$ แผ่น ($1 \\times 1$) ล้อมรอบด้วยหินสีขาว $8$ แผ่น<br>
+                • <b>แบบที่ $2$:</b> หินสีเทา $4$ แผ่น ($2 \\times 2$) ล้อมรอบด้วยหินสีขาว $12$ แผ่น<br>
+                • <b>แบบที่ $3$:</b> หินสีเทา $9$ แผ่น ($3 \\times 3$) ล้อมรอบด้วยหินสีขาว $16$ แผ่น`,
+                questions: [
+                    {
+                        q: "29. ใน <b>แบบที่ $n$</b> สูตรทั่วไปสำหรับหาจำนวนแผ่นหินสีขาว (ขอบนอก) คือข้อใด?",
+                        c: ["$4n + 4$", "$4n + 2$", "$n^2 + 4$", "$8n$"],
+                        ans: 0,
+                        tip: "ลำดับหินสีขาว $8, 12, 16, \\dots$ เป็นลำดับเลขคณิต ($a_1 = 8, d = 4$) ได้พจน์ทั่วไป $a_n = 8 + (n - 1)4 = \\mathbf{4n + 4}$"
+                    },
+                    {
+                        q: "30. หากช่างปูทางเดินแบบใดแบบหนึ่งโดยใช้หินสีเทา (ตรงกลาง) มากกว่าหินสีขาว (ขอบนอก) อยู่ <b>$28$ แผ่น</b> ทางเดินชุดนี้คือแบบที่เท่าใด และใช้หินสีขาวกี่แผ่น?",
+                        c: ["แบบที่ $6$ ใช้หินสีขาว $28$ แผ่น", "แบบที่ $8$ ใช้หินสีขาว $36$ แผ่น", "แบบที่ $10$ ใช้หินสีขาว $44$ แผ่น", "แบบที่ $12$ ใช้หินสีขาว $52$ แผ่น"],
+                        ans: 1,
+                        tip: "$n^2 - (4n + 4) = 28 \\Rightarrow n^2 - 4n - 32 = 0 \\Rightarrow (n - 8)(n + 4) = 0 \\Rightarrow n = 8$ (หินสีขาว $= 4(8) + 4 = 36$ แผ่น)"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 16: ระบบรอกและอัตราทดเฟืองจักรยาน",
+                tag: "บริบท: วิทยาศาสตร์และกลศาสตร์ | สาระ: อัตราส่วนผกผัน (ม.1–ม.3)",
+                stem: `จักรยานเสือภูเขาคันหนึ่งมีจานหน้า $2$ ใบ (ใบใหญ่ $48$ ฟัน, ใบเล็ก $32$ ฟัน) และเฟืองหลัง $3$ ใบ ($16$ ฟัน, $24$ ฟัน, $32$ ฟัน) โดยเส้นรอบวงของล้อจักรยานยาว <b>$2.10$ เมตร</b> เมื่อนักปั่นปั่นบันไดจานหน้าครบ $1$ รอบ จำนวนรอบการหมุนของล้อหลังจะเท่ากับอัตราส่วน $\\dfrac{\\text{จำนวนฟันจานหน้า}}{\\text{จำนวนฟันเฟืองหลัง}}$`,
+                questions: [
+                    {
+                        q: "31. หากนักปั่นเลือกใช้เกียร์ <b>จานหน้า $48$ ฟัน คู่กับเฟืองหลัง $16$ ฟัน</b> และปั่นบันไดด้วยอัตราเร็ว <b>$60$ รอบต่อนาที</b> จักรยานคันนี้จะเคลื่อนที่ด้วยอัตราเร็วกี่กิโลเมตรต่อชั่วโมง?",
+                        c: ["$18.90\\text{ km/h}$", "$22.68\\text{ km/h}$", "$25.20\\text{ km/h}$", "$37.80\\text{ km/h}$"],
+                        ans: 1,
+                        tip: "• อัตราทด $= \\dfrac{48}{16} = 3$ รอบล้อ/รอบปั่น $\\Rightarrow$ ล้อหมุน $60 \\times 3 = 180$ รอบ/นาที<br>• ระยะทางใน $1$ ชั่วโมง $= 180 \\times 2.10 \\times 60 = 22,680\\text{ m} = \\mathbf{22.68\\text{ km/h}}$"
+                    },
+                    {
+                        q: "32. หากนักปั่นต้องการปั่นขึ้นทางลาดชันจึงปรับเป็นเกียร์เบาที่สุด (จานหน้า $32$ ฟัน คู่กับเฟืองหลัง $32$ ฟัน) นักปั่นจะต้องปั่นบันไดกี่รอบจึงจะได้ระยะทาง <b>$1.05$ กิโลเมตร</b>?",
+                        c: ["$250$ รอบ", "$500$ รอบ", "$750$ รอบ", "$1,000$ รอบ"],
+                        ans: 1,
+                        tip: "อัตราทด $= \\dfrac{32}{32} = 1$ รอบ (ได้ระยะทาง $2.10\\text{ m/รอบ}$) $\\Rightarrow$ จำนวนรอบ $= \\dfrac{1,050}{2.10} = \\mathbf{500\\text{ รอบ}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 17: อัตราการเติมและระบายน้ำของเขื่อนขนาดเล็ก",
+                tag: "บริบท: สิ่งแวดล้อมและการจัดการน้ำ | สาระ: กราฟและอัตราการเปลี่ยนแปลง (ม.3–ม.4)",
+                stem: `อ่างเก็บน้ำแห่งหนึ่งมีน้ำอยู่เดิม <b>$40,000\\text{ m}^3$</b> ในช่วงฤดูฝนมีน้ำไหลเข้าอ่างเก็บน้ำด้วยอัตราคงที่ <b>$3,500\\text{ m}^3/\\text{ชม.}$</b> ขณะเดียวกันเจ้าหน้าที่เปิดประตูระบายน้ำออกด้วยอัตราคงที่ <b>$1,500\\text{ m}^3/\\text{ชม.}$</b> โดยอ่างเก็บน้ำแห่งนี้มีความจุสูงสุด <b>$100,000\\text{ m}^3$</b>`,
+                questions: [
+                    {
+                        q: "33. สมการแสดงปริมาตรน้ำ $V(t)$ (ลูกบาศก์เมตร) ในอ่างเก็บน้ำเมื่อเวลาผ่านไป $t$ ชั่วโมง คือข้อใด?",
+                        c: ["$V(t) = 40,000 + 5,000t$", "$V(t) = 40,000 + 2,000t$", "$V(t) = 40,000 - 2,000t$", "$V(t) = 100,000 - 2,000t$"],
+                        ans: 1,
+                        tip: "อัตราเปลี่ยนแปลงสุทธิ $= 3,500 - 1,500 = +2,000\\text{ m}^3/\\text{ชม.}$ ดังนั้น $\\mathbf{V(t) = 40,000 + 2,000t}$"
+                    },
+                    {
+                        q: "34. หากระดับน้ำเพิ่มขึ้นจนถึง <b>$90\\%$</b> ของความจุสูงสุด ระบบเตือนภัยจะทำงานอัตโนมัติ อยากทราบว่า นับจากเริ่มต้นจะใช้เวลากี่ชั่วโมงระบบเตือนภัยจึงจะทำงาน?",
+                        c: ["$20$ ชั่วโมง", "$25$ ชั่วโมง", "$30$ ชั่วโมง", "$45$ ชั่วโมง"],
+                        ans: 1,
+                        tip: "$40,000 + 2,000t = 90,000 \\Rightarrow 2,000t = 50,000 \\Rightarrow t = \\mathbf{25\\text{ ชั่วโมง}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 18: ระดับความรุนแรงของแผ่นดินไหว (มาตราริกเตอร์)",
+                tag: "บริบท: วิทยาศาสตร์โลกและภัยพิบัติ | สาระ: ลอการิทึม (ม.5)",
+                stem: `ขนาดของแผ่นดินไหว $M$ ตามมาตราริกเตอร์สัมพันธ์กับแอมพลิจูดของคลื่นแผ่นดินไหว $A$ ตามสูตร $M = \\log_{10}\\left(\\dfrac{A}{A_0}\\right)$ และพลังงานที่ปลดปล่อยออกมา $E$ (หน่วยเป็นจูล) สัมพันธ์กับขนาด $M$ ตามสูตร:
+                $$\\log_{10} E = 4.8 + 1.5M$$`,
+                questions: [
+                    {
+                        q: "35. แผ่นดินไหวครั้งที่ $1$ วัดขนาดได้ <b>$6.0$ ริกเตอร์</b> และแผ่นดินไหวครั้งที่ $2$ วัดขนาดได้ <b>$4.0$ ริกเตอร์</b> แอมพลิจูดของคลื่นแผ่นดินไหวครั้งที่ $1$ มีค่าเป็นกี่เท่าของครั้งที่ $2$?",
+                        c: ["$2$ เท่า", "$20$ เท่า", "$100$ เท่า", "$1,000$ เท่า"],
+                        ans: 2,
+                        tip: "$M_1 - M_2 = \\log_{10}\\left(\\dfrac{A_1}{A_2}\\right) \\Rightarrow 6.0 - 4.0 = 2 \\Rightarrow \\dfrac{A_1}{A_2} = 10^2 = \\mathbf{100\\text{ เท่า}}$"
+                    },
+                    {
+                        q: "36. จากข้อมูลแผ่นดินไหวทั้งสองครั้งในข้อที่แล้ว พลังงาน $E$ ที่ปลดปล่อยจากแผ่นดินไหวขนาด <b>$6.0$ ริกเตอร์</b> มีค่าเป็นกี่เท่าของแผ่นดินไหวขนาด <b>$4.0$ ริกเตอร์</b>?",
+                        c: ["$100$ เท่า", "$300$ เท่า", "$1,000$ เท่า", "$10,000$ เท่า"],
+                        ans: 2,
+                        tip: "$\\log_{10}\\left(\\dfrac{E_1}{E_2}\\right) = 1.5(6.0 - 4.0) = 3.0 \\Rightarrow \\dfrac{E_1}{E_2} = 10^3 = \\mathbf{1,000\\text{ เท่า}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 19: การผสมปุ๋ยเคมีสำหรับแปลงเกษตร",
+                tag: "บริบท: อาชีพเกษตรกรรม | สาระ: ระบบสมการเชิงเส้น (ม.3)",
+                stem: `เกษตรกรต้องการผสมปุ๋ยสูตรพิเศษให้มีธาตุไนโตรเจน ($\\text{N}$) รวม <b>$18\\text{ kg}$</b> และธาตุโพแทสเซียม ($\\text{K}$) รวม <b>$12\\text{ kg}$</b> โดยใช้แม่ปุ๋ย $2$ ชนิดที่มีจำหน่ายในร้านค้า:<br>
+                • <b>แม่ปุ๋ยชนิด X:</b> มีไนโตรเจน $30\\%$ และโพแทสเซียม $10\\%$ (ราคากิโลกรัมละ $20$ บาท)<br>
+                • <b>แม่ปุ๋ยชนิด Y:</b> มีไนโตรเจน $15\\%$ และโพแทสเซียม $20\\%$ (ราคากิโลกรัมละ $25$ บาท)`,
+                questions: [
+                    {
+                        q: "37. เกษตรกรต้องใช้แม่ปุ๋ยชนิด X และชนิด Y อย่างละกี่กิโลกรัมตามลำดับ เพื่อให้ได้ธาตุอาหารตรงตามความต้องการพอดี?",
+                        c: ["$X = 40\\text{ kg}$ และ $Y = 40\\text{ kg}$", "$X = 30\\text{ kg}$ และ $Y = 60\\text{ kg}$", "$X = 50\\text{ kg}$ และ $Y = 20\\text{ kg}$", "$X = 20\\text{ kg}$ และ $Y = 80\\text{ kg}$"],
+                        ans: 0,
+                        tip: "ระบบสมการ: $0.30x + 0.15y = 18 \\Rightarrow 2x + y = 120$ และ $0.10x + 0.20y = 12 \\Rightarrow x + 2y = 120$ แก้ได้ $\\mathbf{x = 40, y = 40}$"
+                    },
+                    {
+                        q: "38. ต้นทุนค่าแม่ปุ๋ยทั้งหมดที่เกษตรกรต้องจ่ายในการผสมปุ๋ยครั้งนี้เท่ากับกี่บาท?",
+                        c: ["$1,600$ บาท", "$1,800$ บาท", "$2,000$ บาท", "$2,100$ บาท"],
+                        ans: 1,
+                        tip: "ต้นทุนรวม $= (40 \\times 20) + (40 \\times 25) = 800 + 1,000 = \\mathbf{1,800\\text{ บาท}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 20: การผ่อนชำระสินค้าและอัตราดอกเบี้ยคงที่",
+                tag: "บริบท: การเงินส่วนบุคคล | สาระ: ลำดับเลขคณิตและร้อยละ (ม.1–ม.5)",
+                stem: `ร้านจำหน่ายเครื่องใช้ไฟฟ้าติดป้ายราคาโน้ตบุ๊กเครื่องหนึ่งไว้ที่ <b>$28,000$ บาท</b> โดยมีเงื่อนไขการชำระเงิน $2$ แบบ:<br>
+                • <b>แบบที่ 1 (ซื้อเงินสด):</b> ลดราคาทันที <b>$5\\%$</b> จากราคาป้าย<br>
+                • <b>แบบที่ 2 (ผ่อนชำระ):</b> จ่ายเงินดาวน์ <b>$4,000$ บาท</b> ส่วนที่เหลือคิดดอกเบี้ยแบบคงที่ (Flat Rate) อัตรา <b>$0.75\\%$ ต่อเดือน</b> และผ่อนชำระเป็นงวดรายเดือนเท่าๆ กัน นาน <b>$16$ เดือน</b>`,
+                questions: [
+                    {
+                        q: "39. หากเลือกซื้อแบบผ่อนชำระ (แบบที่ 2) ลูกค้าจะต้องจ่ายค่างวดเดือนละกี่บาท?",
+                        c: ["$1,500$ บาท", "$1,620$ บาท", "$1,680$ บาท", "$1,750$ บาท"],
+                        ans: 2,
+                        tip: "• เงินต้น $= 28,000 - 4,000 = 24,000$ บาท<br>• ดอกเบี้ยรวม $16$ เดือน $= 24,000 \\times 0.0075 \\times 16 = 2,880$ บาท<br>• ผ่อนเดือนละ $= \\dfrac{24,000 + 2,880}{16} = \\mathbf{1,680\\text{ บาท}}$"
+                    },
+                    {
+                        q: "40. การเลือกซื้อแบบผ่อนชำระจนครบสัญญา จะต้องจ่ายเงินรวมทั้งหมดแพงกว่าการซื้อด้วยเงินสดกี่บาท?",
+                        c: ["$2,880$ บาท", "$4,280$ บาท", "$5,680$ บาท", "$6,880$ บาท"],
+                        ans: 1,
+                        tip: "• ซื้อเงินสดจ่าย $= 28,000 \\times 0.95 = 26,600$ บาท<br>• ซื้อผ่อนจ่ายรวม $= 4,000 + 26,880 = 30,880$ บาท $\\Rightarrow$ แพงกว่า $= 30,880 - 26,600 = \\mathbf{4,280\\text{ บาท}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 21: การออกแบบบรรจุภัณฑ์กล่องนมทรงปริซึม",
+                tag: "บริบท: อุตสาหกรรมและบรรจุภัณฑ์ | สาระ: พื้นที่ผิวและปริมาตร (ป.6–ม.3)",
+                stem: `โรงงานผลิตนมกล่อง UHT ต้องการออกแบบกล่องกระดาษทรงสี่เหลี่ยมมุมฉากให้มีความจุภายใน <b>$250\\text{ cm}^3$</b> โดยมีฐานเป็นรูปสี่เหลี่ยมผืนผ้ากว้าง <b>$5\\text{ cm}$</b> และยาว <b>$6.25\\text{ cm}$</b> (ไม่คิดความหนาของกระดาษและส่วนพับขอบ)`,
+                questions: [
+                    {
+                        q: "41. กล่องนมใบนี้ต้องมีความสูงกี่เซนติเมตรจึงจะบรรจุนมได้ครบ $250\\text{ cm}^3$ พอดี?",
+                        c: ["$7.5\\text{ cm}$", "$8.0\\text{ cm}$", "$8.5\\text{ cm}$", "$10.0\\text{ cm}$"],
+                        ans: 1,
+                        tip: "พื้นที่ฐาน $= 5 \\times 6.25 = 31.25\\text{ cm}^2 \\Rightarrow$ ความสูง $= \\dfrac{250}{31.25} = \\mathbf{8.0\\text{ cm}}$"
+                    },
+                    {
+                        q: "42. หากโรงงานต้องการลดต้นทุนกระดาษโดยเปลี่ยนรูปทรงกล่องเป็น <b>ทรงกระบอก</b> ที่มีความจุ $250\\text{ cm}^3$ เท่าเดิม และมีเส้นผ่านศูนย์กลางฐาน $6\\text{ cm}$ พื้นที่ผิวทั้งหมดของกล่องทรงกระบอกใหม่นี้จะต่างจากพื้นที่ผิวของกล่องทรงสี่เหลี่ยมมุมฉากเดิมประมาณกี่ตารางเซนติเมตร? (กำหนด $\\pi \\approx 3.14$)",
+                        c: ["น้อยกว่าเดิมประมาณ $19.3\\text{ cm}^2$", "มากกว่าเดิมประมาณ $19.3\\text{ cm}^2$", "น้อยกว่าเดิมประมาณ $25.0\\text{ cm}^2$", "เท่ากันทุกประการ"],
+                        ans: 0,
+                        tip: "• พื้นที่ผิวกล่องเดิม $= 2(5\\times 6.25 + 5\\times 8 + 6.25\\times 8) = 242.5\\text{ cm}^2$<br>• ทรงกระบอกใหม่ ($r = 3$): $h = \\dfrac{250}{3.14 \\times 9} \\approx 8.85\\text{ cm} \\Rightarrow$ พื้นที่ผิว $\\approx 223.25\\text{ cm}^2$<br>• น้อยกว่าเดิม $= 242.5 - 223.25 \\approx \\mathbf{19.3\\text{ cm}^2}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 22: ทางลาดสำหรับรถเข็นผู้พิการ (Wheelchair Ramp)",
+                tag: "บริบท: สังคมและสถาปัตยกรรม | สาระ: พีทาโกรัสและตรีโกณมิติ (ม.2–ม.3)",
+                stem: `ตามมาตรฐานความปลอดภัยอาคาร ทางลาดสำหรับรถเข็นผู้พิการต้องมีความชันไม่เกินอัตราส่วน <b>$1 : 12$</b> (ความสูงในแนวดิ่ง $1$ หน่วย ต่อความยาวในแนวราบ $12$ หน่วย) อาคารเรียนหลังหนึ่งมีพื้นชั้นล่างสูงจากระดับพื้นดิน <b>$0.75$ เมตร</b>`,
+                questions: [
+                    {
+                        q: "43. หากสร้างทางลาดให้มีความชันตามเกณฑ์สูงสุดที่อนุญาต ($1 : 12$) ความยาวฐานในแนวราบของทางลาดต้องยาวอย่างน้อยกี่เมตร?",
+                        c: ["$6.0$ เมตร", "$7.5$ เมตร", "$9.0$ เมตร", "$12.0$ เมตร"],
+                        ans: 2,
+                        tip: "อัตราส่วน $1 : 12 = 0.75 : L \\Rightarrow L = 0.75 \\times 12 = \\mathbf{9.0\\text{ เมตร}}$"
+                    },
+                    {
+                        q: "44. แผ่นพื้นทางลาดที่เอียงขึ้นจากพื้นดินไปจนถึงชานพักอาคาร (จากข้อที่แล้ว) จะมีความยาวตามแนวเอียงประมาณกี่เมตร (ตอบเป็นทศนิยม $2$ ตำแหน่ง)?",
+                        c: ["$9.03$ เมตร", "$9.15$ เมตร", "$9.75$ เมตร", "$12.02$ เมตร"],
+                        ans: 0,
+                        tip: "พีทาโกรัส: $c = \\sqrt{9.0^2 + 0.75^2} = \\sqrt{81.5625} \\approx \\mathbf{9.03\\text{ เมตร}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 23: การตัดพิซซ่าและมุมของเซกเตอร์",
+                tag: "บริบท: ชีวิตประจำวัน | สาระ: วงกลมและอัตราส่วนพื้นที่ (ป.6–ม.3)",
+                stem: `ร้านพิซซ่าแห่งหนึ่งขายพิซซ่าถาดกลม $2$ ขนาดที่มีความหนาเท่ากันทุกประการ:<br>
+                • <b>ถาดกลาง (Medium):</b> เส้นผ่านศูนย์กลาง $10$ นิ้ว ราคา $250$ บาท (ตัดแบ่ง $6$ ชิ้นเท่าๆ กัน)<br>
+                • <b>ถาดใหญ่ (Large):</b> เส้นผ่านศูนย์กลาง $14$ นิ้ว ราคา $420$ บาท (ตัดแบ่ง $8$ ชิ้นเท่าๆ กัน)`,
+                questions: [
+                    {
+                        q: "45. พิซซ่า <b>$1$ ชิ้นของถาดใหญ่</b> มีพื้นที่หน้าตัดมากกว่า <b>$1$ ชิ้นของถาดกลาง</b> กี่ตารางนิ้ว? (กำหนด $\\pi \\approx \\dfrac{22}{7}$)",
+                        c: ["$6.17$ ตารางนิ้ว", "$8.25$ ตารางนิ้ว", "$13.09$ ตารางนิ้ว", "$19.25$ ตารางนิ้ว"],
+                        ans: 0,
+                        tip: "• ถาดใหญ่ ($r = 7$): $1$ ชิ้น $= \\dfrac{1}{8} \\times \\dfrac{22}{7} \\times 49 = 19.25$ ตร.นิ้ว<br>• ถาดกลาง ($r = 5$): $1$ ชิ้น $= \\dfrac{1}{6} \\times \\dfrac{22}{7} \\times 25 \\approx 13.09$ ตร.นิ้ว<br>• มากกว่า $= 19.25 - 13.09 \\approx \\mathbf{6.17\\text{ ตารางนิ้ว}}$"
+                    },
+                    {
+                        q: "46. เมื่อพิจารณาความคุ้มค่า (พื้นที่พิซซ่าต่อเงิน $1$ บาท) ข้อใดสรุปได้ถูกต้อง?",
+                        c: ["ถาดกลางคุ้มค่ากว่า เพราะราคาถูกกว่า $170$ บาท", "ถาดใหญ่คุ้มค่ากว่า เพราะได้พื้นที่ต่อบาทมากกว่าประมาณ $16.5\\%$", "ทั้งสองขนาดคุ้มค่าเท่ากันพอดี", "ถาดใหญ่คุ้มค่ากว่า เพราะได้พื้นที่รวมเป็น $2$ เท่าของถาดกลาง"],
+                        ans: 1,
+                        tip: "• ถาดกลาง: $\\dfrac{78.57}{250} \\approx 0.314$ ตร.นิ้ว/บาท | ถาดใหญ่: $\\dfrac{154}{420} \\approx 0.367$ ตร.นิ้ว/บาท<br>• คุ้มค่ากว่าคิดเป็น $\\dfrac{0.367 - 0.314}{0.314} \\times 100 \\approx \\mathbf{16.5\\%}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 24: การจัดวางตู้คอนเทนเนอร์ในลานจอดสินค้า",
+                tag: "บริบท: โลจิสติกส์และอาชีพ | สาระ: ปริมาตรและการบรรจุ (ป.6–ม.2)",
+                stem: `ตู้คอนเทนเนอร์มาตรฐานขนาด $20$ ฟุต มีมิติภายในกว้าง <b>$2.4$ เมตร</b> ยาว <b>$6.0$ เมตร</b> และสูง <b>$2.4$ เมตร</b> บริษัทขนส่งต้องการบรรจุกล่องสินค้าทรงสี่เหลี่ยมมุมฉากขนาดกว้าง <b>$0.6$ เมตร</b> ยาว <b>$0.8$ เมตร</b> และสูง <b>$0.6$ เมตร</b> ลงในตู้คอนเทนเนอร์โดยห้ามวางซ้อนเกินเพดานตู้`,
+                questions: [
+                    {
+                        q: "47. จะสามารถบรรจุกล่องสินค้าลงในตู้คอนเทนเนอร์นี้ได้มากที่สุดกี่กล่อง?",
+                        c: ["$100$ กล่อง", "$112$ กล่อง", "$120$ กล่อง", "$144$ กล่อง"],
+                        ans: 2,
+                        tip: "จัดวางให้ลงตัวพอดี: กว้าง $\\dfrac{2.4}{0.8} = 3$ แถว $\\times$ ยาว $\\dfrac{6.0}{0.6} = 10$ กล่อง $\\times$ สูง $\\dfrac{2.4}{0.6} = 4$ ชั้น $= \\mathbf{120\\text{ กล่อง}}$"
+                    },
+                    {
+                        q: "48. หากตู้คอนเทนเนอร์จำกัดน้ำหนักบรรทุกสูงสุดไว้ที่ <b>$21,000$ กิโลกรัม</b> และกล่องสินค้าแต่ละกล่องหนัก <b>$185$ กิโลกรัม</b> บริษัทจะบรรจุกล่องสินค้าได้จริงมากที่สุดกี่กล่องโดยไม่ให้น้ำหนักเกินพิกัด?",
+                        c: ["$113$ กล่อง", "$114$ กล่อง", "$120$ กล่อง", "$125$ กล่อง"],
+                        ans: 0,
+                        tip: "$\\dfrac{21,000}{185} = 113.51$ กล่อง $\\Rightarrow$ ปัดลงเพื่อความปลอดภัยได้ $\\mathbf{113\\text{ กล่อง}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 25: เงาของอาคารและมุมเงยของดวงอาทิตย์",
+                tag: "บริบท: วิทยาศาสตร์และดาราศาสตร์ | สาระ: สามเหลี่ยมคล้ายและตรีโกณมิติ (ม.3)",
+                stem: `ในเวลา $15.00$ น. แสงอาทิตย์ส่องทำมุมเงย $37^\\circ$ กับพื้นราบ (กำหนดให้ $\\sin 37^\\circ \\approx 0.60$, $\\cos 37^\\circ \\approx 0.80$, $\\tan 37^\\circ \\approx 0.75$) อาคารเรียนหลังหนึ่งสูง <b>$18$ เมตร</b> ตั้งอยู่บนลานกว้าง`,
+                questions: [
+                    {
+                        q: "49. เงาของอาคารเรียนหลังนี้ที่ทอดยาวไปบนพื้นลานกว้างในเวลา $15.00$ น. จะมีความยาวกี่เมตร?",
+                        c: ["$13.5$ เมตร", "$22.5$ เมตร", "$24.0$ เมตร", "$30.0$ เมตร"],
+                        ans: 2,
+                        tip: "$\\tan 37^\\circ = \\dfrac{18}{L} \\Rightarrow L = \\dfrac{18}{0.75} = \\mathbf{24.0\\text{ เมตร}}$"
+                    },
+                    {
+                        q: "50. ในเวลาเดียวกัน มีต้นหูกวางต้นหนึ่งขึ้นอยู่ใกล้เคียงกันและทอดเงายาว <b>$10$ เมตร</b> ต้นหูกวางต้นนี้สูงกี่เมตร?",
+                        c: ["$6.0$ เมตร", "$7.5$ เมตร", "$8.0$ เมตร", "$13.3$ เมตร"],
+                        ans: 1,
+                        tip: "ความสูงต้นไม้ $= 10 \\times \\tan 37^\\circ = 10 \\times 0.75 = \\mathbf{7.5\\text{ เมตร}}$"
+                    }
+                ]
+            },
+// --- สถานการณ์ที่ 26 - 50 (ข้อ 51 - 100) ---
+            {
+                title: "สถานการณ์ที่ 26: การหมุนของกังหันลมผลิตไฟฟ้า",
+                tag: "บริบท: เทคโนโลยีและพลังงาน | สาระ: ฟังก์ชันตรีโกณมิติ (ม.5)",
+                stem: `กังหันลมผลิตไฟฟ้าขนาดใหญ่ต้นหนึ่งมีแกนหมุนอยู่สูงจากพื้นดิน <b>$65$ เมตร</b> และใบพัดแต่ละใบมีความยาว <b>$35$ เมตร</b> ใบพัดหมุนทวนเข็มนาฬิกาด้วยอัตราเร็วคงที่ <b>$1$ รอบ ทุกๆ $12$ วินาที</b>`,
+                questions: [
+                    {
+                        q: "51. จุดปลายสุดของใบพัดกังหันลมจะอยู่สูงจากพื้นดินมากที่สุดและน้อยที่สุดกี่เมตรตามลำดับ?",
+                        c: ["$100$ เมตร และ $30$ เมตร", "$100$ เมตร และ $35$ เมตร", "$95$ เมตร และ $30$ เมตร", "$65$ เมตร และ $30$ เมตร"],
+                        ans: 0,
+                        tip: "• จุดสูงสุด $= 65 + 35 = \\mathbf{100\\text{ เมตร}}$<br>• จุดต่ำสุด $= 65 - 35 = \\mathbf{30\\text{ เมตร}}$"
+                    },
+                    {
+                        q: "52. หากเริ่มต้นสังเกต ($t = 0$) ปลายใบพัดใบหนึ่งชี้ตรงลงด้านล่างสุด (ที่ความสูง $30$ เมตร) เมื่อเวลาผ่านไป <b>$4$ วินาที</b> ปลายใบพัดใบนี้จะอยู่สูงจากพื้นดินกี่เมตร?",
+                        c: ["$47.5$ เมตร", "$65.0$ เมตร", "$82.5$ เมตร", "$95.3$ เมตร"],
+                        ans: 2,
+                        tip: "ใน $4$ วินาที หมุนได้ $\\dfrac{4}{12} \\times 360^\\circ = 120^\\circ$ จากจุดต่ำสุด (เลยแนวระดับแกนหมุนขึ้นไปอีก $30^\\circ$)<br>ความสูง $= 65 + 35\\sin 30^\\circ = 65 + 17.5 = \\mathbf{82.5\\text{ เมตร}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 27: การปูกระเบื้องลานอเนกประสงค์",
+                tag: "บริบท: งานช่างและก่อสร้าง | สาระ: พื้นที่และตัวประกอบ (ป.5–ม.1)",
+                stem: `ภารโรงต้องการปูกระเบื้องรูปสี่เหลี่ยมจัตุรัสขนาดใหญ่ที่สุดเท่าที่จะเป็นไปได้ลงบนพื้นลานอเนกประสงค์รูปสี่เหลี่ยมผืนผ้าขนาดกว้าง <b>$7.20$ เมตร</b> และยาว <b>$10.80$ เมตร</b> โดยไม่ต้องการตัดแผ่นกระเบื้องเลย (ไม่คิดร่องยาแนว)`,
+                questions: [
+                    {
+                        q: "53. กระเบื้องรูปสี่เหลี่ยมจัตุรัสที่เลือกใช้ควรมีความยาวด้านละกี่เซนติเมตร และต้องใช้กระเบื้องทั้งหมดกี่แผ่น?",
+                        c: ["ด้านละ $60\\text{ cm}$ จำนวน $216$ แผ่น", "ด้านละ $90\\text{ cm}$ จำนวน $96$ แผ่น", "ด้านละ $120\\text{ cm}$ จำนวน $54$ แผ่น", "ด้านละ $360\\text{ cm}$ จำนวน $6$ แผ่น"],
+                        ans: 3,
+                        tip: "หา $\\text{ห.ร.ม.}(720, 1080) = \\mathbf{360\\text{ cm}}$ $\\Rightarrow$ จำนวนแผ่น $= \\dfrac{720}{360} \\times \\dfrac{1080}{360} = 2 \\times 3 = \\mathbf{6\\text{ แผ่น}}$"
+                    },
+                    {
+                        q: "54. หากร้านค้ามีจำหน่ายเฉพาะกระเบื้องขนาด <b>$60 \\times 60\\text{ cm}$</b> (กล่องละ $4$ แผ่น ราคา $320$ บาท) ภารโรงจะต้องซื้อกระเบื้องทั้งหมดกี่กล่อง และคิดเป็นเงินกี่บาท?",
+                        c: ["$54$ กล่อง เป็นเงิน $17,280$ บาท", "$54$ กล่อง เป็นเงิน $21,600$ บาท", "$216$ กล่อง เป็นเงิน $69,120$ บาท", "$48$ กล่อง เป็นเงิน $15,360$ บาท"],
+                        ans: 0,
+                        tip: "• จำนวนแผ่น $= 12 \\times 18 = 216$ แผ่น $\\Rightarrow$ จำนวนกล่อง $= \\dfrac{216}{4} = 54$ กล่อง<br>• ค่าใช้จ่าย $= 54 \\times 320 = \\mathbf{17,280\\text{ บาท}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 28: การสำรวจพื้นที่แปลงนาด้วยระบบพิกัดฉาก",
+                tag: "บริบท: ภูมิสารสนเทศและเกษตรกรรม | สาระ: เรขาคณิตวิเคราะห์ (ม.4)",
+                stem: `ในการรังวัดที่ดินแปลงหนึ่งด้วยระบบ GPS แปลงที่ดินมีลักษณะเป็นรูปสี่เหลี่ยม $ABCD$ โดยมีพิกัดจุดมุมทั้งสี่บนระนาบพิกัดฉาก (หน่วยเป็นกิโลเมตร) ดังนี้:<br>
+                $$A(1, 1), \\quad B(7, 1), \\quad C(5, 5), \\quad D(1, 5)$$`,
+                questions: [
+                    {
+                        q: "55. ที่ดินแปลง $ABCD$ นี้มีพื้นที่ทั้งหมดกี่ตารางกิโลเมตร?",
+                        c: ["$16$ ตารางกิโลเมตร", "$20$ ตารางกิโลเมตร", "$24$ ตารางกิโลเมตร", "$28$ ตารางกิโลเมตร"],
+                        ans: 1,
+                        tip: "เป็นสี่เหลี่ยมคางหมูมุมฉาก: ฐานล่าง $AB = 6\\text{ km}$, ฐานบน $DC = 4\\text{ km}$, สูง $AD = 4\\text{ km}$<br>พื้นที่ $= \\dfrac{1}{2}(6 + 4)(4) = \\mathbf{20\\text{ ตารางกิโลเมตร}}$"
+                    },
+                    {
+                        q: "56. เจ้าของที่ดินต้องการขุดคลองส่งน้ำเป็นแนวเส้นตรงจากจุด $A(1, 1)$ ไปยังจุด $C(5, 5)$ คลองส่งน้ำสายนี้จะมีความยาวประมาณกี่กิโลเมตร (กำหนด $\\sqrt{2} \\approx 1.414$)?",
+                        c: ["$4.00$ กิโลเมตร", "$5.66$ กิโลเมตร", "$6.32$ กิโลเมตร", "$8.00$ กิโลเมตร"],
+                        ans: 1,
+                        tip: "$AC = \\sqrt{(5-1)^2 + (5-1)^2} = \\sqrt{32} = 4\\sqrt{2} \\approx 4 \\times 1.414 = \\mathbf{5.66\\text{ กิโลเมตร}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 29: การคลี่รูปทรงเรขาคณิตและเส้นทางที่สั้นที่สุด",
+                tag: "บริบท: ปริศนาเชิงพื้นที่ | สาระ: รูปคลี่ของทรงเรขาคณิต 3 มิติ (ม.1–ม.3)",
+                stem: `ห้องเก็บของห้องหนึ่งมีลักษณะเป็นทรงสี่เหลี่ยมมุมฉาก กว้าง <b>$3$ เมตร</b> ยาว <b>$4$ เมตร</b> และสูง <b>$3$ เมตร</b> มีแมงมุมตัวหนึ่งเกาะอยู่ที่มุมล่างด้านหน้าซ้ายของห้อง (จุด $A$) และต้องการไต่ไปจับแมลงวันที่เกาะอยู่ที่มุมบนด้านหลังขวาของห้อง (จุด $B$ ซึ่งอยู่ตรงข้ามทแยงมุมกับจุด $A$) โดยแมงมุมไต่ได้เฉพาะตามผนังหรือเพดานเท่านั้น`,
+                questions: [
+                    {
+                        q: "57. ระยะทางที่สั้นที่สุดที่แมงมุมจะไต่จากจุด $A$ ไปยังจุด $B$ ยาวกี่เมตร?",
+                        c: ["$\\sqrt{34}$ เมตร ($\\approx 5.83\\text{ m}$)", "$\\sqrt{52}$ เมตร ($\\approx 7.21\\text{ m}$)", "$7.00$ เมตร", "$10.00$ เมตร"],
+                        ans: 1,
+                        tip: "คลี่ผนังหน้า+เพดานเป็นระนาบเดียวกัน: $d = \\sqrt{4^2 + (3+3)^2} = \\sqrt{16 + 36} = \\mathbf{\\sqrt{52}\\text{ เมตร (}\\approx 7.21\\text{ m)}}$"
+                    },
+                    {
+                        q: "58. หากแมงมุมเปลี่ยนใจไต่ไปตามขอบมุมห้อง ระยะทางที่สั้นที่สุดตามขอบห้องจะยาวกว่าการไต่ตัดผนัง $\\sqrt{52}$ เมตร ประมาณกี่เมตร?",
+                        c: ["$1.79$ เมตร", "$2.79$ เมตร", "$3.00$ เมตร", "$4.17$ เมตร"],
+                        ans: 1,
+                        tip: "ไต่ตามขอบ $= 3 + 4 + 3 = 10.00$ เมตร $\\Rightarrow$ ยาวกว่า $= 10.00 - 7.21 = \\mathbf{2.79\\text{ เมตร}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 30: ปริมาตรน้ำในแท็งก์ทรงกระบอกวางนอน",
+                tag: "บริบท: วิศวกรรมและชลประทาน | สาระ: พื้นที่วงกลมและสามเหลี่ยม (ม.3–ม.5)",
+                stem: `ถังเก็บน้ำมันทรงกระบอกใบหนึ่งวางนอนราบกับพื้น ถังมีรัศมีภายใน <b>$1$ เมตร</b> และมีความยาว <b>$5$ เมตร</b> เมื่อเจ้าหน้าที่ใช้ไม้วัดระดับน้ำมันในแนวตั้ง พบว่าระดับน้ำมันสูงจากก้นถังขึ้นมา <b>$0.5$ เมตร</b> (ครึ่งหนึ่งของรัศมี)`,
+                questions: [
+                    {
+                        q: "59. มุมที่จุดศูนย์กลางของหน้าตัดวงกลมที่รองรับผิวหน้าน้ำมัน (Sector Angle) กางกี่องศา?",
+                        c: ["$60^\\circ$", "$90^\\circ$", "$120^\\circ$", "$150^\\circ$"],
+                        ans: 2,
+                        tip: "$\\cos\\left(\\dfrac{\\theta}{2}\\right) = \\dfrac{1 - 0.5}{1} = 0.5 \\Rightarrow \\dfrac{\\theta}{2} = 60^\\circ \\Rightarrow \\theta = \\mathbf{120^\\circ}$"
+                    },
+                    {
+                        q: "60. ปริมาตรของน้ำมันที่เหลืออยู่ในถังใบนี้มีค่าประมาณกี่ลูกบาศก์เมตร? (กำหนด $\\pi \\approx 3.14$ และ $\\sqrt{3} \\approx 1.73$)",
+                        c: ["$2.45\\text{ m}^3$", "$3.07\\text{ m}^3$", "$3.93\\text{ m}^3$", "$5.23\\text{ m}^3$"],
+                        ans: 1,
+                        tip: "• พื้นที่เซกเตอร์ $120^\\circ = \\dfrac{1}{3}(3.14)(1^2) \\approx 1.047\\text{ m}^2$<br>• พื้นที่สามเหลี่ยม $= \\dfrac{1}{2}(1^2)\\sin 120^\\circ \\approx 0.433\\text{ m}^2$<br>• ปริมาตรน้ำมัน $= (1.047 - 0.433) \\times 5 = 0.614 \\times 5 = \\mathbf{3.07\\text{ m}^3}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 31: ผลการสอบ O-NET และค่ากลางของข้อมูล",
+                tag: "บริบท: การศึกษาและนโยบาย | สาระ: สถิติและการวิเคราะห์ข้อมูล (ม.2–ม.6)",
+                stem: `โรงเรียนมัธยมแห่งหนึ่งมีนักเรียนชั้น ม.6 จำนวน $2$ ห้อง ได้แก่ ห้อง 6/1 ($30$ คน) และห้อง 6/2 ($20$ คน) ผลการสอบวิชาคณิตศาสตร์สรุปได้ดังนี้:<br>
+                • <b>ห้อง 6/1:</b> คะแนนเฉลี่ย $= 64$ คะแนน, มัธยฐาน $= 62$ คะแนน, พิสัย $= 45$ คะแนน<br>
+                • <b>ห้อง 6/2:</b> คะแนนเฉลี่ย $= 54$ คะแนน, มัธยฐาน $= 58$ คะแนน, พิสัย $= 38$ คะแนน`,
+                questions: [
+                    {
+                        q: "61. คะแนนเฉลี่ยเลขคณิตรวมของนักเรียนชั้น ม.6 ทั้งสองห้องเท่ากับกี่คะแนน?",
+                        c: ["$58.0$ คะแนน", "$59.0$ คะแนน", "$60.0$ คะแนน", "$61.0$ คะแนน"],
+                        ans: 2,
+                        tip: "$$\\bar{x}_{\\text{รวม}} = \\frac{(30 \\times 64) + (20 \\times 54)}{30 + 20} = \\frac{3,000}{50} = \\mathbf{60.0\\text{ คะแนน}}$$"
+                    },
+                    {
+                        q: "62. หากครูผู้สอนให้คะแนนพิเศษเพิ่มแก่นักเรียนห้อง 6/2 ทุกคน คนละ <b>$6$ คะแนน</b> ค่าสถิติใดของห้อง 6/2 ที่ <b>ไม่เปลี่ยนแปลง</b>?",
+                        c: ["คะแนนเฉลี่ยเลขคณิต", "มัธยฐาน", "พิสัย", "คะแนนสูงสุด"],
+                        ans: 2,
+                        tip: "การบวกค่าคงที่ ($+6$) ให้ข้อมูลทุกตัวจะเลื่อนตำแหน่งค่ากลางเพิ่มขึ้น $+6$ แต่ <b>พิสัย ($\\max - \\min$) จะคงเดิมไม่เปลี่ยนแปลง</b>"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 32: ความแม่นยำของชุดตรวจคัดกรองโรค (ATK)",
+                tag: "บริบท: สาธารณสุขและสังคม | สาระ: ตารางสองทางและความน่าจะเป็นแบบมีเงื่อนไข (ม.4–ม.6)",
+                stem: `ในการทดสอบประสิทธิภาพชุดตรวจคัดกรองไวรัสชนิดใหม่กับกลุ่มตัวอย่างจำนวน $1,000$ คน (มีผู้ติดเชื้อจริง $100$ คน และไม่ติดเชื้อ $900$ คน) ได้ผลลัพธ์ดังตารางจำแนกสองทาง:
+                <table class="data-tbl">
+                    <tr><th>สถานะจริง \\ ผลตรวจ</th><th>ผลบวก (Positive)</th><th>ผลลบ (Negative)</th><th>รวม</th></tr>
+                    <tr><td><b>ติดเชื้อจริง</b></td><td>$95$ คน</td><td>$5$ คน</td><td>$100$ คน</td></tr>
+                    <tr><td><b>ไม่ติดเชื้อจริง</b></td><td>$45$ คน</td><td>$855$ คน</td><td>$900$ คน</td></tr>
+                    <tr><td><b>รวม</b></td><td>$140$ คน</td><td>$860$ คน</td><td>$1,000$ คน</td></tr>
+                </table>`,
+                questions: [
+                    {
+                        q: "63. หากสุ่มเลือกบุคคลที่ได้รับ <b>“ผลตรวจเป็นบวก (Positive)”</b> มา $1$ คน ความน่าจะเป็นที่บุคคลคนนี้จะ <b>ไม่ได้ติดเชื้อจริง</b> (ผลบวกลวง - False Positive) มีค่าประมาณร้อยละเท่าใด?",
+                        c: ["ร้อยละ $5.0$", "ร้อยละ $32.1$", "ร้อยละ $45.0$", "ร้อยละ $67.9$"],
+                        ans: 1,
+                        tip: "$$P(\\text{ไม่ติดเชื้อ} \\mid \\text{ผลบวก}) = \\frac{45}{140} \\approx 0.3214 = \\mathbf{\\text{ร้อยละ } 32.1}$$"
+                    },
+                    {
+                        q: "64. ค่า “ความไว (Sensitivity)” ของชุดตรวจนี้ (ความน่าจะเป็นที่ผู้ติดเชื้อจริงจะได้ผลตรวจเป็นบวก) มีค่าเท่ากับร้อยละเท่าใด?",
+                        c: ["ร้อยละ $67.9$", "ร้อยละ $90.0$", "ร้อยละ $95.0$", "ร้อยละ $99.4$"],
+                        ans: 2,
+                        tip: "สนใจเฉพาะกลุ่มติดเชื้อจริง $100$ คน $\\Rightarrow$ ตรวจพบผลบวก $\\dfrac{95}{100} = \\mathbf{\\text{ร้อยละ } 95.0}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 33: การพยากรณ์อากาศและโอกาสฝนตก",
+                tag: "บริบท: ชีวิตประจำวันและข่าวสาร | สาระ: ความน่าจะเป็น (ป.6–ม.4)",
+                stem: `กรมอุตุนิยมวิทยาประกาศพยากรณ์อากาศประจำสุดสัปดาห์สำหรับจังหวัดร้อยเอ็ด ดังนี้:<br>
+                • <b>วันเสาร์:</b> โอกาสเกิดฝนตกเท่ากับ <b>$40\\%$</b><br>
+                • <b>วันอาทิตย์:</b> โอกาสเกิดฝนตกเท่ากับ <b>$30\\%$</b><br>
+                (สมมติว่าสภาพอากาศของวันเสาร์และวันอาทิตย์เป็นอิสระต่อกัน)`,
+                questions: [
+                    {
+                        q: "65. ความน่าจะเป็นที่ <b>ฝนจะไม่ตกเลยทั้งวันเสาร์และวันอาทิตย์</b> เท่ากับข้อใด?",
+                        c: ["$0.12$", "$0.30$", "$0.42$", "$0.58$"],
+                        ans: 2,
+                        tip: "$P(\\text{ไม่ตกทั้งสองวัน}) = (1 - 0.40)(1 - 0.30) = 0.60 \\times 0.70 = \\mathbf{0.42}$"
+                    },
+                    {
+                        q: "66. ความน่าจะเป็นที่ <b>ฝนจะตกเพียงวันใดวันหนึ่งเท่านั้น</b> ในช่วงสุดสัปดาห์นี้เท่ากับข้อใด?",
+                        c: ["$0.12$", "$0.46$", "$0.58$", "$0.70$"],
+                        ans: 1,
+                        tip: "$(0.40 \\times 0.70) + (0.60 \\times 0.30) = 0.28 + 0.18 = \\mathbf{0.46}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 34: การเปรียบเทียบการกระจายรายได้ของพนักงาน 2 บริษัท",
+                tag: "บริบท: เศรษฐศาสตร์และสังคม | สาระ: แผนภาพกล่อง (Box Plot) (ม.3–ม.6)",
+                stem: `ข้อมูลเงินเดือน (หน่วย: พันบาท) ของพนักงานในบริษัท A และบริษัท B ซึ่งมีพนักงานบริษัทละ $60$ คน สรุปได้ดังนี้:<br>
+                • <b>บริษัท A:</b> $\\min = 15$, $Q_1 = 20$, $\\text{Median} = 25$, $Q_3 = 32$, $\\max = 45$<br>
+                • <b>บริษัท B:</b> $\\min = 14$, $Q_1 = 18$, $\\text{Median} = 26$, $Q_3 = 40$, $\\max = 85$`,
+                questions: [
+                    {
+                        q: "67. ข้อใดสรุปเปรียบเทียบเงินเดือนของพนักงานทั้งสองบริษัทได้ <b>ถูกต้องที่สุด</b>?",
+                        c: ["พนักงานบริษัท A ทุกคนได้เงินเดือนน้อยกว่าบริษัท B", "ช่วงเงินเดือนของกลุ่ม $50\\%$ ตรงกลาง ($\\text{IQR}$) ของบริษัท B กว้างกว่าบริษัท A อยู่ $10,000$ บาท", "บริษัท B มีพนักงานที่ได้เงินเดือนมากกว่า $40,000$ บาท อยู่ $30$ คน", "ค่าเฉลี่ยเงินเดือนของบริษัท A ต้องสูงกว่าบริษัท B แน่นอน"],
+                        ans: 1,
+                        tip: "$\\text{IQR}_A = 32 - 20 = 12$ พันบาท, $\\text{IQR}_B = 40 - 18 = 22$ พันบาท $\\Rightarrow$ กว้างกว่า $= 22 - 12 = \\mathbf{10,000\\text{ บาท}}$"
+                    },
+                    {
+                        q: "68. ในบริษัท B มีพนักงานที่ได้เงินเดือนตั้งแต่ <b>$18,000$ บาท ถึง $40,000$ บาท</b> ประมาณกี่คน?",
+                        c: ["$15$ คน", "$22$ คน", "$30$ คน", "$45$ คน"],
+                        ans: 2,
+                        tip: "ช่วง $Q_1$ ถึง $Q_3$ คิดเป็น $50\\%$ ของข้อมูลทั้งหมด $= 50\\% \\times 60 = \\mathbf{30\\text{ คน}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 35: เกมสุ่มหยิบลูกบอลชิงรางวัลในงานวิชาการ",
+                tag: "บริบท: เกมและความบันเทิง | สาระ: ค่าคาดหมาย (Expected Value) (ม.4–ม.6)",
+                stem: `บูธเกมคณิตศาสตร์จัดเกมล้วงลูกปิงปองจากกล่องทึบซึ่งบรรจุลูกปิงปอง $20$ ลูก ประกอบด้วย:<br>
+                • ลูกสีทอง $1$ ลูก (รับรางวัลเงินสด $500$ บาท)<br>
+                • ลูกสีเงิน $4$ ลูก (รับรางวัลเงินสด $100$ บาท)<br>
+                • ลูกสีขาว $15$ ลูก (ไม่ได้รับรางวัล)<br>
+                ผู้เล่นต้องจ่ายค่าเล่นเกมครั้งละ <b>$50$ บาท</b> เพื่อสุ่มหยิบลูกปิงปอง $1$ ลูก`,
+                questions: [
+                    {
+                        q: "69. ค่าคาดหมาย (Expected Value) ของเงินรางวัลที่ผู้เล่นจะได้รับต่อการเล่น $1$ ครั้ง (ก่อนหักค่าเล่นเกม) เท่ากับกี่บาท?",
+                        c: ["$35$ บาท", "$45$ บาท", "$50$ บาท", "$60$ บาท"],
+                        ans: 1,
+                        tip: "$$E(X) = 500\\left(\\frac{1}{20}\\right) + 100\\left(\\frac{4}{20}\\right) + 0\\left(\\frac{15}{20}\\right) = 25 + 20 = \\mathbf{45\\text{ บาท}}$$"
+                    },
+                    {
+                        q: "70. หากมีนักเรียนมาเล่นเกมนี้ตลอดทั้งวันรวม <b>$200$ ครั้ง</b> ทางบูธเกมคาดว่าจะได้กำไรสุทธิทั้งหมดกี่บาท?",
+                        c: ["$500$ บาท", "$1,000$ บาท", "$2,000$ บาท", "$9,000$ บาท"],
+                        ans: 1,
+                        tip: "กำไรเฉลี่ยต่อครั้ง $= 50 - 45 = 5$ บาท $\\Rightarrow$ เล่น $200$ ครั้ง กำไรคาดหมาย $= 200 \\times 5 = \\mathbf{1,000\\text{ บาท}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 36: การจัดตารางแข่งขันฟุตบอลแบบพบกันหมด",
+                tag: "บริบท: กีฬาและนันทนาการ | สาระ: การจัดหมู่ (Combination) (ม.4)",
+                stem: `ในการแข่งขันฟุตบอลกีฬาสีภายในโรงเรียน มีทีมเข้าร่วมแข่งขันทั้งหมด <b>$8$ ทีม</b> รอบแรกแบ่งออกเป็น <b>$2$ สาย (สาย A และ สาย B) สายละ $4$ ทีม</b> แข่งขันแบบพบกันหมดในสาย จากนั้นคัดเอาอันดับ $1$ และ $2$ ของแต่ละสายมาแข่งขันในรอบรองชนะเลิศและรอบชิงชนะเลิศแบบแพ้คัดออก (และมีคู่ชิงอันดับ $3$ ด้วย)`,
+                questions: [
+                    {
+                        q: "71. ตลอดทั้งทัวร์นาเมนต์นี้ จะมีการแข่งขันฟุตบอลเกิดขึ้นทั้งหมดกี่นัด?",
+                        c: ["$12$ นัด", "$15$ นัด", "$16$ นัด", "$32$ นัด"],
+                        ans: 2,
+                        tip: "รอบแรกสาย A $= \\binom{4}{2} = 6$ นัด, สาย B $= \\binom{4}{2} = 6$ นัด, รอบรองฯ $= 2$ นัด, ชิงที่ 3 $= 1$ นัด, ชิงชนะเลิศ $= 1$ นัด $\\Rightarrow$ รวม $\\mathbf{16\\text{ นัด}}$"
+                    },
+                    {
+                        q: "72. ในรอบแรกของสาย A (ชนะได้ $3$ คะแนน, เสมอได้ $1$ คะแนน, แพ้ได้ $0$ คะแนน) หากผลการแข่งขันในสาย A ปรากฏว่ามีการเสมอกันเกิดขึ้น <b>$2$ นัด</b> และมีผลแพ้-ชนะ <b>$4$ นัด</b> ผลรวมคะแนนของทั้ง $4$ ทีมในสาย A จะเท่ากับกี่คะแนน?",
+                        c: ["$14$ คะแนน", "$16$ คะแนน", "$18$ คะแนน", "$20$ คะแนน"],
+                        ans: 1,
+                        tip: "เสมอ $2$ นัด $= 2 \\times 2 = 4$ คะแนน, แพ้-ชนะ $4$ นัด $= 4 \\times 3 = 12$ คะแนน $\\Rightarrow$ รวม $\\mathbf{16\\text{ คะแนน}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 37: การประเมินผลการเรียนด้วยการแจกแจงปกติ",
+                tag: "บริบท: การวัดและประเมินผลการศึกษา | สาระ: เส้นโค้งปกติและค่ามาตรฐาน (ม.6)",
+                stem: `คะแนนสอบคัดเลือกครูผู้ช่วยวิชาเอกคณิตศาสตร์มีการแจกแจงปกติ โดยมีค่าเฉลี่ยเลขคณิต $\\mu = 62$ คะแนน และส่วนเบี่ยงเบนมาตรฐาน $\\sigma = 10$ คะแนน กำหนดพื้นที่ใต้เส้นโค้งปกติมาตรฐานดังนี้:<br>
+                • $P(0 < Z < 0.2) = 0.0793$, $\\quad P(0 < Z < 1.0) = 0.3413$, $\\quad P(0 < Z < 1.5) = 0.4332$`,
+                questions: [
+                    {
+                        q: "73. หากเกณฑ์การสอบผ่านภาค ข กำหนดไว้ที่ <b>$60$ คะแนนขึ้นไป</b> จะมีผู้เข้าสอบผ่านเกณฑ์ประมาณร้อยละเท่าใด?",
+                        c: ["ร้อยละ $42.07$", "ร้อยละ $50.00$", "ร้อยละ $57.93$", "ร้อยละ $65.87$"],
+                        ans: 2,
+                        tip: "$Z = \\dfrac{60 - 62}{10} = -0.2 \\Rightarrow P(Z \\ge -0.2) = 0.0793 + 0.5000 = 0.5793 = \\mathbf{\\text{ร้อยละ } 57.93}$"
+                    },
+                    {
+                        q: "74. หากมีผู้เข้าสอบทั้งหมด <b>$2,000$ คน</b> และเขตพื้นที่การศึกษาประกาศรับบรรจุรอบแรกเฉพาะผู้ที่ได้คะแนนตั้งแต่ <b>$77$ คะแนนขึ้นไป</b> จะมีผู้สอบผ่านเกณฑ์บรรจุรอบแรกประมาณกี่คน?",
+                        c: ["$134$ คน", "$317$ คน", "$866$ คน", "$1,866$ คน"],
+                        ans: 0,
+                        tip: "$Z = \\dfrac{77 - 62}{10} = 1.5 \\Rightarrow P(Z \\ge 1.5) = 0.5000 - 0.4332 = 0.0668 \\Rightarrow 2,000 \\times 0.0668 \\approx \\mathbf{134\\text{ คน}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 38: การสุ่มตัวอย่างและการสำรวจความคิดเห็น",
+                tag: "บริบท: สังคมและพลเมือง | สาระ: การสุ่มตัวอย่างและการประมาณสัดส่วน (ม.6)",
+                stem: `สภานักเรียนต้องการสำรวจความพึงพอใจต่อเมนูอาหารกลางวันของนักเรียนทั้งโรงเรียนจำนวน <b>$1,200$ คน</b> (ม.ต้น $720$ คน และ ม.ปลาย $480$ คน) โดยใช้วิธี <b>สุ่มตัวอย่างแบบแบ่งชั้นภูมิ (Stratified Random Sampling)</b> ตามสัดส่วนจำนวนนักเรียนรวมทั้งสิ้น <b>$100$ คน</b>`,
+                questions: [
+                    {
+                        q: "75. สภานักเรียนจะต้องสุ่มตัวอย่างนักเรียน ม.ต้น และ ม.ปลาย อย่างละกี่คนตามลำดับ?",
+                        c: ["ม.ต้น $50$ คน และ ม.ปลาย $50$ คน", "ม.ต้น $60$ คน และ ม.ปลาย $40$ คน", "ม.ต้น $72$ คน และ ม.ปลาย $28$ คน", "ม.ต้น $40$ คน และ ม.ปลาย $60$ คน"],
+                        ans: 1,
+                        tip: "• ม.ต้น: $\\dfrac{720}{1,200} \\times 100 = \\mathbf{60\\text{ คน}}$ | ม.ปลาย: $\\dfrac{480}{1,200} \\times 100 = \\mathbf{40\\text{ คน}}$"
+                    },
+                    {
+                        q: "76. ผลการสำรวจพบว่า นักเรียน ม.ต้น พึงพอใจ $75\\%$ และนักเรียน ม.ปลาย พึงพอใจ $50\\%$ อยากทราบว่า เมื่อประมาณการไปยังนักเรียนทั้งโรงเรียน $1,200$ คน จะมีนักเรียนที่พึงพอใจเมนูอาหารกลางวันประมาณกี่คน?",
+                        c: ["$750$ คน", "$780$ คน", "$840$ คน", "$900$ คน"],
+                        ans: 1,
+                        tip: "$(720 \\times 0.75) + (480 \\times 0.50) = 540 + 240 = \\mathbf{780\\text{ คน}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 39: รหัสผ่านและการรักษาความปลอดภัยทางไซเบอร์",
+                tag: "บริบท: เทคโนโลยีดิจิทัล | สาระ: หลักการนับเบื้องต้นและความน่าจะเป็น (ม.4)",
+                stem: `ระบบลงทะเบียนเรียนออนไลน์ของมหาวิทยาลัยกำหนดให้นักศึกษาตั้งรหัสผ่านความยาว <b>$4$ ตัวอักษร</b> โดยมีเงื่อนไขดังนี้:<br>
+                • ตัวที่ $1$ และตัวที่ $2$ ต้องเป็นตัวอักษรภาษาอังกฤษพิมพ์ใหญ่ ($\text{A–Z}$ มี $26$ ตัว) <b>ที่ห้ามซ้ำกัน</b><br>
+                • ตัวที่ $3$ และตัวที่ $4$ ต้องเป็นเลขโดด ($0\\text{–}9$ มี $10$ ตัว) <b>ที่อนุญาตให้ซ้ำกันได้</b>`,
+                questions: [
+                    {
+                        q: "77. จำนวนรหัสผ่านที่แตกต่างกันทั้งหมดที่นักศึกษาสามารถตั้งได้ตามเงื่อนไขนี้มีกี่รหัส?",
+                        c: ["$58,500$ รหัส", "$65,000$ รหัส", "$67,600$ รหัส", "$456,976$ รหัส"],
+                        ans: 1,
+                        tip: "กฎการคูณ: $26 \\times 25 \\times 10 \\times 10 = \\mathbf{65,000\\text{ รหัส}}$"
+                    },
+                    {
+                        q: "78. หากมีผู้ไม่หวังดีใช้โปรแกรมสุ่มเดารหัสผ่านของนักศึกษาคนหนึ่งโดยรู้เพียงว่า ตัวอักษรแรกขึ้นต้นด้วยตัว <b>'S'</b> และลงท้ายด้วย <b>เลขคู่</b> ความน่าจะเป็นที่โปรแกรมจะเดารหัสผ่านถูกในการสุ่มเพียงครั้งเดียวเท่ากับข้อใด?",
+                        c: ["$\\dfrac{1}{1,250}$", "$\\dfrac{1}{1,300}$", "$\\dfrac{1}{2,500}$", "$\\dfrac{1}{65,000}$"],
+                        ans: 0,
+                        tip: "จำนวนรหัสที่เป็นไปได้ $= 1 \\times 25 \\times 10 \\times 5 = 1,250$ รหัส $\\Rightarrow$ ความน่าจะเป็น $= \\mathbf{\\dfrac{1}{1,250}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 40: การวิเคราะห์ยอดขายร้านกาแฟและเส้นแนวโน้ม",
+                tag: "บริบท: ธุรกิจและการค้า | สาระ: สถิติและความสัมพันธ์เชิงเส้น (ม.3–ม.6)",
+                stem: `เจ้าของร้านกาแฟหน้าโรงเรียนเก็บข้อมูลความสัมพันธ์ระหว่างอุณหภูมิสูงสุดในแต่ละวัน $x$ (องศาเซลเซียส) กับจำนวนแก้วเครื่องดื่มเย็นที่ขายได้ $y$ (แก้ว) พบว่าสามารถประมาณได้ด้วยสมการถดถอยเชิงเส้น:
+                $$\\hat{y} = 4.5x - 60$$`,
+                questions: [
+                    {
+                        q: "79. ตามสมการทำนายข้างต้น หากวันพรุ่งนี้กรมอุตุนิยมวิทยาพยากรณ์ว่าอุณหภูมิสูงสุดจะอยู่ที่ <b>$36^\\circ\\text{C}$</b> ร้านกาแฟควรเตรียมวัตถุดิบสำหรับชงเครื่องดื่มเย็นประมาณกี่แก้ว?",
+                        c: ["$96$ แก้ว", "$102$ แก้ว", "$108$ แก้ว", "$162$ แก้ว"],
+                        ans: 1,
+                        tip: "แทน $x = 36$: $\\hat{y} = 4.5(36) - 60 = 162 - 60 = \\mathbf{102\\text{ แก้ว}}$"
+                    },
+                    {
+                        q: "80. ความชัน ($\\text{Slope} = 4.5$) ในสมการถดถอยนี้มีความหมายในเชิงธุรกิจอย่างไร?",
+                        c: ["เมื่ออุณหภูมิ $0^\\circ\\text{C}$ จะขายเครื่องดื่มเย็นได้ $4.5$ แก้ว", "ทุกๆ อุณหภูมิที่สูงขึ้น $1^\\circ\\text{C}$ ยอดขายเครื่องดื่มเย็นจะเพิ่มขึ้นเฉลี่ย $4.5$ แก้ว", "ทุกๆ ยอดขายที่เพิ่มขึ้น $1$ แก้ว อุณหภูมิจะสูงขึ้น $4.5^\\circ\\text{C}$", "ร้านกาแฟต้องขายให้ได้อย่างน้อย $4.5$ แก้วต่อวันจึงจะไม่ขาดทุน"],
+                        ans: 1,
+                        tip: "ความชัน $m = \\dfrac{\\Delta y}{\\Delta x} = 4.5$ หมายถึง ทุกๆ อุณหภูมิที่สูงขึ้น $1^\\circ\\text{C}$ ยอดขายจะเพิ่มขึ้นเฉลี่ย $4.5$ แก้ว"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 41: ระบบการให้คะแนนและการจัดอันดับกอล์ฟสมัครเล่น",
+                tag: "บริบท: กีฬาและการแข่งขัน | สาระ: จำนวนเต็มและอสมการ (ม.1–ม.3)",
+                stem: `ในการแข่งขันกอล์ฟ $18$ หลุม ค่ามาตรฐานของสนาม (Par) คือ <b>$72$ สโตรก</b> ผู้เล่นที่ตีจำนวนครั้งน้อยกว่า Par จะได้คะแนนติดลบ และผู้ที่ตีได้คะแนนรวมน้อยที่สุดจะเป็นผู้ชนะ หลังจบการแข่งขัน $15$ หลุมแรก นักกอล์ฟ $3$ คนมีคะแนนสะสมดังนี้:<br>
+                • <b>โปรอาร์ม:</b> $-5$ | <b>โปรบอย:</b> $-3$ | <b>โปรซี:</b> $-2$`,
+                questions: [
+                    {
+                        q: "81. หากใน $3$ หลุมสุดท้าย โปรอาร์มตีเกิน Par ไป $1$ สโตรก ($+1$) โปรบอยตีได้ตามมาตรฐาน Par ($0$) และโปรซีตีได้เบอร์ดี้ ($-1$) ทุกหลุมใน $3$ หลุมสุดท้าย ใครจะเป็นผู้ชนะเลิศ?",
+                        c: ["โปรอาร์ม ชนะด้วยคะแนน $-4$", "โปรซี ชนะด้วยคะแนน $-5$", "โปรบอย ชนะด้วยคะแนน $-3$", "โปรอาร์ม และ โปรซี เสมอกันที่ $-4$"],
+                        ans: 1,
+                        tip: "โปรอาร์ม: $-5 + 1 = -4$, โปรบอย: $-3 + 0 = -3$, โปรซี: $-2 + 3(-1) = \\mathbf{-5}$ (น้อยที่สุดคือผู้ชนะ)"
+                    },
+                    {
+                        q: "82. ตลอดการแข่งขันทั้ง $18$ หลุม โปรซีตีลูกกอล์ฟไปทั้งหมดกี่สโตรก?",
+                        c: ["$67$ สโตรก", "$69$ สโตรก", "$72$ สโตรก", "$77$ สโตรก"],
+                        ans: 0,
+                        tip: "Par รวม $18$ หลุม $= 72$ สโตรก โปรซีทำคะแนนได้ $-5 \\Rightarrow 72 - 5 = \\mathbf{67\\text{ สโตรก}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 42: การออกแบบบรรจุภัณฑ์ช็อกโกแลตทรงปริซึมสามเหลี่ยม",
+                tag: "บริบท: ออกแบบผลิตภัณฑ์ | สาระ: เรขาคณิต 3 มิติและพีทาโกรัส (ม.2–ม.3)",
+                stem: `ผู้ผลิตช็อกโกแลตออกแบบกล่องบรรจุภัณฑ์เป็น <b>ทรงปริซึมฐานสามเหลี่ยมด้านเท่า</b> โดยฐานสามเหลี่ยมด้านเท่ามีความยาวด้านละ <b>$6\\text{ cm}$</b> และตัวกล่องมีความยาว (ส่วนสูงของปริซึม) เท่ากับ <b>$20\\text{ cm}$</b>`,
+                questions: [
+                    {
+                        q: "83. พื้นที่ผิวทั้งหมดของกล่องช็อกโกแลตใบนี้มีค่าประมาณกี่ตารางเซนติเมตร? (กำหนด $\\sqrt{3} \\approx 1.73$)",
+                        c: ["$375.57\\text{ cm}^2$", "$391.14\\text{ cm}^2$", "$422.28\\text{ cm}^2$", "$453.42\\text{ cm}^2$"],
+                        ans: 1,
+                        tip: "• พื้นที่ฐาน $2$ หน้า $= 2 \\times \\left(\\dfrac{\\sqrt{3}}{4} \\times 6^2\\right) = 18\\sqrt{3} \\approx 31.14\\text{ cm}^2$<br>• พื้นที่ผิวข้าง $3$ หน้า $= 3 \\times (6 \\times 20) = 360\\text{ cm}^2 \\Rightarrow$ รวม $= \\mathbf{391.14\\text{ cm}^2}$"
+                    },
+                    {
+                        q: "84. หากบรรจุช็อกโกแลตก้อนกลมรัศมี <b>$1.5\\text{ cm}$</b> เรียงต่อกันเป็นแถวเดียวตามความยาวของกล่อง $20\\text{ cm}$ จะสามารถบรรจุลูกช็อกโกแลตได้มากที่สุดกี่ลูก?",
+                        c: ["$6$ ลูก", "$7$ ลูก", "$12$ ลูก", "$13$ ลูก"],
+                        ans: 0,
+                        tip: "เส้นผ่านศูนย์กลาง $= 3.0\\text{ cm}$ (รัศมีวงกลมแนบในสามเหลี่ยม $= \\sqrt{3} \\approx 1.73 > 1.5\\text{ cm}$ ใส่ได้)<br>จำนวนลูก $= \\dfrac{20}{3.0} = 6.67 \\Rightarrow$ ปัดลงได้ $\\mathbf{6\\text{ ลูก}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 43: การประหยัดน้ำของฝักบัวรุ่นใหม่",
+                tag: "บริบท: ครัวเรือนและสิ่งแวดล้อม | สาระ: อัตราการไหลและร้อยละ (ป.6–ม.2)",
+                stem: `ฝักบัวอาบน้ำรุ่นเก่ามีอัตราการไหลของน้ำ <b>$15$ ลิตรต่อนาที</b> ในขณะที่ฝักบัวรุ่นประหยัดน้ำมีอัตราการไหล <b>$9$ ลิตรต่อนาที</b> สมาชิกในครอบครัวหนึ่งมี $4$ คน แต่ละคนใช้เวลาเปิดฝักบัวอาบน้ำเฉลี่ยวันละ <b>$8$ นาที</b>`,
+                questions: [
+                    {
+                        q: "85. หากครอบครัวนี้เปลี่ยนมาใช้ฝักบัวรุ่นประหยัดน้ำทั้งหมด ในเวลา <b>$1$ เดือน ($30$ วัน)</b> จะสามารถประหยัดน้ำได้ทั้งหมดกี่ลูกบาศก์เมตร? (กำหนด $1,000$ ลิตร $= 1\\text{ m}^3$)",
+                        c: ["$5.76\\text{ m}^3$", "$8.64\\text{ m}^3$", "$14.40\\text{ m}^3$", "$5,760\\text{ m}^3$"],
+                        ans: 0,
+                        tip: "ประหยัดได้นาทีละ $6$ ลิตร $\\times 32$ นาที/วัน $\\times 30$ วัน $= 5,760$ ลิตร $= \\mathbf{5.76\\text{ m}^3}$"
+                    },
+                    {
+                        q: "86. ฝักบัวรุ่นประหยัดน้ำช่วยลดปริมาณการใช้น้ำลงได้คิดเป็น <b>ร้อยละเท่าใด</b> เมื่อเทียบกับฝักบัวรุ่นเก่า?",
+                        c: ["ร้อยละ $35$", "ร้อยละ $40$", "ร้อยละ $60$", "ร้อยละ $66.7$"],
+                        ans: 1,
+                        tip: "$$\\frac{15 - 9}{15} \\times 100 = \\frac{6}{15} \\times 100 = \\mathbf{\\text{ร้อยละ } 40}$$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 44: การวิเคราะห์อัตราเร็วในการวิ่งผลัด 4 × 400 เมตร",
+                tag: "บริบท: กีฬาและการวิเคราะห์ข้อมูล | สาระ: อัตราเร็วและค่าเฉลี่ยฮาร์มอนิก (ม.2–ม.6)",
+                stem: `ในการแข่งขันวิ่งผลัด $4 \\times 400$ เมตร ไม้ที่ $1$ วิ่งด้วยอัตราเร็วเฉลี่ย <b>$8\\text{ m/s}$</b> ไม้ที่ $2$ วิ่งด้วยอัตราเร็วเฉลี่ย <b>$6.4\\text{ m/s}$</b> ไม้ที่ $3$ วิ่งด้วยอัตราเร็วเฉลี่ย <b>$8\\text{ m/s}$</b> และไม้ที่ $4$ วิ่งด้วยอัตราเร็วเฉลี่ย <b>$10\\text{ m/s}$</b>`,
+                questions: [
+                    {
+                        q: "87. ทีมวิ่งผลัดทีมนี้ใช้เวลาวิ่งรวมทั้งหมดกี่นาที กี่วินาที?",
+                        c: ["$3$ นาที $12.5$ วินาที", "$3$ นาที $22.5$ วินาที", "$3$ นาที $32.5$ วินาที", "$3$ นาที $42.5$ วินาที"],
+                        ans: 1,
+                        tip: "เวลารวม $= \\dfrac{400}{8} + \\dfrac{400}{6.4} + \\dfrac{400}{8} + \\dfrac{400}{10} = 50 + 62.5 + 50 + 40 = 202.5$ วินาที $= \\mathbf{3\\text{ นาที } 22.5\\text{ วินาที}}$"
+                    },
+                    {
+                        q: "88. อัตราเร็วเฉลี่ยตลอดระยะทาง $1,600$ เมตรของทีมวิ่งผลัดทีมนี้มีค่าประมาณกี่เมตรต่อวินาที (ตอบเป็นทศนิยม $2$ ตำแหน่ง)?",
+                        c: ["$7.90\\text{ m/s}$", "$8.00\\text{ m/s}$", "$8.10\\text{ m/s}$", "$8.25\\text{ m/s}$"],
+                        ans: 0,
+                        tip: "อัตราเร็วเฉลี่ย $= \\dfrac{1,600}{202.5} \\approx \\mathbf{7.90\\text{ m/s}}$ (ค่าเฉลี่ยฮาร์มอนิก)"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 45: การออกแบบบันไดและเรขาคณิตของขั้นบันได",
+                tag: "บริบท: สถาปัตยกรรมและวิศวกรรม | สาระ: เรขาคณิตและอสมการ (ม.2–ม.5)",
+                stem: `สถาปนิกออกแบบบันไดเชื่อมระหว่างชั้น $1$ และชั้น $2$ ที่มีความสูงต่างกัน <b>$3.20$ เมตร</b> โดยมีข้อกำหนดดังนี้:<br>
+                • ความสูงของขั้นบันไดแต่ละขั้น (ลูกตั้ง) ต้องเท่ากันทุกขั้น และอยู่ระหว่าง <b>$16$ ถึง $20\\text{ cm}$</b><br>
+                • ความลึกของแผ่นเหยียบแต่ละขั้น (ลูกนอน) เท่ากับ <b>$25\\text{ cm}$</b>`,
+                questions: [
+                    {
+                        q: "89. หากสถาปนิกต้องการให้บันไดมีความชันน้อยที่สุด (เดินสบายที่สุด) ภายใต้ข้อกำหนดข้างต้น บันไดชุดนี้จะมีทั้งหมดกี่ขั้น และลูกตั้งสูงขั้นละกี่เซนติเมตร?",
+                        c: ["$16$ ขั้น สูงขั้นละ $20\\text{ cm}$", "$18$ ขั้น สูงขั้นละ $17.78\\text{ cm}$", "$20$ ขั้น สูงขั้นละ $16\\text{ cm}$", "$25$ ขั้น สูงขั้นละ $12.8\\text{ cm}$"],
+                        ans: 2,
+                        tip: "ต้องการความชันน้อยที่สุด $\\Rightarrow$ เลือกลูกตั้งเตี้ยที่สุดคือ $16\\text{ cm}$ $\\Rightarrow$ จำนวนขั้น $= \\dfrac{320}{16} = \\mathbf{20\\text{ ขั้น}}$"
+                    },
+                    {
+                        q: "90. สำหรับบันได $20$ ขั้นดังกล่าว ความยาวรวมในแนวราบของโถงบันไดตั้งแต่ก้าวแรกจนถึงชานพักชั้น $2$ ยาวกี่เมตร?",
+                        c: ["$4.50$ เมตร", "$4.75$ เมตร", "$5.00$ เมตร", "$5.25$ เมตร"],
+                        ans: 2,
+                        tip: "ความยาวในแนวราบ $= 20 \\times 25 = 500\\text{ cm} = \\mathbf{5.00\\text{ เมตร}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 46: การแบ่งมรดกและการจัดการกองทุน",
+                tag: "บริบท: กฎหมายและการเงิน | สาระ: เศษส่วนและสมการเชิงเส้น (ป.6–ม.2)",
+                stem: `คุณปู่ทำพินัยกรรมแบ่งเงินออมทั้งหมดให้หลาน $3$ คน ดังนี้:<br>
+                • หลานคนโตได้รับ $\\dfrac{2}{5}$ ของเงินทั้งหมด<br>
+                • หลานคนกลางได้รับ $\\dfrac{1}{3}$ ของเงินทั้งหมด<br>
+                • ส่วนเงินที่เหลือทั้งหมดมอบให้หลานคนเล็ก ซึ่งปรากฏว่าหลานคนเล็กได้รับเงินไป <b>$480,000$ บาท</b>`,
+                questions: [
+                    {
+                        q: "91. เงินออมทั้งหมดของคุณปู่ตามพินัยกรรมมีจำนวนกี่บาท?",
+                        c: ["$1,200,000$ บาท", "$1,500,000$ บาท", "$1,800,000$ บาท", "$2,000,000$ บาท"],
+                        ans: 2,
+                        tip: "สัดส่วนคนเล็ก $= 1 - \\left(\\dfrac{2}{5} + \\dfrac{1}{3}\\right) = \\dfrac{4}{15} \\Rightarrow$ เงินทั้งหมด $= 480,000 \\times \\dfrac{15}{4} = \\mathbf{1,800,000\\text{ บาท}}$"
+                    },
+                    {
+                        q: "92. หลานคนโตได้รับเงินมากกว่าหลานคนกลางกี่บาท?",
+                        c: ["$120,000$ บาท", "$180,000$ บาท", "$240,000$ บาท", "$360,000$ บาท"],
+                        ans: 0,
+                        tip: "คนโต $= 720,000$ บาท, คนกลาง $= 600,000$ บาท $\\Rightarrow$ มากกว่า $= \\mathbf{120,000\\text{ บาท}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 47: ความเร็วอินเทอร์เน็ตและการดาวน์โหลดไฟล์ขนาดใหญ่",
+                tag: "บริบท: เทคโนโลยีสารสนเทศ | สาระ: หน่วยข้อมูลและอัตราเร็ว (ม.1–ม.2)",
+                stem: `ในการส่งข้อมูลดิจิทัล ความเร็วอินเทอร์เน็ตวัดเป็น <b>เมกะบิตต่อวินาที ($\\text{Mbps}$)</b> ในขณะที่ขนาดไฟล์วัดเป็น <b>เมกะไบต์ ($\\text{MB}$)</b> หรือ <b>กิกะไบต์ ($\\text{GB}$)</b> โดยกำหนดให้ $1\\text{ Byte} = 8\\text{ bits}$ และ $1\\text{ GB} = 1,000\\text{ MB}$ นักศึกษาคนหนึ่งเชื่อมต่ออินเทอร์เน็ตความเร็วคงที่ <b>$200\\text{ Mbps}$</b> เพื่อดาวน์โหลดไฟล์วิดีโอสื่อการสอนขนาด <b>$4.5\\text{ GB}$</b>`,
+                questions: [
+                    {
+                        q: "93. อินเทอร์เน็ตความเร็ว $200\\text{ Mbps}$ สามารถดาวน์โหลดข้อมูลได้วินาทีละกี่เมกะไบต์ ($\\text{MB/s}$)?",
+                        c: ["$20\\text{ MB/s}$", "$25\\text{ MB/s}$", "$100\\text{ MB/s}$", "$1,600\\text{ MB/s}$"],
+                        ans: 1,
+                        tip: "เปลี่ยนจากบิตเป็นไบต์ (หารด้วย $8$): $\\dfrac{200}{8} = \\mathbf{25\\text{ MB/s}}$"
+                    },
+                    {
+                        q: "94. นักศึกษาจะใช้เวลาดาวน์โหลดไฟล์ขนาด $4.5\\text{ GB}$ จนเสร็จสมบูรณ์กี่นาที?",
+                        c: ["$2$ นาที", "$3$ นาที", "$4.5$ นาที", "$24$ นาที"],
+                        ans: 1,
+                        tip: "ขนาดไฟล์ $= 4,500\\text{ MB} \\Rightarrow$ เวลา $= \\dfrac{4,500}{25} = 180$ วินาที $= \\mathbf{3\\text{ นาที}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 48: การจัดสวนวงกลมและทางเดินรอบสระน้ำ",
+                tag: "บริบท: สถาปัตยกรรมภูมิทัศน์ | สาระ: พื้นที่วงแหวนและเส้นรอบวง (ป.6–ม.3)",
+                stem: `โรงเรียนสร้างสระน้ำพุรูปวงกลมกลางลานกิจกรรมมีเส้นผ่านศูนย์กลาง <b>$12$ เมตร</b> และสร้างทางเดินคอนกรีตล้อมรอบสระน้ำพุเป็นรูปวงแหวนที่มีความกว้างสม่ำเสมอ <b>$2$ เมตร</b> ตลอดแนวรอบสระ`,
+                questions: [
+                    {
+                        q: "95. พื้นที่ของทางเดินคอนกรีตรูปวงแหวนนี้มีขนาดกี่ตารางเมตร? (กำหนด $\\pi \\approx 3.14$)",
+                        c: ["$50.24\\text{ m}^2$", "$75.36\\text{ m}^2$", "$87.92\\text{ m}^2$", "$113.04\\text{ m}^2$"],
+                        ans: 2,
+                        tip: "$r = 6\\text{ m}, R = 8\\text{ m} \\Rightarrow$ พื้นที่วงแหวน $= \\pi(R^2 - r^2) = 3.14(64 - 36) = \\mathbf{87.92\\text{ m}^2}$"
+                    },
+                    {
+                        q: "96. หากต้องการปักเสาไฟส่องสว่างรอบขอบนอกสุดของทางเดินคอนกรีต โดยให้แต่ละต้นห่างกันตามแนวเส้นรอบวงประมาณ <b>$3.14$ เมตร</b> จะต้องใช้เสาไฟทั้งหมดกี่ต้น?",
+                        c: ["$12$ ต้น", "$15$ ต้น", "$16$ ต้น", "$17$ ต้น"],
+                        ans: 2,
+                        tip: "เส้นรอบวงนอก $= 2\\pi R = 2(3.14)(8) = 50.24\\text{ m} \\Rightarrow$ จำนวนเสา $= \\dfrac{50.24}{3.14} = \\mathbf{16\\text{ ต้น}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 49: การวิเคราะห์การเติบโตของประชากรเมือง",
+                tag: "บริบท: สังคมและประชากรศาสตร์ | สาระ: ร้อยละทบต้นและฟังก์ชัน (ม.4–ม.5)",
+                stem: `เทศบาลเมืองแห่งหนึ่งมีประชากรในปี พ.ศ. 2569 จำนวน <b>$50,000$ คน</b> จากสถิติย้อนหลังพบว่าประชากรของเมืองนี้มีอัตราการเพิ่มสุทธิคงที่ปีละ <b>$2\\%$</b>`,
+                questions: [
+                    {
+                        q: "97. หากอัตราการเพิ่มยังคงที่ $2\\%$ ต่อปี ในปี พ.ศ. 2571 (อีก $2$ ปีข้างหน้า) เมืองนี้จะมีประชากรทั้งหมดกี่คน?",
+                        c: ["$52,000$ คน", "$52,020$ คน", "$52,040$ คน", "$54,000$ คน"],
+                        ans: 1,
+                        tip: "$P(2) = 50,000 \\times (1.02)^2 = 50,000 \\times 1.0404 = \\mathbf{52,020\\text{ คน}}$"
+                    },
+                    {
+                        q: "98. ใช้กฎเลข $72$ (Rule of 72: จำนวนปีที่ปริมาณจะเพิ่มขึ้นเป็น $2$ เท่า $\\approx \\dfrac{72}{\\text{อัตราเพิ่มต่อปี (\\%)}}$) ประมาณการว่าเมืองนี้จะต้องใช้เวลากี่ปีจึงจะมีประชากรเพิ่มเป็น <b>$100,000$ คน</b>?",
+                        c: ["$25$ ปี", "$35$ ปี", "$36$ ปี", "$50$ ปี"],
+                        ans: 2,
+                        tip: "ใช้กฎเลข $72$: $\\dfrac{72}{2} = \\mathbf{36\\text{ ปี}}$"
+                    }
+                ]
+            },
+            {
+                title: "สถานการณ์ที่ 50: การตัดสินใจเลือกแผนประกันสุขภาพ",
+                tag: "บริบท: การบริหารความเสี่ยงส่วนบุคคล | สาระ: อสมการและค่าคาดหมาย (ม.3–ม.6)",
+                stem: `บริษัทประกันภัยเสนอแผนประกันสุขภาพแบบผู้ป่วยนอก (OPD) ให้แก่ครู $2$ แผน ดังนี้:<br>
+                • <b>แผนที่ 1:</b> จ่ายเบี้ยประกันรายปี <b>$6,000$ บาท</b> เมื่อไปพบแพทย์แต่ละครั้ง บริษัทจ่ายให้ $100\\%$ เต็ม (ผู้เอาประกันไม่ต้องจ่ายเพิ่ม)<br>
+                • <b>แผนที่ 2:</b> จ่ายเบี้ยประกันรายปี <b>$2,500$ บาท</b> เมื่อไปพบแพทย์แต่ละครั้ง ผู้เอาประกันต้องร่วมจ่าย (Co-pay) ครั้งละ <b>$500$ บาท</b>`,
+                questions: [
+                    {
+                        q: "99. ครูจะต้องไปพบแพทย์ <b>อย่างน้อยที่สุดกี่ครั้งต่อปี</b> การเลือกทำ <b>แผนที่ 1</b> จึงจะคุ้มค่ากว่า (จ่ายเงินรวมต่อปีน้อยกว่า) แผนที่ 2?",
+                        c: ["$6$ ครั้ง", "$7$ ครั้ง", "$8$ ครั้ง", "$12$ ครั้ง"],
+                        ans: 2,
+                        tip: "แก้อสมการ $6,000 < 2,500 + 500n \\Rightarrow 3,500 < 500n \\Rightarrow n > 7 \\Rightarrow$ อย่างน้อย $\\mathbf{8\\text{ ครั้งต่อปี}}$"
+                    },
+                    {
+                        q: "100. หากจากสถิติสุขภาพที่ผ่านมา ความน่าจะเป็นที่ครูคนนี้จะไปพบแพทย์ใน $1$ ปี เป็นดังนี้: ไม่ไปเลย ($0$ ครั้ง) $= 0.2$, ไป $4$ ครั้ง $= 0.5$, ไป $10$ ครั้ง $= 0.3$ ค่าใช้จ่ายรวมเฉลี่ยต่อปี (ค่าคาดหมาย) หากครูเลือกทำ <b>แผนที่ 2</b> จะเท่ากับกี่บาท?",
+                        c: ["$4,500$ บาท", "$5,000$ บาท", "$5,500$ บาท", "$6,000$ บาท"],
+                        ans: 1,
+                        tip: "• จำนวนครั้งคาดหมาย $= (0 \\times 0.2) + (4 \\times 0.5) + (10 \\times 0.3) = 5$ ครั้ง/ปี<br>• ค่าใช้จ่ายรวมเฉลี่ย $= 2,500 + (5 \\times 500) = \\mathbf{5,000\\text{ บาท}}$"
+                    }
+                ]
+            }
+        ];
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function buildShuffledQuestions() {
+            activeQuestions = [];
+            scenariosData.forEach((scen, sIdx) => {
+                scen.questions.forEach((item, qSubIdx) => {
+                    const indexedChoices = item.c.map((text, idx) => ({ text, origIdx: idx }));
+                    const shuffledChoices = shuffleArray(indexedChoices);
+                    const newAnsIdx = shuffledChoices.findIndex(choice => choice.origIdx === item.ans);
+                    activeQuestions.push({
+                        scenarioIdx: sIdx,
+                        isFirstInScenario: qSubIdx === 0,
+                        scenarioTitle: scen.title,
+                        scenarioTag: scen.tag,
+                        scenarioStem: scen.stem,
+                        q: item.q,
+                        c: shuffledChoices.map(choice => choice.text),
+                        ans: newAnsIdx,
+                        tip: item.tip
+                    });
+                });
+            });
+        }
+
+        function renderExamPages() {
+            const container = document.getElementById('examPagesContainer');
+            let html = '';
+
+            // 10 exam pages: Page 2 to Page 11 (each has 5 scenarios = 10 questions)
+            for (let pageNum = 2; pageNum <= 11; pageNum++) {
+                const startIndex = (pageNum - 2) * 10;
+                const endIndex = startIndex + 10;
+                const pageQuestions = activeQuestions.slice(startIndex, endIndex);
+
+                const prevPageTarget = pageNum === 2 ? 1 : pageNum - 1;
+                const nextPageTarget = pageNum === 11 ? 12 : pageNum + 1;
+
+                let domainBadge = "ตอนที่ 1: ปริมาณ การเงิน & สัดส่วน";
+                if (pageNum >= 4 && pageNum <= 5) domainBadge = "ตอนที่ 2: การเปลี่ยนแปลง & ฟังก์ชัน";
+                else if (pageNum >= 6 && pageNum <= 7) domainBadge = "ตอนที่ 3: ปริภูมิ รูปทรง & การวัด";
+                else if (pageNum >= 8 && pageNum <= 9) domainBadge = "ตอนที่ 4: ข้อมูล ความน่าจะเป็น & สถิติ";
+                else if (pageNum >= 10) domainBadge = "ตอนที่ 5: สถานการณ์บูรณาการขั้นสูง";
+
+                html += `
+                <section id="page-${pageNum}" class="page-view hidden">
+                    <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 sm:p-8">
+                        <div class="flex flex-wrap items-center justify-between border-b border-slate-200 pb-4 mb-6">
+                            <div>
+                                <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-brand-700">
+                                    ${domainBadge}
+                                </span>
+                                <h2 class="text-xl sm:text-2xl font-bold text-slate-800 mt-1">ข้อที่ ${startIndex + 1} - ${endIndex}</h2>
+                            </div>
+                            <span class="text-sm font-semibold text-slate-500">หน้าที่ ${pageNum} / 14</span>
+                        </div>
+
+                        <div class="space-y-8">
+                `;
+
+                pageQuestions.forEach((qObj, idx) => {
+                    const qNumber = startIndex + idx + 1;
+
+                    // แสดงกล่องสถานการณ์ก่อนข้อแรกของแต่ละคู่
+                    if (qObj.isFirstInScenario) {
+                        html += `
+                        <div class="p-5 rounded-2xl bg-slate-50 border-l-4 border-teal-600 shadow-sm">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <h3 class="text-base sm:text-lg font-bold text-brand-900">${qObj.scenarioTitle}</h3>
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-brand-700 border border-blue-200">${qObj.scenarioTag}</span>
+                            </div>
+                            <div class="text-sm sm:text-base text-slate-700 leading-loose">${qObj.scenarioStem}</div>
+                        </div>
+                        `;
+                    }
+
+                    html += `
+                        <div class="p-4 sm:p-5 rounded-xl border border-slate-200 hover:border-blue-200 bg-white transition" id="q-card-${qNumber}">
+                            <div class="flex items-start gap-3">
+                                <span class="flex-shrink-0 w-8 h-8 rounded-lg bg-brand-600 text-white shadow-sm flex items-center justify-center font-bold text-sm">
+                                    ${qNumber}
+                                </span>
+                                <div class="flex-grow">
+                                    <h4 class="text-base font-semibold text-slate-800 leading-loose">${qObj.q}</h4>
+                                    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    `;
+
+                    qObj.c.forEach((choice, cIdx) => {
+                        html += `
+                            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/40 hover:bg-blue-50/60 hover:border-blue-300 cursor-pointer transition select-none">
+                                <input type="radio" name="q_${qNumber}" value="${cIdx}" onchange="handleSelectAnswer(${qNumber}, ${cIdx})" class="w-4 h-4 text-brand-600 focus:ring-brand-500 border-slate-300">
+                                <span class="text-sm text-slate-700 font-medium leading-relaxed"><strong>${CHOICE_LABELS[cIdx]}.</strong> ${choice}</span>
+                            </label>
+                        `;
+                    });
+
+                    html += `
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+
+                        <div class="flex items-center justify-between mt-8 pt-5 border-t border-slate-200">
+                            <button onclick="goToPage(${prevPageTarget})" class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium transition flex items-center gap-1.5">
+                                ← ย้อนกลับ
+                            </button>
+                            <span class="text-xs text-slate-400 hidden sm:inline">ตรวจสอบความถูกต้องก่อนถัดไป</span>
+                            <button onclick="goToPage(${nextPageTarget})" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-md transition flex items-center gap-1.5">
+                                ${pageNum === 11 ? 'ไปหน้าตรวจสอบและส่งข้อสอบ →' : 'ถัดไป →'}
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                `;
+            }
+
+            container.innerHTML = html;
+            renderMath();
+        }
+
+        function goToPage(targetPage) {
+            if (isTimeExpired && targetPage < 12) targetPage = 12;
+
+            document.querySelectorAll('.page-view').forEach(el => el.classList.add('hidden'));
+
+            const targetEl = document.getElementById(`page-${targetPage}`);
+            if (targetEl) {
+                targetEl.classList.remove('hidden');
+                currentPage = targetPage;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            const timerBar = document.getElementById('examTimerBar');
+            if (targetPage >= 2 && targetPage <= 11) {
+                timerBar.classList.remove('hidden');
+            } else {
+                timerBar.classList.add('hidden');
+            }
+
+            if (targetPage === 12) renderReviewGrid();
+            renderMath();
+        }
+
+        function startExam() {
+            const sid = document.getElementById('studentId').value.trim();
+            const sname = document.getElementById('studentName').value.trim();
+
+            if (!sid || !sname) {
+                alert('กรุณากรอกรหัสนักศึกษาและชื่อ-นามสกุลให้ครบถ้วน');
+                return;
+            }
+
+            studentData.id = sid;
+            studentData.name = sname;
+
+            document.getElementById('headerStudentInfo').innerText = `ผู้สอบ: ${studentData.name} (${studentData.id})`;
+            document.getElementById('resultCandidateInfo').innerText = `รหัสนักศึกษา: ${studentData.id} | ชื่อ-สกุล: ${studentData.name}`;
+
+            currentSecondsLeft = EXAM_DURATION_SECONDS;
+            hasAlertedTenMinutes = false;
+            isTimeExpired = false;
+            examActive = true;
+            violationCount = 0;
+            userAnswers = {};
+
+            const hudIntegrity = document.getElementById('hudIntegrity');
+            hudIntegrity.innerText = 'บันทึกพฤติกรรม: ปกติ (0 ครั้ง)';
+            hudIntegrity.className = 'px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-semibold';
+
+            buildShuffledQuestions();
+            renderExamPages();
+            startTimer();
+            goToPage(2);
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                currentSecondsLeft--;
+                updateTimerDisplay();
+
+                if (currentSecondsLeft === 600 && !hasAlertedTenMinutes) {
+                    hasAlertedTenMinutes = true;
+                    document.getElementById('warningModal').classList.remove('hidden');
+                }
+
+                if (currentSecondsLeft <= 0) {
+                    clearInterval(timerInterval);
+                    isTimeExpired = true;
+                    handleTimeExpired();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(currentSecondsLeft / 60);
+            const seconds = currentSecondsLeft % 60;
+            const formatted = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            const displayEl = document.getElementById('timerDisplay');
+            if (displayEl) {
+                displayEl.innerText = formatted;
+                if (currentSecondsLeft <= 600) {
+                    displayEl.classList.remove('text-brand-700');
+                    displayEl.classList.add('text-rose-600', 'animate-pulse');
+                } else {
+                    displayEl.classList.add('text-brand-700');
+                    displayEl.classList.remove('text-rose-600', 'animate-pulse');
+                }
+            }
+        }
+
+        function closeWarningModal() { document.getElementById('warningModal').classList.add('hidden'); }
+        function handleTimeExpired() {
+            document.getElementById('timeOutModal').classList.remove('hidden');
+            const backBtn = document.getElementById('btnReturnToEdit');
+            if (backBtn) {
+                backBtn.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+                backBtn.innerText = 'หมดเวลาสอบ (ไม่อนุญาตให้แก้ไข)';
+            }
+            goToPage(12);
+        }
+        function closeTimeOutModal() { document.getElementById('timeOutModal').classList.add('hidden'); goToPage(12); }
+        function handleSelectAnswer(qNum, choiceIdx) { userAnswers[qNum] = choiceIdx; }
+
+        function renderReviewGrid() {
+            const grid = document.getElementById('questionGridNav');
+            const answeredBadge = document.getElementById('answeredCountBadge');
+            grid.innerHTML = '';
+
+            let answeredCount = 0;
+            for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
+                const isAnswered = userAnswers[i] !== undefined;
+                if (isAnswered) answeredCount++;
+
+                const targetPage = Math.floor((i - 1) / 10) + 2;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.innerText = i;
+                btn.className = `p-1.5 text-xs font-semibold rounded-lg border transition ${
+                    isAnswered 
+                        ? 'bg-emerald-500 text-white border-emerald-600 hover:bg-emerald-600' 
+                        : 'bg-white text-slate-600 border-slate-300 hover:bg-amber-50 hover:border-amber-400'
+                } ${isTimeExpired ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'}`;
+
+                if (!isTimeExpired) btn.onclick = () => goToPage(targetPage);
+                grid.appendChild(btn);
+            }
+
+            answeredBadge.innerText = `ตอบแล้ว ${answeredCount} / ${TOTAL_QUESTIONS} ข้อ`;
+            answeredBadge.className = answeredCount < TOTAL_QUESTIONS
+                ? 'inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800'
+                : 'inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+        }
+
+        function playAlertTone() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(440, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.3);
+            } catch (e) {}
+        }
+
+        function recordIntegrityViolation(reason) {
+            if (!examActive || currentPage < 2 || currentPage > 11) return;
+            const now = Date.now();
+            if (now - lastViolationTime < 1500) return;
+            lastViolationTime = now;
+
+            playAlertTone();
+            violationCount++;
+
+            const hudIntegrity = document.getElementById('hudIntegrity');
+            hudIntegrity.innerText = `บันทึกพฤติกรรม: แจ้งเตือน ${violationCount} ครั้ง`;
+            hudIntegrity.className = 'px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-800 text-xs sm:text-sm font-semibold';
+
+            document.getElementById('integrityReasonText').innerText = `สาเหตุ: ${reason} กรุณาทำข้อสอบในหน้าจอนี้จนเสร็จสิ้น`;
+            document.getElementById('integrityLogText').innerText = `ระบบได้บันทึกประวัติการแจ้งเตือนครั้งที่ ${violationCount} แล้ว`;
+            document.getElementById('integrityModal').classList.remove('hidden');
+        }
+
+        function closeIntegrityModal() { document.getElementById('integrityModal').classList.add('hidden'); }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) recordIntegrityViolation('สลับหน้าต่าง หรือเปิดแท็บอื่น');
+        });
+        window.addEventListener('blur', () => {
+            recordIntegrityViolation('คลิกออกจากหน้าต่างข้อสอบ หรือเปิดโปรแกรมคู่ขนาน');
+        });
+        document.addEventListener('keydown', (e) => {
+            if (!examActive) return;
+            const isProtectedPage = (currentPage >= 2 && currentPage <= 11) || currentPage === 14;
+            if (e.key === 'PrintScreen' || e.keyCode === 44) {
+                e.preventDefault();
+                if (isProtectedPage) recordIntegrityViolation('กดปุ่มจับภาพหน้าจอ (PrintScreen)');
+                return false;
+            }
+            if (e.ctrlKey || e.metaKey) {
+                const key = e.key.toLowerCase();
+                if (['a', 's', 'c', 'p'].includes(key)) {
+                    e.preventDefault();
+                    if (isProtectedPage) recordIntegrityViolation(`ใช้คีย์ลัด [Ctrl+${key.toUpperCase()}]`);
+                    return false;
+                }
+            }
+        });
+
+        let initialInnerWidth = window.innerWidth;
+        window.addEventListener('resize', () => {
+            if (examActive && currentPage >= 2 && currentPage <= 11 && Math.abs(window.innerWidth - initialInnerWidth) > 280) {
+                recordIntegrityViolation('ย่อหน้าจอ หรือแบ่งหน้าต่างเพื่อเปิดโปรแกรมอื่น');
+                initialInnerWidth = window.innerWidth;
+            }
+        });
+
+        function confirmSubmitExam() {
+            if (timerInterval) clearInterval(timerInterval);
+            examActive = false;
+
+            const now = new Date();
+            const formattedTimestamp = now.toLocaleString('th-TH', {
+                year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+            });
+
+            const payload = {
+                timestamp: formattedTimestamp,
+                studentId: studentData.id,
+                studentName: studentData.name,
+                examCode: 'MATHRERU07',
+                violationCount: violationCount
+            };
+
+            let correct = 0;
+            for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
+                const userChoice = userAnswers[i];
+                const correctChoice = activeQuestions[i - 1].ans;
+                if (userChoice !== undefined && userChoice === correctChoice) correct++;
+                payload[`SC${i}`] = userChoice !== undefined ? CHOICE_LABELS[userChoice] : '-';
+                payload[`TC${i}`] = CHOICE_LABELS[correctChoice];
+            }
+
+            const wrong = TOTAL_QUESTIONS - correct;
+            const percentage = ((correct / TOTAL_QUESTIONS) * 100).toFixed(2);
+
+            payload.correctCount = correct;
+            payload.wrongCount = wrong;
+            payload.percentage = percentage;
+
+            document.getElementById('scoreCorrect').innerText = correct;
+            document.getElementById('scoreWrong').innerText = wrong;
+            document.getElementById('scorePercent').innerText = `${percentage}%`;
+
+            const evalTextEl = document.getElementById('evaluationText');
+            if (correct >= 80) {
+                evalTextEl.innerText = "ยอดเยี่ยมมาก (ระดับเชี่ยวชาญการคิดเชิงคณิตศาสตร์ PISA)";
+                evalTextEl.className = "font-bold text-emerald-600";
+            } else if (correct >= 60) {
+                evalTextEl.innerText = "ผ่านเกณฑ์มาตรฐาน (ระดับดี)";
+                evalTextEl.className = "font-bold text-blue-600";
+            } else if (correct >= 50) {
+                evalTextEl.innerText = "ผ่านเกณฑ์ขั้นต่ำ (ควรฝึกตีความโจทย์สถานการณ์เพิ่มเติม)";
+                evalTextEl.className = "font-bold text-amber-600";
+            } else {
+                evalTextEl.innerText = "ต้องปรับปรุง (ทบทวนหลักการสร้างแบบจำลองทางคณิตศาสตร์ใหม่)";
+                evalTextEl.className = "font-bold text-rose-600";
+            }
+
+            if (GOOGLE_WEBHOOK_URL && !GOOGLE_WEBHOOK_URL.includes("YOUR_SCRIPT_ID_HERE")) {
+                fetch(GOOGLE_WEBHOOK_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                }).catch(err => console.error('Error submitting to sheet:', err));
+            }
+
+            renderExplanations();
+            goToPage(13);
+        }
+
+        function renderExplanations() {
+            const container = document.getElementById('explanationsContainer');
+            let html = '';
+
+            activeQuestions.forEach((qObj, idx) => {
+                const qNum = idx + 1;
+                const userAns = userAnswers[qNum];
+                const isCorrect = userAns !== undefined && userAns === qObj.ans;
+                const userChoiceText = userAns !== undefined ? `${CHOICE_LABELS[userAns]}. ${qObj.c[userAns]}` : 'ไม่ได้ตอบ';
+                const correctChoiceText = `${CHOICE_LABELS[qObj.ans]}. ${qObj.c[qObj.ans]}`;
+
+                if (qObj.isFirstInScenario) {
+                    html += `
+                    <div class="pt-4 pb-1 border-t-2 border-slate-200 mt-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-teal-700">${qObj.scenarioTitle}</span>
+                    </div>
+                    `;
+                }
+
+                html += `
+                <div class="p-4 rounded-xl border ${isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'}">
+                    <div class="flex items-start justify-between gap-3 mb-2">
+                        <span class="font-bold text-slate-800 text-sm sm:text-base leading-loose">${qObj.q}</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold flex-shrink-0 ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                            ${isCorrect ? '✓ ถูกต้อง' : '✗ ไม่ถูกต้อง'}
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm mt-2">
+                        <div class="leading-relaxed">
+                            <span class="text-slate-500 font-medium">คำตอบของคุณ: </span>
+                            <span class="${isCorrect ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold'}">${userChoiceText}</span>
+                        </div>
+                        <div class="leading-relaxed">
+                            <span class="text-slate-500 font-medium">คำตอบที่ถูกต้อง: </span>
+                            <span class="text-emerald-700 font-bold">${correctChoiceText}</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 p-3.5 bg-white/80 rounded-lg border border-slate-200 text-xs sm:text-sm text-slate-700 leading-loose">
+                        <span class="font-bold text-brand-700">💡 เฉลยละเอียดและแนวคิด: </span>${qObj.tip}
+                    </div>
+                </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            renderMath();
+        }
+
+        function resetExam() {
+            if (confirm('คุณต้องการเริ่มต้นทำแบบทดสอบใหม่อีกครั้งใช่หรือไม่?')) {
+                if (timerInterval) clearInterval(timerInterval);
+                userAnswers = {};
+                currentSecondsLeft = EXAM_DURATION_SECONDS;
+                hasAlertedTenMinutes = false;
+                isTimeExpired = false;
+                examActive = false;
+                violationCount = 0;
+
+                const backBtn = document.getElementById('btnReturnToEdit');
+                if (backBtn) {
+                    backBtn.classList.remove('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+                    backBtn.innerText = '← ย้อนกลับไปแก้ไขตัวเลือก (หน้า 11)';
+                }
+                goToPage(1);
+            }
+        }
+    </script>
+</body>
+</html>
